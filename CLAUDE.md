@@ -33,15 +33,15 @@ Mod ID `piranport`，包名 `com.piranport`；Java 21 / NeoForge 21.1.265 / MC 1
 - **不要为手感参数手写 `TerminalParameterCatalog.add(...)`**：它生成非 `global.` 键，而 `.get()` 只读 `global.` 键，结果是终端里能改但不生效的死参数。`add()` 仅用于读取侧也按同一非 global 键直读的条目（雷达/声呐、导弹发射器）
 - property 命名避开终端单位启发式：恰为 `speed` / `initial_speed` / `movement_speed` 等会按「格/tick × 20」显示；为 `reload_time` / `fire_cooldown` / `salvo_interval` 或以 `_cooldown` 结尾会按「× 0.05」显示成秒。单位对不上就换名（如 `speed_initial`）
 
-## 既定设计：勿改回 / 勿顺手统一
-细节见技术手册「子系统实现备忘」。
+## 已记录的设计取舍
+细节见技术手册「子系统实现备忘」。以下是当前实现及其原因的记录，不是禁止质疑的清单：审查或开发中发现其中有问题，照常上报，改不改由用户裁定。
 - **装填到期结算必须保留**：R 键只启动读条，到期由服务端结算（火炮 `CannonReloading.tickCannonAutoReload`、舰载机 `AircraftFireStrategy.tickAircraftReload`）。自动*启动*关闭，自动*结算*不能删（`a48acb7f` 曾误删，2026-10-02 已恢复）
 - **蓝图校验**：`WeaponWorkbenchRecipeRegistry.blueprintSatisfied` 中 `requiredBlueprint == null` 表示无需蓝图，不是不可合成。07 表炮不得有原版工作台配方（会绕过蓝图门槛）
 - **负重**：鱼雷发射器走 `TorpedoLauncherItem#computeWeight`，07 表炮走 `ArtilleryItem.getFormulaWeight()`，不要往 `TransformationManager.getWeaponLoadMap` 加条目
 - **鱼雷散布**：`CombatFireUtils.getSpreadAngles(n)` 返回长度必须等于管数（火控扇形也依赖它）
 - **火控瞄准点 = 目标眼睛高度**，统一走 `CombatTargeting.aimPoint`（`getEyeY`）。例外保持原样：炮弹 VT 近炸取几何中心；鱼雷拦截点 y 取发射高度
 - **鱼雷在水面之下贴水面潜航**，不是浮在水面上；捕获窗口外不强行把深雷拉回水面（`TorpedoEntity.solveSurfaceVy`）
-- **线导鱼雷客户端权威**（覆写 `isControlledByLocalInstance` / `lerpMotion`）是消除延迟回拉的正当设计，不是作弊通道，勿删
+- **线导鱼雷客户端权威**（覆写 `isControlledByLocalInstance` / `lerpMotion`）：目的是消除延迟回拉。2026-12-03 审查核实：客户端只上传方向向量，服务端校验（NaN、分量夹取、归一、频率限制）后自己跑一份权威副本判定命中，客户端无法借此改位置
 - **水平轰炸机**保留前抛；投弹时机由 `LevelBombLead.releaseDistance` 按真实弹道反推，不要改回固定距离
 - **自动索敌只打敌对目标**（`CombatTargeting.isHostileTarget`）。声呐仍标记所有水生生物：过滤只放在 `isHostileAswTarget`，别加回 `isAswTarget`。手动锁定不限制
 - **副本伤害缩放**走 `DungeonDamageScaleHandler`；舰炮/鱼雷伤害来自射弹参数，改 `ATTACK_DAMAGE` 无效

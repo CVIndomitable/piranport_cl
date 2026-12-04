@@ -75,7 +75,7 @@ public final class ShipGirlCoreItem extends Item {
         }
         if (!(context.getLevel() instanceof ServerLevel level) || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
         if (ShipGirlRoster.byId(data.getString("Character")) == null
-                || DungeonFollowerManager.ownedOutsideDungeon(serverPlayer).size() >= ShipGirlProgressionManager.maxFollowers()
+                || DungeonFollowerManager.countDeployed(serverPlayer) >= ShipGirlProgressionManager.maxFollowers()
                 || level.getEntity(data.getUUID("Identity")) != null) return InteractionResult.FAIL;
         ShipGirlEntity girl = ModEntityTypes.SHIP_GIRL.get().create(level);
         if (girl == null) return InteractionResult.FAIL;

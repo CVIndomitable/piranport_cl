@@ -314,7 +314,9 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         super.aiStep();
         if (growth != null && !level().isClientSide()) {
             double traveled = position().subtract(priorPosition).horizontalDistance();
-            if (traveled > 0 && traveled < 4) burnGrowthFuel(traveled);
+            if (traveled > 0 && traveled < 4 && (followerInstance != null || isFollowingOrder())) {
+                burnGrowthFuel(traveled);
+            }
             if (tickCount % 20 == 0) syncGrowthAttributes();
         }
         if (followerInstance != null && !level().isClientSide() && isInWater() && getSkinVariant() != 17) {
@@ -442,6 +444,17 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
     public boolean consumeGrowthAmmo(java.util.function.Predicate<ItemStack> accepts, int count) {
         return cargo == null || cargo.consume(accepts, count);
+    }
+
+    boolean consumeSortieSupplies(@org.jetbrains.annotations.Nullable net.minecraft.world.item.Item payload) {
+        if (cargo == null) return true;
+        if (!cargo.hasSupply(stack -> stack.is(ModItems.FUEL.get()), 1)) return false;
+        if (payload != null && !cargo.consume(stack -> stack.is(payload), 1)) return false;
+        return cargo.consume(stack -> stack.is(ModItems.FUEL.get()), 1);
+    }
+
+    public boolean hasEmptyGrowthFuel() {
+        return growth != null && growth.getInt("Fuel") <= 0;
     }
 
     public boolean canFireGrowthWeapons() {

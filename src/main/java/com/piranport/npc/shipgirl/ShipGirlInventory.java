@@ -50,9 +50,7 @@ final class ShipGirlInventory extends SimpleContainer {
     }
 
     boolean consume(Predicate<ItemStack> accepts, int count) {
-        int available = IntStream.range(0, 18).mapToObj(this::getItem)
-                .filter(accepts).mapToInt(ItemStack::getCount).sum();
-        if (available < count) return false;
+        if (!hasSupply(accepts, count)) return false;
         for (int i = 0; i < 18 && count > 0; i++) {
             ItemStack stack = getItem(i);
             if (stack.isEmpty() || !accepts.test(stack)) continue;
@@ -61,6 +59,11 @@ final class ShipGirlInventory extends SimpleContainer {
             count -= take;
         }
         return true;
+    }
+
+    boolean hasSupply(Predicate<ItemStack> accepts, int count) {
+        return IntStream.range(0, 18).mapToObj(this::getItem)
+                .filter(accepts).mapToInt(ItemStack::getCount).sum() >= count;
     }
 
     ListTag saveSlots() {

@@ -37,9 +37,19 @@ public final class DungeonFollowerManager {
                 .stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(PRIVATE_SLOTS).toList());
     }
 
+    public static int countDeployed(ServerPlayer player) {
+        int count = 0;
+        for (ServerLevel level : player.server.getAllLevels()) {
+            count += level.getEntities(ModEntityTypes.SHIP_GIRL.get(), girl -> girl.isAlive()
+                    && girl.isRaisedFollower() && player.getUUID().equals(girl.getFollowerOwner())).size();
+        }
+        return count;
+    }
+
     public static void moveToNode(ServerLevel dungeon, DungeonInstance instance,
                                   List<ShipGirlEntity> followers, Vec3 previous, BlockPos spawn, GlobalPos anchor) {
         for (ShipGirlEntity girl : followers) {
+            if (girl.hasEmptyGrowthFuel()) continue;
             Vec3 offset = girl.position().subtract(previous);
             Vec3 center = Vec3.atBottomCenterOf(spawn);
             Vec3 preferred = center.add(offset);

@@ -193,10 +193,14 @@ public class ShipGirlCombatGoal extends Goal {
         if (sortieCooldown == 0 && (surface != null || shipGirl.findHostileAircraft(range) != null)) {
             for (var plane : shipGirl.equipment(AircraftItem.class).toList()) {
                 var stack = new ItemStack(plane);
-                if (com.piranport.aviation.AircraftDefinitionService.resolve(stack) == null) continue;
-                if (!shipGirl.consumeGrowthAmmo(ammo -> ammo.is(com.piranport.registry.ModItems.FUEL.get()), 1)) continue;
-                level.addFreshEntity(AircraftEntity.createFollowerAircraft(shipGirl, stack, surface));
-                sortieCooldown = 400;
+                var definition = com.piranport.aviation.AircraftDefinitionService.resolve(stack);
+                if (definition == null || definition.isRecon()) continue;
+                var payload = definition.payloadItem() == null ? null
+                        : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(definition.payloadItem());
+                if (!shipGirl.consumeSortieSupplies(payload)) continue;
+                if (level.addFreshEntity(AircraftEntity.createFollowerAircraft(shipGirl, stack, surface))) {
+                    sortieCooldown = 400;
+                }
             }
         }
     }

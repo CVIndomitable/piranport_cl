@@ -823,7 +823,7 @@ public final class ModEquipmentConfig {
     // ---- 养成曲线（target=follower_progression）----
     /** 每名玩家携带位上限。默认 2。养成本与副本携带位共用此值，避免两处漂移。 */
     public static final TerminalConfigValue<Integer> FOLLOW_PROGRESSION_MAX_FOLLOWERS =
-            TerminalConfigValue.integer("ship_girl", "follower_progression", "max_followers", 2, 0, 64);
+            TerminalConfigValue.integer("ship_girl", "follower_progression", "max_followers", 5, 0, 64);
     /** 舰娘等级上限。默认 50。 */
     public static final TerminalConfigValue<Integer> FOLLOW_PROGRESSION_MAX_LEVEL =
             TerminalConfigValue.integer("ship_girl", "follower_progression", "max_level", 50, 1, 1000);

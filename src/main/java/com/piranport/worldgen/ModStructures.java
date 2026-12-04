@@ -11,6 +11,12 @@ package com.piranport.worldgen;
  * templates used by world generation for direct validation.
  */
 public final class ModStructures {
+    public static final net.neoforged.neoforge.registries.DeferredRegister<
+            net.minecraft.world.level.levelgen.structure.StructureType<?>> TYPES =
+            net.neoforged.neoforge.registries.DeferredRegister.create(
+                    net.minecraft.core.registries.Registries.STRUCTURE_TYPE, com.piranport.PiranPort.MOD_ID);
+    public static final java.util.function.Supplier<net.minecraft.world.level.levelgen.structure.StructureType<AbyssalBaseStructure>>
+            ABYSSAL_BASE_TYPE = TYPES.register("abyssal_base", () -> () -> AbyssalBaseStructure.CODEC);
 
     // Structure registry location constants (match the JSON file names)
     public static final String PORTAL_RUIN = "piranport:portal_ruin";

@@ -1,11 +1,11 @@
 {
-  "type": "minecraft:jigsaw",
+  "type": "piranport:abyssal_base",
   "biomes": "#piranport:has_abyssal_base",
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "beard_box",
   "start_pool": "piranport:abyssal_base/start",
-  "size": 1,
+  "templates_with_runway": ["piranport:abyssal_base_1", "piranport:abyssal_base_2"],
   "start_height": {
     "type": "minecraft:uniform",
     "min_inclusive": {
@@ -14,7 +14,5 @@
     "max_inclusive": {
       "absolute": 67
     }
-  },
-  "max_distance_from_center": 80,
-  "use_expansion_hack": false
+  }
 }

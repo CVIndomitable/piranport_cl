@@ -98,6 +98,7 @@ public class PiranPort {
         ModFeatures.FEATURES.register(modEventBus);
         com.piranport.registry.ModChunkGenerators.GENERATORS.register(modEventBus);
         ModStructureProcessors.STRUCTURE_PROCESSORS.register(modEventBus);
+        com.piranport.worldgen.ModStructures.TYPES.register(modEventBus);
         ModArmorMaterials.ARMOR_MATERIALS.register(modEventBus);
         ModAttachmentTypes.ATTACHMENT_TYPES.register(modEventBus);
         com.piranport.dungeon.key.EnteredDungeonCondition.LOOT_CONDITIONS.register(modEventBus);

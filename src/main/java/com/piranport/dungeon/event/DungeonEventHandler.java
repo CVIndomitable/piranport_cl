@@ -278,12 +278,6 @@ public class DungeonEventHandler {
         if (node == null) return;
 
         DungeonInstanceManager manager = DungeonInstanceManager.get(dungeonLevel);
-        if (node.type() == NodeData.NodeType.BOSS && !instance.getClearedNodes().contains(nodeId)
-                && !bossSnapshotTakenFor(instance, nodeId)) {
-            // 脚本 Boss / 胜利目标判定等不经 onDungeonFlagshipDeath 的路径在此兜底快照
-            snapshotBossParticipants(dungeonLevel.getServer(), instance, nodeId);
-        }
-        BOSS_SNAPSHOT_NODE.remove(instance.getInstanceId());
         if (!manager.markNodeCleared(instance.getInstanceId(), nodeId,
                 readKeyFromLectern(instance, dungeonLevel.getServer()))) return;
         // 节点已通关：死亡快照失效，避免重返时把已结算的敌人补刷回来。
@@ -301,6 +295,9 @@ public class DungeonEventHandler {
         } else {
             completes = node.type() == NodeData.NodeType.BOSS
                     && stage.bossNodes().stream().allMatch(instance.getClearedNodes()::contains);
+        }
+        if (completes) {
+            snapshotFinalBattleParticipants(dungeonLevel.getServer(), instance, nodeId);
         }
         DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes);
         if (completes) completeDungeon(dungeonLevel, instance, stage);
@@ -350,17 +347,11 @@ public class DungeonEventHandler {
         teleportToLectern(player, instance);
     }
 
-    /** 本 tick 已在击杀瞬间快照过的 Boss 节点（instanceId → nodeId），避免 onNodeCompleted 重拍。 */
-    private static final java.util.Map<UUID, String> BOSS_SNAPSHOT_NODE = new java.util.HashMap<>();
-
-    private static boolean bossSnapshotTakenFor(DungeonInstance instance, String nodeId) {
-        return nodeId.equals(BOSS_SNAPSHOT_NODE.get(instance.getInstanceId()));
-    }
-
     /**
-     * 《副本/00》首通参与判定：Boss 击杀瞬间位于 Boss 节点 512×512 战场范围内（副本维度、存活、非旁观）的参与者。
+     * 《副本/18》《副本/22》：最终战胜利时记录节点内的玩家，普通战斗终点也使用同一规则。
      */
-    public static void snapshotBossParticipants(MinecraftServer server, DungeonInstance instance, String nodeId) {
+    private static void snapshotFinalBattleParticipants(MinecraftServer server, DungeonInstance instance,
+                                                        String nodeId) {
         BlockPos center = instance.getNodeSpawnPos(nodeId);
         List<UUID> inside = new ArrayList<>();
         for (UUID uuid : instance.getPlayerUuids()) {
@@ -372,7 +363,6 @@ public class DungeonEventHandler {
             }
         }
         instance.snapshotBossParticipants(inside);
-        BOSS_SNAPSHOT_NODE.put(instance.getInstanceId(), nodeId);
         DungeonInstanceManager.get(server.overworld()).setDirty();
     }
 

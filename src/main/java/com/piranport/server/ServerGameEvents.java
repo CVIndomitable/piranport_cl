@@ -239,11 +239,6 @@ public class ServerGameEvents {
                 }
                 return;
             }
-            // 首通参与判定：Boss 击杀瞬间位于 Boss 节点 128×128 范围内的玩家
-            if (node.type() == com.piranport.dungeon.data.NodeData.NodeType.BOSS) {
-                com.piranport.dungeon.event.DungeonEventHandler.snapshotBossParticipants(
-                        sl.getServer(), instance, nodeId);
-            }
         }
 
         if (!anyFlagshipAlive && (node == null || !node.completesByArrival())) {

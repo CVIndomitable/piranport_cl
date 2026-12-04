@@ -23,9 +23,11 @@ class FirstClearParticipationTest {
     }
 
     @Test
-    void legacySaveWithoutSnapshotFallsBackToEveryone() {
+    void missingSnapshotDoesNotGrantRewardsToInstanceMembers() {
         DungeonInstance inst = new DungeonInstance(UUID.randomUUID(), "t", 0);
-        assertTrue(FirstClearRules.eligible(inst, UUID.randomUUID()));
+        UUID member = UUID.randomUUID();
+        inst.addPlayer(member);
+        assertFalse(FirstClearRules.eligible(inst, member));
     }
 
     @Test

@@ -67,8 +67,7 @@ public final class DungeonSettlementService {
             boolean firstClear = false;
             if (completes) {
                 ModAdvancements.award(p, "dungeon/first_clear");
-                // 主线奖励按《副本/22》只给通关瞬间在 Boss 节点范围内的玩家。
-                // 无快照（旧存档/脚本 Boss）时 eligible 全员兜底，避免升级后有人漏领。
+                // 关卡奖励只给通关瞬间位于最终战节点内的成员。
                 if (FirstClearRules.eligible(i, id)) {
                     firstClear = !first.hasFirstCleared(s.stageId(), id);
                     if (firstClear) first.markFirstCleared(s.stageId(), id);

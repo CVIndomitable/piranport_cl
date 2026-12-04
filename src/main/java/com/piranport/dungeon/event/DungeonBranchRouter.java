@@ -89,6 +89,12 @@ public final class DungeonBranchRouter {
     }
 
     private static List<Door> doorsFor(ServerPlayer player, DungeonInstance instance, NodeData fromNode) {
+        if (instance.getState() == DungeonInstance.State.COMPLETED) {
+            return BranchDoors.compute(fromNode, contextFor(player, instance), ignored -> true, null).stream()
+                    .map(door -> new Door(door.target(), instance.getClearedNodes().contains(door.target())
+                            ? BranchDoors.State.PASSED : BranchDoors.State.HIDDEN, 0, -1))
+                    .toList();
+        }
         List<Door> doors = instance.getBranchDoors(player.getUUID(), fromNode.nodeId());
         if (doors == null) {
             String chosen = instance.getBranchChoice(player.getUUID(), fromNode.nodeId());

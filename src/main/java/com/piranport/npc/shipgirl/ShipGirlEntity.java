@@ -303,6 +303,12 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             if (temporaryFollower && tickCount % 5 == 0) collectForOwner(serverLevel);
         }
         super.aiStep();
+        if (followerInstance != null && !level().isClientSide() && isInWater() && getSkinVariant() != 17) {
+            var velocity = getDeltaMovement();
+            double vertical = isUnderWater() ? Math.max(0.08, velocity.y) : Math.max(0, velocity.y);
+            setDeltaMovement(velocity.x, vertical, velocity.z);
+            resetFallDistance();
+        }
         if (!level().isClientSide() && getSkinVariant() <= 0) {
             setSkinVariant(pickDefaultSkinVariant());
         }
@@ -364,6 +370,17 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             case 5, 6, 7, 8, 9, 12, 13, 14, 15, 19, 21, 22 -> true;
             default -> false;
         };
+    }
+
+    public void steerFollowerTo(net.minecraft.world.phys.Vec3 target, double speed) {
+        if (!isInWater()) {
+            getNavigation().moveTo(target.x, target.y, target.z, speed);
+            return;
+        }
+        getNavigation().stop();
+        var direction = target.subtract(position()).multiply(1, 0, 1).normalize();
+        var movement = direction.scale(getAttributeValue(Attributes.MOVEMENT_SPEED) * speed);
+        setDeltaMovement(movement.x, getDeltaMovement().y, movement.z);
     }
 
     public void configureTemporary(UUID owner, float scale, int[] equipment) {
@@ -1387,7 +1404,11 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         public void tick() {
             if (owner == null) return;
             shipGirl.getLookControl().setLookAt(owner, 30.0f, 30.0f);
-            shipGirl.getNavigation().moveTo(owner, speedModifier);
+            if (shipGirl.getFollowerInstance() != null) {
+                shipGirl.steerFollowerTo(owner.position(), speedModifier);
+            } else {
+                shipGirl.getNavigation().moveTo(owner, speedModifier);
+            }
         }
     }
 

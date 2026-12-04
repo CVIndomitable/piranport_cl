@@ -135,7 +135,7 @@ public class ShipGirlCombatGoal extends Goal {
         var surface = enemyList.stream().filter(enemy -> !enemy.isUnderWater()).min(distance).orElse(null);
 
         if (submarine != null) {
-            shipGirl.getNavigation().moveTo(submarine.getX(), shipGirl.getY(), submarine.getZ(), 1.1);
+            shipGirl.steerFollowerTo(submarine.position(), 1.1);
             if (depthChargeCooldown == 0 && shipGirl.distanceToSqr(submarine) <= 16 * 16) {
                 var configDamage = com.piranport.config.ModProjectilesConfig.DEPTH_CHARGE_DAMAGE.get();
                 var power = com.piranport.config.ModProjectilesConfig.DEPTH_CHARGE_EXPLOSION_POWER.get();

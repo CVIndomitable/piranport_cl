@@ -39,6 +39,7 @@ public class DungeonInstance {
     private final Set<UUID> playerUuids = new HashSet<>(); // all players who participated
     /** 整合版 §3.2：按玩家个人计算的"最新记录点 id"。每个玩家仅保留最新 checkpoint id。 */
     private final Map<UUID, String> playerCheckpoints = new HashMap<>();
+    private final Map<UUID, Set<String>> reachedCheckpoints = new HashMap<>();
     private final Map<String, Integer> nodeWaveTotals = new HashMap<>();
     private final Map<String, Integer> nodeWaves = new HashMap<>();
     private final Map<UUID, Map<String, String>> branchChoices = new HashMap<>();
@@ -153,6 +154,7 @@ public class DungeonInstance {
         enteredNodes.clear();
         nodePlayerCounts.clear();
         playerCheckpoints.clear();
+        reachedCheckpoints.clear();
         nodeWaveTotals.clear();
         nodeWaves.clear();
         branchChoices.clear();
@@ -171,10 +173,14 @@ public class DungeonInstance {
     public Set<UUID> getPlayerUuids() { return java.util.Collections.unmodifiableSet(playerUuids); }
     /** 整合版 §3.2：返回玩家个人最新记录点 id（null 表示尚未踩过任何 checkpoint）。 */
     public String getLatestCheckpointFor(UUID playerUuid) { return playerCheckpoints.get(playerUuid); }
+    public boolean hasReachedCheckpoint(UUID player, String checkpoint) {
+        return reachedCheckpoints.getOrDefault(player, Set.of()).contains(checkpoint);
+    }
     /** 整合版 §3.2：标记玩家踩到了某 checkpoint。 */
     public void markCheckpointReached(UUID playerUuid, String checkpointId) {
         if (playerUuid == null || checkpointId == null) return;
         playerCheckpoints.put(playerUuid, checkpointId);
+        reachedCheckpoints.computeIfAbsent(playerUuid, ignored -> new HashSet<>()).add(checkpointId);
     }
     public String getActivityVariant() { return activityVariant; }
     public void setActivityVariant(String variant) { this.activityVariant = variant; }
@@ -362,6 +368,11 @@ public class DungeonInstance {
                 CompoundTag cpTag = new CompoundTag();
                 cpTag.putUUID("Player", e.getKey());
                 cpTag.putString("Checkpoint", e.getValue());
+                ListTag reached = new ListTag();
+                for (String id : reachedCheckpoints.getOrDefault(e.getKey(), Set.of())) {
+                    reached.add(net.minecraft.nbt.StringTag.valueOf(id));
+                }
+                cpTag.put("Reached", reached);
                 checkpointsList.add(cpTag);
             }
             tag.put("PlayerCheckpoints", checkpointsList);
@@ -456,7 +467,11 @@ public class DungeonInstance {
                 CompoundTag cpTag = cpList.getCompound(i);
                 UUID playerUuid = cpTag.getUUID("Player");
                 String cpId = cpTag.getString("Checkpoint");
-                inst.playerCheckpoints.put(playerUuid, cpId);
+                inst.markCheckpointReached(playerUuid, cpId);
+                ListTag reached = cpTag.getList("Reached", Tag.TAG_STRING);
+                for (int j = 0; j < reached.size(); j++) {
+                    inst.reachedCheckpoints.get(playerUuid).add(reached.getString(j));
+                }
             }
         }
 

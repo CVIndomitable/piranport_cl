@@ -60,7 +60,7 @@ public interface ClientBridge {
 
     void playSound(SoundEvent sound, float volume, float pitch);
 
-    void openDungeonContinueScreen(BlockPos lecternPos);
+    void openDungeonContinueScreen(com.piranport.dungeon.network.OpenContinueScreenPayload formation);
     void openFollowerOffer(com.piranport.dungeon.network.FollowerOfferPayload offer);
 
     void setDebugEnabledClient(boolean enabled);

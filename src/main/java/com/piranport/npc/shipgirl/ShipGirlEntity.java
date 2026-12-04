@@ -249,6 +249,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     private ShipGirlRoster character;
     private CompoundTag growth;
     private ShipGirlInventory cargo;
+    private long aaSilencedUntil;
     private ItemEnchantments growthEnchantments = ItemEnchantments.EMPTY;
 
     public ShipGirlEntity(EntityType<? extends ShipGirlEntity> type, Level level) {
@@ -314,10 +315,14 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         super.aiStep();
         if (growth != null && !level().isClientSide()) {
             double traveled = position().subtract(priorPosition).horizontalDistance();
-            if (traveled > 0 && traveled < 4 && (followerInstance != null || isFollowingOrder())) {
+            if (traveled > 0 && traveled < 4 && (followerInstance != null || isFollowingOrder() && getOrderPlayer() != null)) {
                 burnGrowthFuel(traveled);
             }
-            if (tickCount % 20 == 0) syncGrowthAttributes();
+            if (tickCount % 20 == 0) {
+                syncGrowthAttributes();
+                com.piranport.npc.follower.DeployedFollowers.get(((ServerLevel) level()).getServer()).update(this);
+            }
+            if (tickCount % 5 == 0 && !isPatrolOrder() && !isInCombat()) collectGrowthSupplies((ServerLevel) level());
         }
         if (followerInstance != null && !level().isClientSide() && isInWater() && getSkinVariant() != 17) {
             var velocity = getDeltaMovement();
@@ -361,7 +366,8 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     public Set<String> getFollowerRoles() {
         Set<String> roles = new HashSet<>(followerRoles);
         if (equipment(com.piranport.item.AutoCIWSItem.class).findAny().isPresent()) roles.add("防空");
-        if (equipment(com.piranport.item.DepthChargeLauncherItem.class).findAny().isPresent()) roles.add("反潜");
+        if (equipment(com.piranport.item.DepthChargeLauncherItem.class).findAny().isPresent()
+                && equipment(com.piranport.item.SonarItem.class).findAny().isPresent()) roles.add("反潜");
         if (equipment(com.piranport.item.SonarItem.class).findAny().isPresent()) roles.add("侦察");
         return Set.copyOf(roles);
     }
@@ -383,6 +389,10 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     public float getFollowerDamageScale() { return followerDamageScale; }
 
     public boolean isRaisedFollower() { return character != null; }
+    public com.piranport.npc.follower.DeployedFollowers.Entry deploymentEntry() {
+        return new com.piranport.npc.follower.DeployedFollowers.Entry(getUUID(), getFollowerOwner(),
+                character.id(), growth.getInt("Level"), getRapport(), getHealth());
+    }
     public ItemEnchantments growthEnchantments() { return growthEnchantments; }
 
     public void loadGrowth(CompoundTag data, ItemEnchantments enchantments) {
@@ -421,8 +431,24 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     }
 
     public double growthReload() {
-        return growth == null ? 1 : 1.5 - 0.75 * (Math.clamp(growth.getInt("Level"), 1, 100) - 1) / 99;
+        if (growth == null) return 1;
+        double ratio = growthLoadRatio();
+        double penalty = ratio > 1.50 ? 2 : ratio > 1.30 ? 1.5 : ratio > 1.15 ? 1.25 : 1;
+        return penalty * (1.5 - 0.75 * (Math.clamp(growth.getInt("Level"), 1, 100) - 1) / 99);
     }
+
+    private boolean isInCombat() {
+        if (getTarget() != null || findHostileAircraft(32) != null) return true;
+        return level().getEntitiesOfClass(AbstractDeepOceanEntity.class, getBoundingBox().inflate(32),
+                enemy -> enemy.isAlive() && !(enemy instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)
+                        && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(this, enemy)).size() > 0;
+    }
+
+    void silenceAntiAir() {
+        aaSilencedUntil = level().getGameTime() + com.piranport.combat.AASilenceManager.SILENCE_DURATION_TICKS;
+    }
+
+    boolean isAntiAirSilenced() { return level().getGameTime() < aaSilencedUntil; }
 
     public float growthSpread() {
         return growth == null ? 1 : (float) (1 - growth.getDouble("Affection") / 200);
@@ -446,6 +472,32 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         return cargo == null || cargo.consume(accepts, count);
     }
 
+    java.util.stream.Stream<ItemStack> growthWeapons() {
+        return java.util.stream.IntStream.range(18, 22).mapToObj(cargo::getItem).filter(stack -> !stack.isEmpty());
+    }
+
+    ItemStack loadGrowthWeapon(ItemStack weapon, int rounds, int ticks, java.util.function.Predicate<ItemStack> accepts) {
+        long now = level().getGameTime();
+        var state = new com.piranport.combat.data.WeaponState(weapon);
+        if (state.isOnCooldown(now) || com.piranport.item.WeaponDurabilityBar.isBroken(weapon)) return ItemStack.EMPTY;
+        var loaded = state.getLoadedAmmo();
+        ItemStack ammo = com.piranport.combat.cannon.CannonAmmoRules.createAmmoStack(loaded.ammoItemId());
+        if (loaded.count() >= rounds && !ammo.isEmpty() && accepts.test(ammo)) {
+            state.clearLoadedAmmo();
+            return ammo;
+        }
+        int needed = rounds - loaded.count();
+        if (needed <= 0) return ItemStack.EMPTY;
+        ItemStack source = cargo.selectSupply(loaded.hasAmmo() && !ammo.isEmpty()
+                ? stack -> stack.is(ammo.getItem()) && accepts.test(stack) : accepts, needed);
+        ItemStack ammunition = source.copy();
+        if (!ammunition.isEmpty() && cargo.consume(stack -> ItemStack.isSameItemSameComponents(stack, ammunition), needed)) {
+            state.setLoadedAmmo(rounds, net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ammunition.getItem()).toString());
+            state.setCooldown(now, Math.max(1, ticks));
+        }
+        return ItemStack.EMPTY;
+    }
+
     boolean consumeSortieSupplies(@org.jetbrains.annotations.Nullable net.minecraft.world.item.Item payload) {
         if (cargo == null) return true;
         if (!cargo.hasSupply(stack -> stack.is(ModItems.FUEL.get()), 1)) return false;
@@ -453,12 +505,80 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         return cargo.consume(stack -> stack.is(ModItems.FUEL.get()), 1);
     }
 
+    boolean launchGrowthAircraft(ServerLevel level, @Nullable LivingEntity target) {
+        boolean launched = false;
+        for (int slot = 18; slot < 22; slot++) {
+            ItemStack stack = cargo.getItem(slot);
+            if (!(stack.getItem() instanceof com.piranport.item.AircraftItem)) continue;
+            var definition = com.piranport.aviation.AircraftDefinitionService.resolve(stack);
+            if (definition == null || definition.isRecon()) continue;
+            var payload = definition.payloadItem() == null ? null
+                    : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(definition.payloadItem());
+            if (!cargo.hasSupply(ammo -> ammo.is(ModItems.FUEL.get()), 1)
+                    || payload != null && !cargo.hasSupply(ammo -> ammo.is(payload), 1)) continue;
+            var plane = AircraftEntity.createFollowerAircraft(this, stack.copy(), target);
+            if (!level.addFreshEntity(plane)) continue;
+            consumeSortieSupplies(payload);
+            var flight = new CompoundTag();
+            flight.putUUID("Aircraft", plane.getUUID());
+            flight.putInt("Slot", slot);
+            flight.put("Stack", cargo.removeItem(slot, 1).save(registryAccess()));
+            var airborne = airborneAircraft();
+            airborne.add(flight);
+            growth.put("Airborne", airborne);
+            launched = true;
+        }
+        if (launched) silenceAntiAir();
+        return launched;
+    }
+
+    private net.minecraft.nbt.ListTag airborneAircraft() {
+        return growth.getList("Airborne", Tag.TAG_COMPOUND);
+    }
+
+    public boolean hasGrowthAircraft(UUID id) {
+        for (Tag entry : airborneAircraft()) {
+            if (((CompoundTag) entry).getUUID("Aircraft").equals(id)) return true;
+        }
+        return false;
+    }
+
+    public void finishGrowthFlight(UUID id, boolean recovered) {
+        if (growth == null) return;
+        var flights = airborneAircraft();
+        for (int i = 0; i < flights.size(); i++) {
+            var flight = flights.getCompound(i);
+            if (!flight.getUUID("Aircraft").equals(id)) continue;
+            flights.remove(i);
+            if (recovered) {
+                ItemStack stack = ItemStack.parseOptional(registryAccess(), flight.getCompound("Stack"));
+                int slot = flight.getInt("Slot");
+                if (cargo.getItem(slot).isEmpty()) cargo.setItem(slot, stack);
+                else {
+                    ItemStack rest = cargo.storeSupply(stack);
+                    if (!rest.isEmpty()) spawnAtLocation(rest);
+                }
+                silenceAntiAir();
+            }
+            return;
+        }
+    }
+
+    public void recallGrowthAircraft() {
+        if (growth == null || !(level() instanceof ServerLevel level)) return;
+        var ids = airborneAircraft().stream().map(tag -> ((CompoundTag) tag).getUUID("Aircraft")).toList();
+        for (UUID id : ids) {
+            finishGrowthFlight(id, true);
+            if (level.getEntity(id) instanceof AircraftEntity plane) plane.discard();
+        }
+    }
+
     public boolean hasEmptyGrowthFuel() {
         return growth != null && growth.getInt("Fuel") <= 0;
     }
 
     public boolean canFireGrowthWeapons() {
-        return growth == null || !lowGrowthFuel() && growthLoadRatio() < 1.30;
+        return growth == null || !lowGrowthFuel() && growthLoadRatio() <= 1.30;
     }
 
     public boolean isSworn() {
@@ -470,9 +590,34 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     }
 
     private double growthLoadRatio() {
-        int weight = cargo.equipment().mapToInt(stack -> stack.getItem() instanceof com.piranport.item.AutoCIWSItem ciws
+        return (double) growthWeight() / character.hull().maxLoad(Math.clamp(growth.getInt("Level"), 1, 100));
+    }
+
+    private int growthWeight() {
+        int equipped = cargo.equipment().mapToInt(stack -> stack.getItem() instanceof com.piranport.item.AutoCIWSItem ciws
                 ? ciws.getWeight() : com.piranport.combat.TransformationManager.getItemLoad(stack)).sum();
-        return (double) weight / character.hull().maxLoad(Math.clamp(growth.getInt("Level"), 1, 100));
+        return equipped + airborneAircraft().stream()
+                .map(tag -> ItemStack.parseOptional(registryAccess(), ((CompoundTag) tag).getCompound("Stack")))
+                .mapToInt(com.piranport.combat.TransformationManager::getItemLoad).sum();
+    }
+
+    int panelStat(int index) {
+        return switch (index) {
+            case 0 -> growth.getInt("Level");
+            case 1 -> getRapport();
+            case 2 -> (int) Math.ceil(getHealth());
+            case 3 -> (int) getMaxHealth();
+            case 4 -> growth.getInt("Fuel");
+            case 5 -> character.hull().fuelCapacity();
+            case 6 -> growthWeight();
+            case 7 -> isSworn() ? 1 : 0;
+            case 8 -> growth.getInt("Experience");
+            case 9 -> character.hull().maxLoad(growth.getInt("Level"));
+            case 10 -> getArmorValue();
+            case 11 -> character.hull().weaponSlots();
+            case 12 -> character.hull().enhancementSlots();
+            default -> 0;
+        };
     }
 
     private void burnGrowthFuel(double distance) {
@@ -501,8 +646,10 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         getAttribute(Attributes.ARMOR).setBaseValue(Math.min(30, hull.armor() + armor));
         getAttribute(Attributes.ARMOR_TOUGHNESS).setBaseValue(hull.toughness());
         double ratio = growthLoadRatio();
-        double loadSpeed = ratio >= 1.50 ? 0 : ratio >= 1.15 ? 0.5 : 1;
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.30 * loadSpeed * (lowGrowthFuel() ? 0.5 : 1));
+        var type = com.piranport.item.ShipType.valueOf(hull.name());
+        double speed = net.minecraft.util.Mth.lerp(Math.min(ratio, 1), type.effectiveEmptySpeed(), type.effectiveFullLoadSpeed());
+        speed += equipment(com.piranport.item.EngineItem.class).mapToDouble(com.piranport.item.EngineItem::getSpeedBonus).sum();
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(ratio > 1.50 ? 0 : 0.30 * speed * (lowGrowthFuel() ? 0.5 : 1));
     }
 
     private CompoundTag growthSnapshot() {
@@ -514,14 +661,20 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
     @Override
     public void die(net.minecraft.world.damagesource.DamageSource source) {
-        if (growth != null && level() instanceof ServerLevel serverLevel
-                && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(serverLevel) && !isRemoved()) {
+        if (growth != null && level() instanceof ServerLevel serverLevel && !isRemoved()) {
+            if (com.piranport.dungeon.instance.DungeonNodeBoundary.applies(serverLevel) && followerInstance != null) {
+                setHealth(1);
+                com.piranport.npc.follower.DungeonFollowerManager.retreatToAnchor(this, serverLevel);
+                return;
+            }
+            recallGrowthAircraft();
             CompoundTag state = growthSnapshot();
             state.putFloat("Health", 1);
             state.putDouble("Affection", Math.max(0, state.getDouble("Affection") - 10));
             var core = spawnAtLocation(ShipGirlCoreItem.stack(state, growthEnchantments));
             if (core != null) {
                 core.setUnlimitedLifetime();
+                com.piranport.npc.follower.DeployedFollowers.get(serverLevel.getServer()).remove(getUUID());
                 discard();
                 return;
             }
@@ -529,18 +682,28 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         super.die(source);
     }
 
+    public boolean recall(ServerPlayer player) {
+        if (cargo == null || !cargo.stillValid(player) || player.isSpectator()) return false;
+        return packCore(player);
+    }
+
+    public boolean packCore(ServerPlayer player) {
+        if (growth == null || !isAlive() || !player.getUUID().equals(getFollowerOwner())) return false;
+        recallGrowthAircraft();
+        ItemStack core = ShipGirlCoreItem.stack(growthSnapshot(), growthEnchantments);
+        if (!player.getInventory().add(core)) player.drop(core, false);
+        com.piranport.npc.follower.DeployedFollowers.get(player.server).remove(getUUID());
+        discard();
+        return true;
+    }
+
     private InteractionResult interactRaisedFollower(Player player, ItemStack held) {
-        if (held.is(ModItems.RICHELIEU_COMMAND_SWORD.get()) && player.isShiftKeyDown()) {
-            ItemStack core = ShipGirlCoreItem.stack(growthSnapshot(), growthEnchantments);
-            if (!player.getInventory().add(core)) player.drop(core, false);
-            discard();
-            return InteractionResult.SUCCESS;
-        }
+        if (player.isSpectator()) return InteractionResult.PASS;
         if (held.isEmpty()) {
             if (player.isShiftKeyDown()) cycleOrder(player);
-            else player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, viewer) -> cargo.menu(id, inventory),
-                    Component.translatable("menu.piranport.shipgirl_cargo", getDisplayName(), growth.getInt("Level"),
-                            getRapport(), growth.getInt("Fuel"))));
+            else ((ServerPlayer) player).openMenu(new net.minecraft.world.SimpleMenuProvider(
+                    (id, inventory, viewer) -> new ShipGirlMenu(id, inventory, cargo, this), getDisplayName()),
+                    buf -> {});
             return InteractionResult.SUCCESS;
         }
         if (held.is(ModItems.OATH_RING.get())) {
@@ -615,6 +778,15 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             owner.getInventory().add(stack);
             if (stack.isEmpty()) drop.discard();
             else drop.setItem(stack);
+        }
+    }
+
+    private void collectGrowthSupplies(ServerLevel level) {
+        for (var drop : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                getBoundingBox().inflate(1.2), item -> item.isAlive() && !item.hasPickUpDelay() && item.getOwner() == null)) {
+            ItemStack rest = cargo.storeSupply(drop.getItem());
+            if (rest.isEmpty()) drop.discard();
+            else drop.setItem(rest);
         }
     }
 
@@ -774,6 +946,10 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             orderMode = OrderMode.PATROL;
             orderPlayerUuid = null;
             orderHomePos = null;
+            if (isRaisedFollower()) {
+                getNavigation().stop();
+                setTarget(null);
+            }
         }
 
         player.sendSystemMessage(Component.translatable(
@@ -1571,12 +1747,12 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
         @Override
         public boolean canUse() {
-            return shipGirl.isPatrolOrder() && super.canUse();
+            return !shipGirl.isRaisedFollower() && shipGirl.isPatrolOrder() && super.canUse();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return shipGirl.isPatrolOrder() && super.canContinueToUse();
+            return !shipGirl.isRaisedFollower() && shipGirl.isPatrolOrder() && super.canContinueToUse();
         }
     }
 

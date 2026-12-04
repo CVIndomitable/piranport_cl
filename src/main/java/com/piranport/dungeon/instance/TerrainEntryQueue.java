@@ -28,7 +28,8 @@ public final class TerrainEntryQueue extends SavedData {
     private final List<Request> requests = new ArrayList<>();
 
     private record Request(UUID player, BlockPos lectern, String dimension, UUID instance,
-                           String node, boolean checkpoint, DungeonEntryService.Mode mode) {}
+                           String node, boolean checkpoint, DungeonEntryService.Mode mode,
+                           List<UUID> followers, List<Integer> recruits) {}
 
     public static TerrainEntryQueue get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(
@@ -36,18 +37,19 @@ public final class TerrainEntryQueue extends SavedData {
     }
 
     public void enqueue(ServerPlayer player, BlockPos lectern, String node, boolean checkpoint) {
-        enqueue(player, lectern, node, checkpoint, DungeonEntryService.Mode.ADVANCE);
+        enqueue(player, lectern, node, checkpoint, DungeonEntryService.Mode.ADVANCE, List.of(), List.of());
     }
 
     /** mode 随请求一起持久化：地形就绪后必须能复现玩家的原始意图（推进还是仅传送回起点）。 */
     public void enqueue(ServerPlayer player, BlockPos lectern, String node, boolean checkpoint,
-                        DungeonEntryService.Mode mode) {
+                        DungeonEntryService.Mode mode, List<UUID> followers, List<Integer> recruits) {
         requests.removeIf(r -> r.player().equals(player.getUUID()));
         if (!(player.level().getBlockEntity(lectern) instanceof DungeonLecternBlockEntity block)) return;
         UUID instance = DungeonKeyItem.getInstanceId(block.getKeyStack());
         if (instance == null) return;
         requests.add(new Request(player.getUUID(), lectern.immutable(),
-                player.level().dimension().location().toString(), instance, node, checkpoint, mode));
+                player.level().dimension().location().toString(), instance, node, checkpoint, mode,
+                List.copyOf(followers), List.copyOf(recruits)));
         setDirty();
     }
 
@@ -91,7 +93,7 @@ public final class TerrainEntryQueue extends SavedData {
         for (Request request : ready) {
             ServerPlayer player = server.getPlayerList().getPlayer(request.player());
             if (player != null) DungeonEntryService.enter(player, request.lectern(),
-                    request.checkpoint(), request.node(), request.mode());
+                    request.checkpoint(), request.node(), request.mode(), request.followers(), request.recruits());
         }
     }
 
@@ -106,8 +108,11 @@ public final class TerrainEntryQueue extends SavedData {
             item.putString("Dimension", request.dimension());
             item.putUUID("Instance", request.instance());
             item.putBoolean("Checkpoint", request.checkpoint());
-            // 旧存档没有 Mode 字段：读取时按 tryParse 回退到 ADVANCE，保持向后兼容。
             item.putString("Mode", request.mode().name());
+            ListTag followers = new ListTag();
+            for (UUID id : request.followers()) followers.add(net.minecraft.nbt.NbtUtils.createUUID(id));
+            item.put("Followers", followers);
+            item.putIntArray("Recruits", request.recruits());
             list.add(item);
         }
         tag.put("Requests", list);
@@ -122,7 +127,9 @@ public final class TerrainEntryQueue extends SavedData {
             if (item.hasUUID("Player") && item.hasUUID("Instance")) {
                 queue.requests.add(new Request(item.getUUID("Player"), BlockPos.of(item.getLong("Lectern")),
                         item.getString("Dimension"), item.getUUID("Instance"),
-                        item.getString("Node"), item.getBoolean("Checkpoint"), parseMode(item.getString("Mode"))));
+                        item.getString("Node"), item.getBoolean("Checkpoint"), parseMode(item.getString("Mode")),
+                        item.getList("Followers", Tag.TAG_INT_ARRAY).stream().map(net.minecraft.nbt.NbtUtils::loadUUID).toList(),
+                        java.util.Arrays.stream(item.getIntArray("Recruits")).boxed().toList()));
             }
         }
         return queue;

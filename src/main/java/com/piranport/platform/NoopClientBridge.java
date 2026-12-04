@@ -75,7 +75,7 @@ class NoopClientBridge implements ClientBridge {
     public void playSound(SoundEvent sound, float volume, float pitch) {  }
 
     @Override
-    public void openDungeonContinueScreen(BlockPos lecternPos) {  }
+    public void openDungeonContinueScreen(com.piranport.dungeon.network.OpenContinueScreenPayload formation) {  }
 
     @Override
     public void openFollowerOffer(com.piranport.dungeon.network.FollowerOfferPayload offer) { }

@@ -28,9 +28,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-import com.piranport.dungeon.network.OpenContinueScreenPayload;
-import net.minecraft.server.level.ServerLevel;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 
 /**
@@ -172,7 +169,7 @@ public class DungeonLecternBlock extends BaseEntityBlock {
                 && lecternBE.tryInsertKey(player, hand)) {
             return ItemInteractionResult.SUCCESS;
         }
-        openLectern(serverPlayer, (ServerLevel) level, pos, lecternBE);
+        openLectern(serverPlayer, pos, lecternBE);
         return ItemInteractionResult.SUCCESS;
     }
 
@@ -195,13 +192,12 @@ public class DungeonLecternBlock extends BaseEntityBlock {
             lecternBE.extractKey(serverPlayer);
             return InteractionResult.CONSUME;
         }
-        openLectern(serverPlayer, (ServerLevel) level, pos, lecternBE);
+        openLectern(serverPlayer, pos, lecternBE);
         return InteractionResult.CONSUME;
     }
 
     /** 按纹路三态分流：白=提示要钥匙，红=提示建造中/满员/钥匙无效，绿=打开继续界面。 */
-    private static void openLectern(ServerPlayer player, ServerLevel level, BlockPos pos,
-                                    DungeonLecternBlockEntity lecternBE) {
+    private static void openLectern(ServerPlayer player, BlockPos pos, DungeonLecternBlockEntity lecternBE) {
         lecternBE.refreshStatus();
         String blocked = switch (lecternBE.getStatus()) {
             case EMPTY -> "block.piranport.dungeon_lectern.no_key";
@@ -218,12 +214,6 @@ public class DungeonLecternBlock extends BaseEntityBlock {
             player.displayClientMessage(message, true);
             return;
         }
-        var progress = com.piranport.dungeon.key.DungeonKeyItem.getProgress(lecternBE.getKeyStack());
-        if (progress.currentNode().isEmpty() && progress.enteredNodes().isEmpty()
-                && progress.clearedNodes().isEmpty() && !progress.timerStarted()) {
-            com.piranport.dungeon.event.DungeonEntryService.enter(player, pos, false, null);
-        } else {
-            PacketDistributor.sendToPlayer(player, new OpenContinueScreenPayload(pos));
-        }
+        com.piranport.npc.follower.FollowerFormation.openLectern(player, pos);
     }
 }

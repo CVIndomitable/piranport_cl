@@ -5,11 +5,7 @@ import com.piranport.item.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.function.Predicate;
@@ -22,7 +18,7 @@ final class ShipGirlInventory extends SimpleContainer {
     private final ShipGirlRoster.Hull hull;
 
     ShipGirlInventory(ShipGirlEntity girl, ShipGirlRoster.Hull hull) {
-        super(27);
+        super(26);
         this.girl = girl;
         this.hull = hull;
     }
@@ -66,6 +62,32 @@ final class ShipGirlInventory extends SimpleContainer {
                 .filter(accepts).mapToInt(ItemStack::getCount).sum() >= count;
     }
 
+    ItemStack selectSupply(Predicate<ItemStack> accepts, int count) {
+        for (int i = 0; i < 18; i++) {
+            ItemStack stack = getItem(i);
+            if (!stack.isEmpty() && accepts.test(stack)
+                    && hasSupply(other -> ItemStack.isSameItemSameComponents(stack, other), count)) return stack;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    ItemStack storeSupply(ItemStack offered) {
+        ItemStack remaining = offered.copy();
+        for (int i = 0; i < 18 && !remaining.isEmpty(); i++) {
+            ItemStack stack = getItem(i);
+            if (stack.isEmpty()) {
+                setItem(i, remaining);
+                return ItemStack.EMPTY;
+            }
+            if (!ItemStack.isSameItemSameComponents(remaining, stack)) continue;
+            int add = Math.min(remaining.getCount(), stack.getMaxStackSize() - stack.getCount());
+            stack.grow(add);
+            remaining.shrink(add);
+            if (add > 0) setChanged();
+        }
+        return remaining;
+    }
+
     ListTag saveSlots() {
         ListTag result = new ListTag();
         for (int i = 0; i < getContainerSize(); i++) {
@@ -89,17 +111,4 @@ final class ShipGirlInventory extends SimpleContainer {
         }
     }
 
-    ChestMenu menu(int id, Inventory playerInventory) {
-        return new ChestMenu(MenuType.GENERIC_9x3, id, playerInventory, this, 3) {
-            @Override
-            protected Slot addSlot(Slot slot) {
-                if (!(slot.container instanceof ShipGirlInventory cargo)) return super.addSlot(slot);
-                int index = slot.getContainerSlot();
-                return super.addSlot(new Slot(cargo, index, slot.x, slot.y) {
-                    @Override public boolean mayPlace(ItemStack stack) { return cargo.canPlaceItem(index, stack); }
-                    @Override public int getMaxStackSize() { return index < 18 ? super.getMaxStackSize() : 1; }
-                });
-            }
-        };
-    }
 }

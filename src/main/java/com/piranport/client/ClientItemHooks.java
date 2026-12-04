@@ -177,8 +177,9 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
     }
 
     @Override
-    public void openDungeonContinueScreen(net.minecraft.core.BlockPos lecternPos) {
-        Minecraft.getInstance().setScreen(new DungeonContinueScreen(lecternPos));
+    public void openDungeonContinueScreen(com.piranport.dungeon.network.OpenContinueScreenPayload formation) {
+        if (Minecraft.getInstance().screen instanceof DungeonContinueScreen screen && screen.refresh(formation)) return;
+        Minecraft.getInstance().setScreen(new DungeonContinueScreen(formation));
     }
 
     @Override

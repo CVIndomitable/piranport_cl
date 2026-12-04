@@ -381,9 +381,13 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
             return;
         }
 
-        if (isFollowerAircraft() && getFollowerCarrier() == null) {
-            discard();
-            return;
+        if (isFollowerAircraft()) {
+            var carrier = getFollowerCarrier();
+            if (carrier == null || carrier instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl
+                    && girl.isRaisedFollower() && !girl.hasGrowthAircraft(getUUID())) {
+                discard();
+                return;
+            }
         }
         AircraftFlight.tickServer(this, owner);
 
@@ -954,6 +958,9 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     @Override
     public void remove(RemovalReason reason) {
         if (!level().isClientSide()) {
+            if (reason.shouldDestroy() && getFollowerCarrier() instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl) {
+                girl.finishGrowthFlight(getUUID(), false);
+            }
             releaseAllForcedChunks();
             if (ownerUUID != null) ReconManager.endRecon(ownerUUID);
         }

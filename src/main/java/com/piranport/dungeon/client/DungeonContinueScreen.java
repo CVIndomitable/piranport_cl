@@ -2,183 +2,238 @@ package com.piranport.dungeon.client;
 
 import com.piranport.dungeon.block.DungeonLecternBlockEntity;
 import com.piranport.dungeon.data.StageData;
+import com.piranport.dungeon.event.BranchEvaluator;
 import com.piranport.dungeon.key.DungeonKeyItem;
 import com.piranport.dungeon.key.DungeonProgress;
 import com.piranport.dungeon.network.ClientDungeonData;
-import com.piranport.dungeon.network.SelectNodePayload;
+import com.piranport.dungeon.network.FormationActionPayload;
+import com.piranport.dungeon.network.OpenContinueScreenPayload;
+import com.piranport.npc.follower.FollowerFormation.Member;
+import com.piranport.npc.follower.StageFormationInfo;
+import com.piranport.npc.shipgirl.ShipGirlRoster;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
-/**
- * 整合版 §3.1 讲台入口"继续/从头开始"对话框。
- *
- * <p>每把主线钥匙固定绑定自己的关卡，插上书台就进这一关，因此界面不再提供选关：
- * 左栏是标题 + 继续/从头开始/取消按钮，右栏是当前关卡的节点图
- * （{@link DungeonNodeMapRenderer}）。关卡名、节点图都从讲台 BE 读取。</p>
- *
- * <p>点击可达且未通关的节点会直接发 {@link SelectNodePayload} 进本
- * （等价于在书台节点图上点节点）。</p>
- */
-public class DungeonContinueScreen extends Screen {
-    private final BlockPos lecternPos;
-
-    /** 右栏节点图的屏幕坐标缓存（render 时计算，mouseClicked 复用）。 */
+public final class DungeonContinueScreen extends Screen {
+    private static final String KEY = "dungeon.piranport.formation.";
+    private final BlockPos pos;
+    private final Set<UUID> selected = new LinkedHashSet<>();
+    private OpenContinueScreenPayload formation;
     private Map<String, int[]> nodePositions = Map.of();
+    private boolean showRoster;
+    private int page;
 
-    private Button continueButton;
-    private Button restartButton;
-
-    public DungeonContinueScreen(BlockPos lecternPos) {
-        super(Component.literal("副本入口"));
-        this.lecternPos = lecternPos;
+    public DungeonContinueScreen(OpenContinueScreenPayload formation) {
+        super(text(formation.checkpoint() ? "checkpoint" : "entry"));
+        this.formation = formation;
+        pos = formation.lecternPos();
+        showRoster = formation.checkpoint();
     }
 
-    /** 左栏宽度；右栏留给节点图。 */
-    private int leftColWidth() { return Math.min(240, this.width / 3); }
+    public boolean refresh(OpenContinueScreenPayload next) {
+        if (!pos.equals(next.lecternPos()) || formation.checkpoint() != next.checkpoint()) return false;
+        formation = next;
+        selected.removeIf(id -> next.members().stream().noneMatch(member ->
+                id.equals(member.id()) && (next.checkpoint() || member.status().equals("ready"))));
+        rebuildWidgets();
+        return true;
+    }
+
+    private int sidebar() { return Math.min(240, Math.max(130, width / 3)); }
+    private int rosterWidth() { return Math.min(460, width - 24); }
+    private int pageSize() { return Math.max(1, (height - 68) / 24); }
 
     @Override
     protected void init() {
-        int cx = leftColWidth() / 2;
-        int cy = this.height / 2;
+        nodePositions = Map.of();
+        if (showRoster) {
+            initRoster();
+            return;
+        }
+        int w = sidebar() - 16;
+        int y = height - 78;
+        if (!formation.members().isEmpty()) {
+            button(text("selected", selected.size()), 8, y - 24, w, () -> {
+                showRoster = true;
+                rebuildWidgets();
+            });
+        }
+        boolean hasProgress = !progress().enteredNodes().isEmpty();
+        button(text(hasProgress ? "continue" : "enter"), 8, y, w, () ->
+                send(hasProgress ? "continue" : "enter", "", List.copyOf(selected), true)).active = stage() != null;
+        button(text("restart"), 8, y + 24, w, () ->
+                send("restart", "", List.copyOf(selected), true)).active = bound() && hasProgress;
+        button(Component.translatable("gui.cancel"), 8, y + 48, w, this::onClose);
+    }
 
-        // 继续按钮
-        continueButton = addRenderableWidget(Button.builder(
-                Component.literal("继续（最新记录点）"),
-                btn -> {
-                    PacketDistributor.sendToServer(
-                            new com.piranport.dungeon.network.ContinueFromCheckpointPayload(lecternPos));
-                    onClose();
+    private void initRoster() {
+        int size = pageSize();
+        int pages = Math.max(1, (formation.members().size() + size - 1) / size);
+        page = Math.clamp(page, 0, pages - 1);
+        int panel = rosterWidth();
+        int x = (width - panel) / 2;
+        for (int i = page * size; i < Math.min((page + 1) * size, formation.members().size()); i++) {
+            Member member = formation.members().get(i);
+            boolean core = member.status().equals("core");
+            boolean chosen = selected.contains(member.id());
+            Component label = core ? text("deploy") : Component.literal(chosen ? "☑ " : "☐ ")
+                    .append(text(formation.checkpoint() ? "remove" : "select"));
+            button(label, x + panel - 82, 30 + (i - page * size) * 24, 82, () -> {
+                if (core) send("deploy", "", List.of(member.id()), false);
+                else {
+                    if (!selected.remove(member.id())) selected.add(member.id());
+                    rebuildWidgets();
                 }
-        ).bounds(cx - 100, cy + 20, 200, 20).build());
-
-        // 从头开始按钮
-        restartButton = addRenderableWidget(Button.builder(
-                Component.literal("从头开始"),
-                btn -> {
-                    PacketDistributor.sendToServer(
-                            new com.piranport.dungeon.network.RestartFromBeginningPayload(lecternPos));
-                    onClose();
-                }
-        ).bounds(cx - 100, cy + 50, 200, 20).build());
-
-        // 取消按钮
-        addRenderableWidget(Button.builder(
-                Component.literal("取消"),
-                btn -> onClose()
-        ).bounds(cx - 100, cy + 80, 200, 20).build());
-
-        updateEntryButtons();
+            }).active = core && minecraft.level != null && minecraft.level.dimension().equals(net.minecraft.world.level.Level.OVERWORLD)
+                    || formation.checkpoint() || member.status().equals("ready") && (chosen || selected.size() < 5);
+        }
+        int y = height - 29;
+        button(Component.literal("<"), x, y, 22, () -> {
+            page--;
+            rebuildWidgets();
+        }).active = page > 0;
+        button(Component.literal(">"), x + 26, y, 22, () -> {
+            page++;
+            rebuildWidgets();
+        }).active = page + 1 < pages;
+        button(Component.translatable(formation.checkpoint() ? "gui.cancel" : "gui.back"),
+                width / 2 - 35, y, 70, this::onClose);
+        if (formation.checkpoint()) button(text("confirm"), x + panel - 88, y, 88, () ->
+                send("reform", "", List.copyOf(selected), true));
     }
 
-    /** 直接进本按钮只在钥匙绑定了实例时可用。 */
-    private void updateEntryButtons() {
-        boolean bound = hasBoundInstance();
-        if (continueButton != null) continueButton.active = bound;
-        if (restartButton != null) restartButton.active = bound;
+    private Button button(Component label, int x, int y, int w, Runnable action) {
+        return addRenderableWidget(Button.builder(label, ignored -> action.run()).bounds(x, y, w, 20).build());
     }
 
-    private boolean hasBoundInstance() {
-        ItemStack stack = keyStack();
-        return stack.getItem() instanceof DungeonKeyItem
-                && DungeonKeyItem.getInstanceId(stack) != null;
-    }
-
-    /** 从客户端讲台 BE 上同步下来的钥匙里取进度；讲台 BE 的 KeyStack 随 update tag 下发。 */
-    private DungeonProgress progress() {
-        return DungeonNodeMapRenderer.progressFromLectern(lecternPos);
-    }
-
-    private ItemStack keyStack() {
-        DungeonLecternBlockEntity lectern = lectern();
-        return lectern == null ? ItemStack.EMPTY : lectern.getKeyStack();
+    private void send(String action, String node, List<UUID> ids, boolean close) {
+        PacketDistributor.sendToServer(new FormationActionPayload(pos, action, node, ids));
+        if (close) minecraft.setScreen(null);
     }
 
     private DungeonLecternBlockEntity lectern() {
-        if (minecraft == null || minecraft.level == null) return null;
-        return minecraft.level.getBlockEntity(lecternPos) instanceof DungeonLecternBlockEntity be ? be : null;
+        return minecraft != null && minecraft.level != null
+                && minecraft.level.getBlockEntity(pos) instanceof DungeonLecternBlockEntity lectern ? lectern : null;
     }
 
-    /** 从钥匙上的 stageId 查关卡数据（客户端注册表已同步）。 */
-    private StageData stage() {
-        ItemStack stack = keyStack();
-        if (!(stack.getItem() instanceof DungeonKeyItem)) return null;
-        // 关卡钥匙返回固定关卡；通用活动钥匙返回组件关卡，客户端可直接查。
-        String stageId = DungeonKeyItem.getStageId(stack);
-        return ClientDungeonData.getStage(stageId);
+    private boolean bound() {
+        var lectern = lectern();
+        return lectern != null && DungeonKeyItem.getInstanceId(lectern.getKeyStack()) != null;
     }
+
+    private StageData stage() {
+        var lectern = lectern();
+        return lectern == null ? null : ClientDungeonData.getStage(DungeonKeyItem.resolveStageId(lectern.getKeyStack()));
+    }
+
+    private DungeonProgress progress() { return DungeonNodeMapRenderer.progressFromLectern(pos); }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        // 节点图点击：命中可达未通关节点 → 直接进本（keySlot 走讲台钥匙槽位约定 -1，
-        // 服务端 DungeonEntryService 以讲台为权威，keySlot 不参与校验）
-        if (button == 0) {
-            String hit = DungeonNodeMapRenderer.hitTest(nodePositions, mouseX, mouseY);
-            if (hit != null) {
-                if (!hasBoundInstance()) return true;
-                StageData st = stage();
-                DungeonProgress progress = progress();
-                if (st != null) {
-                    var lectern = lectern();
-                    boolean canSelect = lectern != null && lectern.isLabelCompleted()
-                            ? progress.clearedNodes().contains(hit)
-                            : DungeonNodeMapRenderer.computeReachable(st, progress).contains(hit);
-                    if (canSelect) {
-                        PacketDistributor.sendToServer(
-                                new SelectNodePayload(lecternPos, -1, hit));
-                        onClose();
-                    }
-                }
-                return true;
+        if (super.mouseClicked(mouseX, mouseY, button)) return true;
+        if (button != 0 || showRoster || !bound()) return false;
+        String node = DungeonNodeMapRenderer.hitTest(nodePositions, mouseX, mouseY);
+        StageData stage = stage();
+        var lectern = lectern();
+        if (node == null || stage == null || lectern == null) return false;
+        var progress = progress();
+        boolean reachable = lectern.isLabelCompleted() ? progress.clearedNodes().contains(node)
+                : DungeonNodeMapRenderer.computeReachable(stage, progress).contains(node);
+        if (reachable) send("enter", node, List.copyOf(selected), true);
+        return true;
+    }
+
+    @Override
+    public void render(GuiGraphics gfx, int mouseX, int mouseY, float tick) {
+        gfx.fill(0, 0, width, height, 0xEB17232A);
+        super.render(gfx, mouseX, mouseY, tick);
+        if (showRoster) {
+            renderRoster(gfx);
+            return;
+        }
+        var stage = stage();
+        gfx.drawCenteredString(font, title, sidebar() / 2, 12, 0xFFDDAC);
+        if (stage == null) return;
+        drawClipped(gfx, Component.literal(stage.displayName()), 8, 29, sidebar() - 16, 0xFFFFFF);
+        renderRequirements(gfx, formation.info());
+        int x = sidebar() + 8;
+        nodePositions = DungeonNodeMapRenderer.layout(stage, x, 18, width - x - 8, height - 42);
+        DungeonNodeMapRenderer.render(gfx, font, stage, nodePositions, progress(), mouseX, mouseY);
+        DungeonNodeMapRenderer.renderLegend(gfx, font, x, height - 18);
+    }
+
+    private void renderRoster(GuiGraphics gfx) {
+        int panel = rosterWidth();
+        int x = (width - panel) / 2;
+        int size = pageSize();
+        gfx.drawCenteredString(font, formation.checkpoint() ? title : text("selected", selected.size()),
+                width / 2, 12, 0xFFDDAC);
+        for (int i = page * size; i < Math.min((page + 1) * size, formation.members().size()); i++) {
+            var member = formation.members().get(i);
+            int y = 31 + (i - page * size) * 24;
+            var character = ShipGirlRoster.byId(member.character());
+            var name = Component.translatable("shipgirl.piranport." + member.character());
+            if (character != null) name.append("  ").append(Component.translatable(
+                    "dungeon.piranport.followers." + character.shipClass()));
+            drawClipped(gfx, name, x, y, panel - 88, 0xFFFFFF);
+            drawClipped(gfx, text("details", member.level(), member.affection(), member.health(), text(member.status())),
+                    x, y + 10, panel - 88, 0xC8DEE5);
+        }
+    }
+
+    private void renderRequirements(GuiGraphics gfx, StageFormationInfo info) {
+        int roles = formation.members().stream().filter(member -> selected.contains(member.id()))
+                .mapToInt(Member::roles).reduce(0, (first, second) -> first | second);
+        var lines = new ArrayList<Component>();
+        var enemies = new ArrayList<String>();
+        if (info.surface()) enemies.add(text("surface").getString());
+        if (info.submarine()) enemies.add(text("submarine").getString());
+        if (info.aircraft()) enemies.add(text("air").getString());
+        if (!enemies.isEmpty()) lines.add(text("enemies", String.join(" / ", enemies)));
+        if (info.asw()) lines.add(requirement("asw", (roles & 1) != 0));
+        if (info.aa()) lines.add(requirement("aa", (roles & 2) != 0));
+        for (String count : info.escorts()) {
+            lines.add(requirement("escorts", BranchEvaluator.compare(selected.size(), count), count));
+        }
+        int y = 43;
+        int limit = height - (formation.members().isEmpty() ? 80 : 104);
+        for (var line : lines) {
+            for (var wrapped : font.split(line, sidebar() - 16)) {
+                if (y + 9 > limit) return;
+                gfx.drawString(font, wrapped, 8, y, 0xDCEBF0);
+                y += 10;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
     }
+
+    private Component requirement(String key, boolean met, Object... args) {
+        return Component.translatable(KEY + key, args).append(" ").append(text(met ? "met" : "unmet"));
+    }
+
+    private void drawClipped(GuiGraphics gfx, Component label, int x, int y, int max, int color) {
+        gfx.drawString(font, font.plainSubstrByWidth(label.getString(), max), x, y, color);
+    }
+
+    private static Component text(String key, Object... args) { return Component.translatable(KEY + key, args); }
 
     @Override
-    public void render(GuiGraphics gfx, int mouseX, int mouseY, float partialTick) {
-        // 钥匙组件会随书台同步刷新，按钮可用性每帧重算。
-        updateEntryButtons();
-
-        // 暗背景
-        gfx.fill(0, 0, this.width, this.height, 0xCC1A1A2E);
-        super.render(gfx, mouseX, mouseY, partialTick);
-
-        StageData st = stage();
-        int cx = leftColWidth() / 2;
-
-        // 左栏标题与信息
-        gfx.drawCenteredString(this.font, "§6副本入口", cx, this.height / 2 - 50, 0xFFFFD700);
-        gfx.drawCenteredString(this.font, "§f" + (st == null ? "" : st.displayName()),
-                cx, this.height / 2 - 30, 0xFFFFFFFF);
-        gfx.drawCenteredString(this.font,
-                "§7已通关节点: §f" + progress().clearedNodes().size(), cx, this.height / 2 - 10, 0xFFCCCCCC);
-
-        // 右栏节点图
-        if (st != null) {
-            int gx = leftColWidth() + 10;
-            int gy = 20;
-            int gw = this.width - gx - 10;
-            int gh = this.height - 40;
-            nodePositions = DungeonNodeMapRenderer.layout(st, gx, gy, gw, gh);
-            DungeonNodeMapRenderer.render(gfx, this.font, st, nodePositions,
-                    progress(), mouseX, mouseY);
-            // 图例贴右栏底部
-            DungeonNodeMapRenderer.renderLegend(gfx, this.font, gx, this.height - 20);
-        } else {
-            nodePositions = Map.of();
-        }
+    public void onClose() {
+        if (showRoster && !formation.checkpoint()) {
+            showRoster = false;
+            rebuildWidgets();
+        } else super.onClose();
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    @Override public boolean isPauseScreen() { return false; }
 }

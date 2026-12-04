@@ -118,8 +118,8 @@ public final class ClientHooks {
         bridge.playSound(sound, volume, pitch);
     }
 
-    public static void openDungeonContinueScreen(BlockPos lecternPos) {
-        bridge.openDungeonContinueScreen(lecternPos);
+    public static void openDungeonContinueScreen(com.piranport.dungeon.network.OpenContinueScreenPayload formation) {
+        bridge.openDungeonContinueScreen(formation);
     }
 
     public static void openFollowerOffer(com.piranport.dungeon.network.FollowerOfferPayload offer) {

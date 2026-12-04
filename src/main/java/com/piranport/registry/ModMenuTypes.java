@@ -14,6 +14,10 @@ public class ModMenuTypes {
     public static final DeferredRegister<MenuType<?>> MENU_TYPES =
             DeferredRegister.create(Registries.MENU, PiranPort.MOD_ID);
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.piranport.npc.shipgirl.ShipGirlMenu>> SHIP_GIRL_MENU =
+            MENU_TYPES.register("ship_girl",
+                    () -> IMenuTypeExtension.create(com.piranport.npc.shipgirl.ShipGirlMenu::fromNetwork));
+
     public static final DeferredHolder<MenuType<?>, MenuType<StoneMillMenu>> STONE_MILL_MENU =
             MENU_TYPES.register("stone_mill",
                     () -> IMenuTypeExtension.create(StoneMillMenu::fromNetwork));

@@ -26,6 +26,18 @@ public enum ShipGirlRoster {
     public int skin() { return skin; }
     public String id() { return "shipgirl_" + skin; }
     public Hull hull() { return hull; }
+    public String shipClass() {
+        return switch (this) {
+            case TAIHOU, HANCOCK, HORNET -> "cv";
+            case UNICORN -> "cvl";
+            case KUMANO -> "ca";
+            case NURNBERG, YIXIAN -> "cl";
+            case HOOD -> "bc";
+            case PACHINA -> "fortress";
+            case U1405 -> "ss";
+            default -> "dd";
+        };
+    }
 
     public static ShipGirlRoster byId(String id) {
         for (ShipGirlRoster character : values()) {

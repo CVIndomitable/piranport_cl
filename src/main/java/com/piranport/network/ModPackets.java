@@ -193,26 +193,13 @@ public class ModPackets {
         // ===== Dungeon System =====（整合版副本系统总体设计 2026-09-07：副本/10 联机大厅已作废）
         // C2S
         registrar.playToServer(
-                com.piranport.dungeon.network.SelectNodePayload.TYPE,
-                com.piranport.dungeon.network.SelectNodePayload.STREAM_CODEC,
-                com.piranport.dungeon.network.SelectNodePayload::handle
-        );
-        registrar.playToServer(
                 com.piranport.dungeon.network.TownScrollUsePayload.TYPE,
                 com.piranport.dungeon.network.TownScrollUsePayload.STREAM_CODEC,
                 com.piranport.dungeon.network.TownScrollUsePayload::handle
         );
-        // 整合版 §3.1：讲台入口"继续/从头开始"对话框（P1-B）
-        registrar.playToServer(
-                com.piranport.dungeon.network.ContinueFromCheckpointPayload.TYPE,
-                com.piranport.dungeon.network.ContinueFromCheckpointPayload.STREAM_CODEC,
-                com.piranport.dungeon.network.ContinueFromCheckpointPayload::handle
-        );
-        registrar.playToServer(
-                com.piranport.dungeon.network.RestartFromBeginningPayload.TYPE,
-                com.piranport.dungeon.network.RestartFromBeginningPayload.STREAM_CODEC,
-                com.piranport.dungeon.network.RestartFromBeginningPayload::handle
-        );
+        registrar.playToServer(com.piranport.dungeon.network.FormationActionPayload.TYPE,
+                com.piranport.dungeon.network.FormationActionPayload.CODEC,
+                com.piranport.dungeon.network.FormationActionPayload::handle);
         // S2C
         registrar.playToClient(
                 com.piranport.dungeon.network.OpenContinueScreenPayload.TYPE,

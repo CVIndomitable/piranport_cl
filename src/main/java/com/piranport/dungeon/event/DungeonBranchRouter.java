@@ -54,7 +54,9 @@ public final class DungeonBranchRouter {
             hull = shipCore.getShipType().name().toLowerCase(Locale.ROOT);
         }
         List<ShipGirlEntity> followers =
-                DungeonFollowerManager.getFollowers(player.serverLevel(), instance.getInstanceId(), player.getUUID());
+                DungeonFollowerManager.getFollowers(player.serverLevel(), instance.getInstanceId(), player.getUUID())
+                        .stream().filter(follower -> com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(player, follower)
+                                && !DungeonFollowerManager.isHeavilyDamaged(follower) && !follower.hasEmptyGrowthFuel()).toList();
         Set<String> roles = new HashSet<>();
         for (ShipGirlEntity follower : followers) {
             roles.addAll(follower.getFollowerRoles());

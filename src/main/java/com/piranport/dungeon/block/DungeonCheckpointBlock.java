@@ -39,4 +39,13 @@ public class DungeonCheckpointBlock extends Block {
     public static AABB getHitbox() {
         return HITBOX;
     }
+
+    @Override
+    protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+            Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+            com.piranport.npc.follower.FollowerFormation.openCheckpoint(serverPlayer, pos);
+        }
+        return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide());
+    }
 }

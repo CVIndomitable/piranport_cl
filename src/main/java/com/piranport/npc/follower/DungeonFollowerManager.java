@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,26 +29,21 @@ public final class DungeonFollowerManager {
                 girl.isAlive() && instanceId.equals(girl.getFollowerInstance()) && owner.equals(girl.getFollowerOwner())));
     }
 
-    public static List<ShipGirlEntity> ownedOutsideDungeon(ServerPlayer player) {
-        return List.copyOf(player.serverLevel().getEntities(ModEntityTypes.SHIP_GIRL.get(), girl ->
-                        girl.isAlive() && girl.getFollowerInstance() == null && girl.isFollowingOrder()
-                                && player.getUUID().equals(girl.getFollowerOwner()) && !isHeavilyDamaged(girl))
-                .stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(PRIVATE_SLOTS).toList());
+    public static int countDeployed(ServerPlayer player) {
+        return DeployedFollowers.get(player.server).owned(player.getUUID()).size();
     }
 
-    public static int countDeployed(ServerPlayer player) {
-        int count = 0;
-        for (ServerLevel level : player.server.getAllLevels()) {
-            count += level.getEntities(ModEntityTypes.SHIP_GIRL.get(), girl -> girl.isAlive()
-                    && girl.isRaisedFollower() && player.getUUID().equals(girl.getFollowerOwner())).size();
-        }
-        return count;
+    public static List<ShipGirlEntity> ownedOutsideDungeon(ServerPlayer player) {
+        return List.copyOf(player.serverLevel().getEntities(ModEntityTypes.SHIP_GIRL.get(), girl ->
+                girl.isAlive() && girl.isRaisedFollower() && girl.getFollowerInstance() == null
+                        && girl.isFollowingOrder() && player.getUUID().equals(girl.getFollowerOwner())
+                        && girl.distanceToSqr(player) <= 32 * 32 && !isHeavilyDamaged(girl)));
     }
 
     public static void moveToNode(ServerLevel dungeon, DungeonInstance instance,
                                   List<ShipGirlEntity> followers, Vec3 previous, BlockPos spawn, GlobalPos anchor) {
         for (ShipGirlEntity girl : followers) {
-            if (girl.hasEmptyGrowthFuel()) continue;
+            if (girl.hasEmptyGrowthFuel() || !girl.isFollowingOrder()) continue;
             Vec3 offset = girl.position().subtract(previous);
             Vec3 center = Vec3.atBottomCenterOf(spawn);
             Vec3 preferred = center.add(offset);
@@ -130,6 +124,7 @@ public final class DungeonFollowerManager {
     }
 
     private static boolean move(ShipGirlEntity girl, ServerLevel destination, Vec3 landing) {
+        girl.recallGrowthAircraft();
         destination.getChunkAt(BlockPos.containing(landing));
         girl.stopRiding();
         girl.getNavigation().stop();

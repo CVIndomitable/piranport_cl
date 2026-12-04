@@ -31,7 +31,7 @@ import java.util.UUID;
  *
  * <p>Each handler is responsible for atomically claiming the node (via
  * {@link DungeonInstanceManager#advanceNode}) before dispensing rewards or deducting
- * costs, so a re-entrant SelectNodePayload cannot double-process.</p>
+ * costs, so repeated entry requests cannot settle the same node twice.</p>
  *
  * <p>副本/00：玩家可分别进入同一副本，历史参与记录不构成强制传送队伍。</p>
  */
@@ -40,44 +40,52 @@ public final class DungeonNodeRouter {
 
     /** Result returned by the battle setup helper. */
     public record BattleSetup(ServerLevel dungeonLevel, List<ServerPlayer> players, List<UUID> playerUuids) {}
+    record EntryFormation(List<com.piranport.npc.shipgirl.ShipGirlEntity> followers, List<Integer> recruits,
+                          net.minecraft.core.GlobalPos anchor) {}
 
     public static void enterNode(ServerLevel level, DungeonInstance instance,
                                   NodeData node, StageData stage,
                                   ServerPlayer player, ItemStack keyStack) {
+        enterNode(level, instance, node, stage, player, keyStack, null);
+    }
+
+    static void enterNode(ServerLevel level, DungeonInstance instance, NodeData node, StageData stage,
+                          ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (dungeonLevel == null || (!instance.hasEnteredNode(node.nodeId())
                 && !NodeBattleField.isTerrainReady(dungeonLevel, instance, node))) return;
         if (instance.hasEnteredNode(node.nodeId())) {
-            teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot());
+            teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
             return;
         }
         switch (node.type()) {
-            case RESOURCE -> handleResourceNode(instance, node, player, keyStack);
-            case COST -> handleCostNode(instance, node, player, keyStack);
+            case RESOURCE -> handleResourceNode(instance, node, player, keyStack, formation);
+            case COST -> handleCostNode(instance, node, player, keyStack, formation);
             case BATTLE, BOSS -> {
                 if (node.script() != null && !node.script().isEmpty()) {
-                    handleScriptedBattleNode(level, instance, node, stage, player, keyStack);
+                    handleScriptedBattleNode(level, instance, node, stage, player, keyStack, formation);
                 } else {
-                    handleBattleNode(level, instance, node, stage, player, keyStack);
+                    handleBattleNode(level, instance, node, player, keyStack, formation);
                 }
             }
         }
     }
 
     private static void handleResourceNode(DungeonInstance instance, NodeData node,
-                                            ServerPlayer player, ItemStack keyStack) {
+                                            ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) player.level());
         if (!mgr.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) {
             return;
         }
         // 先进入节点，再统一结算，使领取者是实际在场玩家。
         player.sendSystemMessage(Component.translatable("dungeon.piranport.resource_collected"));
-        prepareNonBattleTerrain(instance, node, player);
+        prepareNonBattleTerrain(instance, node, player, formation);
+        DungeonSettlementService.captureStartingFollowers(player.serverLevel(), instance, node);
         finishNonBattleNode(instance, node, player);
     }
 
     private static void handleCostNode(DungeonInstance instance, NodeData node,
-                                        ServerPlayer player, ItemStack keyStack) {
+                                        ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         for (NodeData.CostEntry cost : node.cost()) {
             Item item = cost.resolvedItem();
             if (item == null) continue;
@@ -97,7 +105,8 @@ public final class DungeonNodeRouter {
             if (item == null) continue;
             removeItems(player, item, cost.count());
         }
-        prepareNonBattleTerrain(instance, node, player);
+        prepareNonBattleTerrain(instance, node, player, formation);
+        DungeonSettlementService.captureStartingFollowers(player.serverLevel(), instance, node);
         finishNonBattleNode(instance, node, player);
         if (!node.costMessage().isEmpty()) {
             player.sendSystemMessage(Component.literal(node.costMessage()));
@@ -110,9 +119,9 @@ public final class DungeonNodeRouter {
                 instance.getNodeSpawnPos(node.nodeId()).offset(4, 0, 0), instance.getInstanceId(), node.nodeId());
     }
 
-    public static BattleSetup prepareBattleNode(ServerLevel level, DungeonInstance instance,
+    private static BattleSetup prepareBattleNode(ServerLevel level, DungeonInstance instance,
                                                   NodeData node, ServerPlayer player,
-                                                  ItemStack keyStack) {
+                                                  ItemStack keyStack, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(level.getServer());
         if (dungeonLevel == null) {
             PiranPort.LOGGER.error("Dungeon dimension not found!");
@@ -121,7 +130,7 @@ public final class DungeonNodeRouter {
         }
 
         if (instance.hasEnteredNode(node.nodeId())) {
-            teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot());
+            teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
             return null;
         }
         DungeonInstanceManager mgr = DungeonInstanceManager.get(level);
@@ -150,21 +159,27 @@ public final class DungeonNodeRouter {
         // 玩家自行进入，不将历史参与者从主世界或其他副本强制传送过来。
         List<ServerPlayer> toTeleport = List.of(player);
         List<UUID> playerUuids = List.of(player.getUUID());
-        teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot());
+        teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
+        DungeonSettlementService.captureStartingFollowers(dungeonLevel, instance, node);
 
         return new BattleSetup(dungeonLevel, toTeleport, playerUuids);
     }
 
-    private static void prepareNonBattleTerrain(DungeonInstance instance, NodeData node, ServerPlayer player) {
+    private static void prepareNonBattleTerrain(DungeonInstance instance, NodeData node, ServerPlayer player, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (dungeonLevel == null) return;
         if (!NodeBattleField.isTerrainReady(dungeonLevel, instance, node)) return;
-        teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot());
+        teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
     }
 
     /** 所有重返路径共用副本维度与 HUD 同步；不改变正在运行脚本的当前节点。 */
     public static void teleportToNode(ServerPlayer player, DungeonInstance instance,
                                      String nodeId, BlockPos spawn, float yaw) {
+        teleportToNode(player, instance, nodeId, spawn, yaw, null);
+    }
+
+    static void teleportToNode(ServerPlayer player, DungeonInstance instance, String nodeId,
+                               BlockPos spawn, float yaw, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (dungeonLevel == null) return;
         // 入口传送必须落在海面平台上。旧存档或生成队列恢复时可能已经把 POI
@@ -179,11 +194,12 @@ public final class DungeonNodeRouter {
         }
         var previous = player.position();
         var followers = entering
-                ? com.piranport.npc.follower.DungeonFollowerManager.ownedOutsideDungeon(player)
+                ? formation == null ? List.<com.piranport.npc.shipgirl.ShipGirlEntity>of() : formation.followers()
                 : com.piranport.npc.follower.DungeonFollowerManager.getFollowers(
-                        dungeonLevel, instance.getInstanceId(), player.getUUID());
-        var anchor = entering && instance.getLecternPos() != null
-                ? net.minecraft.core.GlobalPos.of(player.level().dimension(), instance.getLecternPos()) : null;
+                        dungeonLevel, instance.getInstanceId(), player.getUUID()).stream()
+                        .filter(girl -> com.piranport.dungeon.instance.DungeonNodeBoundary.tile(girl.blockPosition())
+                                == com.piranport.dungeon.instance.DungeonNodeBoundary.tile(player.blockPosition())).toList();
+        var anchor = entering && formation != null ? formation.anchor() : null;
         player.stopRiding();
         com.piranport.dungeon.instance.DungeonNodeBoundary.assignPlayerTile(player, spawn);
         player.teleportTo(dungeonLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
@@ -204,8 +220,8 @@ public final class DungeonNodeRouter {
                 stage == null ? nodeId : stage.nodeLabel(nodeId), instance.getElapsedMillis(),
                 objectiveKey, sceneKey));
         DungeonInstanceManager.get(dungeonLevel).refreshPlayerPresence(player.server);
-        if (entering && stage != null) {
-            com.piranport.npc.follower.FollowerSummonPool.open(player, instance, stage, spawn, anchor);
+        if (entering && stage != null && formation != null) {
+            com.piranport.npc.follower.FollowerSummonPool.deploy(player, instance, stage, anchor, formation.recruits());
         }
     }
 
@@ -225,9 +241,8 @@ public final class DungeonNodeRouter {
     }
 
     private static void handleBattleNode(ServerLevel level, DungeonInstance instance,
-                                          NodeData node, StageData stage,
-                                          ServerPlayer player, ItemStack keyStack) {
-        BattleSetup setup = prepareBattleNode(level, instance, node, player, keyStack);
+                                          NodeData node, ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
+        BattleSetup setup = prepareBattleNode(level, instance, node, player, keyStack, formation);
         if (setup == null) return; // 已通关节点，setup 返回 null
         NodeBattleField.spawnEnemies(setup.dungeonLevel(), instance, node);
         com.piranport.dungeon.escort.EscortRuntime.spawnTransport(setup.dungeonLevel(), instance, node);
@@ -235,8 +250,8 @@ public final class DungeonNodeRouter {
 
     private static void handleScriptedBattleNode(ServerLevel level, DungeonInstance instance,
                                                    NodeData node, StageData stage,
-                                                   ServerPlayer player, ItemStack keyStack) {
-        BattleSetup setup = prepareBattleNode(level, instance, node, player, keyStack);
+                                                   ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
+        BattleSetup setup = prepareBattleNode(level, instance, node, player, keyStack, formation);
         if (setup == null) return;
 
         StageData stageData = DungeonRegistry.INSTANCE.getStage(instance.getStageId());

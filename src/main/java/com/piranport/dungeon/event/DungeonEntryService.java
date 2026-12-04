@@ -23,6 +23,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.UUID;
+import java.util.List;
+import com.piranport.npc.follower.FollowerFormation;
+import com.piranport.npc.follower.FollowerSummonPool;
 
 /** 讲台的首次进入、续关与节点选择共用同一套权威校验和实例绑定。 */
 public final class DungeonEntryService {
@@ -91,13 +94,8 @@ public final class DungeonEntryService {
                 instance.getBranchChoice(player.getUUID(), from));
     }
 
-    public static void enter(ServerPlayer player, BlockPos lecternPos,
-                             boolean fromCheckpoint, String requestedNode) {
-        enter(player, lecternPos, fromCheckpoint, requestedNode, Mode.ADVANCE);
-    }
-
-    public static void enter(ServerPlayer player, BlockPos lecternPos,
-                             boolean fromCheckpoint, String requestedNode, Mode mode) {
+    public static void enter(ServerPlayer player, BlockPos lecternPos, boolean fromCheckpoint, String requestedNode,
+                             Mode mode, List<UUID> selected, List<Integer> recruits) {
         if (!player.isAlive() || player.isSpectator()) {
             Reject.DEAD_OR_SPECTATOR.report(player);
             return;
@@ -171,6 +169,16 @@ public final class DungeonEntryService {
             return;
         }
 
+        var followers = FollowerFormation.resolve(player, lecternPos, selected);
+        if (followers == null) {
+            FollowerFormation.report(player, "changed");
+            return;
+        }
+        if (!FollowerSummonPool.canAfford(player, recruits)) {
+            player.displayClientMessage(Component.translatable("dungeon.piranport.followers.unaffordable"), true);
+            return;
+        }
+
         // 副本/22 §四：同一实例同时在线人数受进本门槛 global.dungeon_capacity.max_players 限制
         // （默认 4）。这是权威门槛——缩放钳制只影响强度，不能放更多人进来。历史参与者不占位，
         // 只有实际位于副本区域内的玩家才计入，离开后位置立即释放。
@@ -213,7 +221,7 @@ public final class DungeonEntryService {
         if ((reset || !instance.hasEnteredNode(nodeId))
                 && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, requested)) {
             TerrainEntryQueue.get(player.server).enqueue(player, lecternPos, nodeId, fromCheckpoint,
-                    mode);
+                    mode, selected, recruits);
             return;
         }
         // 等起点就绪后再重置，避免队列重试重复清理同一实例。
@@ -239,10 +247,11 @@ public final class DungeonEntryService {
                 default -> 0f;
             };
             DungeonNodeRouter.teleportToNode(player, instance, nodeId,
-                    DungeonEntryRules.checkpointPosition(instance, checkpoint), yaw);
+                    DungeonEntryRules.checkpointPosition(instance, checkpoint), yaw,
+                    new DungeonNodeRouter.EntryFormation(followers, recruits, returnAnchor));
         } else {
             DungeonNodeRouter.enterNode(player.serverLevel(), instance, stage.nodes().get(nodeId),
-                    stage, player, key);
+                    stage, player, key, new DungeonNodeRouter.EntryFormation(followers, recruits, returnAnchor));
         }
         if (player.serverLevel() == dungeonLevel) {
             player.setData(com.piranport.registry.ModAttachmentTypes.DUNGEON_RETURN,

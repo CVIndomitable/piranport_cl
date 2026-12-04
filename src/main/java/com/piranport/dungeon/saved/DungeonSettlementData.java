@@ -19,6 +19,7 @@ public final class DungeonSettlementData extends SavedData {
     private static final class NodeRecord {
         private long activeTicks;
         private final Set<UUID> defeatedEntities = new HashSet<>();
+        private final Set<UUID> startingFollowers = new HashSet<>();
         private boolean settled;
     }
     private NodeRecord node(UUID instanceId, String nodeId) {
@@ -31,12 +32,61 @@ public final class DungeonSettlementData extends SavedData {
     public long elapsedMillis(UUID instanceId,String nodeId){return node(instanceId,nodeId).activeTicks*50L;}
     public boolean claimSettlement(UUID instanceId,String nodeId){NodeRecord r=node(instanceId,nodeId);if(r.settled)return false;r.settled=true;setDirty();return true;}
 
+    public void captureFollowers(UUID instanceId, String nodeId, java.util.Collection<UUID> followers) {
+        if (node(instanceId, nodeId).startingFollowers.addAll(followers)) setDirty();
+    }
+
+    public boolean startedWithFollower(UUID instanceId, String nodeId, UUID follower) {
+        return node(instanceId, nodeId).startingFollowers.contains(follower);
+    }
+
     /** 未通关实例从头开始时，重新开始该实例所有节点的统计和结算。 */
     public void resetInstance(UUID instanceId) {
         if (instances.remove(instanceId) != null) setDirty();
     }
 
-    @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries){ListTag list=new ListTag();instances.forEach((id,nodes)->nodes.forEach((node,r)->{CompoundTag e=new CompoundTag();e.putUUID("Instance",id);e.putString("Node",node);e.putLong("ActiveTicks",r.activeTicks);e.putBoolean("Settled",r.settled);ListTag ks=new ListTag();for(UUID k:r.defeatedEntities){CompoundTag ke=new CompoundTag();ke.putUUID("Entity",k);ks.add(ke);}e.put("Kills",ks);list.add(e);}));tag.put("Nodes",list);return tag;}
-    public static DungeonSettlementData load(CompoundTag tag, HolderLookup.Provider registries){DungeonSettlementData d=new DungeonSettlementData();ListTag list=tag.getList("Nodes",Tag.TAG_COMPOUND);for(int i=0;i<list.size();i++){CompoundTag e=list.getCompound(i);if(!e.hasUUID("Instance")||e.getString("Node").isBlank())continue;NodeRecord r=d.node(e.getUUID("Instance"),e.getString("Node"));r.activeTicks=Math.max(0,e.getLong("ActiveTicks"));r.settled=e.getBoolean("Settled");ListTag ks=e.getList("Kills",Tag.TAG_COMPOUND);for(int j=0;j<ks.size();j++){CompoundTag k=ks.getCompound(j);if(k.hasUUID("Entity"))r.defeatedEntities.add(k.getUUID("Entity"));}}return d;}
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        ListTag list = new ListTag();
+        instances.forEach((id, nodes) -> nodes.forEach((nodeId, record) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("Instance", id);
+            entry.putString("Node", nodeId);
+            entry.putLong("ActiveTicks", record.activeTicks);
+            entry.putBoolean("Settled", record.settled);
+            ListTag kills = new ListTag();
+            for (UUID idKilled : record.defeatedEntities) {
+                CompoundTag kill = new CompoundTag();
+                kill.putUUID("Entity", idKilled);
+                kills.add(kill);
+            }
+            entry.put("Kills", kills);
+            ListTag followers = new ListTag();
+            for (UUID follower : record.startingFollowers) followers.add(net.minecraft.nbt.NbtUtils.createUUID(follower));
+            entry.put("StartingFollowers", followers);
+            list.add(entry);
+        }));
+        tag.put("Nodes", list);
+        return tag;
+    }
+
+    public static DungeonSettlementData load(CompoundTag tag, HolderLookup.Provider registries) {
+        DungeonSettlementData data = new DungeonSettlementData();
+        for (Tag value : tag.getList("Nodes", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) value;
+            if (!entry.hasUUID("Instance") || entry.getString("Node").isBlank()) continue;
+            NodeRecord record = data.node(entry.getUUID("Instance"), entry.getString("Node"));
+            record.activeTicks = Math.max(0, entry.getLong("ActiveTicks"));
+            record.settled = entry.getBoolean("Settled");
+            for (Tag kill : entry.getList("Kills", Tag.TAG_COMPOUND)) {
+                CompoundTag entity = (CompoundTag) kill;
+                if (entity.hasUUID("Entity")) record.defeatedEntities.add(entity.getUUID("Entity"));
+            }
+            for (Tag follower : entry.getList("StartingFollowers", Tag.TAG_INT_ARRAY)) {
+                record.startingFollowers.add(net.minecraft.nbt.NbtUtils.loadUUID(follower));
+            }
+        }
+        return data;
+    }
     public static DungeonSettlementData get(ServerLevel level){return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(DungeonSettlementData::new,DungeonSettlementData::load,null),"piranport_dungeon_settlements");}
 }

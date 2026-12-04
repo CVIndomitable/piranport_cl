@@ -33,6 +33,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PayloadCodecRoundtripTest {
 
+    @Test
+    void followerFormationRoundtrip() {
+        var id = UUID.randomUUID();
+        var pos = new BlockPos(-512, 64, 511);
+        var action = new com.piranport.dungeon.network.FormationActionPayload(pos, "enter", "B", List.of(id));
+        assertEquals(action, roundtripRfb(com.piranport.dungeon.network.FormationActionPayload.CODEC, action));
+        var roster = List.of(new com.piranport.npc.follower.FollowerFormation.Member(
+                id, "shipgirl_5", 13, 73, 15, "ready", 1));
+        var info = new com.piranport.npc.follower.StageFormationInfo(true, true, false, true, false, List.of(">=2"));
+        var screen = new com.piranport.dungeon.network.OpenContinueScreenPayload(pos, false, roster, info);
+        assertEquals(screen, roundtripRfb(com.piranport.dungeon.network.OpenContinueScreenPayload.STREAM_CODEC, screen));
+    }
+
     private static <T> T roundtrip(StreamCodec<ByteBuf, T> codec, T original) {
         ByteBuf buf = Unpooled.buffer();
         codec.encode(buf, original);

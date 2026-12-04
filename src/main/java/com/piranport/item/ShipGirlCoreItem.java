@@ -1,6 +1,7 @@
 package com.piranport.item;
 
 import com.piranport.npc.follower.DungeonFollowerManager;
+import com.piranport.npc.follower.DeployedFollowers;
 import com.piranport.npc.follower.ShipGirlProgressionManager;
 import com.piranport.npc.shipgirl.ShipGirlEntity;
 import com.piranport.npc.shipgirl.ShipGirlRoster;
@@ -74,20 +75,38 @@ public final class ShipGirlCoreItem extends Item {
             return InteractionResult.FAIL;
         }
         if (!(context.getLevel() instanceof ServerLevel level) || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
-        if (ShipGirlRoster.byId(data.getString("Character")) == null
-                || DungeonFollowerManager.countDeployed(serverPlayer) >= ShipGirlProgressionManager.maxFollowers()
-                || level.getEntity(data.getUUID("Identity")) != null) return InteractionResult.FAIL;
+        return deploy(serverPlayer, stack, context.getClickedPos().relative(context.getClickedFace()))
+                ? InteractionResult.CONSUME : InteractionResult.FAIL;
+    }
+
+    public static CompoundTag ownedState(ServerPlayer player, ItemStack stack) {
+        if (!(stack.getItem() instanceof ShipGirlCoreItem)) return null;
+        var stored = stack.get(ModDataComponents.SHIPGIRL_STATE.get());
+        if (stored == null) return null;
+        CompoundTag data = stored.copyTag();
+        return data.hasUUID("Owner") && data.getUUID("Owner").equals(player.getUUID())
+                && data.hasUUID("Identity") && ShipGirlRoster.byId(data.getString("Character")) != null ? data : null;
+    }
+
+    public static boolean deploy(ServerPlayer player, ItemStack stack, BlockPos pos) {
+        ServerLevel level = player.serverLevel();
+        if (!level.dimension().equals(Level.OVERWORLD) || !player.isAlive() || player.isSpectator()) return false;
+        CompoundTag data = ownedState(player, stack);
+        var deployed = DeployedFollowers.get(player.server);
+        if (data == null || deployed.contains(data.getUUID("Identity"))
+                || DungeonFollowerManager.countDeployed(player) >= ShipGirlProgressionManager.maxFollowers()
+                || level.getEntity(data.getUUID("Identity")) != null) return false;
         ShipGirlEntity girl = ModEntityTypes.SHIP_GIRL.get().create(level);
-        if (girl == null) return InteractionResult.FAIL;
-        BlockPos pos = context.getClickedPos().relative(context.getClickedFace());
+        if (girl == null) return false;
         girl.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), 0);
         girl.loadGrowth(data, stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
         if (!level.noCollision(girl) || !level.addFreshEntity(girl)) {
             player.displayClientMessage(Component.translatable("message.piranport.ship_girl_contract_no_space"), true);
-            return InteractionResult.FAIL;
+            return false;
         }
+        deployed.update(girl);
         stack.shrink(1);
-        return InteractionResult.CONSUME;
+        return true;
     }
 
     @Override

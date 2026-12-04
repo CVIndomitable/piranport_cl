@@ -40,6 +40,15 @@ public final class DungeonSettlementService {
         }
     }
 
+    static void captureStartingFollowers(ServerLevel level, DungeonInstance instance, NodeData node) {
+        long tile = com.piranport.dungeon.instance.DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()));
+        var ids = level.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(), follower ->
+                follower.isAlive() && follower.isRaisedFollower() && instance.getInstanceId().equals(follower.getFollowerInstance())
+                        && com.piranport.dungeon.instance.DungeonNodeBoundary.tile(follower.blockPosition()) == tile)
+                .stream().map(com.piranport.npc.shipgirl.ShipGirlEntity::getUUID).toList();
+        DungeonSettlementData.get(level).captureFollowers(instance.getInstanceId(), node.nodeId(), ids);
+    }
+
     public static boolean settleNode(ServerLevel l, DungeonInstance i, StageData s, NodeData n,
                                      boolean completes, BlockPos exitAnchor) {
         DungeonSettlementData d = DungeonSettlementData.get(l);
@@ -65,7 +74,10 @@ public final class DungeonSettlementService {
         for (var girl : l.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(), follower ->
                 follower.isAlive() && follower.isRaisedFollower() && i.getInstanceId().equals(follower.getFollowerInstance())
                         && com.piranport.dungeon.instance.DungeonNodeBoundary.tile(follower.blockPosition()) == tile)) {
-            girl.awardGrowthExperience(followerXp);
+            if (com.piranport.npc.follower.DungeonFollowerManager.isHeavilyDamaged(girl)) continue;
+            if (d.startedWithFollower(i.getInstanceId(), n.nodeId(), girl.getUUID())) {
+                girl.awardGrowthExperience(followerXp);
+            }
             if (completes) girl.addGrowthRapport(0.1);
         }
         for (UUID id : i.getPlayerUuids()) {

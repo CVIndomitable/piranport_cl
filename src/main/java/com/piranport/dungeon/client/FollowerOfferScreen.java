@@ -30,7 +30,7 @@ public final class FollowerOfferScreen extends Screen {
                     .append("  ").append(Component.translatable("item.piranport.skin_core_" + option.skin()));
             var button = Button.builder(label, ignored -> answer(selection))
                     .bounds(x, y + i * 21, 160, 20).build();
-            button.active = minecraft.player != null && option.costs().stream().allMatch(cost ->
+            button.active = offer.slots() > 0 && minecraft.player != null && option.costs().stream().allMatch(cost ->
                     minecraft.player.getInventory().countItem(cost.getItem()) >= cost.getCount());
             addRenderableWidget(button);
         }
@@ -66,7 +66,7 @@ public final class FollowerOfferScreen extends Screen {
     }
 
     @Override
-    public void onClose() { answer(-1); }
+    public void onClose() { answer(-2); }
 
     @Override
     public boolean isPauseScreen() { return false; }

@@ -289,6 +289,9 @@ final class AircraftFlight {
         double distance = toHome.length();
         if (distance < ModEquipmentConfig.AIRCRAFT_RETURN_ARRIVAL_DISTANCE.get()) {
             // 到达母舰附近即视为回收；onRemovedFromLevel 会通知母舰释放甲板槽位。
+            if (carrier instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl && craft.isFollowerAircraft()) {
+                girl.finishGrowthFlight(craft.getUUID(), true);
+            }
             craft.discard();
             return;
         }
@@ -414,6 +417,7 @@ final class AircraftFlight {
             return serverLevel.getEntitiesOfClass(AbstractDeepOceanEntity.class, box,
                             enemy -> enemy.isAlive()
                                     && !(enemy instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)
+                                    && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(craft, enemy)
                                     && (underwaterAllowed || !enemy.isUnderWater()))
                     .stream().min(Comparator.comparingDouble(craft::distanceTo)).orElse(null);
         }

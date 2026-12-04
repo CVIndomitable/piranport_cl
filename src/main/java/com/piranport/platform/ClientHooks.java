@@ -122,6 +122,10 @@ public final class ClientHooks {
         bridge.openDungeonContinueScreen(lecternPos);
     }
 
+    public static void openFollowerOffer(com.piranport.dungeon.network.FollowerOfferPayload offer) {
+        bridge.openFollowerOffer(offer);
+    }
+
     public static void setDebugEnabledClient(boolean enabled) {
         bridge.setDebugEnabledClient(enabled);
     }

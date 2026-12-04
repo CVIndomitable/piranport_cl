@@ -136,7 +136,11 @@ public final class TargetResolution {
         AABB box = ctx.boundingBox().inflate(ModEquipmentConfig.AIRCRAFT_AUTONOMOUS_SEEK_RANGE.get());
         return level.getEntitiesOfClass(Entity.class, box,
                         entity -> entity.isAlive() && entity != ctx.self()
-                                && isAutonomousFighterPrey(entity))
+                                && (ctx.self() instanceof com.piranport.entity.AircraftEntity aircraft
+                                        && aircraft.isFollowerAircraft()
+                                        ? entity instanceof com.piranport.entity.AircraftEntity enemy
+                                                && enemy.isAutonomous() && !enemy.isFollowerAircraft()
+                                        : isAutonomousFighterPrey(entity)))
                 .stream()
                 .min(Comparator.comparingDouble(ctx::distanceToEntitySqr))
                 .orElse(null);
@@ -156,7 +160,7 @@ public final class TargetResolution {
     private static boolean isAutonomousFighterPrey(Entity entity) {
         if (entity instanceof com.piranport.entity.AircraftEntity other) {
             // 自主飞机没有 ownerUUID；有主的才是玩家飞机
-            return !other.isAutonomous() && other.getOwnerUUID() != null;
+            return other.isFollowerAircraft() || !other.isAutonomous() && other.getOwnerUUID() != null;
         }
         return entity instanceof Mob mob && !(mob instanceof Enemy) && !mob.isNoAi()
                 && !(mob instanceof com.piranport.npc.shipgirl.ShipGirlEntity);

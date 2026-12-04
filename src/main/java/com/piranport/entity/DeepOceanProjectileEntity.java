@@ -191,7 +191,13 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
     @Override
     protected boolean canHitEntity(Entity target) {
         // Don't hit other deep ocean entities (friendly fire protection)
-        if (target instanceof AbstractDeepOceanEntity && !target.getUUID().equals(escortTargetUuid)) return false;
+        if (getOwner() instanceof com.piranport.npc.shipgirl.ShipGirlEntity) {
+            if (!(target instanceof AbstractDeepOceanEntity || target instanceof AircraftEntity aircraft
+                    && aircraft.isAutonomous() && !aircraft.isFollowerAircraft())) return false;
+            if (target instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity) return false;
+        } else if (target instanceof AbstractDeepOceanEntity && !target.getUUID().equals(escortTargetUuid)) {
+            return false;
+        }
         return super.canHitEntity(target);
     }
 

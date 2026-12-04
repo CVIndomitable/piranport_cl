@@ -37,7 +37,7 @@ public final class CombatTargeting {
             if (aircraft.getOwnerUUID() != null && aircraft.getOwnerUUID().equals(player.getUUID())) return false;
             Player owner = aircraft.getOwner();
             if (owner != null) return player.canHarmPlayer(owner) && !player.isAlliedTo(owner);
-            return aircraft.isAutonomous();
+            return aircraft.isAutonomous() && !aircraft.isFollowerAircraft();
         }
 
         // 生物分支：敌对生物一律算（含深海地面单位），不再只认空中敌人

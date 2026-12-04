@@ -269,7 +269,7 @@ final class AircraftFlight {
      * 返航超时沿用玩家机口径，避免母舰被卡住时飞机永远占着甲板槽位。</p>
      */
     private static void tickAutonomousReturning(AircraftEntity craft) {
-        AbstractDeepOceanEntity carrier = craft.getAircraftOwnerEntity();
+        LivingEntity carrier = craft.isFollowerAircraft() ? craft.getFollowerCarrier() : craft.getAircraftOwnerEntity();
         Vec3 home = null;
         if (carrier != null && carrier.isAlive() && !carrier.isRemoved()) {
             home = carrier.getEyePosition();
@@ -409,6 +409,13 @@ final class AircraftFlight {
         if (serverLevel == null) return null;
         AABB box = craft.getBoundingBox().inflate(ModEquipmentConfig.AIRCRAFT_AUTONOMOUS_SEEK_RANGE.get());
         boolean underwaterAllowed = craft.getResolvedDefinition().hasSonar();
+        if (craft.isFollowerAircraft()) {
+            return serverLevel.getEntitiesOfClass(AbstractDeepOceanEntity.class, box,
+                            enemy -> enemy.isAlive()
+                                    && !(enemy instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)
+                                    && (underwaterAllowed || !enemy.isUnderWater()))
+                    .stream().min(Comparator.comparingDouble(craft::distanceTo)).orElse(null);
+        }
         return serverLevel.getEntitiesOfClass(Player.class, box,
                         player -> player.isAlive() && !player.isSpectator()
                                 && (underwaterAllowed || !player.isUnderWater()))

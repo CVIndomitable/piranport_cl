@@ -78,6 +78,9 @@ class NoopClientBridge implements ClientBridge {
     public void openDungeonContinueScreen(BlockPos lecternPos) {  }
 
     @Override
+    public void openFollowerOffer(com.piranport.dungeon.network.FollowerOfferPayload offer) { }
+
+    @Override
     public void setDebugEnabledClient(boolean enabled) {  }
 
     @Override

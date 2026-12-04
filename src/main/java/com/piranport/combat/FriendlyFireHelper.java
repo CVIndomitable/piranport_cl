@@ -91,9 +91,15 @@ public final class FriendlyFireHelper {
         // 7. 自主飞机之间禁止互相残杀
         if (target instanceof AircraftEntity targetAir && targetAir.isAutonomous()
                 && owner instanceof AircraftEntity ownerAir && ownerAir.isAutonomous()
+                && targetAir.isFollowerAircraft() == ownerAir.isFollowerAircraft()
                 && owner != target) {
             return true;
         }
+        boolean followerWeapon = owner instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl
+                && girl.getFollowerInstance() != null || owner instanceof AircraftEntity air && air.isFollowerAircraft();
+        if (followerWeapon && !(target instanceof AbstractDeepOceanEntity
+                && !(target instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)
+                || target instanceof AircraftEntity air && air.isAutonomous() && !air.isFollowerAircraft())) return true;
         // 8. 以上都不匹配，允许命中
         return false;
     }

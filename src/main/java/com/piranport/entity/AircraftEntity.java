@@ -185,6 +185,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     Vec3 homePosition = Vec3.ZERO;
     @Nullable LivingEntity autonomousTarget = null;
     @Nullable private AbstractDeepOceanEntity aircraftOwner;
+    @Nullable private UUID followerCarrier;
 
     public AircraftEntity(EntityType<?> type, Level level) {
         super(type, level);
@@ -236,6 +237,23 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         entity.orbitAngle = level.random.nextDouble() * Math.PI * 2;
         entity.stuckCheckPos = entity.position();
         return entity;
+    }
+
+    public static AircraftEntity createFollowerAircraft(com.piranport.npc.shipgirl.ShipGirlEntity carrier,
+                                                         ItemStack stack, @Nullable LivingEntity target) {
+        AircraftEntity aircraft = createAutonomous(carrier.level(), carrier.getEyePosition(), stack, target, null);
+        aircraft.followerCarrier = carrier.getUUID();
+        aircraft.panelDamageBase *= carrier.getFollowerDamageScale();
+        return aircraft;
+    }
+
+    public boolean isFollowerAircraft() { return followerCarrier != null; }
+
+    @Nullable
+    LivingEntity getFollowerCarrier() {
+        return followerCarrier != null && level() instanceof ServerLevel server
+                && server.getEntity(followerCarrier) instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl
+                && girl.isAlive() && girl.getFollowerInstance() != null ? girl : null;
     }
 
     /**
@@ -344,6 +362,10 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
             return;
         }
 
+        if (isFollowerAircraft() && getFollowerCarrier() == null) {
+            discard();
+            return;
+        }
         AircraftFlight.tickServer(this, owner);
 
         if (perfEnabled) {
@@ -547,7 +569,8 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
                     && ownerUUID.equals(aircraft.getOwnerUUID())) return false;
         }
         if (autonomous && attacker instanceof AircraftEntity aircraft
-                && aircraft.isAutonomous() && aircraft != this) {
+                && aircraft.isAutonomous() && aircraft != this
+                && aircraft.isFollowerAircraft() == isFollowerAircraft()) {
             return false;
         }
 
@@ -1058,6 +1081,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
                     .orElse(ItemStack.EMPTY);
         }
         autonomous = tag.getBoolean("Autonomous");
+        followerCarrier = tag.hasUUID("FollowerCarrier") ? tag.getUUID("FollowerCarrier") : null;
         if (tag.contains("HomeX")) {
             homePosition = new Vec3(tag.getDouble("HomeX"), tag.getDouble("HomeY"),
                     tag.getDouble("HomeZ"));
@@ -1140,6 +1164,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
             tag.put("OriginalStack", originalStack.save(level().registryAccess()));
         }
         tag.putBoolean("Autonomous", autonomous);
+        if (followerCarrier != null) tag.putUUID("FollowerCarrier", followerCarrier);
         if (autonomous) {
             tag.putDouble("HomeX", homePosition.x);
             tag.putDouble("HomeY", homePosition.y);

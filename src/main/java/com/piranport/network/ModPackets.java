@@ -8,11 +8,17 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
 public class ModPackets {
-    public static final String PROTOCOL_VERSION = "3";
+    public static final String PROTOCOL_VERSION = "4";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        registrar.playToClient(com.piranport.dungeon.network.FollowerOfferPayload.TYPE,
+                com.piranport.dungeon.network.FollowerOfferPayload.STREAM_CODEC,
+                com.piranport.dungeon.network.FollowerOfferPayload::handle);
+        registrar.playToServer(com.piranport.dungeon.network.ChooseFollowerPayload.TYPE,
+                com.piranport.dungeon.network.ChooseFollowerPayload.STREAM_CODEC,
+                com.piranport.dungeon.network.ChooseFollowerPayload::handle);
         registrar.playToClient(HarpPerformancePayload.TYPE, HarpPerformancePayload.STREAM_CODEC, HarpPerformancePayload::handle);
         registrar.playToClient(AircraftLaunchVisualPayload.TYPE, AircraftLaunchVisualPayload.STREAM_CODEC,
                 AircraftLaunchVisualPayload::handle);

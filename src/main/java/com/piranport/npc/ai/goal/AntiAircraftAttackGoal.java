@@ -120,9 +120,11 @@ public class AntiAircraftAttackGoal extends Goal {
     private boolean isValidAirTarget(@Nullable AircraftEntity target) {
         if (target == null || !target.isAlive() || target.isRemoved()) return false;
         UUID ownerUuid = target.getOwnerUUID();
-        if (ownerUuid == null) return false;
-        Player owner = target.getOwner();
-        if (owner == null || !owner.isAlive() || owner.isSpectator()) return false;
+        if (!target.isFollowerAircraft()) {
+            if (ownerUuid == null) return false;
+            Player owner = target.getOwner();
+            if (owner == null || !owner.isAlive() || owner.isSpectator()) return false;
+        }
         double range = aaRange();
         return mob.distanceToSqr(target) <= range * range;
     }

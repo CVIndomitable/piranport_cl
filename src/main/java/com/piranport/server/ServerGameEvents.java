@@ -295,6 +295,7 @@ public class ServerGameEvents {
         TorpedoGuidanceManager.clearAll();
         CannonHoldFireManager.clearAll();
         AircraftIndex.clearAll();
+        com.piranport.npc.follower.FollowerSummonPool.clear();
         PlayerTickHandler.clearCaches();
     }
 

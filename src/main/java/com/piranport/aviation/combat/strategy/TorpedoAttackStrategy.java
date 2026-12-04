@@ -266,7 +266,8 @@ public final class TorpedoAttackStrategy implements AttackStrategy {
                 // 出生即按固定入水角给速度（终端 entry_angle，默认 45°），
                 // 之后每 tick 由 TorpedoEntity#tickAirDrop 重算，角度全程不变。
                 torpedo.setDeltaMovement(torpedo.currentAirDropVelocity());
-                torpedo.setOwner(owner);
+                torpedo.setOwner(owner == null && context.self() instanceof com.piranport.entity.AircraftEntity aircraft
+                        && aircraft.isFollowerAircraft() ? aircraft : owner);
                 // 与战斗机子弹同口径：击杀/命中提示显示载机名，而不是笼统的「航空鱼雷」。
                 torpedo.setSourceAircraft(context.self());
                 torpedo.setSourceAircraftName(context.displayName());

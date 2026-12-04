@@ -188,7 +188,8 @@ public final class LevelBombAttackStrategy implements AttackStrategy {
                             runDirection.x * craftHorizontalSpeed * horizontalMultiplier,
                             verticalVelocity,
                             runDirection.z * craftHorizontalSpeed * horizontalMultiplier);
-                    bomb.setOwner(owner);
+                    bomb.setOwner(owner == null && context.self() instanceof com.piranport.entity.AircraftEntity aircraft
+                            && aircraft.isFollowerAircraft() ? aircraft : owner);
                     context.level().addFreshEntity(bomb);
                 }
                 context.setRemainingAmmo(0);

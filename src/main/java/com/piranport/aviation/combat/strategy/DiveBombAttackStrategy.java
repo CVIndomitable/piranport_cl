@@ -134,7 +134,8 @@ public final class DiveBombAttackStrategy implements AttackStrategy {
                         Math.min(ModEquipmentConfig.DIVE_BOMBER_MIN_VERTICAL_VELOCITY.get(),
                                 aircraftVelocity.y),
                         aircraftVelocity.z * ModEquipmentConfig.DIVE_BOMBER_HORIZONTAL_MOMENTUM.get());
-                bomb.setOwner(owner);
+                bomb.setOwner(owner == null && context.self() instanceof com.piranport.entity.AircraftEntity aircraft
+                        && aircraft.isFollowerAircraft() ? aircraft : owner);
                 level.addFreshEntity(bomb);
             }
             context.setRemainingAmmo(0);

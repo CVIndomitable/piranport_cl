@@ -1,207 +1,135 @@
 package com.piranport.npc.follower;
 
-import com.piranport.config.ModEquipmentConfig;
+import com.piranport.dungeon.event.DungeonEventHandler;
+import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.npc.shipgirl.ShipGirlEntity;
+import com.piranport.registry.ModEntityTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.phys.Vec3;
 
-import java.util.*;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
 
-/**
- * 副本内随从管理：携带位限制、大破撤退、真人玩家优先级。
- * <p>数据暂存内存，后续可持久化到 DungeonInstance NBT。</p>
- */
-public class DungeonFollowerManager {
-    /** 携带位上限（终端可调，与 ShipGirlProgressionManager 共用 global.follower_progression.max_followers）。 */
-    private static int maxFollowersPerPlayer() {
-        return ModEquipmentConfig.FOLLOW_PROGRESSION_MAX_FOLLOWERS.get();
-    }
-
-    /** 大破阈值：HP < 此比例时撤退（终端可调）。默认 0.20。 */
-    private static float heavyDamageThreshold() {
-        return (float) (double) ModEquipmentConfig.FOLLOW_RETREAT_HEAVY_DAMAGE_THRESHOLD.get();
-    }
-
-    /** 大破撤退间隔（终端可调），防止同一 tick 多次触发。默认 100 tick。 */
-    private static int retreatCooldownTicks() {
-        return ModEquipmentConfig.FOLLOW_RETREAT_COOLDOWN.get();
-    }
-
-    /** dungeonInstanceId -> (playerUuid -> followers) */
-    private static final Map<UUID, Map<UUID, List<FollowerRecord>>> instanceFollowers = new HashMap<>();
-    /** dungeonInstanceId -> 已撤退的舰娘 UUID */
-    private static final Map<UUID, Set<UUID>> retreatedThisRun = new HashMap<>();
+public final class DungeonFollowerManager {
+    public static final int PRIVATE_SLOTS = 5;
+    private static final int DISCONNECT_GRACE = 6000;
+    private static final float HEAVY_DAMAGE = 0.25f;
 
     private DungeonFollowerManager() {}
 
-    // ===== 添加 / 移除 =====
+    public static List<ShipGirlEntity> getFollowers(ServerLevel level, UUID instanceId, UUID owner) {
+        return List.copyOf(level.getEntities(ModEntityTypes.SHIP_GIRL.get(), girl ->
+                girl.isAlive() && instanceId.equals(girl.getFollowerInstance()) && owner.equals(girl.getFollowerOwner())));
+    }
 
-    /**
-     * 玩家进入副本时注册随从。
-     * 若超出携带位上限，多余的随从自动撤退。
-     * 返回成功进入的随从列表。
-     */
-    public static List<ShipGirlEntity> onPlayerEnter(ServerLevel level, UUID instanceId,
-                                                     UUID playerUuid, List<ShipGirlEntity> followers) {
-        Map<UUID, List<FollowerRecord>> instanceMap =
-                instanceFollowers.computeIfAbsent(instanceId, k -> new HashMap<>());
-        List<FollowerRecord> playerRecords = instanceMap.computeIfAbsent(playerUuid, k -> new ArrayList<>());
+    public static List<ShipGirlEntity> ownedOutsideDungeon(ServerPlayer player) {
+        return List.copyOf(player.serverLevel().getEntities(ModEntityTypes.SHIP_GIRL.get(), girl ->
+                        girl.isAlive() && girl.getFollowerInstance() == null && girl.isFollowingOrder()
+                                && player.getUUID().equals(girl.getFollowerOwner()) && !isHeavilyDamaged(girl))
+                .stream().sorted(Comparator.comparingDouble(player::distanceToSqr)).limit(PRIVATE_SLOTS).toList());
+    }
 
-        List<ShipGirlEntity> accepted = new ArrayList<>();
-        for (ShipGirlEntity follower : followers) {
-            if (playerRecords.size() >= maxFollowersPerPlayer()) {
-                retreatFollower(level, instanceId, follower, playerUuid, "message.piranport.follower_slot_full");
-            } else {
-                playerRecords.add(new FollowerRecord(follower, playerUuid));
-                accepted.add(follower);
+    public static void moveToNode(ServerLevel dungeon, DungeonInstance instance,
+                                  List<ShipGirlEntity> followers, Vec3 previous, BlockPos spawn, GlobalPos anchor) {
+        for (ShipGirlEntity girl : followers) {
+            Vec3 offset = girl.position().subtract(previous);
+            Vec3 center = Vec3.atBottomCenterOf(spawn);
+            Vec3 preferred = center.add(offset);
+            Vec3 landing = offset.lengthSqr() <= 32 * 32 ? safePosition(dungeon, girl, preferred, false) : null;
+            if (landing == null) landing = safePosition(dungeon, girl, center, false);
+            if (landing == null) continue;
+            if (anchor != null) girl.attachToDungeon(instance.getInstanceId(), anchor, dungeon.getGameTime());
+            if (!move(girl, dungeon, landing) && anchor != null) girl.detachFromDungeon();
+        }
+    }
+
+    public static void leave(ServerLevel dungeon, DungeonInstance instance, ServerPlayer player,
+                             ServerLevel destination, BlockPos landing) {
+        for (ShipGirlEntity girl : getFollowers(dungeon, instance.getInstanceId(), player.getUUID())) {
+            retreat(girl, destination, landing);
+        }
+    }
+
+    public static void tickFollower(ShipGirlEntity girl, ServerLevel level) {
+        UUID instanceId = girl.getFollowerInstance();
+        if (instanceId == null) return;
+        var server = level.getServer();
+        DungeonInstanceManager manager = DungeonInstanceManager.get(level);
+        var instance = manager.getInstance(instanceId);
+        ServerPlayer owner = server.getPlayerList().getPlayer(girl.getFollowerOwner());
+        boolean present = instance != null && owner != null && manager.getInstanceForPlayer(owner) == instance;
+        long now = level.getGameTime();
+        if (present && now % 20 == 0) girl.setFollowerLastPresent(now);
+        boolean damaged = isHeavilyDamaged(girl);
+        if (damaged || instance == null || instance.getState() == DungeonInstance.State.COMPLETED
+                || instance.getState() == DungeonInstance.State.CLEANUP
+                || owner != null && !present || now - girl.getFollowerLastPresent() >= DISCONNECT_GRACE
+                || (!girl.isTemporaryFollower() && instance.getState() == DungeonInstance.State.SUSPENDED)) {
+            if (damaged && owner != null) {
+                owner.sendSystemMessage(Component.translatable("message.piranport.follower_heavy_damage"));
             }
+            retreatToAnchor(girl, level);
         }
-        return accepted;
     }
 
-    /**
-     * 玩家离开副本时清空该玩家的随从记录。
-     */
-    public static void onPlayerLeave(UUID instanceId, UUID playerUuid) {
-        Map<UUID, List<FollowerRecord>> instanceMap = instanceFollowers.get(instanceId);
-        if (instanceMap == null) return;
-        List<FollowerRecord> records = instanceMap.get(playerUuid);
-        if (records != null) {
-            for (FollowerRecord record : records) {
-                // 玩家离开时随从也撤退
-                if (!record.follower.isRemoved()) {
-                    record.follower.discard();
-                }
+    public static void retreatToAnchor(ShipGirlEntity girl, ServerLevel level) {
+        GlobalPos anchor = girl.getFollowerAnchor();
+        ServerLevel destination = anchor == null ? null : level.getServer().getLevel(anchor.dimension());
+        if (destination == null) {
+            destination = level.getServer().overworld();
+            retreat(girl, destination, destination.getSharedSpawnPos());
+        } else {
+            retreat(girl, destination, DungeonEventHandler.lecternFront(destination, anchor.pos()));
+        }
+    }
+
+    public static boolean isHeavilyDamaged(ShipGirlEntity girl) {
+        return girl.getHealth() <= girl.getMaxHealth() * HEAVY_DAMAGE;
+    }
+
+    private static void retreat(ShipGirlEntity girl, ServerLevel destination, BlockPos anchor) {
+        if (girl.isTemporaryFollower()) {
+            girl.discard();
+            return;
+        }
+        Vec3 landing = safePosition(destination, girl, Vec3.atBottomCenterOf(anchor), true);
+        if (landing == null) {
+            destination = destination.getServer().overworld();
+            landing = safePosition(destination, girl, Vec3.atBottomCenterOf(destination.getSharedSpawnPos()), true);
+        }
+        if (landing != null) move(girl, destination, landing);
+    }
+
+    public static Vec3 safePosition(ServerLevel level, ShipGirlEntity girl, Vec3 preferred, boolean requireFloor) {
+        for (BlockPos pos : BlockPos.withinManhattan(BlockPos.containing(preferred), 4, 4, 4)) {
+            if (!level.getWorldBorder().isWithinBounds(pos)) continue;
+            if (requireFloor && (!level.getFluidState(pos).isEmpty()
+                    || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP))) continue;
+            Vec3 point = Vec3.atBottomCenterOf(pos);
+            if (level.noCollision(girl, girl.getDimensions(girl.getPose()).makeBoundingBox(point))) return point;
+        }
+        return null;
+    }
+
+    private static boolean move(ShipGirlEntity girl, ServerLevel destination, Vec3 landing) {
+        destination.getChunkAt(BlockPos.containing(landing));
+        girl.stopRiding();
+        girl.getNavigation().stop();
+        girl.setTarget(null);
+        return girl.changeDimension(new DimensionTransition(destination, landing, Vec3.ZERO,
+                girl.getYRot(), girl.getXRot(), entity -> {
+            entity.setPortalCooldown();
+            if (entity instanceof ShipGirlEntity moved && !DungeonEventHandler.DUNGEON_DIMENSION.equals(destination.dimension())) {
+                moved.detachFromDungeon();
             }
-        }
-        instanceMap.remove(playerUuid);
-        if (instanceMap.isEmpty()) {
-            instanceFollowers.remove(instanceId);
-        }
-    }
-
-    /**
-     * 副本结束时清理所有记录。
-     */
-    public static void onDungeonEnd(UUID instanceId) {
-        Map<UUID, List<FollowerRecord>> instanceMap = instanceFollowers.get(instanceId);
-        if (instanceMap != null) {
-            for (List<FollowerRecord> records : instanceMap.values()) {
-                for (FollowerRecord record : records) {
-                    if (!record.follower.isRemoved()) {
-                        record.follower.discard();
-                    }
-                }
-            }
-        }
-        instanceFollowers.remove(instanceId);
-        retreatedThisRun.remove(instanceId);
-    }
-
-    // ===== 查询 =====
-
-    /**
-     * 获取某玩家在当前副本的活跃随从列表。
-     */
-    public static List<ShipGirlEntity> getFollowers(UUID instanceId, UUID playerUuid) {
-        Map<UUID, List<FollowerRecord>> instanceMap = instanceFollowers.get(instanceId);
-        if (instanceMap == null) return List.of();
-        List<FollowerRecord> records = instanceMap.get(playerUuid);
-        if (records == null) return List.of();
-
-        List<ShipGirlEntity> result = new ArrayList<>();
-        for (FollowerRecord record : records) {
-            if (!record.follower.isRemoved() && record.follower.isAlive()) {
-                result.add(record.follower);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * 获取某玩家当前携带位剩余数量。
-     */
-    public static int getRemainingSlots(UUID instanceId, UUID playerUuid) {
-        Map<UUID, List<FollowerRecord>> instanceMap = instanceFollowers.get(instanceId);
-        if (instanceMap == null) return maxFollowersPerPlayer();
-        List<FollowerRecord> records = instanceMap.get(playerUuid);
-        if (records == null) return maxFollowersPerPlayer();
-
-        int active = 0;
-        for (FollowerRecord record : records) {
-            if (!record.follower.isRemoved() && record.follower.isAlive()) {
-                active++;
-            }
-        }
-        return Math.max(0, maxFollowersPerPlayer() - active);
-    }
-
-    // ===== 帧级逻辑 =====
-
-    /**
-     * 每 tick 调用：检查大破撤退。
-     */
-    public static void tick(ServerLevel level, UUID instanceId) {
-        Map<UUID, List<FollowerRecord>> instanceMap = instanceFollowers.get(instanceId);
-        if (instanceMap == null) return;
-        Set<UUID> retreatedSet = retreatedThisRun.computeIfAbsent(instanceId, k -> new HashSet<>());
-
-        for (List<FollowerRecord> records : instanceMap.values()) {
-            Iterator<FollowerRecord> it = records.iterator();
-            while (it.hasNext()) {
-                FollowerRecord record = it.next();
-                ShipGirlEntity follower = record.follower;
-                if (follower.isRemoved() || !follower.isAlive()) {
-                    it.remove();
-                    continue;
-                }
-                if (record.lastRetreatTick > 0 && level.getGameTime() < record.lastRetreatTick + retreatCooldownTicks()) {
-                    continue;
-                }
-                if (retreatedSet.contains(follower.getUUID())) {
-                    it.remove();
-                    continue;
-                }
-                if (isHeavilyDamaged(follower)) {
-                    retreatFollower(level, instanceId, follower, record.ownerUuid, "message.piranport.follower_heavy_damage");
-                    it.remove();
-                }
-            }
-        }
-    }
-
-    // ===== 内部工具 =====
-
-    private static boolean isHeavilyDamaged(ShipGirlEntity follower) {
-        return follower.getMaxHealth() > 0
-                && (follower.getHealth() / follower.getMaxHealth()) < heavyDamageThreshold();
-    }
-
-    private static void retreatFollower(ServerLevel level, UUID instanceId, ShipGirlEntity follower,
-                                        UUID ownerUuid, String messageKey) {
-        Set<UUID> retreatedSet = retreatedThisRun.computeIfAbsent(instanceId, k -> new HashSet<>());
-        if (retreatedSet.contains(follower.getUUID())) return;
-        retreatedSet.add(follower.getUUID());
-
-        // 通知主人
-        Player owner = level.getServer().getPlayerList().getPlayer(ownerUuid);
-        if (owner != null) {
-            owner.sendSystemMessage(Component.translatable(messageKey));
-        }
-
-        follower.discard();
-    }
-
-    private static class FollowerRecord {
-        final ShipGirlEntity follower;
-        final UUID ownerUuid;
-        int lastRetreatTick;
-
-        FollowerRecord(ShipGirlEntity follower, UUID ownerUuid) {
-            this.follower = follower;
-            this.ownerUuid = ownerUuid;
-            this.lastRetreatTick = 0;
-        }
+        })) != null;
     }
 }

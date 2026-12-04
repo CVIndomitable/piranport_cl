@@ -238,6 +238,12 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     private int branchMask = 0;
     private final Set<String> followerRoles = new HashSet<>();
     private int[] equipmentSlots = new int[3];
+    private UUID followerOwner;
+    private UUID followerInstance;
+    private net.minecraft.core.GlobalPos followerAnchor;
+    private long followerLastPresent;
+    private boolean temporaryFollower;
+    private float followerDamageScale = 1;
 
     public ShipGirlEntity(EntityType<? extends ShipGirlEntity> type, Level level) {
         super(type, level);
@@ -275,21 +281,27 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         // Target deep ocean enemies — runtime-gated by combatAiEnabled
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(
                 this, LivingEntity.class, 10, true, false,
-                e -> e instanceof AbstractDeepOceanEntity) {
+                e -> e instanceof AbstractDeepOceanEntity
+                        && !(e instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)) {
             @Override
             public boolean canUse() {
-                return ((ShipGirlEntity) this.mob).isCombatAiEnabled() && super.canUse();
+                return followerInstance == null && isCombatAiEnabled() && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return ((ShipGirlEntity) this.mob).isCombatAiEnabled() && super.canContinueToUse();
+                return followerInstance == null && isCombatAiEnabled() && super.canContinueToUse();
             }
         });
     }
 
     @Override
     public void aiStep() {
+        if (level() instanceof ServerLevel serverLevel && followerInstance != null) {
+            com.piranport.npc.follower.DungeonFollowerManager.tickFollower(this, serverLevel);
+            if (isRemoved()) return;
+            if (temporaryFollower && tickCount % 5 == 0) collectForOwner(serverLevel);
+        }
         super.aiStep();
         if (!level().isClientSide() && getSkinVariant() <= 0) {
             setSkinVariant(pickDefaultSkinVariant());
@@ -325,7 +337,68 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
     /** 随从职能标签（如“防空”“反潜”），供副本分歧门判定；职能来源见《NPC/02》§5、§9。 */
     public Set<String> getFollowerRoles() {
-        return Collections.unmodifiableSet(followerRoles);
+        Set<String> roles = new HashSet<>(followerRoles);
+        if (equipment(com.piranport.item.AutoCIWSItem.class).findAny().isPresent()) roles.add("防空");
+        if (equipment(com.piranport.item.DepthChargeLauncherItem.class).findAny().isPresent()) roles.add("反潜");
+        if (equipment(com.piranport.item.SonarItem.class).findAny().isPresent()) roles.add("侦察");
+        return Set.copyOf(roles);
+    }
+
+    public <T extends net.minecraft.world.item.Item> java.util.stream.Stream<T> equipment(Class<T> type) {
+        return java.util.Arrays.stream(equipmentSlots).filter(id -> id > 0)
+                .mapToObj(net.minecraft.core.registries.BuiltInRegistries.ITEM::byId)
+                .filter(type::isInstance).map(type::cast);
+    }
+
+    public UUID getFollowerOwner() { return followerOwner != null ? followerOwner : orderPlayerUuid; }
+    public void setFollowerOwner(UUID owner) { followerOwner = owner; }
+    public UUID getFollowerInstance() { return followerInstance; }
+    public net.minecraft.core.GlobalPos getFollowerAnchor() { return followerAnchor; }
+    public long getFollowerLastPresent() { return followerLastPresent; }
+    public void setFollowerLastPresent(long tick) { followerLastPresent = tick; }
+    public boolean isTemporaryFollower() { return temporaryFollower; }
+    public float getFollowerDamageScale() { return followerDamageScale; }
+
+    public boolean isSmallEscort() {
+        return switch (getSkinVariant()) {
+            case 5, 6, 7, 8, 9, 12, 13, 14, 15, 19, 21, 22 -> true;
+            default -> false;
+        };
+    }
+
+    public void configureTemporary(UUID owner, float scale, int[] equipment) {
+        followerOwner = owner;
+        orderPlayerUuid = owner;
+        orderMode = OrderMode.FOLLOW;
+        temporaryFollower = true;
+        followerDamageScale = scale;
+        equipmentSlots = equipment.clone();
+    }
+
+    public void attachToDungeon(UUID instance, net.minecraft.core.GlobalPos anchor, long tick) {
+        followerOwner = getFollowerOwner();
+        followerInstance = instance;
+        followerAnchor = anchor;
+        followerLastPresent = tick;
+    }
+
+    public void detachFromDungeon() {
+        followerInstance = null;
+        followerAnchor = null;
+        followerLastPresent = 0;
+    }
+
+    private void collectForOwner(ServerLevel level) {
+        Player owner = getOrderPlayer();
+        if (owner == null || !owner.isAlive()) return;
+        for (var drop : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                getBoundingBox().inflate(1.2), item -> item.isAlive() && !item.hasPickUpDelay()
+                        && (item.getOwner() == null || item.getOwner() == owner))) {
+            ItemStack stack = drop.getItem();
+            owner.getInventory().add(stack);
+            if (stack.isEmpty()) drop.discard();
+            else drop.setItem(stack);
+        }
     }
 
     public void setFollowerRoles(Collection<String> roles) {
@@ -389,7 +462,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         if (!combatAiEnabled || level().isClientSide()) return null;
         return level().getEntitiesOfClass(AircraftEntity.class,
                         getBoundingBox().inflate(range),
-                        aircraft -> aircraft.isAlive() && aircraft.isAutonomous())
+                        aircraft -> aircraft.isAlive() && aircraft.isAutonomous() && !aircraft.isFollowerAircraft())
                 .stream()
                 .min(java.util.Comparator.comparingDouble(this::distanceTo))
                 .orElse(null);
@@ -399,7 +472,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         this.combatAiEnabled = enabled;
     }
 
-    private boolean isFollowingOrder() {
+    public boolean isFollowingOrder() {
         return orderMode == OrderMode.FOLLOW;
     }
 
@@ -426,6 +499,9 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (temporaryFollower || getFollowerOwner() != null && !player.getUUID().equals(getFollowerOwner())) {
+            return InteractionResult.CONSUME;
+        }
         if (!level().isClientSide() && hand == InteractionHand.MAIN_HAND) {
             ItemStack held = player.getItemInHand(hand);
             if (player.isShiftKeyDown()) {
@@ -467,6 +543,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         if (orderMode == OrderMode.PATROL) {
             orderMode = OrderMode.FOLLOW;
             orderPlayerUuid = player.getUUID();
+            followerOwner = player.getUUID();
             orderHomePos = blockPosition();
         } else if (orderMode == OrderMode.FOLLOW) {
             orderMode = OrderMode.HOLD_POSITION;
@@ -1139,6 +1216,14 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        if (followerOwner != null) tag.putUUID("FollowerOwner", followerOwner);
+        if (followerInstance != null) tag.putUUID("FollowerInstance", followerInstance);
+        if (followerAnchor != null) net.minecraft.core.GlobalPos.CODEC
+                .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, followerAnchor).result()
+                .ifPresent(value -> tag.put("FollowerAnchor", value));
+        tag.putLong("FollowerLastPresent", followerLastPresent);
+        tag.putBoolean("TemporaryFollower", temporaryFollower);
+        tag.putFloat("FollowerDamageScale", followerDamageScale);
         tag.putBoolean("CombatAi", combatAiEnabled);
         tag.putString("OrderMode", orderMode.name());
         tag.putString("QuestStage", questStage.name());
@@ -1173,6 +1258,13 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        followerOwner = tag.hasUUID("FollowerOwner") ? tag.getUUID("FollowerOwner") : null;
+        followerInstance = tag.hasUUID("FollowerInstance") ? tag.getUUID("FollowerInstance") : null;
+        followerAnchor = tag.contains("FollowerAnchor") ? net.minecraft.core.GlobalPos.CODEC
+                .parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("FollowerAnchor")).result().orElse(null) : null;
+        followerLastPresent = tag.getLong("FollowerLastPresent");
+        temporaryFollower = tag.getBoolean("TemporaryFollower");
+        followerDamageScale = tag.contains("FollowerDamageScale") ? tag.getFloat("FollowerDamageScale") : 1;
         if (tag.contains("CombatAi")) {
             combatAiEnabled = tag.getBoolean("CombatAi");
         }
@@ -1213,6 +1305,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         }
         if (tag.contains("EquipmentSlots", Tag.TAG_LIST)) {
             net.minecraft.nbt.ListTag slotList = tag.getList("EquipmentSlots", Tag.TAG_INT);
+            equipmentSlots = new int[Math.max(3, Math.min(slotList.size(), 8))];
             int len = Math.min(slotList.size(), equipmentSlots.length);
             for (int i = 0; i < len; i++) {
                 equipmentSlots[i] = slotList.getInt(i);

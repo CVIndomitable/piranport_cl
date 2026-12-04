@@ -135,6 +135,13 @@ public class DungeonEventHandler {
     @SubscribeEvent
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (event.isCanceled()) return;
+        if (event.getEntity() instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl
+                && girl.getFollowerInstance() != null && girl.level() instanceof ServerLevel level) {
+            event.setCanceled(true);
+            girl.setHealth(1);
+            com.piranport.npc.follower.DungeonFollowerManager.retreatToAnchor(girl, level);
+            return;
+        }
         if (event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!isInDungeon(player)) return;
@@ -235,6 +242,7 @@ public class DungeonEventHandler {
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        com.piranport.npc.follower.FollowerSummonPool.close(player);
 
         DungeonInstanceManager mgr = DungeonInstanceManager.get(player.server.overworld());
         mgr.handlePlayerDisconnect(player.server, player.getUUID());
@@ -251,6 +259,10 @@ public class DungeonEventHandler {
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (event.getFrom().equals(DUNGEON_DIMENSION) && !event.getTo().equals(DUNGEON_DIMENSION)) {
+            com.piranport.npc.follower.FollowerSummonPool.close(player);
+            player.removeData(ModAttachmentTypes.DUNGEON_RETURN);
+        }
         DungeonInstanceManager.get(player.serverLevel()).refreshPlayerPresence(player.server);
     }
 
@@ -385,10 +397,8 @@ public class DungeonEventHandler {
                 : player.server.getLevel(anchor.dimension());
         BlockPos landing = null;
         if (targetLevel != null && lecternPos != null) {
-            var state = targetLevel.getBlockState(lecternPos);
-            if (state.getBlock() instanceof DungeonLecternBlock) {
-                Direction facing = state.getValue(DungeonLecternBlock.FACING);
-                BlockPos front = lecternPos.relative(facing);
+            BlockPos front = lecternFront(targetLevel, lecternPos);
+            if (!front.equals(lecternPos)) {
                 for (BlockPos candidate : List.of(front, front.above(), front.below())) {
                     if (isSafeLanding(targetLevel, player, candidate)) {
                         landing = candidate;
@@ -406,10 +416,18 @@ public class DungeonEventHandler {
         }
 
         PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.DungeonStatePayload("", "", 0L, "", ""));
+        com.piranport.npc.follower.DungeonFollowerManager.leave(player.serverLevel(), instance, player, targetLevel, landing);
+        player.stopRiding();
         player.teleportTo(targetLevel, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5,
                 player.getYRot(), player.getXRot());
         player.removeData(ModAttachmentTypes.DUNGEON_RETURN);
         return true;
+    }
+
+    public static BlockPos lecternFront(ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        return state.getBlock() instanceof DungeonLecternBlock
+                ? pos.relative(state.getValue(DungeonLecternBlock.FACING)) : pos;
     }
 
     private static BlockPos findSafeLanding(ServerLevel level, ServerPlayer player, BlockPos center) {

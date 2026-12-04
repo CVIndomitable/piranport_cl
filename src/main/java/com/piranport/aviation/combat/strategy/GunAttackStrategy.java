@@ -86,7 +86,8 @@ public final class GunAttackStrategy implements AttackStrategy {
                     position.y + ModEquipmentConfig.FIGHTER_BULLET_SPAWN_Y_OFFSET.get(),
                     position.z, bullet.getYRot(), bullet.getXRot());
             bullet.setDeltaMovement(direction.scale(ModEquipmentConfig.FIGHTER_BULLET_SPEED.get()));
-            bullet.setOwner(owner);
+            bullet.setOwner(owner == null && context.self() instanceof com.piranport.entity.AircraftEntity aircraft
+                    && aircraft.isFollowerAircraft() ? aircraft : owner);
             // 无主人 = 深海自主战斗机：子弹不得命中玩家本体（《深海/01》战斗机只打飞机与中立生物）
             bullet.setSparesPlayers(owner == null);
             bullet.setSourceAircraftName(context.displayName());

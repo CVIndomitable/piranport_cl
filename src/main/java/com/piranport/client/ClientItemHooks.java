@@ -182,6 +182,11 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
     }
 
     @Override
+    public void openFollowerOffer(com.piranport.dungeon.network.FollowerOfferPayload offer) {
+        Minecraft.getInstance().setScreen(new com.piranport.dungeon.client.FollowerOfferScreen(offer));
+    }
+
+    @Override
     public void setServerSolverStats(int ternaryIters, int newtonIters) {
         ClientScopeHandler.setServerSolverStats(ternaryIters, newtonIters);
     }

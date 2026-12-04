@@ -177,8 +177,19 @@ public final class DungeonNodeRouter {
             ItemStack scroll = new ItemStack(ModItems.TOWN_SCROLL.get());
             if (!player.getInventory().add(scroll)) player.drop(scroll, false);
         }
+        var previous = player.position();
+        var followers = entering
+                ? com.piranport.npc.follower.DungeonFollowerManager.ownedOutsideDungeon(player)
+                : com.piranport.npc.follower.DungeonFollowerManager.getFollowers(
+                        dungeonLevel, instance.getInstanceId(), player.getUUID());
+        var anchor = entering && instance.getLecternPos() != null
+                ? net.minecraft.core.GlobalPos.of(player.level().dimension(), instance.getLecternPos()) : null;
+        player.stopRiding();
         player.teleportTo(dungeonLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 yaw, player.getXRot());
+        player.setPortalCooldown();
+        com.piranport.npc.follower.DungeonFollowerManager.moveToNode(
+                dungeonLevel, instance, followers, previous, spawn, anchor);
         // 死亡快照兜底：玩家重新到达未通关节点时，若上次死亡抓拍的剩余敌人已不在，
         // 等区块实体加载完成后按原 UUID 补刷（普通 BATTLE/BOSS 节点）。
         com.piranport.dungeon.instance.DungeonNodeSnapshotService.scheduleRestore(
@@ -192,6 +203,9 @@ public final class DungeonNodeRouter {
                 stage == null ? nodeId : stage.nodeLabel(nodeId), instance.getElapsedMillis(),
                 objectiveKey, sceneKey));
         DungeonInstanceManager.get(dungeonLevel).refreshPlayerPresence(player.server);
+        if (entering && stage != null) {
+            com.piranport.npc.follower.FollowerSummonPool.open(player, instance, stage, spawn, anchor);
+        }
     }
 
     /** 在固定海面高度补一个小型出生平台，并清理玩家头顶空间。 */

@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 《副本/22》分歧门的服务端接线：玩家抵达门群时定格本群亮灭快照，走入亮门才写入选择并个人传送。
  *
- * <p>随从按 {@link DungeonFollowerManager} 中触发者在场且存活的随从计 escorts 与职能位；捆绑传送随从不做。</p>
+ * <p>随从按触发者的活跃编成计人数和职能。</p>
  */
 public final class DungeonBranchRouter {
     private DungeonBranchRouter() {}
@@ -54,7 +54,7 @@ public final class DungeonBranchRouter {
             hull = shipCore.getShipType().name().toLowerCase(Locale.ROOT);
         }
         List<ShipGirlEntity> followers =
-                DungeonFollowerManager.getFollowers(instance.getInstanceId(), player.getUUID());
+                DungeonFollowerManager.getFollowers(player.serverLevel(), instance.getInstanceId(), player.getUUID());
         Set<String> roles = new HashSet<>();
         for (ShipGirlEntity follower : followers) {
             roles.addAll(follower.getFollowerRoles());

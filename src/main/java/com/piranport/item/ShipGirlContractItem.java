@@ -38,6 +38,7 @@ public class ShipGirlContractItem extends TooltipItem {
         }
         shipGirl.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
                 player.getYRot() + 180.0f, 0.0f);
+        shipGirl.setFollowerOwner(player.getUUID());
 
         if (!level.noCollision(shipGirl)) {
             player.displayClientMessage(Component.translatable("message.piranport.ship_girl_contract_no_space"), true);

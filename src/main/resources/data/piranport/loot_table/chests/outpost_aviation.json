@@ -1,0 +1,300 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:iron_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 16,
+                "max": 24,
+                "type": "minecraft:uniform"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:copper_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 8,
+                "max": 16,
+                "type": "minecraft:uniform"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:aluminum_ingot",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 6,
+                "max": 12,
+                "type": "minecraft:uniform"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gunpowder",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 4,
+                "max": 8,
+                "type": "minecraft:uniform"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "piranport:fuel",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "piranport:petrel_bomber"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:type99_dive_bomber"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:swordfish_torpedo"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:swordfish_asw"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:type0_recon"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:f4f_wildcat"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:seafire"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:zero_model52"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:sbd_dauntless"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:firefly_as_mk5"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:type97_torpedo"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:c1_recon"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:f4u_corsair"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:f6f_hellcat_rocket"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:suisei_bomber"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:tenzan_torpedo"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:tbf_torpedo"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:tbf_asw"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:saiun_recon"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:seiun_kai_bomber"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:b25_bomber"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:aerial_bomb",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 4,
+                "max": 16,
+                "type": "minecraft:uniform"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:aerial_torpedo",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 4,
+                "max": 16,
+                "type": "minecraft:uniform"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:fighter_ammo",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 4,
+                "max": 16,
+                "type": "minecraft:uniform"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:type96_fighter"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:f2a_buffalo"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:barracuda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:ju87c"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:btd_destroyer"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:seafang"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:wyvern"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:xf5u"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:f4u7"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:skyraider"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:reppu"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:tenga"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:ryusei"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "piranport:standard_sonar",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:improved_engine",
+          "weight": 1
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "piranport:high_pressure_boiler"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ]
+    }
+  ]
+}

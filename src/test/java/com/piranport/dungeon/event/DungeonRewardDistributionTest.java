@@ -40,6 +40,26 @@ class DungeonRewardDistributionTest {
     }
 
     @Test
+    void oldKeyProgressAndPersonalBranchChoicesRoundTrip() {
+        var codec = com.piranport.dungeon.key.DungeonProgress.CODEC;
+        var ops = com.mojang.serialization.JsonOps.INSTANCE;
+        var old = codec.parse(ops, JsonParser.parseString("{\"current_node\":\"A\"}")).getOrThrow();
+        assertTrue(old.branchChoices().isEmpty());
+        var progress = new com.piranport.dungeon.key.DungeonProgress("A", java.util.Set.of("A"),
+                java.util.Set.of("A"), 1200L, true,
+                Map.of(UUID.randomUUID(), Map.of("A", "B"), UUID.randomUUID(), Map.of("A", "C")));
+        assertEquals(progress, codec.parse(ops, codec.encodeStart(ops, progress).getOrThrow()).getOrThrow());
+        var buffer = io.netty.buffer.Unpooled.buffer();
+        try {
+            var stream = com.piranport.dungeon.key.DungeonProgress.STREAM_CODEC;
+            stream.encode(buffer, progress);
+            assertEquals(progress, stream.decode(buffer));
+        } finally {
+            buffer.release();
+        }
+    }
+
+    @Test
     void memberSharesSurviveReloadAndCanEachOpenOnlyOnce() {
         var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         UUID instance = UUID.randomUUID();

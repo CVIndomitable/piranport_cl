@@ -135,6 +135,15 @@ public final class DungeonBranchRouter {
         NodeData targetNode = stage.nodes().get(target);
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (targetNode == null || dungeonLevel == null) return false;
+        if (instance.getState() == DungeonInstance.State.COMPLETED) {
+            if (instance.getClearedNodes().contains(target)) {
+                DungeonNodeRouter.teleportToNode(player, instance, target,
+                        instance.getPlayerSpawnPos(target), player.getYRot());
+            } else {
+                player.displayClientMessage(Component.translatable("dungeon.piranport.branch.closed"), true);
+            }
+            return true;
+        }
         ItemStack key = DungeonEventHandler.readKeyFromLectern(instance, player.server);
         if (key.isEmpty()) return false;
 

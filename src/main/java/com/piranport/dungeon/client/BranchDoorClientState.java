@@ -33,7 +33,7 @@ public final class BranchDoorClientState {
 
     public static boolean isLit(com.piranport.dungeon.entity.DungeonPortalEntity portal) {
         BranchDoors.Door door = find(portal.getInstanceKey(), portal.getSourceNodeId(), portal.getTargetNodeId());
-        if (door != null) return door.state() == BranchDoors.State.LIT || door.state() == BranchDoors.State.PASSED;
+        if (door != null) return door.state() == BranchDoors.State.LIT;
         var stage = com.piranport.dungeon.network.ClientDungeonData.getStage(portal.getStageId());
         var source = stage == null ? null : stage.nodes().get(portal.getSourceNodeId());
         return source == null || !source.hasBranches() || portal.getTargetNodeId().isBlank()

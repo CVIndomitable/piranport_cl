@@ -53,6 +53,9 @@ public final class DungeonProgressionRouter {
                                      StageData stage, NodeData clearedNode, String targetNodeId) {
         if (player == null || instance == null || stage == null || clearedNode == null) return false;
         if (instance.getState() == DungeonInstance.State.COMPLETED) {
+            if (clearedNode.hasBranches()) {
+                return DungeonBranchRouter.routeFromPortal(player, instance, stage, clearedNode, targetNodeId);
+            }
             String revisit = chooseRevisitTarget(instance, stage, clearedNode.nodeId(), targetNodeId);
             if (revisit == null) return false;
             DungeonNodeRouter.teleportToNode(player, instance, revisit,

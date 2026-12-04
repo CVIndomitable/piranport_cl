@@ -148,8 +148,9 @@ public class ServerGameEvents {
                     stage == null ? instance.getStageId() : stage.displayName(),
                     currentNode == null ? "" : (stage == null ? currentNode : stage.nodeLabel(currentNode)),
                     instance.getElapsedMillis(), "", ""));
-            PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.CaptureProgressPayload(
-                    com.piranport.dungeon.event.DungeonNodeMarkers.captureProgressPercent(dungeonLevel, instance)));
+            float progress = com.piranport.dungeon.event.DungeonNodeMarkers.captureProgressPercent(dungeonLevel, instance, player);
+            BlockPos flag = progress < 0 ? BlockPos.ZERO : instance.getNodeSpawnPos(currentNode).above(3);
+            PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.CaptureProgressPayload(progress, flag));
         }
     }
 
@@ -220,12 +221,10 @@ public class ServerGameEvents {
 
         var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
         if (stage == null) return;
-        boolean allEnemies = stage.victoryConditions().contains(com.piranport.dungeon.data.VictoryCondition.KILL_ALL)
-                || stage.victoryConditions().contains(com.piranport.dungeon.data.VictoryCondition.CAPTURE_FLAG);
         var node = stage.nodes().get(nodeId);
         var enemies = node == null || node.enemies() == null ? null
                 : com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getEnemySet(node.enemies());
-        allEnemies |= enemies != null && enemies.flagship() == null;
+        boolean allEnemies = node != null && node.requiresAllEnemies(stage) || enemies != null && enemies.flagship() == null;
         boolean anyFlagshipAlive = !objectives.defeated(instanceId, nodeId, allEnemies);
 
         if (!anyFlagshipAlive && node != null && node.escort() == null) {

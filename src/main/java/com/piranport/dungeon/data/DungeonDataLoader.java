@@ -253,7 +253,7 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
     private static String objectivesLabel(Set<VictoryCondition> conditions, List<String> bossNodes) {
         if (conditions.contains(VictoryCondition.SURVIVE)) return "坚持到任务计时结束。";
         if (conditions.contains(VictoryCondition.ESCORT)) return "保护护航目标并完成护送。";
-        if (conditions.contains(VictoryCondition.CAPTURE_FLAG)) return "占领目标区域并守住阵地。";
+        if (conditions.contains(VictoryCondition.CAPTURE_FLAG)) return "占领旗帜区域或全歼敌人。";
         if (conditions.contains(VictoryCondition.REACH_POINT)) return "抵达指定目标点。";
         if (!bossNodes.isEmpty()) return "清理航路并击破首领。";
         return "清除战区内的全部敌人。";
@@ -407,10 +407,20 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
             throw new IllegalArgumentException("detour 节点必须且只能配 detour 对象，节点 " + nodeId);
         }
 
+        int captureRadius = json.has("victory") ? switch (json.get("victory").getAsString()) {
+            case "capture_flag" -> json.has("capture_radius") ? json.get("capture_radius").getAsInt()
+                    : StageData.VictoryObjectives.DEFAULT_CAPTURE_RADIUS;
+            case "kill_all" -> -1;
+            default -> throw new IllegalArgumentException("未知节点胜利方式: " + nodeId);
+        } : 0;
+        if (json.has("victory") && (captureRadius == 0 || (captureRadius == -1
+                && json.get("victory").getAsString().equals("capture_flag")))) {
+            throw new IllegalArgumentException("无效夺旗半径: " + nodeId);
+        }
         return new NodeData(nodeId, type, enemies, List.copyOf(rewards),
                 List.copyOf(cost), costMessage, displayX, displayY, script,
                 terrainType, Set.copyOf(restrictions), scene,
-                nodeDifficulty, waves, List.copyOf(branches), branchDefault, displayName, escort, detour);
+                nodeDifficulty, waves, List.copyOf(branches), branchDefault, displayName, escort, detour, captureRadius);
     }
 
     private BranchRule parseBranchRule(JsonObject obj, String nodeId) {

@@ -29,13 +29,18 @@ public record NodeData(
         String branchDefault,     // 都不满足时的兜底节点；null = 不分歧
         String displayName,       // 节点显示名；未填时见 label()
         EscortSpec escort,        // 《副本/12》护航：非 null 时本节点以运输船到达目标点过关
-        DetourSpec detour         // 《副本/12》迂回：非 null 时本节点以玩家到达目标点过关
+        DetourSpec detour,        // 《副本/12》迂回：非 null 时本节点以玩家到达目标点过关
+        int captureRadius         // 0 继承旧关卡配置，-1 明确歼灭，16–24 为夺旗
 ) {
     public NodeData {
         branches = branches == null ? List.of() : List.copyOf(branches);
         waves = Math.max(1, waves);
         if (escort != null && detour != null) {
             throw new IllegalArgumentException("节点不能同时配置 escort 与 detour: " + nodeId);
+        }
+        if (captureRadius != 0 && captureRadius != -1 && (captureRadius < 16 || captureRadius > 24
+                || type != NodeType.BATTLE || escort != null || detour != null)) {
+            throw new IllegalArgumentException("夺旗半径须为 16–24，且仅用于独立的战斗节点: " + nodeId);
         }
     }
 
@@ -48,6 +53,18 @@ public record NodeData(
     /** 胜利靠到达目标点（护航运输船或迂回玩家）而非清场：清场不开传送门，由到达判定开门。 */
     public boolean completesByArrival() {
         return escort != null || detour != null;
+    }
+
+    public int flagRadius(StageData stage) {
+        if (captureRadius != 0) return Math.max(0, captureRadius);
+        return type == NodeType.BATTLE && !completesByArrival()
+                && stage.victoryConditions().contains(VictoryCondition.CAPTURE_FLAG)
+                ? stage.victoryObjectives().captureRadius() : 0;
+    }
+
+    public boolean requiresAllEnemies(StageData stage) {
+        return captureRadius == -1 || flagRadius(stage) > 0
+                || stage.victoryConditions().contains(VictoryCondition.KILL_ALL);
     }
 
     /** HUD 与结算展示用的名字：策划填了显示名就用它，否则退回节点 ID。 */

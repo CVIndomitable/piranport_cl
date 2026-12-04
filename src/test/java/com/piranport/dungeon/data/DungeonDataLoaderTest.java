@@ -35,6 +35,12 @@ class DungeonDataLoaderTest {
         loader.apply(resources, null, null);
         assertTrue(DungeonRegistry.INSTANCE.hasStage("1-1"));
         assertFalse(DungeonRegistry.INSTANCE.getSortedChapters().isEmpty());
+        StageData crossroads = DungeonRegistry.INSTANCE.getStage("4-1");
+        assertEquals(20, crossroads.nodes().get("A").flagRadius(crossroads));
+        assertEquals(20, crossroads.nodes().get("B").flagRadius(crossroads));
+        assertEquals(0, crossroads.nodes().get("C").flagRadius(crossroads));
+        assertTrue(crossroads.nodes().get("C").requiresAllEnemies(crossroads));
+        assertEquals(java.util.Set.of("A", "B"), crossroads.getReachableFrom(crossroads.startNode()));
     }
 
     @Test

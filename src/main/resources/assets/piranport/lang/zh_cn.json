@@ -1186,7 +1186,7 @@
   "hud.piranport.dungeon.capture": "占领进度 %s%%",
   "hud.piranport.dungeon.objective.battle": "全歼敌人",
   "hud.piranport.dungeon.objective.escort": "护送对象到达目标点",
-  "hud.piranport.dungeon.objective.flag": "停留在旗帜范围内 3 分钟",
+  "hud.piranport.dungeon.objective.flag": "占领旗帜区域或全歼敌人",
   "hud.piranport.dungeon.objective.reach": "到达目标点",
   "hud.piranport.dungeon.scene.fog": "大雾：视距低，怪物响应距离降低",
   "hud.piranport.dungeon.scene.hot_sun": "烈日：敌人发光，怪物响应距离增加",

@@ -46,6 +46,7 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
     private static long captionUntilMillis;
     /** 夺旗占领进度 0–100；负数表示当前节点不是夺旗节点，不画进度条。 */
     private static float captureProgress = -1f;
+    private static net.minecraft.core.BlockPos captureFlag;
 
     public static void setDungeonState(String stageName, String nodeName, long elapsedMillis,
                                        String objectiveKey, String sceneKey) {
@@ -75,12 +76,16 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
         timerElapsedMillis = 0;
         captionUntilMillis = 0;
         captureProgress = -1f;
+        captureFlag = null;
         clearBossOverlay();
     }
 
-    public static void setCaptureProgress(float percent) {
+    public static void setCaptureProgress(float percent, net.minecraft.core.BlockPos flag) {
         captureProgress = percent < 0f ? -1f : Math.min(100f, percent);
+        captureFlag = percent < 0f ? null : flag;
     }
+
+    static net.minecraft.core.BlockPos captureFlag() { return captureFlag; }
 
     /** Update just the node ID for immediate feedback when entering a new node. */
     public static void updateNode(String nodeName) {

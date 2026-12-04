@@ -3,7 +3,6 @@ package com.piranport.dungeon.event;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.SceneData;
 import com.piranport.dungeon.data.StageData;
-import com.piranport.dungeon.data.VictoryCondition;
 
 /** 《副本/12》进节点字幕的文案键。服务端只发键，客户端按自己的语言翻译。 */
 public final class NodeCaption {
@@ -13,7 +12,7 @@ public final class NodeCaption {
     public static String objectiveKey(StageData stage, NodeData node) {
         if (node.escort() != null) return "hud.piranport.dungeon.objective.escort";
         if (node.completesByArrival()) return "hud.piranport.dungeon.objective.reach";
-        if (stage.victoryConditions().contains(VictoryCondition.CAPTURE_FLAG)) {
+        if (node.flagRadius(stage) > 0) {
             return "hud.piranport.dungeon.objective.flag";
         }
         return "hud.piranport.dungeon.objective.battle";

@@ -23,7 +23,7 @@ class BranchEvaluatorTest {
     private static NodeData branchNode(List<BranchRule> rules, String branchDefault) {
         return new NodeData("A", NodeData.NodeType.BATTLE, null, List.of(), List.of(), "", 0, 0,
                 null, TerrainType.T1_OCEAN, Set.of(), SceneData.DAY, 0.0, 1,
-                rules, branchDefault, null, null, null);
+                rules, branchDefault, null, null, null, 0);
     }
 
     private static Door doorOf(List<Door> doors, String target) {

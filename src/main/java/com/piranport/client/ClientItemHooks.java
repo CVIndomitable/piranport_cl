@@ -284,8 +284,8 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
     }
 
     @Override
-    public void setCaptureProgress(float percent) {
-        DungeonHudLayer.setCaptureProgress(percent);
+    public void setCaptureProgress(float percent, net.minecraft.core.BlockPos flag) {
+        DungeonHudLayer.setCaptureProgress(percent, flag);
     }
 
     @Override

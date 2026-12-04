@@ -1186,7 +1186,7 @@
   "hud.piranport.dungeon.capture": "Capture %s%%",
   "hud.piranport.dungeon.objective.battle": "Destroy all enemies",
   "hud.piranport.dungeon.objective.escort": "Escort the target to the destination",
-  "hud.piranport.dungeon.objective.flag": "Hold the flag area for 3 minutes",
+  "hud.piranport.dungeon.objective.flag": "Capture the flag area or destroy all enemies",
   "hud.piranport.dungeon.objective.reach": "Reach the destination",
   "hud.piranport.dungeon.scene.fog": "Fog: reduced visibility, shorter enemy response range",
   "hud.piranport.dungeon.scene.hot_sun": "Hot sun: enemies glow, longer enemy response range",

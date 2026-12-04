@@ -3,57 +3,71 @@
   "chapter": "chapter_4",
   "display_name": "4-1 交叉火力",
   "nodes": {
+    "S": {
+      "type": "resource",
+      "branches": [{"when": {"hull": "medium"}, "to": "A"}],
+      "branch_default": "B",
+      "display_x": 15,
+      "display_y": 200
+    },
     "A": {
       "type": "battle",
+      "victory": "capture_flag",
       "enemies": "enemy_set_4_1a",
       "display_x": 50,
       "display_y": 200
     },
     "B": {
-      "type": "cost",
-      "cost": [
-        {
-          "item": "minecraft:iron_ingot",
-          "count": 4
-        }
-      ],
-      "cost_message": "占领据点，消耗4铁锭",
+      "type": "battle",
+      "victory": "capture_flag",
+      "enemies": "enemy_set_4_1b",
       "display_x": 150,
       "display_y": 100
     },
     "C": {
       "type": "battle",
-      "enemies": "enemy_set_4_1b",
+      "victory": "kill_all",
+      "enemies": "enemy_set_4_1c",
+      "branches": [{"when": {"role": "防空"}, "to": "R"}],
+      "branch_default": "D",
       "display_x": 250,
       "display_y": 100
     },
     "D": {
+      "type": "battle",
+      "victory": "kill_all",
+      "enemies": "enemy_set_4_1c",
+      "display_x": 350,
+      "display_y": 100
+    },
+    "R": {
+      "type": "resource",
+      "rewards": [{"item": "minecraft:iron_ingot", "count": 24}, {"item": "minecraft:emerald", "count": 4}],
+      "display_x": 350,
+      "display_y": 300
+    },
+    "E": {
       "type": "boss",
       "enemies": "boss_4_1",
-      "display_x": 350,
+      "display_x": 450,
       "display_y": 200
     }
   },
   "edges": [
-    {
-      "from": "A",
-      "to": "B"
-    },
-    {
-      "from": "B",
-      "to": "C"
-    },
-    {
-      "from": "C",
-      "to": "D"
-    }
+    {"from": "S", "to": "A"},
+    {"from": "S", "to": "B"},
+    {"from": "A", "to": "C"},
+    {"from": "B", "to": "C"},
+    {"from": "C", "to": "R"},
+    {"from": "C", "to": "D"},
+    {"from": "R", "to": "E"},
+    {"from": "D", "to": "E"}
   ],
-  "start_node": "A",
+  "start_node": "S",
   "boss_nodes": [
-    "D"
+    "E"
   ],
   "victory_conditions": [
-    "CAPTURE_POINT",
     "KILL_BOSS"
   ],
   "victory_objectives": {

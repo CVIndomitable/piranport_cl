@@ -6,6 +6,7 @@ import com.piranport.dungeon.data.VictoryCondition;
 import com.piranport.dungeon.escort.EscortRuntime;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.saved.DungeonObjectiveData;
+import com.piranport.npc.shipgirl.ShipGirlEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +29,7 @@ import net.minecraft.world.phys.AABB;
  *   <li>运输（REACH_POINT）：玩家到达指定位置后可以过关</li>
  *   <li>歼灭（KILL_ALL）：玩家全灭副本敌人后可以过关</li>
  *   <li>护航（ESCORT）：护航对象到达指定位置后可以过关</li>
- *   <li>夺旗（CAPTURE_FLAG）：玩家在指定范围内保持存活指定时间 <b>或</b> 全灭副本敌人后可以过关（双路径 OR）</li>
+ *   <li>夺旗（CAPTURE_FLAG）：占领进度达到 100% 或消灭本节点全部敌人后过关。</li>
  *   <li>存活（SURVIVE）：坚持 N 秒（秒数在 victory_objectives.survive_seconds）</li>
  *   <li>击破首领（KILL_BOSS）：由 DungeonEventHandler 的节点完成事件流处理</li>
  * </ul>
@@ -73,7 +74,7 @@ public final class VictoryEvaluator {
             case SURVIVE -> checkSurvive(level, instance, obj);
             case ESCORT -> checkEscort(level, instance);
             case REACH_POINT -> checkReachPoint(level, instance, stage, obj);
-            case CAPTURE_FLAG -> checkCaptureFlag(level, instance, stage, obj);
+            case CAPTURE_FLAG -> checkCaptureFlag(level, instance, stage);
             case DEFEND_POINT, COLLECT_ITEMS, PUZZLE ->
                     // 业务判定由关卡脚本侧填充（决策 §副本/06：业务判定留待关卡脚本）
                     false;
@@ -145,7 +146,7 @@ public final class VictoryEvaluator {
                 && instance.isInsideUsableArea(player.blockPosition());
     }
 
-    /** 只对显式配置目标的任务计时；无玩家时暂停，离开占领区立即重置连续计时。 */
+    /** 推进当前节点的目标。夺旗进度在离开占领圈后保留。 */
     public static void tick(ServerLevel level, DungeonInstance instance) {
         if (instance.getState() != DungeonInstance.State.ACTIVE || instance.getCurrentNode() == null
                 || instance.getClearedNodes().contains(instance.getCurrentNode())) return;
@@ -162,12 +163,18 @@ public final class VictoryEvaluator {
             }
             return;
         }
-        if (stage.victoryConditions().contains(VictoryCondition.CAPTURE_FLAG)) {
-            tickCaptureFlag(level, instance, stage.victoryObjectives().captureRadius());
+        if (current != null && current.flagRadius(stage) > 0) {
+            tickCaptureFlag(level, instance, current.flagRadius(stage));
+            if (checkCaptureFlag(level, instance, stage)) {
+                com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(level,
+                        instance.getNodeSpawnPos(current.nodeId()).offset(4, 0, 0),
+                        instance.getInstanceId(), current.nodeId());
+            }
+            return;
         }
         for (VictoryCondition condition : stage.victoryConditions()) {
             if ((condition == VictoryCondition.REACH_POINT
-                    || condition == VictoryCondition.CAPTURE_FLAG || condition == VictoryCondition.SURVIVE)
+                    || condition == VictoryCondition.SURVIVE)
                     && checkSingle(level, instance, condition)) {
                 com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(level,
                         instance.getNodeSpawnPos(instance.getCurrentNode()).offset(4, 0, 0),
@@ -197,11 +204,18 @@ public final class VictoryEvaluator {
     private static void tickCaptureFlag(ServerLevel level, DungeonInstance instance, int radius) {
         if (instance.getCurrentNode() == null) return;
         BlockPos center = instance.getNodeSpawnPos(instance.getCurrentNode());
-        int inside = level.getEntitiesOfClass(Player.class, new AABB(center).inflate(radius),
-                p -> isParticipant(p, instance) && inFlag(p, center, radius)).size();
-        if (inside == 0) return;
+        AABB box = new AABB(center).inflate(radius);
+        var players = level.getEntitiesOfClass(Player.class, box,
+                p -> isParticipant(p, instance) && inFlag(p, center, radius));
+        if (players.isEmpty()) return;
+        var followers = level.getEntitiesOfClass(ShipGirlEntity.class, box,
+                girl -> girl.isAlive() && instance.getInstanceId().equals(girl.getFollowerInstance())
+                        && inFlag(girl, center, radius));
+        // 随从只给在圈内的主人加速，每名随从按半名玩家计。
+        long assisting = followers.stream().filter(girl -> players.stream()
+                .anyMatch(player -> player.getUUID().equals(girl.getFollowerOwner()))).count();
         DungeonObjectiveData.get(level).addCaptureProgress(instance.getInstanceId(),
-                instance.getCurrentNode(), inside * CAPTURE_GAIN_PER_TICK);
+                instance.getCurrentNode(), (players.size() + assisting * 0.5) * CAPTURE_GAIN_PER_TICK);
     }
 
     /** 圈内玩家被深海炮弹、航弹或鱼雷击中：进度 −1%。 */
@@ -218,10 +232,11 @@ public final class VictoryEvaluator {
         StageData stage = stageFor(instance);
         String nodeId = instance.getCurrentNode();
         if (stage == null || nodeId == null || instance.getState() != DungeonInstance.State.ACTIVE) return;
-        if (!stage.victoryConditions().contains(VictoryCondition.CAPTURE_FLAG)) return;
+        NodeData node = stage.nodes().get(nodeId);
+        if (node == null || node.flagRadius(stage) == 0) return;
         if (instance.getClearedNodes().contains(nodeId) || !instance.getPlayerUuids().contains(player.getUUID())) return;
         BlockPos center = instance.getNodeSpawnPos(nodeId);
-        if (!inFlag(player, center, stage.victoryObjectives().captureRadius())) return;
+        if (!inFlag(player, center, node.flagRadius(stage))) return;
         DungeonObjectiveData.get(level).addCaptureProgress(instance.getInstanceId(), nodeId, -amount);
     }
 
@@ -235,10 +250,10 @@ public final class VictoryEvaluator {
      * CAPTURE_FLAG：进度满 100% 过关；或触发 KILL_ALL。
      * 圈心为当前节点中心，进度由 {@link #tickCaptureFlag} 与受击/死亡扣减共同推进。
      */
-    private static boolean checkCaptureFlag(ServerLevel level, DungeonInstance instance,
-                                            StageData stage, StageData.VictoryObjectives obj) {
-        if (checkKillAll(level, instance, stage, obj)) return true;
-        if (level == null || instance.getCurrentNode() == null) return false;
+    private static boolean checkCaptureFlag(ServerLevel level, DungeonInstance instance, StageData stage) {
+        if (level == null || stage == null || instance.getCurrentNode() == null) return false;
+        NodeData node = stage.nodes().get(instance.getCurrentNode());
+        if (node == null || node.flagRadius(stage) == 0) return false;
         return DungeonObjectiveData.get(level)
                 .captureProgress(instance.getInstanceId(), instance.getCurrentNode()) >= CAPTURE_COMPLETE_PERCENT;
     }

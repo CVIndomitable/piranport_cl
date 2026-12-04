@@ -13,6 +13,6 @@ public final class TestNodes {
                                  TerrainType terrainType, Set<CombatRestriction> restrictions,
                                  SceneData scene) {
         return new NodeData(nodeId, type, enemies, rewards, cost, costMessage, displayX, displayY, script,
-                terrainType, restrictions, scene, 0.0, 1, List.of(), null, null, null, null);
+                terrainType, restrictions, scene, 0.0, 1, List.of(), null, null, null, null, 0);
     }
 }

@@ -129,7 +129,7 @@ class NoopClientBridge implements ClientBridge {
                                 String objectiveKey, String sceneKey) {  }
 
     @Override
-    public void setCaptureProgress(float percent) {  }
+    public void setCaptureProgress(float percent, net.minecraft.core.BlockPos flag) {  }
 
     @Override
     public void setBranchDoors(UUID instanceId, String fromNode,

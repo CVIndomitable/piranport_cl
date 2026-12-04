@@ -103,7 +103,7 @@ public interface ClientBridge {
     void setDungeonState(String stageName, String nodeName, long elapsedMillis,
                           String objectiveKey, String sceneKey);
 
-    void setCaptureProgress(float percent);
+    void setCaptureProgress(float percent, net.minecraft.core.BlockPos flag);
 
     void setBranchDoors(UUID instanceId, String fromNode,
                         List<com.piranport.dungeon.event.BranchDoors.Door> doors);

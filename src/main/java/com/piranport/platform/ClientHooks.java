@@ -197,8 +197,8 @@ public final class ClientHooks {
         bridge.setDungeonState(stageName, nodeName, elapsedMillis, objectiveKey, sceneKey);
     }
 
-    public static void setCaptureProgress(float percent) {
-        bridge.setCaptureProgress(percent);
+    public static void setCaptureProgress(float percent, net.minecraft.core.BlockPos flag) {
+        bridge.setCaptureProgress(percent, flag);
     }
 
     public static void setBranchDoors(UUID instanceId, String fromNode,

@@ -185,6 +185,7 @@ public final class DungeonNodeRouter {
         var anchor = entering && instance.getLecternPos() != null
                 ? net.minecraft.core.GlobalPos.of(player.level().dimension(), instance.getLecternPos()) : null;
         player.stopRiding();
+        com.piranport.dungeon.instance.DungeonNodeBoundary.assignPlayerTile(player, spawn);
         player.teleportTo(dungeonLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 yaw, player.getXRot());
         player.setPortalCooldown();

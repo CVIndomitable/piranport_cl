@@ -6,6 +6,7 @@ import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.key.DungeonKeyItem;
 import net.minecraft.core.BlockPos;
@@ -199,6 +200,7 @@ public class DungeonEventHandler {
             if (totemSlot >= 0 && node != null && dungeonLevel != null) {
                 player.getInventory().getItem(totemSlot).shrink(1);
                 BlockPos spawn = target.getPlayerSpawnPos(node);
+                DungeonNodeBoundary.assignPlayerTile(player, spawn);
                 player.teleportTo(dungeonLevel,
                         spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                         player.getYRot(), player.getXRot());
@@ -260,6 +262,7 @@ public class DungeonEventHandler {
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (event.getFrom().equals(DUNGEON_DIMENSION) && !event.getTo().equals(DUNGEON_DIMENSION)) {
+            DungeonNodeBoundary.clearPlayerTile(player);
             com.piranport.npc.follower.FollowerSummonPool.close(player);
             player.removeData(ModAttachmentTypes.DUNGEON_RETURN);
         }
@@ -471,11 +474,7 @@ public class DungeonEventHandler {
 
     // ===== Boundary Protection (整合版 §2.1 / 副本/01) =====
 
-    /**
-     * 副本/01 §2.1：每个实例分配 4096×4096 子区域（实际 2048×2048 居中）。
-     * 若玩家（因鞘翅/坐骑/推进器）跨过边界进入相邻实例子区域或走出可玩区，
-     * 每 tick 拉回当前实例的 2048×2048 可玩区最近点。避免出现"误入他人副本"的体验事故。
-     */
+    /** 越过所在节点的 512×512 边界时拉回该节点，门传送会更新玩家所属节点。 */
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -486,9 +485,14 @@ public class DungeonEventHandler {
         if (instance == null) return;
 
         BlockPos pos = player.blockPosition();
-        if (instance.isInsideUsableArea(pos)) return;
+        long tile = DungeonNodeBoundary.playerTile(player);
+        if (DungeonNodeBoundary.tile(pos) == tile && instance.isInsideUsableArea(pos)) {
+            DungeonNodeBoundary.assignPlayerTile(player, pos);
+            return;
+        }
 
-        BlockPos clamped = instance.clampToUsableArea(pos);
+        player.stopRiding();
+        BlockPos clamped = DungeonNodeBoundary.clampInside(pos, tile);
         // 仅修 X/Z 坐标，保留原 Y（防止从空中拉回水里）
         player.teleportTo(player.server.getLevel(player.level().dimension()),
                 clamped.getX() + 0.5, player.getY(), clamped.getZ() + 0.5,
@@ -510,7 +514,7 @@ public class DungeonEventHandler {
         if (!groundBelow && player.getY() < com.piranport.dungeon.DungeonConstants.SEA_LEVEL) {
             String nodeId = instance.getCurrentNode();
             BlockPos spawn = nodeId != null ? instance.getPlayerSpawnPos(nodeId) : null;
-            if (spawn != null) {
+            if (spawn != null && DungeonNodeBoundary.tile(spawn) == tile) {
                 player.teleportTo(dungeonLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                         player.getYRot(), player.getXRot());
                 PiranPort.LOGGER.debug("Boundary-clamp had no ground below; relocated player {} to node spawn {}",

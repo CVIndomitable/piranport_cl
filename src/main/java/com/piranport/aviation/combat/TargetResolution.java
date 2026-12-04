@@ -58,14 +58,16 @@ public final class TargetResolution {
         if (ctx.attackMode() == com.piranport.component.AircraftAttackMode.SPREAD) {
             return locks.stream()
                     .map(level::getEntity)
-                    .filter(entity -> entity != null && entity.isAlive() && predicate.test(entity))
+                    .filter(entity -> entity != null && entity.isAlive() && predicate.test(entity)
+                            && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(ctx.self(), entity))
                     .map(castTo::cast)
                     .min(Comparator.comparingDouble(ctx::distanceToEntity))
                     .orElse(null);
         }
         for (UUID uuid : locks) {
             Entity entity = level.getEntity(uuid);
-            if (entity != null && entity.isAlive() && predicate.test(entity)) return castTo.cast(entity);
+            if (entity != null && entity.isAlive() && predicate.test(entity)
+                    && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(ctx.self(), entity)) return castTo.cast(entity);
         }
         return null;
     }
@@ -76,7 +78,8 @@ public final class TargetResolution {
         ServerLevel level = ctx.serverLevel();
         if (level == null) return null;
         AABB box = ctx.boundingBox().inflate(range);
-        return level.getEntitiesOfClass(rangeClass, box, predicate)
+        return level.getEntitiesOfClass(rangeClass, box, target -> predicate.test(target)
+                        && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(ctx.self(), target))
                 .stream()
                 .min(Comparator.comparingDouble(ctx::distanceToEntitySqr))
                 .orElse(null);

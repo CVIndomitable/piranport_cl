@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.piranport.mixin.dungeon",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ChunkMapMixin",
+    "ChunkTrackerMixin",
+    "ChunkTrackingViewMixin",
+    "DistanceManagerMixin",
+    "PlayerDistanceTrackerMixin",
+    "TickingTrackerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

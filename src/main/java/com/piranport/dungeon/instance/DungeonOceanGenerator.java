@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.piranport.dungeon.DungeonConstants;
 import com.piranport.dungeon.data.StageData;
+import com.piranport.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.ChunkPos;
@@ -74,25 +75,30 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
         Heightmap surface = chunk.getOrCreateHeightmapUnprimed(Heightmap.Types.WORLD_SURFACE_WG);
         int minY = DungeonConstants.SEA_LEVEL - TerrainGenerationPipeline.MAX_DEPTH;
         int topY = chunk.getMaxBuildHeight() - 1;
+        BlockState wallState = ModBlocks.DUNGEON_NODE_WALL.get().defaultBlockState();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 int worldX = chunk.getPos().getMinBlockX() + x;
                 int worldZ = chunk.getPos().getMinBlockZ() + z;
                 int floorY = seaFloor(worldX, worldZ);
                 boolean wall = isWall(worldX, worldZ);
+                if (wall) {
+                    for (int y = chunk.getMinBuildHeight(); y < topY; y++) {
+                        chunk.setBlockState(pos.set(x, y, z), wallState, false);
+                    }
+                }
                 for (int y = minY; y <= DungeonConstants.SEA_LEVEL; y++) {
-                    BlockState block = (wall ? Blocks.BARRIER : y <= floorY ? Blocks.STONE : Blocks.WATER).defaultBlockState();
-                    chunk.setBlockState(pos.set(x, y, z), block, false);
+                    BlockState block = wall ? wallState : (y <= floorY ? Blocks.STONE : Blocks.WATER).defaultBlockState();
+                    if (!wall) chunk.setBlockState(pos.set(x, y, z), block, false);
                     floor.update(x, y, z, block);
                     surface.update(x, y, z, block);
                 }
                 BlockState barrier = Blocks.BARRIER.defaultBlockState();
-                if (wall) {
-                    for (int y = DungeonConstants.SEA_LEVEL + 1; y < topY; y++) {
-                        chunk.setBlockState(pos.set(x, y, z), barrier, false);
-                    }
-                }
                 chunk.setBlockState(pos.set(x, topY, z), barrier, false);
+                if (wall) {
+                    floor.update(x, topY - 1, z, wallState);
+                    surface.update(x, topY - 1, z, wallState);
+                }
                 floor.update(x, topY, z, barrier);
                 surface.update(x, topY, z, barrier);
             }
@@ -100,7 +106,7 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
         for (Placement placement : plans.getOrDefault(chunk.getPos().toLong(), List.of())) {
             BlockPos worldPos = placement.pos();
             // 屏障在旧流程中最后写入，节点装饰不得覆盖它。
-            if (worldPos.getY() >= minY && (worldPos.getY() == topY || isWall(worldPos.getX(), worldPos.getZ()))) continue;
+            if (worldPos.getY() == topY || isWall(worldPos.getX(), worldPos.getZ())) continue;
             BlockState previous = chunk.setBlockState(worldPos, placement.state(), false);
             if (previous != null && previous.hasBlockEntity()) chunk.removeBlockEntity(worldPos);
             if (placement.state().hasBlockEntity()) {
@@ -117,7 +123,7 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    static boolean isWall(int x, int z) {
+    public static boolean isWall(int x, int z) {
         int size = DungeonConstants.NODE_AREA_SIZE;
         int localX = Math.floorMod(x, size);
         int localZ = Math.floorMod(z, size);
@@ -127,6 +133,7 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
     @Override
     public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor level, RandomState random) {
         if (type.isOpaque().test(Blocks.BARRIER.defaultBlockState())) return level.getMaxBuildHeight();
+        if (isWall(x, z)) return level.getMaxBuildHeight() - 1;
         return (type.isOpaque().test(Blocks.WATER.defaultBlockState()) ? DungeonConstants.SEA_LEVEL : seaFloor(x, z)) + 1;
     }
 
@@ -137,7 +144,8 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
         int minY = DungeonConstants.SEA_LEVEL - TerrainGenerationPipeline.MAX_DEPTH;
         for (int i = 0; i < states.length; i++) {
             int y = level.getMinBuildHeight() + i;
-            states[i] = (y == level.getMaxBuildHeight() - 1 || (isWall(x, z) && y >= minY) ? Blocks.BARRIER
+            states[i] = (y == level.getMaxBuildHeight() - 1 ? Blocks.BARRIER
+                    : isWall(x, z) ? ModBlocks.DUNGEON_NODE_WALL.get()
                     : y < minY || y > DungeonConstants.SEA_LEVEL ? Blocks.AIR
                     : y <= floor ? Blocks.STONE : Blocks.WATER).defaultBlockState();
         }

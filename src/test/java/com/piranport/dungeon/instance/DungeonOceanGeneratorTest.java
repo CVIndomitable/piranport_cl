@@ -78,11 +78,27 @@ class DungeonOceanGeneratorTest {
         }
         var edge = new ProtoChunk(new ChunkPos(-1, 2), UpgradeData.EMPTY, height, biomes, null);
         generator.fillFromNoise(null, null, null, edge).join();
-        for (int y = 47; y <= 319; y++) {
-            assertEquals(Blocks.BARRIER.defaultBlockState(), edge.getBlockState(new BlockPos(-1, y, 32)));
+        var across = new ProtoChunk(new ChunkPos(0, 2), UpgradeData.EMPTY, height, biomes, null);
+        generator.fillFromNoise(null, null, null, across).join();
+        for (int y = -64; y < 319; y++) {
+            assertEquals(ModBlocks.DUNGEON_NODE_WALL.get().defaultBlockState(), edge.getBlockState(new BlockPos(-1, y, 32)));
+            assertEquals(ModBlocks.DUNGEON_NODE_WALL.get().defaultBlockState(), across.getBlockState(new BlockPos(0, y, 32)));
         }
         assertEquals(Blocks.WATER.defaultBlockState(), edge.getBlockState(new BlockPos(-2, 63, 32)));
         assertEquals(Blocks.BARRIER.defaultBlockState(), edge.getBlockState(new BlockPos(-2, 319, 32)));
+    }
+
+    @Test
+    void viewStopsAtThePlayers32ChunkTileEvenAtMaximumDistance() {
+        var center = new ChunkPos(-1, 0);
+        var view = new NodeChunkTrackingView(new net.minecraft.server.level.ChunkTrackingView.Positioned(center, 32),
+                DungeonNodeBoundary.tile(center.toLong()));
+        assertTrue(view.contains(-1, 0));
+        assertTrue(view.contains(-32, 0));
+        assertFalse(view.contains(-33, 0));
+        assertFalse(view.contains(0, 0));
+        assertFalse(view.contains(-1, -1));
+        view.forEach(pos -> assertEquals(view.tile(), DungeonNodeBoundary.tile(pos.toLong())));
     }
 
     @Test

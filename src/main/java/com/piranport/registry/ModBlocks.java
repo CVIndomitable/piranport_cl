@@ -40,6 +40,10 @@ public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS =
             DeferredRegister.createBlocks(PiranPort.MOD_ID);
 
+    public static final DeferredBlock<Block> DUNGEON_NODE_WALL = BLOCKS.registerSimpleBlock("dungeon_node_wall",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F)
+                    .noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
+
     public static final DeferredBlock<Block> BAUXITE_ORE = BLOCKS.register("bauxite_ore",
             () -> new DropExperienceBlock(UniformInt.of(1, 3),
                     BlockBehaviour.Properties.of()

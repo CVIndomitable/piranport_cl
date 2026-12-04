@@ -43,6 +43,7 @@ public class EscortTransportTargetGoal extends TargetGoal {
     public boolean canContinueToUse() {
         return transport != null
                 && transport.isAlive()
+                && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(enemy, transport)
                 && enemy.getTarget() == transport
                 && shouldTargetTransport(true, playerAttackedEnemy(), playerWithinAggro());
     }
@@ -78,7 +79,8 @@ public class EscortTransportTargetGoal extends TargetGoal {
         double range = enemy.getAttributeValue(Attributes.FOLLOW_RANGE);
         return enemy.level().getEntitiesOfClass(DeepOceanTransportEntity.class,
                         enemy.getBoundingBox().inflate(range),
-                        t -> t.isAlive() && t.getTags().contains(instanceTag))
+                        t -> t.isAlive() && t.getTags().contains(instanceTag)
+                                && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(enemy, t))
                 .stream()
                 .min(Comparator.comparingDouble(enemy::distanceToSqr))
                 .orElse(null);

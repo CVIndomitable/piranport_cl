@@ -3,15 +3,15 @@
   "category": "misc",
   "pattern": [
     "III",
-    "IGI",
+    "ICI",
     "III"
   ],
   "key": {
     "I": {
       "tag": "c:ingots/iron"
     },
-    "G": {
-      "tag": "c:gunpowders"
+    "C": {
+      "item": "minecraft:crafting_table"
     }
   },
   "result": {

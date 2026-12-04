@@ -230,6 +230,7 @@ public final class DungeonEntryService {
             manager.setDirty();
         }
 
+        var returnAnchor = net.minecraft.core.GlobalPos.of(player.level().dimension(), lecternPos);
         if (checkpoint != null && mode != Mode.RESTART) {
             float yaw = switch (checkpoint.facing()) {
                 case "north" -> 180f;
@@ -242,6 +243,10 @@ public final class DungeonEntryService {
         } else {
             DungeonNodeRouter.enterNode(player.serverLevel(), instance, stage.nodes().get(nodeId),
                     stage, player, key);
+        }
+        if (player.serverLevel() == dungeonLevel) {
+            player.setData(com.piranport.registry.ModAttachmentTypes.DUNGEON_RETURN,
+                    java.util.Optional.of(returnAnchor));
         }
         markEntered(player);
         lectern.setChanged();

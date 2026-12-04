@@ -209,6 +209,17 @@ public class ClientGameEvents {
         }
     }
 
+    @SubscribeEvent
+    public static void onPortalTick(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof com.piranport.dungeon.entity.DungeonPortalEntity portal)
+                || !portal.level().isClientSide() || portal.tickCount % 4 != 0
+                || !com.piranport.dungeon.client.BranchDoorClientState.isLit(portal)) return;
+        double angle = portal.tickCount * 0.1;
+        portal.level().addParticle(net.minecraft.core.particles.ParticleTypes.PORTAL,
+                portal.getX() + Math.cos(angle), portal.getY() + portal.level().random.nextDouble() * 3,
+                portal.getZ() + Math.sin(angle), 0, 0.02, 0);
+    }
+
     /**
      * 出口传送门的紫色遮罩：自己画，不挂原版反胃效果。
      *

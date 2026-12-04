@@ -24,7 +24,7 @@ import java.util.UUID;
  * </ul>
  *
  * <p>不实现公开的 IItemHandler capability（防漏斗/AE2 等自动设备误操作），钥匙的插入/取出
- * 只能通过 {@link #tryInsertKey} / {@link #extractKeyForShiftRightClick(Player)} 显式调用。
+ * 只能通过 {@link #tryInsertKey} / {@link #extractKey(Player)} 显式调用。
  *
  * <p>副本/17 §3.2：插钥匙即创建（或沿用钥匙上已有的）实例并写 instanceId，换书台不新建实例；
  * 建造进度挂在实例上（{@link LecternBuildScheduler}），书台每秒重算 {@link LecternPattern.Status}
@@ -228,12 +228,12 @@ public class DungeonLecternBlockEntity extends BlockEntity {
     }
 
     /**
-     * 空手潜行右键撤下钥匙（副本/17 §3.2）。建造中锁定，调用方需先判 {@link LecternPattern#canWithdraw}。
+     * 空手右键撤下钥匙。建造中锁定，调用方需先判 {@link LecternPattern#canWithdraw}。
      * 整合版 §3.4：副本永不删除，dungeonInstanceUuid 仍保留，让其他玩家能继续该副本。
      *
      * @return true 表示成功取出
      */
-    public boolean extractKeyForShiftRightClick(Player player) {
+    public boolean extractKey(Player player) {
         if (!hasKey()) return false;
         ItemStack key = this.keyStack.copy();
         if (!player.getInventory().add(key)) {

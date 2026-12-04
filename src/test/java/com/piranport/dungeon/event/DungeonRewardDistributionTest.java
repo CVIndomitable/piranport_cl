@@ -33,6 +33,13 @@ class DungeonRewardDistributionTest {
     }
 
     @Test
+    void everyMainlineRewardIsRegistered() {
+        var errors = new java.util.ArrayList<String>();
+        MainlineRewardService.validateRewardItems(errors);
+        assertTrue(errors.isEmpty(), errors.toString());
+    }
+
+    @Test
     void memberSharesSurviveReloadAndCanEachOpenOnlyOnce() {
         var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         UUID instance = UUID.randomUUID();

@@ -9,6 +9,9 @@ import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.key.DungeonKeyItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import com.piranport.dungeon.block.DungeonLecternBlock;
+import com.piranport.registry.ModAttachmentTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -376,27 +379,53 @@ public class DungeonEventHandler {
      * 两条路径都先清客户端副本 HUD，跨维度不会可靠触发客户端状态清理。
      */
     public static boolean teleportToLectern(ServerPlayer player, DungeonInstance instance) {
-        BlockPos lecternPos = instance.getLecternPos();
-        ServerLevel targetLevel;
-        double x;
-        double y;
-        double z;
-        if (lecternPos == null) {
+        var anchor = player.getData(ModAttachmentTypes.DUNGEON_RETURN).orElse(null);
+        BlockPos lecternPos = anchor == null ? instance.getLecternPos() : anchor.pos();
+        ServerLevel targetLevel = anchor == null ? resolveLecternLevel(player, instance)
+                : player.server.getLevel(anchor.dimension());
+        BlockPos landing = null;
+        if (targetLevel != null && lecternPos != null) {
+            var state = targetLevel.getBlockState(lecternPos);
+            if (state.getBlock() instanceof DungeonLecternBlock) {
+                Direction facing = state.getValue(DungeonLecternBlock.FACING);
+                BlockPos front = lecternPos.relative(facing);
+                for (BlockPos candidate : List.of(front, front.above(), front.below())) {
+                    if (isSafeLanding(targetLevel, player, candidate)) {
+                        landing = candidate;
+                        break;
+                    }
+                }
+            }
+            if (landing == null) landing = findSafeLanding(targetLevel, player, lecternPos);
+        }
+        if (landing == null) {
             targetLevel = player.server.overworld();
             BlockPos spawn = targetLevel.getSharedSpawnPos();
-            x = spawn.getX() + 0.5;
-            y = spawn.getY();
-            z = spawn.getZ() + 0.5;
-        } else {
-            targetLevel = resolveLecternLevel(player, instance);
-            x = lecternPos.getX() + 0.5;
-            y = lecternPos.getY() + 1;
-            z = lecternPos.getZ() + 0.5;
+            landing = findSafeLanding(targetLevel, player, spawn);
+            if (landing == null) landing = spawn;
         }
 
         PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.DungeonStatePayload("", "", 0L, "", ""));
-        player.teleportTo(targetLevel, x, y, z, player.getYRot(), player.getXRot());
+        player.teleportTo(targetLevel, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5,
+                player.getYRot(), player.getXRot());
+        player.removeData(ModAttachmentTypes.DUNGEON_RETURN);
         return true;
+    }
+
+    private static BlockPos findSafeLanding(ServerLevel level, ServerPlayer player, BlockPos center) {
+        for (BlockPos pos : BlockPos.withinManhattan(center, 6, 4, 6)) {
+            if (isSafeLanding(level, player, pos)) return pos.immutable();
+        }
+        return null;
+    }
+
+    private static boolean isSafeLanding(ServerLevel level, ServerPlayer player, BlockPos pos) {
+        return level.getWorldBorder().isWithinBounds(pos)
+                && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
+                && level.getFluidState(pos).isEmpty() && level.getFluidState(pos.above()).isEmpty()
+                && level.noCollision(player, net.minecraft.world.entity.EntityType.PLAYER
+                        .getDimensions().makeBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))
+                && !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.POWDER_SNOW);
     }
 
     private static ServerLevel resolveLecternLevel(ServerPlayer player, DungeonInstance instance) {
@@ -519,43 +548,6 @@ public class DungeonEventHandler {
                         stage.displayName(), matched.id()));
         PiranPort.LOGGER.info("Player {} reached checkpoint '{}' in stage {}",
                 player.getName().getString(), matched.id(), instance.getStageId());
-    }
-
-    /**
-     * 潜行持物右键讲台的兜底取钥匙。
-     *
-     * <p>WHY：NeoForge flag1 闸门在「潜行 + 任一手非空」时跳过方块的所有交互回调，
-     * 除非两手物品的 doesSneakBypassUse 都返回 true。钥匙只对拿钥匙的手放行，
-     * 另一手拿任意其他物品（舰装核心等）时 useWithoutItem 永远进不去，钥匙撤不下来。
-     * 该闸门在事件之后才判定，所以在服务端事件里直接补一遍 useWithoutItem 的潜行分支。
-     * 主副手各触发一次事件，取消并返回 CONSUME 后第二只手不会重复执行。</p>
-     */
-    @SubscribeEvent
-    public static void onRightClickBlockForLectern(
-            net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer serverPlayer)
-                || serverPlayer.level().isClientSide()) return;
-        if (!serverPlayer.isSecondaryUseActive()) return;
-        BlockPos pos = event.getPos();
-        if (!(serverPlayer.level().getBlockState(pos).getBlock()
-                instanceof com.piranport.dungeon.block.DungeonLecternBlock)) return;
-        if (!(serverPlayer.level().getBlockEntity(pos)
-                instanceof com.piranport.dungeon.block.DungeonLecternBlockEntity lecternBE)) return;
-        if (!lecternBE.hasKey()) {
-            serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                    "block.piranport.dungeon_lectern.no_key_to_take"), true);
-        } else {
-            lecternBE.refreshStatus();
-            if (!com.piranport.dungeon.block.LecternPattern.canWithdraw(lecternBE.getStatus())) {
-                serverPlayer.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                        "block.piranport.dungeon_lectern.key_locked"), true);
-            } else {
-                lecternBE.extractKeyForShiftRightClick(serverPlayer);
-            }
-        }
-        // CONSUME：方块逻辑已处理过但不算「用了手中物品」，潜行持物不会再走物品使用。
-        event.setCancellationResult(net.minecraft.world.InteractionResult.CONSUME);
-        event.setCanceled(true);
     }
 
 }

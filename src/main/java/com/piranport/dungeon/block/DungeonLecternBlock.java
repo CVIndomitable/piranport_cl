@@ -155,11 +155,13 @@ public class DungeonLecternBlock extends BaseEntityBlock {
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (player.isSecondaryUseActive()) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         // 副手触发时不重复开界面：主手那次已经处理过书台。
-        if (hand == InteractionHand.OFF_HAND && !(stack.getItem() instanceof com.piranport.dungeon.key.DungeonKeyItem)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (stack.isEmpty()) {
+            return hand == InteractionHand.MAIN_HAND && player.getOffhandItem().isEmpty()
+                    ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+                    : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer serverPlayer)
@@ -174,10 +176,7 @@ public class DungeonLecternBlock extends BaseEntityBlock {
         return ItemInteractionResult.SUCCESS;
     }
 
-    /**
-     * 空手右键：普通右键 = 打开书台（进本）；潜行右键 = 撤下钥匙（2026-10-01 项目所有者定）。
-     * 建造中钥匙锁定，不能撤下。
-     */
+    /** 空手撤下钥匙，建造中锁定。持物进本由 useItemOn 处理。 */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                 Player player, BlockHitResult hitResult) {
@@ -186,19 +185,14 @@ public class DungeonLecternBlock extends BaseEntityBlock {
                 || !(level.getBlockEntity(pos) instanceof DungeonLecternBlockEntity lecternBE)) {
             return InteractionResult.PASS;
         }
-        if (player.isSecondaryUseActive()) {
-            if (!lecternBE.hasKey()) {
-                serverPlayer.displayClientMessage(
-                        Component.translatable("block.piranport.dungeon_lectern.no_key_to_take"), true);
-                return InteractionResult.CONSUME;
-            }
+        if (lecternBE.hasKey()) {
             lecternBE.refreshStatus();
             if (!LecternPattern.canWithdraw(lecternBE.getStatus())) {
                 serverPlayer.displayClientMessage(
                         Component.translatable("block.piranport.dungeon_lectern.key_locked"), true);
                 return InteractionResult.CONSUME;
             }
-            lecternBE.extractKeyForShiftRightClick(serverPlayer);
+            lecternBE.extractKey(serverPlayer);
             return InteractionResult.CONSUME;
         }
         openLectern(serverPlayer, (ServerLevel) level, pos, lecternBE);
@@ -224,7 +218,12 @@ public class DungeonLecternBlock extends BaseEntityBlock {
             player.displayClientMessage(message, true);
             return;
         }
-        // 整合版 §3.1：有进度弹"最新记录点 / 从头开始"；无进度 ContinueScreen 显示"直接进入"。
-        PacketDistributor.sendToPlayer(player, new OpenContinueScreenPayload(pos));
+        var progress = com.piranport.dungeon.key.DungeonKeyItem.getProgress(lecternBE.getKeyStack());
+        if (progress.currentNode().isEmpty() && progress.enteredNodes().isEmpty()
+                && progress.clearedNodes().isEmpty() && !progress.timerStarted()) {
+            com.piranport.dungeon.event.DungeonEntryService.enter(player, pos, false, null);
+        } else {
+            PacketDistributor.sendToPlayer(player, new OpenContinueScreenPayload(pos));
+        }
     }
 }

@@ -108,6 +108,7 @@ public class DungeonInstance {
         if (player == null || fromNode == null || toNode == null) return;
         branchChoices.computeIfAbsent(player, k -> new HashMap<>()).put(fromNode, toNode);
     }
+    Map<UUID, Map<String, String>> getBranchChoices() { return branchChoices; }
     /** 玩家抵达分歧门群时定格的亮灭快照；不持久化，重启后下次抵达按当前选择重算。 */
     public List<BranchDoors.Door> getBranchDoors(UUID player, String fromNode) {
         Map<String, List<BranchDoors.Door>> m = branchDoors.get(player);

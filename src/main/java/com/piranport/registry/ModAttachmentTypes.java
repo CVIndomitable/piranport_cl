@@ -30,6 +30,12 @@ public class ModAttachmentTypes {
             ATTACHMENT_TYPES.register("entered_dungeon",
                     () -> AttachmentType.builder(() -> false).serialize(Codec.BOOL).copyOnDeath().build());
 
+    public static final Supplier<AttachmentType<java.util.Optional<net.minecraft.core.GlobalPos>>> DUNGEON_RETURN =
+            ATTACHMENT_TYPES.register("dungeon_return", () -> AttachmentType
+                    .builder(java.util.Optional::<net.minecraft.core.GlobalPos>empty)
+                    .serialize(net.minecraft.core.GlobalPos.CODEC.optionalFieldOf("pos").codec())
+                    .build());
+
     /**
      * 《副本/18》ulan 彩蛋的当日计数：按玩家、按 UTC 地球日。
      * 只统计「新钥匙第一次成功进本」，死亡重进不重复计数；跨日由 day 字段判零。

@@ -31,6 +31,15 @@ public final class BranchDoorClientState {
         return byTarget == null ? null : byTarget.get(target);
     }
 
+    public static boolean isLit(com.piranport.dungeon.entity.DungeonPortalEntity portal) {
+        BranchDoors.Door door = find(portal.getInstanceKey(), portal.getSourceNodeId(), portal.getTargetNodeId());
+        if (door != null) return door.state() == BranchDoors.State.LIT || door.state() == BranchDoors.State.PASSED;
+        var stage = com.piranport.dungeon.network.ClientDungeonData.getStage(portal.getStageId());
+        var source = stage == null ? null : stage.nodes().get(portal.getSourceNodeId());
+        return source == null || !source.hasBranches() || portal.getTargetNodeId().isBlank()
+                || portal.getTargetNodeId().equals(source.branchDefault());
+    }
+
     private static String key(String instanceKey, String fromNode) {
         return instanceKey + "|" + fromNode;
     }

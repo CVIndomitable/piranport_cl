@@ -223,7 +223,7 @@ public class DungeonInstanceManager extends SavedData {
                 java.util.Set.copyOf(instance.getClearedNodes()),
                 java.util.Set.copyOf(instance.getEnteredNodes()),
                 instance.getElapsedMillis(),
-                instance.getStartTimeMillis() > 0));
+                instance.getStartTimeMillis() > 0, instance.getBranchChoices()));
     }
 
     // ===== SavedData =====

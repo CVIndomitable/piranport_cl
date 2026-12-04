@@ -14,6 +14,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.network.chat.Component;
@@ -27,7 +28,7 @@ import java.util.List;
  * 副本出口传送门的实体渲染器：画一片漂浮在水面上的门面 + 门头的去向标签。
  *
  * <p><b>门体（《副本/26》2026-10-22 补充）：</b>出口是"一片式"——没有门框、没有平台、
- * 没有光柱。门面用原版末地门的渲染类型（{@code RenderType.endPortal()}，末地天空 +
+ * 向上发出指引光柱。非分歧门面用原版末地门的渲染类型（{@code RenderType.endPortal()}，末地天空 +
  * 末地传送门的双贴图），紫黑漩涡的观感和下界门同源，且不需要我们额外准备贴图。</p>
  *
  * <p><b>为什么门面只绕 Y 轴转向镜头：</b>没有门框时，固定朝向的平面从侧面看会退化成
@@ -40,6 +41,8 @@ import java.util.List;
  * <p>环境粒子仍由 {@link DungeonPortalEntity#tick()} 在客户端发出，不在这里绘制。</p>
  */
 public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
+    private static final ResourceLocation BEAM = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
+    private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("textures/block/water_still.png");
 
     private static final int COLOR_TITLE = 0xFFFFFFFF;
     private static final int COLOR_DIM = 0xFF888888;
@@ -66,7 +69,14 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     public void render(DungeonPortalEntity entity, float entityYaw, float partialTick,
                         PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
-        renderSheet(poseStack, buffer);
+        if (BranchDoorClientState.isLit(entity)) {
+            poseStack.pushPose();
+            poseStack.translate(-0.5, 0, -0.5);
+            BeaconRenderer.renderBeaconBeam(poseStack, buffer, BEAM, partialTick, 1,
+                    entity.level().getGameTime(), 3, 128, 0xFF66BBFF, 0.12f, 0.17f);
+            poseStack.popPose();
+            renderSheet(entity, poseStack, buffer);
+        }
         renderLabel(entity, poseStack, buffer);
     }
 
@@ -76,7 +86,7 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
      * <p>顶点顺序按原版 {@code TheEndPortalRenderer} 的正面绕序（左下→右下→右上→左上），
      * 因为 {@code RenderType.endPortal()} 用的是默认的背面剔除。</p>
      */
-    private void renderSheet(PoseStack poseStack, MultiBufferSource buffer) {
+    private void renderSheet(DungeonPortalEntity entity, PoseStack poseStack, MultiBufferSource buffer) {
         float yaw = Minecraft.getInstance().gameRenderer.getMainCamera().getYRot();
         poseStack.pushPose();
         // 让门面的 +Z 法线指向镜头：镜头视线为 (-sinYaw, 0, cosYaw)，
@@ -84,11 +94,32 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
         VertexConsumer consumer = buffer.getBuffer(RenderType.endPortal());
         Matrix4f pose = poseStack.last().pose();
+        var stage = ClientDungeonData.getStage(entity.getStageId());
+        var source = stage == null ? null : stage.nodes().get(entity.getSourceNodeId());
+        if (source != null && source.hasBranches() && !entity.getTargetNodeId().isBlank()) {
+            VertexConsumer water = buffer.getBuffer(RenderType.entityTranslucentEmissive(WATER));
+            var matrix = poseStack.last();
+            int tint = entity.level().getBiome(entity.blockPosition()).value().getWaterColor() | 0xFF000000;
+            float frame = (entity.level().getGameTime() / 2 % 32) / 32f;
+            waterVertex(water, matrix, -SHEET_HALF_WIDTH, SHEET_BOTTOM, 0, frame + 1f / 32, tint);
+            waterVertex(water, matrix, SHEET_HALF_WIDTH, SHEET_BOTTOM, 1, frame + 1f / 32, tint);
+            waterVertex(water, matrix, SHEET_HALF_WIDTH, SHEET_HEIGHT, 1, frame, tint);
+            waterVertex(water, matrix, -SHEET_HALF_WIDTH, SHEET_HEIGHT, 0, frame, tint);
+            poseStack.popPose();
+            return;
+        }
         consumer.addVertex(pose, -SHEET_HALF_WIDTH, SHEET_BOTTOM, 0.0F);
         consumer.addVertex(pose, SHEET_HALF_WIDTH, SHEET_BOTTOM, 0.0F);
         consumer.addVertex(pose, SHEET_HALF_WIDTH, SHEET_HEIGHT, 0.0F);
         consumer.addVertex(pose, -SHEET_HALF_WIDTH, SHEET_HEIGHT, 0.0F);
         poseStack.popPose();
+    }
+
+    private static void waterVertex(VertexConsumer water, PoseStack.Pose pose, float x, float y,
+                                    float u, float v, int tint) {
+        water.addVertex(pose.pose(), x, y, 0).setColor(tint).setUv(u, v)
+                .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
+                .setLight(0xF000F0).setNormal(pose, 0, 0, 1);
     }
 
     /** 旧存档的单门 target 为空，不显示标签。 */

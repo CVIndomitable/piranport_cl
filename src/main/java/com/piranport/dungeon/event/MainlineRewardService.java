@@ -29,6 +29,20 @@ public final class MainlineRewardService {
     /** 材料区间含两端，按《副本/21》材料包表。 */
     private record Amount(String item, int min, int max) {}
 
+    private static final Map<String, List<Amount>> BOSS_DROPS = Map.of(
+            "4-4", List.of(fixed("japanese_triple_460mm_gun")),
+            "6-3", List.of(fixed("soviet_triple_460mm_gun"), fixed("british_twin_20inch_gun"),
+                    fixed("sextuple_61cm_torpedo_launcher_93m3")),
+            "7-1", List.of(fixed("septuple_torpedo_launcher"), fixed("torpedo_reload_blueprint")),
+            "7-3", List.of(fixed("f2h_banshee"), fixed("xa2j_bomber"), fixed("sky_pirate_torpedo")),
+            "7-5", List.of(fixed("us_twin_20inch_gun"), fixed("japanese_triple_72cm_torpedo"),
+                    fixed("quad_type0_72cm_torpedo"), fixed("clt_quad_torpedo_launcher_type0"),
+                    fixed("septuple_torpedo_launcher_93m3"), new Amount("confidential_cargo", 4, 7)));
+
+    private static Amount fixed(String item) {
+        return new Amount(item, 1, 1);
+    }
+
     private static final Map<Integer, List<Amount>> MATERIAL_POOLS = Map.of(
             1, List.of(new Amount("minecraft:iron_ingot", 12, 20),
                     new Amount("minecraft:coal", 8, 16),
@@ -190,6 +204,23 @@ public final class MainlineRewardService {
                 .anyMatch(pool -> pool.contains(equipmentId));
     }
 
+    public static void validateRewardItems(List<String> errors) {
+        var ids = new java.util.TreeSet<String>();
+        MATERIAL_POOLS.values().forEach(pool -> pool.forEach(a -> ids.add(a.item())));
+        STAGE_EXTRAS.values().forEach(a -> ids.add(a.item()));
+        BOSS_DROPS.values().forEach(pool -> pool.forEach(a -> ids.add(a.item())));
+        AIRCRAFT_DROPS.values().forEach(ids::addAll);
+        BLUEPRINT_POOLS.values().forEach(categories -> categories.values().forEach(
+                pool -> pool.forEach(base -> ids.add(base + "_blueprint"))));
+        ids.addAll(List.of("exp_shell", "toast_bread", "fuel", "elite_damage_control"));
+        for (String id : ids) {
+            ResourceLocation key = parse(id);
+            if (key == null || !BuiltInRegistries.ITEM.containsKey(key) || BuiltInRegistries.ITEM.get(key) == Items.AIR) {
+                errors.add("主线奖励物品未注册: " + id);
+            }
+        }
+    }
+
     static Map<Category, List<Item>> blueprintChoices(String stageId) {
         List<String> sources = switch (stageId) {
             case "5-5" -> CHAPTER_FIVE;
@@ -322,33 +353,11 @@ public final class MainlineRewardService {
     }
 
     private static void giveBossDrops(ServerPlayer player, String stageId, List<String> result) {
-        switch (stageId) {
-            case "2-4" -> giveStack(player, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
-            case "4-4" -> give(player, "piranport:japanese_triple_460mm_gun", 1, result);
-            case "6-3" -> {
-                give(player, "piranport:soviet_triple_460mm_gun", 1, result);
-                give(player, "piranport:british_twin_20inch_gun", 1, result);
-                give(player, "piranport:sextuple_61cm_torpedo_launcher_93m3", 1, result);
-            }
-            case "7-1" -> {
-                give(player, "piranport:septuple_torpedo_launcher", 1, result);
-                give(player, "piranport:torpedo_reload_blueprint", 1, result);
-            }
-            case "7-3" -> {
-                give(player, "piranport:f2h_banshee", 1, result);
-                give(player, "piranport:xa2j_bomber", 1, result);
-                give(player, "piranport:sky_pirate_torpedo", 1, result);
-            }
-            case "7-5" -> {
-                give(player, "piranport:us_twin_20inch_gun", 1, result);
-                give(player, "piranport:japanese_triple_72cm_torpedo", 1, result);
-                give(player, "piranport:quad_type0_72cm_torpedo", 1, result);
-                give(player, "piranport:clt_quad_torpedo_launcher_type0", 1, result);
-                give(player, "piranport:septuple_torpedo_launcher_93m3", 1, result);
-                give(player, "piranport:confidential_cargo",
-                        4 + player.getRandom().nextInt(4), result);
-            }
-            default -> { }
+        if ("2-4".equals(stageId)) {
+            giveStack(player, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
+        }
+        for (Amount drop : BOSS_DROPS.getOrDefault(stageId, List.of())) {
+            give(player, drop.item(), roll(player.getRandom(), drop), result);
         }
     }
 

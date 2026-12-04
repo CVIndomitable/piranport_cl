@@ -52,6 +52,9 @@ final class DungeonDataValidator {
                                  Map<String, StageData> stages,
                                  Map<String, EnemySetData> enemySets) {
         List<String> errors = new ArrayList<>();
+        if (registriesAvailable()) {
+            com.piranport.dungeon.event.MainlineRewardService.validateRewardItems(errors);
+        }
         for (ChapterData chapter : chapters.values()) {
             Set<String> seen = new HashSet<>();
             for (String id : chapter.stages()) {

@@ -159,16 +159,6 @@ public class DungeonPortalEntity extends Entity {
         super.tick();
 
         if (level().isClientSide()) {
-            // 视觉主体是 DungeonPortalRenderer 画的一片门面，实体本身不可见，只补环境粒子。
-            // 粒子从水面一路飘到门顶（3 格高）、半径压在 1.0 内，贴着 2 格宽的门面走。
-            if (tickCount % 4 == 0) {
-                double angle = tickCount * 0.1;
-                level().addParticle(net.minecraft.core.particles.ParticleTypes.PORTAL,
-                        getX() + Math.cos(angle) * 1.0,
-                        getY() + random.nextDouble() * 3.0,
-                        getZ() + Math.sin(angle) * 1.0,
-                        0, 0.02, 0);
-            }
             return;
         }
 

@@ -6,10 +6,14 @@ import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.core.UUIDUtil;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Stores dungeon run progress on the key item's DataComponent.
@@ -23,7 +27,8 @@ public record DungeonProgress(
         Set<String> clearedNodes,
         Set<String> enteredNodes,
         long elapsedMillis,
-        boolean timerStarted
+        boolean timerStarted,
+        Map<UUID, Map<String, String>> branchChoices
 ) {
 
     private static final int MAX_NODE_ID_LENGTH = 128;
@@ -31,6 +36,22 @@ public record DungeonProgress(
     private static final int MAX_ENTERED_NODES = 256;
     public static final DungeonProgress EMPTY =
             new DungeonProgress("", Set.of(), Set.of(), 0L, false);
+
+    private static final StreamCodec<ByteBuf, Map<UUID, Map<String, String>>> BRANCH_STREAM_CODEC =
+            ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC,
+                    ByteBufCodecs.map(HashMap::new, ByteBufCodecs.stringUtf8(MAX_NODE_ID_LENGTH),
+                            ByteBufCodecs.stringUtf8(MAX_NODE_ID_LENGTH), MAX_ENTERED_NODES), 1024);
+
+    public DungeonProgress(String currentNode, Set<String> clearedNodes, Set<String> enteredNodes,
+                           long elapsedMillis, boolean timerStarted) {
+        this(currentNode, clearedNodes, enteredNodes, elapsedMillis, timerStarted, Map.of());
+    }
+
+    public DungeonProgress {
+        Map<UUID, Map<String, String>> choices = new HashMap<>();
+        branchChoices.forEach((player, route) -> choices.put(player, Map.copyOf(route)));
+        branchChoices = Map.copyOf(choices);
+    }
 
     public static final Codec<DungeonProgress> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.optionalFieldOf("current_node", "")
@@ -44,7 +65,9 @@ public record DungeonProgress(
             Codec.LONG.optionalFieldOf("elapsed_millis", 0L)
                     .forGetter(DungeonProgress::elapsedMillis),
             Codec.BOOL.optionalFieldOf("timer_started", false)
-                    .forGetter(DungeonProgress::timerStarted)
+                    .forGetter(DungeonProgress::timerStarted),
+            Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.unboundedMap(Codec.STRING, Codec.STRING))
+                    .optionalFieldOf("branch_choices", Map.of()).forGetter(DungeonProgress::branchChoices)
     ).apply(i, DungeonProgress::new));
 
     public static final StreamCodec<ByteBuf, DungeonProgress> STREAM_CODEC = StreamCodec.of(
@@ -60,6 +83,7 @@ public record DungeonProgress(
                 }
                 buf.writeLong(p.elapsedMillis());
                 ByteBufCodecs.BOOL.encode(buf, p.timerStarted());
+                BRANCH_STREAM_CODEC.encode(buf, p.branchChoices());
             },
             buf -> {
                 String currentNode = ByteBufCodecs.stringUtf8(MAX_NODE_ID_LENGTH).decode(buf);
@@ -84,22 +108,22 @@ public record DungeonProgress(
                 long elapsed = buf.readLong();
                 boolean timerStarted = ByteBufCodecs.BOOL.decode(buf);
                 return new DungeonProgress(currentNode, Set.copyOf(cleared),
-                        Set.copyOf(entered), elapsed, timerStarted);
+                        Set.copyOf(entered), elapsed, timerStarted, BRANCH_STREAM_CODEC.decode(buf));
             }
     );
 
     public DungeonProgress withCurrentNode(String node) {
-        return new DungeonProgress(node, clearedNodes, enteredNodes, elapsedMillis, timerStarted);
+        return new DungeonProgress(node, clearedNodes, enteredNodes, elapsedMillis, timerStarted, branchChoices);
     }
 
     public DungeonProgress withNodeCleared(String node) {
         Set<String> newCleared = new HashSet<>(clearedNodes);
         newCleared.add(node);
         return new DungeonProgress(currentNode, Set.copyOf(newCleared), enteredNodes,
-                elapsedMillis, timerStarted);
+                elapsedMillis, timerStarted, branchChoices);
     }
 
     public DungeonProgress withTimerStarted(long elapsedMillis) {
-        return new DungeonProgress(currentNode, clearedNodes, enteredNodes, elapsedMillis, true);
+        return new DungeonProgress(currentNode, clearedNodes, enteredNodes, elapsedMillis, true, branchChoices);
     }
 }

@@ -129,8 +129,7 @@ public final class DungeonBranchRouter {
                 notifyDark(player, fromNode, door);
                 return true;
             }
-            case LIT -> choose(player, instance, fromNode, target);
-            case PASSED -> { }
+            case LIT, PASSED -> { }
         }
 
         NodeData targetNode = stage.nodes().get(target);
@@ -141,6 +140,12 @@ public final class DungeonBranchRouter {
 
         // 推进规则（如别人正在打的节点未清）不允许时退回讲台
         if (!DungeonEntryRules.canEnter(instance, stage, target)) return false;
+
+        if (door.state() == BranchDoors.State.LIT) {
+            choose(player, instance, fromNode, target);
+            DungeonInstanceManager.get(player.serverLevel()).syncKey(instance, key);
+            DungeonEventHandler.markLecternChanged(instance, player.server);
+        }
 
         if (!instance.hasEnteredNode(target)
                 && !NodeBattleField.isTerrainReady(dungeonLevel, instance, targetNode)) {

@@ -64,7 +64,7 @@ public class AmmoWorkbenchRecipeCategory implements IRecipeCategory<AmmoWorkbenc
     public void setRecipe(IRecipeLayoutBuilder builder, AmmoWorkbenchJEIRecipe recipe, IFocusGroup focuses) {
         List<ItemStack> inputs = recipe.inputs();
         boolean hasBlueprint = !inputs.isEmpty()
-                && com.piranport.crafting.WeaponWorkbenchRecipeRegistry.isWorkbenchBlueprint(inputs.getLast());
+                && com.piranport.ammo.AmmoRecipeRegistry.isAmmoBlueprint(inputs.getLast());
         for (int i = 0; i < inputs.size(); i++) {
             boolean blueprint = hasBlueprint && i == inputs.size() - 1;
             int slot = blueprint ? 5 : i;

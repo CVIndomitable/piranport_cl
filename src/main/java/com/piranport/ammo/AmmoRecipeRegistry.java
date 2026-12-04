@@ -72,6 +72,12 @@ public class AmmoRecipeRegistry {
         return ALL_RECIPES.stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
     }
 
+    public static boolean isAmmoBlueprint(net.minecraft.world.item.ItemStack stack) {
+        ensureInitialized();
+        return stack.is(ModItems.CREATIVE_BLUEPRINT.get()) || ALL_RECIPES.stream().anyMatch(
+                recipe -> recipe.requiredBlueprint() != null && stack.is(recipe.requiredBlueprint().get()));
+    }
+
     // ===== Helpers =====
 
     /**

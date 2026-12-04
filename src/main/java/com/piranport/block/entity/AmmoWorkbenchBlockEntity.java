@@ -51,7 +51,7 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             if (slot == OUTPUT_SLOT) return false;
-            boolean blueprint = com.piranport.crafting.WeaponWorkbenchRecipeRegistry.isWorkbenchBlueprint(stack);
+            boolean blueprint = AmmoRecipeRegistry.isAmmoBlueprint(stack);
             return slot == BLUEPRINT_SLOT ? blueprint : !blueprint;
         }
     };
@@ -311,6 +311,12 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
         }
     }
 
+    private boolean hasOpenOwnerMenu(Level level, BlockPos pos) {
+        Player owner = level.getPlayerByUUID(craftingOwner);
+        return owner != null && owner.isAlive()
+                && owner.containerMenu instanceof AmmoWorkbenchMenu menu && menu.getBlockPos().equals(pos);
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state,
                                    AmmoWorkbenchBlockEntity be) {
         // Try to flush any pending output into the slot as it frees up.
@@ -321,7 +327,8 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
         // Clear owner once the job is finished AND the output has been fully collected.
         if (be.craftingTotalTime <= 0 && be.pendingOutput.isEmpty()
                 && be.itemHandler.getStackInSlot(OUTPUT_SLOT).isEmpty()
-                && be.craftingOwner != null) {
+                && be.craftingOwner != null
+                && !be.hasOpenOwnerMenu(level, pos)) {
             be.craftingOwner = null;
             be.ownerActiveTick = 0;
             be.setChanged();

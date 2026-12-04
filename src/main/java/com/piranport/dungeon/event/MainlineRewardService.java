@@ -273,6 +273,11 @@ public final class MainlineRewardService {
         int chapter = chapterNumber(stage.chapter());
         if (chapter < 1 || chapter > 7) return;
 
+        if (chapter >= 3 && player.getRandom().nextFloat() < 0.10F) {
+            ItemStack skill = com.piranport.skill.SkillEnchantments.rollBook(player.registryAccess(), player.getRandom());
+            if (!skill.isEmpty()) giveStack(player, skill, result);
+        }
+
         giveStack(player, com.piranport.item.ShipGirlCoreItem.create(
                 com.piranport.npc.shipgirl.ShipGirlRoster.roll(player.getRandom()), player.getUUID()), result);
         if ("7-5".equals(stageId)) {

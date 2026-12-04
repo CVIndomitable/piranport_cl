@@ -69,3 +69,6 @@ Minecraft mod based on Warship Girls R (战舰少女R).
 
 [[mixins]]
     config = "piranport.dungeon.mixins.json"
+
+[[mixins]]
+    config = "piranport.skill.mixins.json"

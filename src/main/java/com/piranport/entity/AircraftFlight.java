@@ -55,7 +55,8 @@ final class AircraftFlight {
                 || state == AircraftEntity.FlightState.ATTACKING
                 || state == AircraftEntity.FlightState.RECON_ACTIVE) {
             if (craft.getFuelCapacity() > 0 && craft.hasFuel()
-                    && craft.airtimeTicks % ModEquipmentConfig.AIRCRAFT_FUEL_BURN_INTERVAL.get() == 0) {
+                    && craft.airtimeTicks % Math.max(1, Math.round(ModEquipmentConfig.AIRCRAFT_FUEL_BURN_INTERVAL.get()
+                    * (craft.hasShuttleBombing() ? 1.5F : 1.0F))) == 0) {
                 craft.consumeFuel();
             }
             if (!craft.hasFuel()) {

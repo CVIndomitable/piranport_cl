@@ -4,6 +4,8 @@ import com.piranport.combat.CombatTargeting;
 import com.piranport.combat.TransformationManager;
 import com.piranport.entity.AircraftEntity;
 import com.piranport.item.RadarItem;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
+import com.piranport.skill.SkillEnchantments;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -41,7 +43,10 @@ final class PlayerDetectionTick {
 
         boolean hasSonar = TransformationManager.hasSonarEquipped(player, transformedCore);
         List<RadarItem> radars = TransformationManager.getEquippedRadars(transformedCore);
-        if (!hasSonar && radars.isEmpty()) return;
+        boolean vanguard = SkillEnchantments.has(player, "cold_war_vanguard");
+        boolean virtualRadar = vanguard && radars.isEmpty();
+        int radarBonus = vanguard ? 16 : 0;
+        if (!hasSonar && radars.isEmpty() && !virtualRadar) return;
 
         // 动态限制扫描范围，避免超出服务器模拟距离
         int simDist = ((ServerLevel) player.level()).getServer().getPlayerList().getSimulationDistance();
@@ -49,14 +54,14 @@ final class PlayerDetectionTick {
 
         // 实际扫描半径取「所有已装备索敌设备里的最大值」，再统一受模拟距离钳制。
         // 逐台各扫一遍会重复遍历同一批实体，取并集后逐实体判断只需扫一次。
-        double scanRange = 0.0;
+        double scanRange = virtualRadar ? 16.0 : 0.0;
         if (hasSonar) {
             // Phase 27：策划 §3.6 - 声呐半径按 SonarItem.radius 决定 (标准 24/改进 32/先进 40)
             scanRange = Math.max(scanRange,
                     TransformationManager.getEquippedSonarRadius(player, transformedCore));
         }
         for (RadarItem radar : radars) {
-            scanRange = Math.max(scanRange, radar.getRange());
+            scanRange = Math.max(scanRange, radar.getRange() + (radar.getTarget() == RadarItem.RadarTarget.SUBMARINE ? 0 : radarBonus));
         }
         double maxRange = Math.min(scanRange, simLimit);
 
@@ -76,30 +81,32 @@ final class PlayerDetectionTick {
         AABB scanBox = player.getBoundingBox().inflate(maxRange);
         List<LivingEntity> nearby = player.level().getEntitiesOfClass(
                 LivingEntity.class, scanBox,
-                e -> e.isAlive() && e != player && !(e instanceof Player));
+                e -> e.isAlive() && e != player && !(e instanceof Player) && DungeonNodeBoundary.sameNode(player, e));
         for (LivingEntity entity : nearby) {
-            if (isDetectedBySonarOrRadar(player, entity, hasSonar, radars)) {
+            if (isDetectedBySonarOrRadar(player, entity, hasSonar, radars, radarBonus, virtualRadar)) {
                 entity.addEffect(new MobEffectInstance(
                         MobEffects.GLOWING, SONAR_SCAN_INTERVAL, 0, false, false, false));
             }
         }
 
         // 飞机不是 LivingEntity，上面的扫描捞不到；只有对空雷达能标空中目标，声呐不标飞机
-        if (radars.isEmpty()) return;
+        if (radars.isEmpty() && !virtualRadar) return;
         List<AircraftEntity> aircraft = player.level().getEntitiesOfClass(
                 AircraftEntity.class, scanBox,
-                a -> CombatTargeting.isHostileTarget(player, a));
+                a -> CombatTargeting.isHostileTarget(player, a) && DungeonNodeBoundary.sameNode(player, a));
         for (AircraftEntity a : aircraft) {
-            if (isDetectedByAirRadar(player, a, radars)) {
+            if (isDetectedByAirRadar(player, a, radars, radarBonus, virtualRadar)) {
                 a.markRadarGlow(SONAR_SCAN_INTERVAL);
             }
         }
     }
 
-    private static boolean isDetectedByAirRadar(Player player, AircraftEntity aircraft, List<RadarItem> radars) {
+    private static boolean isDetectedByAirRadar(Player player, AircraftEntity aircraft, List<RadarItem> radars,
+                                                int bonus, boolean virtualRadar) {
         double distance = player.distanceTo(aircraft);
+        if (virtualRadar) return distance <= 16;
         for (RadarItem radar : radars) {
-            if (radar.getTarget() == RadarItem.RadarTarget.AIR && radar.getRange() >= distance) return true;
+            if (radar.getTarget() == RadarItem.RadarTarget.AIR && radar.getRange() + bonus >= distance) return true;
         }
         return false;
     }
@@ -110,9 +117,10 @@ final class PlayerDetectionTick {
      * 雷达则严格按各自「索敌目标」分层，三种分层互斥。
      */
     private static boolean isDetectedBySonarOrRadar(Player player, LivingEntity entity,
-                                                    boolean hasSonar, List<RadarItem> radars) {
+                                                    boolean hasSonar, List<RadarItem> radars, int bonus, boolean virtualRadar) {
         // 被动声呐：全目标
         if (hasSonar) return true;
+        if (virtualRadar) return !isUnderwaterTarget(entity) && player.distanceToSqr(entity) <= 16 * 16;
         if (radars.isEmpty()) return false;
 
         // 先算出目标的分层归属，避免每台雷达重复调用 isUnderWater / onGround 等
@@ -120,7 +128,8 @@ final class PlayerDetectionTick {
         boolean airborne = isAirborneTarget(entity);
         for (RadarItem radar : radars) {
             // 各雷达索敌范围独立：装了大范围雷达也要能让小范围雷达的高亮不越界
-            if (radar.getRange() < player.distanceTo(entity)) continue;
+            int range = radar.getRange() + (radar.getTarget() == RadarItem.RadarTarget.SUBMARINE ? 0 : bonus);
+            if (range < player.distanceTo(entity)) continue;
             switch (radar.getTarget()) {
                 case SUBMARINE -> {
                     if (underwater) return true;

@@ -125,11 +125,19 @@ public class ShipGirlCombatGoal extends Goal {
         if (!shipGirl.canFireGrowthWeapons()) return;
         if (shipGirl.tickCount % 10 != 0) return;
         double range = shipGirl.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        if (com.piranport.skill.SkillEnchantments.has(shipGirl, "cold_war_vanguard")) {
+            var radars = shipGirl.equipment(com.piranport.item.RadarItem.class).toList();
+            double surfaceRadarRange = radars.isEmpty() ? 16 : radars.stream()
+                    .filter(radar -> radar.getTarget() == com.piranport.item.RadarItem.RadarTarget.SURFACE)
+                    .mapToInt(radar -> radar.getRange() + 16).max().orElse(0);
+            range = Math.max(range, surfaceRadarRange);
+        }
+        double scanRange = range;
         var enemyList = level.getEntitiesOfClass(AbstractDeepOceanEntity.class,
                 shipGirl.getBoundingBox().inflate(range),
                 enemy -> enemy.isAlive() && !(enemy instanceof DeepOceanTransportEntity)
                         && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(shipGirl, enemy)
-                        && shipGirl.distanceToSqr(enemy) <= range * range);
+                        && shipGirl.distanceToSqr(enemy) <= scanRange * scanRange);
         var distance = java.util.Comparator.<AbstractDeepOceanEntity>comparingDouble(shipGirl::distanceToSqr);
         var asw = shipGirl.equipment(DepthChargeLauncherItem.class).findFirst().orElse(null);
         var submarine = asw == null ? null : enemyList.stream()
@@ -176,7 +184,11 @@ public class ShipGirlCombatGoal extends Goal {
                         && torpedo.getCaliber() == launcher.getCaliber(), launcher.getTubeCount())) continue;
                 fireTorpedoSalvo(surface, launcher.getTubeCount(), 8 * shipGirl.getFollowerDamageScale());
             }
-            if (!launchers.isEmpty()) torpedoCooldown = 400;
+            if (!launchers.isEmpty()) {
+                double reload = shipGirl.growthReload();
+                if (com.piranport.skill.SkillCombatEvents.formationHas(shipGirl, "torpedo_squadron")) reload *= 0.85;
+                torpedoCooldown = (int) Math.ceil(400 * reload);
+            }
         }
         if (sortieCooldown == 0 && (surface != null || shipGirl.findHostileAircraft(range) != null)) {
             for (var plane : shipGirl.equipment(AircraftItem.class).toList()) {
@@ -240,7 +252,7 @@ public class ShipGirlCombatGoal extends Goal {
             torpedo.setPos(shipGirl.getX(), shipGirl.getY() + 0.2, shipGirl.getZ());
             torpedo.setOwner(shipGirl);
             // 舰娘鱼雷刻意走玩家侧 ATTACK_DAMAGE 属性（跟随舰娘配装加成）；深海鱼雷则用按舰种 JSON 配置的 getTorpedoDamage()，两边口径不同是有意的
-            torpedo.setDamage(damage);
+            torpedo.setDamage(shipGirl.growthDamage(damage));
 
             double dx = Math.cos(angle);
             double dz = Math.sin(angle);

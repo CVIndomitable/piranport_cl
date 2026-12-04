@@ -1,0 +1,9 @@
+{
+  "values": [
+    "piranport:small_ship_core",
+    "piranport:medium_ship_core",
+    "piranport:large_ship_core",
+    "piranport:submarine_ship_core",
+    "piranport:shipgirl_core"
+  ]
+}

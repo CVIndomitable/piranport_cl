@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.piranport.mixin.skill",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EnchantmentMenuMixin",
+    "SkillBookLootMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

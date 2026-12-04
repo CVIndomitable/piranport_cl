@@ -250,10 +250,29 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     public boolean isFollowerAircraft() { return followerCarrier != null; }
 
     @Nullable
+    public LivingEntity getSkillCarrier() {
+        LivingEntity carrier = isFollowerAircraft() ? getFollowerCarrier() : getOwner();
+        return carrier != null && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(this, carrier)
+                ? carrier : null;
+    }
+
+    public boolean isStrikeAircraft() {
+        return isBomber() || getAircraftClass() == AircraftClass.TORPEDO_BOMBER;
+    }
+
+    private boolean isBomber() {
+        return getAircraftClass() == AircraftClass.LEVEL_BOMBER || getAircraftClass() == AircraftClass.DIVE_BOMBER;
+    }
+
+    boolean hasShuttleBombing() {
+        return isBomber() && com.piranport.skill.SkillEnchantments.has(getSkillCarrier(), "shuttle_bombing");
+    }
+
+    @Nullable
     LivingEntity getFollowerCarrier() {
         return followerCarrier != null && level() instanceof ServerLevel server
                 && server.getEntity(followerCarrier) instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl
-                && girl.isAlive() && girl.getFollowerInstance() != null ? girl : null;
+                && girl.isAlive() && (girl.getFollowerInstance() != null || girl.isRaisedFollower()) ? girl : null;
     }
 
     /**
@@ -735,9 +754,11 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     @Override
     public float panelDamage() {
         Player owner = getOwner();
-        return owner != null
+        float damage = owner != null
                 ? ExperienceShellItem.applyAircraftPanelDamageBonus(owner, panelDamageBase)
                 : panelDamageBase;
+        return isStrikeAircraft() && com.piranport.skill.SkillEnchantments.has(getSkillCarrier(), "multirole_carrier")
+                ? damage + 4 : damage;
     }
 
     @Override
@@ -804,6 +825,10 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     }
     public int ammoCapacity() { return ammoCapacity; }
     public int remainingAmmo() { return remainingAmmo; }
+
+    public int bombsToRelease() {
+        return hasShuttleBombing() && !nuclearPayload ? remainingAmmo * 2 : remainingAmmo;
+    }
     public void setRemainingAmmo(int ammo) { remainingAmmo = Math.max(0, ammo); }
     public int attackCooldown() { return attackCooldown; }
     public void setAttackCooldown(int ticks) { attackCooldown = Math.max(0, ticks); }

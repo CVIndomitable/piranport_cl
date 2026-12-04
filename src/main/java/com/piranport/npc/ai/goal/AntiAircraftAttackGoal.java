@@ -72,6 +72,7 @@ public class AntiAircraftAttackGoal extends Goal {
     @Override
     public boolean canUse() {
         if (mob.level().isClientSide()) return false;
+        if (carrierAntiAircraftSuppressed()) return false;
         AircraftEntity current = mob.getAirTarget();
         if (isValidAirTarget(current)) return true;
         if (mob.tickCount < nextScanTick) return false;
@@ -84,7 +85,17 @@ public class AntiAircraftAttackGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        return isValidAirTarget(mob.getAirTarget());
+        return !carrierAntiAircraftSuppressed() && isValidAirTarget(mob.getAirTarget());
+    }
+
+    private boolean carrierAntiAircraftSuppressed() {
+        return (mob instanceof com.piranport.npc.deepocean.DeepOceanCarrierEntity
+                || mob instanceof com.piranport.npc.deepocean.DeepOceanLightCarrierEntity
+                || mob instanceof com.piranport.npc.deepocean.DeepOceanArmoredCarrierEntity
+                || mob instanceof com.piranport.npc.deepocean.DeepOceanTaihouEntity
+                || mob instanceof com.piranport.npc.deepocean.DeepOceanZuikakuEntity
+                || mob instanceof com.piranport.npc.deepocean.DeepOceanShinanoEntity)
+                && com.piranport.skill.SkillCombatEvents.suppressesAntiAircraft(mob);
     }
 
     @Override

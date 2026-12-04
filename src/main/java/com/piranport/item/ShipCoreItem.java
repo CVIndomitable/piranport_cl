@@ -130,8 +130,7 @@ public class ShipCoreItem extends Item implements Equipable {
 
     @Override
     public boolean isEnchantable(ItemStack stack) {
-        // 允许在附魔台附魔
-        return true;
+        return !com.piranport.skill.SkillEnchantments.hasSkill(stack);
     }
 
     // ===== Fuel bar (durability-style) =====

@@ -91,7 +91,7 @@ public final class SpecialtyItems {
 
     public static final DeferredItem<com.piranport.dungeon.item.TownScrollItem> TOWN_SCROLL =
             ITEMS.register("town_scroll",
-                    () -> new com.piranport.dungeon.item.TownScrollItem(new Item.Properties().stacksTo(1)));
+                    () -> new com.piranport.dungeon.item.TownScrollItem(new Item.Properties().stacksTo(64)));
 
     public static final DeferredItem<BlockItem> DUNGEON_LECTERN =
             ITEMS.registerSimpleBlockItem(ModBlocks.DUNGEON_LECTERN);

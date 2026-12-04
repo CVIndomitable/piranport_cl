@@ -170,9 +170,10 @@ public final class LevelBombAttackStrategy implements AttackStrategy {
                 float bombPower = context.panelDamage() * powerMultiplier;
                 float explosionPower = ModEquipmentConfig.LEVEL_BOMBER_EXPLOSION_POWER.get().floatValue()
                         * powerMultiplier;
-                int bombCount = Math.max(1, context.remainingAmmo());
+                int bombCount = Math.max(1, context.self() instanceof com.piranport.entity.AircraftEntity craft
+                        ? craft.bombsToRelease() : context.remainingAmmo());
                 for (int i = 0; i < bombCount; i++) {
-                    AerialBombEntity bomb = new AerialBombEntity(context.level(), bombPower / bombCount,
+                    AerialBombEntity bomb = new AerialBombEntity(context.level(), bombPower / Math.max(1, context.remainingAmmo()),
                             explosionPower);
                     if (nuclear) {
                         // 视觉与命中提示都按核航弹显示；投掷物默认物品是普通航弹。
@@ -190,6 +191,7 @@ public final class LevelBombAttackStrategy implements AttackStrategy {
                             runDirection.z * craftHorizontalSpeed * horizontalMultiplier);
                     bomb.setOwner(owner == null && context.self() instanceof com.piranport.entity.AircraftEntity aircraft
                             && aircraft.isFollowerAircraft() ? aircraft : owner);
+                    bomb.setSourceAircraft(context.self());
                     context.level().addFreshEntity(bomb);
                 }
                 context.setRemainingAmmo(0);

@@ -49,6 +49,12 @@ public final class ShipGirlCoreItem extends Item {
     public int getEnchantmentValue() { return 15; }
 
     @Override
+    public boolean isEnchantable(ItemStack stack) {
+        return stack.has(ModDataComponents.SHIPGIRL_STATE.get())
+                && !com.piranport.skill.SkillEnchantments.hasSkill(stack);
+    }
+
+    @Override
     public Component getName(ItemStack stack) {
         var data = stack.get(ModDataComponents.SHIPGIRL_STATE.get());
         if (data == null) return super.getName(stack);

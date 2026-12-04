@@ -115,9 +115,10 @@ public final class DiveBombAttackStrategy implements AttackStrategy {
         if (diveDistance < ModEquipmentConfig.DIVE_BOMBER_RELEASE_DISTANCE.get()) {
             Level level = context.level();
             float bombPower = context.panelDamage();
-            int bombCount = Math.max(1, context.remainingAmmo());
+            int bombCount = Math.max(1, context.self() instanceof com.piranport.entity.AircraftEntity craft
+                    ? craft.bombsToRelease() : context.remainingAmmo());
             for (int i = 0; i < bombCount; i++) {
-                AerialBombEntity bomb = new AerialBombEntity(level, bombPower / bombCount,
+                AerialBombEntity bomb = new AerialBombEntity(level, bombPower / Math.max(1, context.remainingAmmo()),
                         ModEquipmentConfig.DIVE_BOMBER_EXPLOSION_POWER.get().floatValue());
                 double spreadX = (level.random.nextDouble() - 0.5)
                         * ModEquipmentConfig.DIVE_BOMBER_BOMB_SPREAD.get();
@@ -136,6 +137,7 @@ public final class DiveBombAttackStrategy implements AttackStrategy {
                         aircraftVelocity.z * ModEquipmentConfig.DIVE_BOMBER_HORIZONTAL_MOMENTUM.get());
                 bomb.setOwner(owner == null && context.self() instanceof com.piranport.entity.AircraftEntity aircraft
                         && aircraft.isFollowerAircraft() ? aircraft : owner);
+                bomb.setSourceAircraft(context.self());
                 level.addFreshEntity(bomb);
             }
             context.setRemainingAmmo(0);

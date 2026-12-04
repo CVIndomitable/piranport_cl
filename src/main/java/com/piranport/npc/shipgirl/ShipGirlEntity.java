@@ -427,7 +427,17 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     }
 
     public float growthDamage(float damage) {
-        return growth != null && random.nextDouble() < growth.getDouble("Affection") / 1000 ? damage * 1.5F : damage;
+        double chance = growth == null ? 0 : growth.getDouble("Affection") / 1000;
+        float multiplier = 1.5F;
+        if (com.piranport.skill.SkillCombatEvents.formationHas(this, "royal_glory")) {
+            float bonus = switch (getSkinVariant()) {
+                case 18, 22, 23 -> 0.20F;
+                default -> 0.10F;
+            };
+            chance += bonus;
+            multiplier += bonus;
+        }
+        return chance > 0 && random.nextDouble() < chance ? damage * multiplier : damage;
     }
 
     public boolean consumeGrowthAmmo(java.util.function.Predicate<ItemStack> accepts, int count) {

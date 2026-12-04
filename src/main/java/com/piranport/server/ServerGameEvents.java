@@ -268,8 +268,10 @@ public class ServerGameEvents {
     @SubscribeEvent
     public static void onXpDrop(LivingExperienceDropEvent event) {
         Player attacker = event.getAttackingPlayer();
-        if (attacker != null && attacker.hasEffect(ModMobEffects.EXPERIENCE_BOOST)) {
-            int amp = attacker.getEffect(ModMobEffects.EXPERIENCE_BOOST).getAmplifier();
+        if (attacker != null && (attacker.hasEffect(ModMobEffects.EXPERIENCE_BOOST)
+                || com.piranport.skill.SkillEnchantments.has(attacker, "four_guardians"))) {
+            var effect = attacker.getEffect(ModMobEffects.EXPERIENCE_BOOST);
+            int amp = effect == null ? 0 : effect.getAmplifier();
             double multiplier = com.piranport.effect.CombatEffectRules.experienceMultiplier(amp);
             int original = event.getDroppedExperience();
             event.setDroppedExperience((int) (original * multiplier));

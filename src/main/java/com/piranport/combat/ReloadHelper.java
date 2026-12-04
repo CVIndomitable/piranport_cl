@@ -174,6 +174,9 @@ public class ReloadHelper {
         // 5-7 秒（无任何提示），即玩家报告的"显示装填了但无法发射"。
         // 保留 WEAPON_COOLDOWN 是为了让 ReloadProgressHudLayer 继续画装填进度条。
         int cooldownTicks = enhanced ? TORPEDO_RELOAD_TICKS : STANDARD_TORPEDO_RELOAD_TICKS;
+        if (com.piranport.skill.SkillCombatEvents.formationHas(player, "torpedo_squadron")) {
+            cooldownTicks = Math.round(cooldownTicks * 0.85F);
+        }
         launcherStack.set(ModDataComponents.WEAPON_COOLDOWN.get(),
                 WeaponCooldown.of(player.getUUID(), player.level().getGameTime(), cooldownTicks));
 

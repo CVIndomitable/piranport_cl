@@ -658,15 +658,23 @@ public final class NodeBattleField {
                 tagged.add(entity);
             }
         });
-        tagged.forEach(net.minecraft.world.entity.Entity::discard);
+        tagged.forEach(entity -> clearForRestart(dungeonLevel, entity));
 
-        // Then sweep everything else.
+        // 其他实体也随副本重置，养成随从带着装备和状态撤回书台。
         java.util.List<net.minecraft.world.entity.Entity> remaining = new java.util.ArrayList<>();
         dungeonLevel.getEntities().get(regionBox, entity -> {
             if (!(entity instanceof net.minecraft.server.level.ServerPlayer)) {
                 remaining.add(entity);
             }
         });
-        remaining.forEach(net.minecraft.world.entity.Entity::discard);
+        remaining.forEach(entity -> clearForRestart(dungeonLevel, entity));
+    }
+
+    private static void clearForRestart(ServerLevel level, net.minecraft.world.entity.Entity entity) {
+        if (entity instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl && girl.isRaisedFollower()) {
+            com.piranport.npc.follower.DungeonFollowerManager.retreatToAnchor(girl, level);
+        } else {
+            entity.discard();
+        }
     }
 }

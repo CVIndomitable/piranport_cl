@@ -82,4 +82,19 @@ class DungeonScalingTest {
         assertEquals(1408, instance.getEnemySpawnPos("A").getX());
         assertEquals(1408, instance.getEnemySpawnPos("A").getZ());
     }
+
+    @Test
+    void nodeTrackingViewContainsOnlyItsOwn32By32Chunks() {
+        var center = new net.minecraft.world.level.ChunkPos(-16, 16);
+        var vanilla = new net.minecraft.server.level.ChunkTrackingView.Positioned(center, 32);
+        var view = new NodeChunkTrackingView(vanilla, DungeonNodeBoundary.tile(center.toLong()));
+        var tracked = new java.util.HashSet<net.minecraft.world.level.ChunkPos>();
+        view.forEach(tracked::add);
+        assertEquals(32 * 32, tracked.size());
+        assertTrue(view.contains(-32, 0));
+        assertTrue(view.contains(-1, 31));
+        assertFalse(view.contains(0, 16));
+        assertFalse(view.contains(-33, 16));
+        assertFalse(view.contains(-16, 32));
+    }
 }

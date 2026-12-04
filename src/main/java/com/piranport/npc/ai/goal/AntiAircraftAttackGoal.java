@@ -130,6 +130,7 @@ public class AntiAircraftAttackGoal extends Goal {
      */
     private boolean isValidAirTarget(@Nullable AircraftEntity target) {
         if (target == null || !target.isAlive() || target.isRemoved()) return false;
+        if (!com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(mob, target)) return false;
         UUID ownerUuid = target.getOwnerUUID();
         if (!target.isFollowerAircraft()) {
             if (ownerUuid == null) return false;

@@ -578,6 +578,8 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (level().isClientSide()) return false;
+        Entity direct = source.getDirectEntity();
+        if (direct != null && !com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(this, direct)) return false;
         FlightState state = getFlightState();
         if (state == FlightState.REMOVED) return false;
 
@@ -593,6 +595,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
             return false;
         }
 
+        amount = com.piranport.skill.SkillCombatEvents.outgoingDamage(this, source, amount);
         aircraftHealth = Math.max(0, Math.min(getAircraftMaxHealth(), aircraftHealth)
                 - (int) Math.ceil(Math.max(0.0F, amount)));
 

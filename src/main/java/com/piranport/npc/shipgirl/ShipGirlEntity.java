@@ -679,7 +679,9 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         if (!combatAiEnabled || level().isClientSide()) return null;
         return level().getEntitiesOfClass(AircraftEntity.class,
                         getBoundingBox().inflate(range),
-                        aircraft -> aircraft.isAlive() && aircraft.isAutonomous() && !aircraft.isFollowerAircraft())
+                        aircraft -> aircraft.isAlive() && aircraft.isAutonomous() && !aircraft.isFollowerAircraft()
+                                && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(this, aircraft)
+                                && distanceToSqr(aircraft) <= range * range)
                 .stream()
                 .min(java.util.Comparator.comparingDouble(this::distanceTo))
                 .orElse(null);

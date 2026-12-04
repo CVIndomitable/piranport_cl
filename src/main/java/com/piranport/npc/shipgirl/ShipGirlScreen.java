@@ -45,8 +45,12 @@ public final class ShipGirlScreen extends AbstractContainerScreen<ShipGirlMenu> 
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF25353C);
         graphics.fill(leftPos + 5, topPos + 67, leftPos + 173, topPos + 123, 0xFF19272E);
         for (var slot : menu.slots) {
-            if (slot.isActive()) graphics.fill(leftPos + slot.x - 1, topPos + slot.y - 1,
-                    leftPos + slot.x + 17, topPos + slot.y + 17, 0xFF41535B);
+            if (slot.isActive()) {
+                graphics.fill(leftPos + slot.x - 1, topPos + slot.y - 1,
+                        leftPos + slot.x + 17, topPos + slot.y + 17, 0xFF19272E);
+                graphics.fill(leftPos + slot.x, topPos + slot.y,
+                        leftPos + slot.x + 16, topPos + slot.y + 16, 0xFF41535B);
+            }
         }
     }
 

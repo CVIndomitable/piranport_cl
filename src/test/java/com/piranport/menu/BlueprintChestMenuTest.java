@@ -289,6 +289,27 @@ class BlueprintChestMenuTest {
     }
 
     @Test
+    void splitVillagerPaymentConsumesBothEmeraldStacks() throws Exception {
+        var factory = com.piranport.handler.VillagerTradeHandler.class.getDeclaredMethod("offer",
+                net.minecraft.world.level.ItemLike.class, int.class, ItemStack.class,
+                int.class, int.class, float.class);
+        factory.setAccessible(true);
+        for (int price : List.of(72, 80, 88, 96)) {
+            var offer = (net.minecraft.world.item.trading.MerchantOffer) factory.invoke(
+                    null, Items.EMERALD, price, new ItemStack(ModItems.TORPEDO_533MM.get(), 8), 12, 10, 0.05f);
+            assertEquals(64, offer.getCostA().getCount());
+            assertEquals(price - 64, offer.getCostB().getCount());
+            ItemStack first = new ItemStack(Items.EMERALD, 64);
+            ItemStack second = new ItemStack(Items.EMERALD, price - 65);
+            assertFalse(offer.take(first, second));
+            second.grow(1);
+            assertTrue(offer.take(first, second));
+            assertTrue(first.isEmpty());
+            assertTrue(second.isEmpty());
+        }
+    }
+
+    @Test
     void frenchQuad380RequiresItsOwnBlueprintAndAdvancedLargeGunMaterials() {
         var recipes = WeaponWorkbenchRecipeRegistry.getRecipesForTab(0);
         var matches = recipes.stream().filter(r -> r.result() == ModItems.FRENCH_QUAD_380MM_GUN.get()).toList();

@@ -27,6 +27,7 @@ import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -74,16 +75,16 @@ public class VillagerTradeHandler {
     // ===== 一、皮兰港武器匠 =====
     private static void addWeaponsmith(Int2ObjectMap<List<VillagerTrades.ItemListing>> t) {
         // 新手：初期/标准武器。日本双联 127 的注册名在代码里是 japanese_127mm_twin_gun。
-        addTrade(t.get(1), sellItem("german_single_127mm_gun", 8, "german_single_127mm_gun", 1, EMERALD_USES, 1));
-        addTrade(t.get(1), sellItem("japanese_127mm_twin_gun", 12, "japanese_127mm_twin_gun", 1, EMERALD_USES, 1));
-        addTrade(t.get(1), sellItem("torpedo_533mm", 10, "torpedo_533mm", 4, EMERALD_USES, 1));
+        addTrade(t.get(1), sellItem("minecraft:emerald", 8, "german_single_127mm_gun", 1, EMERALD_USES, 1));
+        addTrade(t.get(1), sellItem("minecraft:emerald", 12, "japanese_127mm_twin_gun", 1, EMERALD_USES, 1));
+        addTrade(t.get(1), sellItem("minecraft:emerald", 20, "torpedo_533mm", 8, EMERALD_USES, 1));
 
         // 学徒：标准飞机随机 1 架；回收铝锭与燃料。梭鱼、Ju87C 未注册，池里自动缺席。
         addTrade(t.get(2), sellRandomItem("minecraft:emerald", 20,
                 pool("seafire", "zero_model52", "sbd_dauntless", "firefly_as_mk5", "barracuda", "ju87c"),
                 1, EMERALD_USES, 2));
-        addTrade(t.get(2), sellItem("petrel_bomber", 16, "petrel_bomber", 1, EMERALD_USES, 2));
-        addTrade(t.get(2), sellItem("swordfish_torpedo", 16, "swordfish_torpedo", 1, EMERALD_USES, 2));
+        addTrade(t.get(2), sellItem("minecraft:emerald", 16, "petrel_bomber", 1, EMERALD_USES, 2));
+        addTrade(t.get(2), sellItem("minecraft:emerald", 16, "swordfish_torpedo", 1, EMERALD_USES, 2));
         addTrade(t.get(2), sellItem("piranport:aluminum_ingot", 8, "minecraft:emerald", 1, RECYCLE_USES, 2));
         // 文档写作 fuel_bucket；当前只有燃料物品 fuel，按同一物品处理。
         addTrade(t.get(2), sellItem("piranport:fuel", 4, "minecraft:emerald", 1, RECYCLE_USES, 2));
@@ -91,7 +92,7 @@ public class VillagerTradeHandler {
         // 老手：改良蓝图（火炮/鱼雷管/飞机/三式弹）与六件导弹发射器的先进蓝图。
         addTrade(t.get(3), sellRandomItem("piranport:hentai_trophy", 4, improvedWeaponBlueprints(),
                 1, TROPHY_USES, 3));
-        addTrade(t.get(3), sellRandomItem("piranport:hentai_trophy", 8,
+        addTrade(t.get(3), sellRandomItem("piranport:hentai_trophy", 24,
                 pool("ship_rocket_launcher_blueprint", "seacat_launcher_blueprint",
                         "sea_dart_launcher_blueprint", "terrier_launcher_blueprint",
                         "mk14_harpoon_launcher_blueprint", "sy1_launcher_blueprint"),
@@ -102,11 +103,13 @@ public class VillagerTradeHandler {
         addTrade(t.get(4), sellItem("piranport:hentai_trophy", 12, "taihou_umbrella", 1, TROPHY_USES, 4));
 
         // 大师：无法合成的火炮 / 发射器 / 飞机，每次随机 1 件（与 Boss 掉落并行）。
-        addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 16,
-                pool("japanese_triple_460mm_gun", "soviet_triple_460mm_gun",
-                        "us_twin_20inch_gun", "british_twin_20inch_gun"),
+        addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 32,
+                pool("japanese_triple_460mm_gun", "soviet_triple_460mm_gun"),
                 1, TROPHY_USES, 5));
-        addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 16,
+        addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 48,
+                pool("us_twin_20inch_gun", "british_twin_20inch_gun"),
+                1, TROPHY_USES, 5));
+        addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 48,
                 pool("japanese_triple_72cm_torpedo", "quad_type0_72cm_torpedo",
                         "clt_quad_torpedo_launcher_type0", "sextuple_61cm_torpedo_launcher_93m3",
                         "septuple_torpedo_launcher", "septuple_torpedo_launcher_93m3",
@@ -173,21 +176,22 @@ public class VillagerTradeHandler {
         addTrade(t.get(1), sellItem("minecraft:emerald", 12, "medium_ap_shell", 8, EMERALD_USES, 1));
 
         // 学徒：航空弹药与深弹。
-        addTrade(t.get(2), sellItem("minecraft:emerald", 8, "aerial_torpedo", 4, EMERALD_USES, 2));
+        addTrade(t.get(2), sellItem("minecraft:emerald", 16, "aerial_torpedo", 8, EMERALD_USES, 2));
         addTrade(t.get(2), sellItem("minecraft:emerald", 8, "aerial_bomb", 8, EMERALD_USES, 2));
-        addTrade(t.get(2), sellItem("minecraft:emerald", 6, "depth_charge", 4, EMERALD_USES, 2));
+        addTrade(t.get(2), sellItem("minecraft:emerald", 12, "depth_charge", 8, EMERALD_USES, 2));
 
         // 命名鱼雷、磁性/声导、610 标准与舰载火箭弹：绿宝石交易。
-        addTrade(t.get(2), sellRandomItem("minecraft:emerald", 20,
+        addTrade(t.get(2), sellItem("minecraft:emerald", 32, "torpedo_533mm", 8, EMERALD_USES, 2));
+        addTrade(t.get(2), sellRandomItem("minecraft:emerald", 80,
                 pool("torpedo_533mm_g7a", "torpedo_533mm_mk14", "torpedo_530mm_type95",
-                        "torpedo_533mm_53_38"), 2, EMERALD_USES, 2));
-        addTrade(t.get(2), sellRandomItem("minecraft:emerald", 18,
+                        "torpedo_533mm_53_38"), 8, EMERALD_USES, 2));
+        addTrade(t.get(2), sellRandomItem("minecraft:emerald", 72,
                 pool("magnetic_torpedo_533mm_g7a", "magnetic_torpedo_533mm_g7e"),
-                2, EMERALD_USES, 2));
-        addTrade(t.get(2), sellRandomItem("minecraft:emerald", 22,
+                8, EMERALD_USES, 2));
+        addTrade(t.get(2), sellRandomItem("minecraft:emerald", 88,
                 pool("acoustic_torpedo_533mm_g7e", "acoustic_torpedo_533mm_mk27"),
-                2, EMERALD_USES, 2));
-        addTrade(t.get(2), sellItem("minecraft:emerald", 24, "torpedo_610mm", 2, EMERALD_USES, 2));
+                8, EMERALD_USES, 2));
+        addTrade(t.get(2), sellItem("minecraft:emerald", 96, "torpedo_610mm", 8, EMERALD_USES, 2));
         addTrade(t.get(2), sellItem("minecraft:emerald", 16, "rocket_ammo", 8, EMERALD_USES, 2));
 
         // 老手：VT 与三式弹蓝图，只卖蓝图不卖成品。
@@ -202,15 +206,15 @@ public class VillagerTradeHandler {
         addTrade(t.get(4), sellItem("piranport:hentai_trophy", 18, "elite_damage_control",
                 1, TROPHY_USES, 4));
         addTrade(t.get(4), sellItem("piranport:hentai_trophy", 8, "torpedo_610mm_type93_mk3",
-                1, TROPHY_USES, 4));
+                8, TROPHY_USES, 4));
         addTrade(t.get(4), sellItem("piranport:hentai_trophy", 8, "torpedo_720mm_type0",
-                1, TROPHY_USES, 4));
+                8, TROPHY_USES, 4));
 
         // 大师：一式穿甲弹与超重弹。不出售 MK23、核航弹、机密货物和防空导弹成品。
         addTrade(t.get(5), sellItem("piranport:hentai_trophy", 12, "type_1_ap_shell",
-                1, TROPHY_USES, 5));
+                8, TROPHY_USES, 5));
         addTrade(t.get(5), sellItem("piranport:hentai_trophy", 12, "super_heavy_ap_shell",
-                2, TROPHY_USES, 5));
+                16, TROPHY_USES, 5));
     }
 
     // ===== 物品池 =====
@@ -277,10 +281,8 @@ public class VillagerTradeHandler {
         int xp = XP[level];
         int uses = maxUses.get();
         float priceMultiplier = (float) (double) ModEquipmentConfig.VILLAGER_PRICE_MULTIPLIER.get();
-        return (trader, rand) -> new MerchantOffer(
-                new ItemCost(cost.get(), costCount),
-                new ItemStack(result.get(), resultCount),
-                uses, xp, priceMultiplier);
+        return (trader, rand) -> offer(cost.get(), costCount,
+                new ItemStack(result.get(), resultCount), uses, xp, priceMultiplier);
     }
 
     /** 按注册名构造单输入交易；商品缺失时返回 null，调用方直接跳过。 */
@@ -304,11 +306,18 @@ public class VillagerTradeHandler {
         float priceMultiplier = (float) (double) ModEquipmentConfig.VILLAGER_PRICE_MULTIPLIER.get();
         return (trader, rand) -> {
             Supplier<? extends ItemLike> pick = results.get(rand.nextInt(results.size()));
-            return new MerchantOffer(
-                    new ItemCost(cost.get(), costCount),
-                    new ItemStack(pick.get(), resultCount),
+            return offer(cost.get(), costCount, new ItemStack(pick.get(), resultCount),
                     uses, xp, priceMultiplier);
         };
+    }
+
+    private static MerchantOffer offer(ItemLike currency, int count, ItemStack result,
+                                       int uses, int xp, float priceMultiplier) {
+        int limit = new ItemStack(currency).getMaxStackSize();
+        int first = Math.min(count, limit);
+        Optional<ItemCost> second = count > limit
+                ? Optional.of(new ItemCost(currency, count - limit)) : Optional.empty();
+        return new MerchantOffer(new ItemCost(currency, first), second, result, uses, xp, priceMultiplier);
     }
 
     private static VillagerTrades.ItemListing sellRandomItem(String costId, int costCount,

@@ -52,6 +52,10 @@ public final class DungeonObjectiveData extends SavedData {
         if (nodes != null && nodes.remove(node) != null) setDirty();
     }
 
+    public void resetInstance(UUID instanceId) {
+        if (instances.remove(instanceId) != null) setDirty();
+    }
+
     public boolean defeated(UUID instance, String node, boolean allEnemies) {
         Progress p = progress(instance, node);
         return p.registered && (allEnemies ? p.enemies : p.flagships).isEmpty();

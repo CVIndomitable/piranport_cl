@@ -9,9 +9,14 @@ import com.piranport.dungeon.data.NodeData;
 import net.minecraft.server.level.ServerLevel;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
+import com.piranport.dungeon.instance.DungeonNodeSnapshotService;
+import com.piranport.dungeon.instance.NodeBattleField;
 import com.piranport.dungeon.instance.TerrainEntryQueue;
 import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import com.piranport.dungeon.key.DungeonKeyItem;
+import com.piranport.dungeon.saved.DungeonObjectiveData;
+import com.piranport.dungeon.saved.DungeonSettlementData;
+import com.piranport.dungeon.script.DungeonScriptManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -28,7 +33,7 @@ public final class DungeonEntryService {
      *
      * <ul>
      *   <li>{@link #ADVANCE} — 首次进入 / 节点选择 / 续关：按 DungeonEntryRules.canEnter 判定推进。</li>
-     *   <li>{@link #RESTART} — 从头开始：只传送回 stage.startNode，不刷新怪物宝箱、不重新发奖。</li>
+     *   <li>{@link #RESTART} — 从头开始：未通关实例重置本轮进度，已通关实例直接回起点。</li>
      * </ul>
      */
     public enum Mode { ADVANCE, RESTART }
@@ -204,22 +209,24 @@ public final class DungeonEntryService {
             }
             return;
         }
-        // 已通关钥匙不重置：否则「从头开始」会重刷怪并重复发奖，等于绕过「已使用钥匙不能重置」
-        if (mode == Mode.RESTART && instance.getState() != DungeonInstance.State.COMPLETED) {
-            resetNodeEntities(dungeonLevel, instance, nodeId);
-            // 「从头开始」会清空节点进度并重刷怪，死亡快照必须一起丢弃，
-            // 否则重返旧节点时会把上一局残留的敌人补刷回新进度。
-            com.piranport.dungeon.instance.DungeonNodeSnapshotService.clearInstance(
-                    dungeonLevel, instance.getInstanceId());
-            instance.resetProgress();
-            manager.syncKey(instance, key);
-            manager.setDirty();
-        }
-        if (!instance.hasEnteredNode(nodeId)
+        boolean reset = mode == Mode.RESTART && instance.getState() != DungeonInstance.State.COMPLETED;
+        if ((reset || !instance.hasEnteredNode(nodeId))
                 && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, requested)) {
             TerrainEntryQueue.get(player.server).enqueue(player, lecternPos, nodeId, fromCheckpoint,
                     mode);
             return;
+        }
+        // 等起点就绪后再重置，避免队列重试重复清理同一实例。
+        if (reset) {
+            UUID instanceId = instance.getInstanceId();
+            NodeBattleField.cleanupRegion(dungeonLevel, instance);
+            DungeonNodeSnapshotService.clearInstance(dungeonLevel, instanceId);
+            DungeonObjectiveData.get(dungeonLevel).resetInstance(instanceId);
+            DungeonSettlementData.get(dungeonLevel).resetInstance(instanceId);
+            DungeonScriptManager.get(player.server).remove(instanceId);
+            instance.resetProgress();
+            manager.syncKey(instance, key);
+            manager.setDirty();
         }
 
         if (checkpoint != null && mode != Mode.RESTART) {
@@ -238,35 +245,6 @@ public final class DungeonEntryService {
         markEntered(player);
         lectern.setChanged();
         manager.refreshPlayerPresence(player.server);
-    }
-
-    /**
-     * 清掉本实例区域内所有带副本实例标签的实体（玩家不受影响）。
-     *
-     * <p>只清起点节点会让上一局中途节点残留的怪在新一局叠加刷怪，所以范围取整个
-     * 实例分配区域（REGION_SIZE×REGION_SIZE），过滤只按 instTag 不按 nodeTag——
-     * resetProgress 会清 enteredNodes，节点级过滤在此之后也无节点可遍历。</p>
-     */
-    private static void resetNodeEntities(ServerLevel dungeonLevel, DungeonInstance instance,
-                                          String nodeId) {
-        String instTag = "dungeon_instance_" + instance.getInstanceId();
-        java.util.List<net.minecraft.world.entity.Entity> victims = new java.util.ArrayList<>();
-        int minX = instance.getRegionOriginX();
-        int minZ = instance.getRegionOriginZ();
-        int size = com.piranport.dungeon.DungeonConstants.REGION_SIZE;
-        dungeonLevel.getEntities().get(
-                new net.minecraft.world.phys.AABB(
-                        minX, -64, minZ, minX + size, 320, minZ + size),
-                e -> {
-                    if (e.getTags().contains(instTag) && !(e instanceof ServerPlayer)) {
-                        victims.add(e);
-                    }
-                });
-        victims.forEach(net.minecraft.world.entity.Entity::discard);
-        if (!victims.isEmpty()) {
-            com.piranport.PiranPort.LOGGER.info("[副本] 从头开始：清除实例 {} 区域残留实体 {} 个",
-                    instance.getInstanceId(), victims.size());
-        }
     }
 
     /**

@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -642,7 +643,8 @@ public final class NodeBattleField {
 
         // P1修复: 清理所有副本专属实体类型，防止实体泄漏
         dungeonLevel.getEntitiesOfClass(
-                com.piranport.dungeon.entity.DungeonPortalEntity.class, regionBox)
+                com.piranport.dungeon.entity.DungeonPortalEntity.class, regionBox,
+                portal -> instance.getInstanceId().equals(portal.getInstanceId()))
                 .forEach(net.minecraft.world.entity.Entity::discard);
         dungeonLevel.getEntitiesOfClass(
                 com.piranport.dungeon.entity.LootShipEntity.class, regionBox)
@@ -652,7 +654,7 @@ public final class NodeBattleField {
         String instanceTag = "dungeon_instance_" + instance.getInstanceId();
         java.util.List<net.minecraft.world.entity.Entity> tagged = new java.util.ArrayList<>();
         dungeonLevel.getEntities().get(regionBox, entity -> {
-            if (entity.getTags().contains(instanceTag)) {
+            if (!(entity instanceof ServerPlayer) && entity.getTags().contains(instanceTag)) {
                 tagged.add(entity);
             }
         });

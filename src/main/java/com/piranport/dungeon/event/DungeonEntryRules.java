@@ -55,9 +55,7 @@ public final class DungeonEntryRules {
      * （防止玩家在战斗中途直接跳到下一个节点）。但玩家阵亡/掉线时 currentNode 恰好未清，
      * 该分支会把"回起点"也一并拒掉，按钮于是静默失效。</p>
      *
-     * <p>语义（整合版 §3.1）：回起点只传送、不刷新怪物与宝箱、不清空 clearedNodes/enteredNodes，
-     * 因此它天然不会产生推进收益，可以安全绕开推进规则。仍需排除的只有两类状态：
-     * 实例正在创建（数据未就绪）与正在清理（即将销毁）。</p>
+     * <p>入口服务按实例是否通关决定重置进度或直接传送。此处只排除正在创建和正在清理的实例。</p>
      */
     public static boolean canRestartFromBeginning(DungeonInstance instance, StageData stage) {
         if (stage == null || instance == null) return false;

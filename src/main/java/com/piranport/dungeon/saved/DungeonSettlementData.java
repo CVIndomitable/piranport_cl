@@ -30,6 +30,12 @@ public final class DungeonSettlementData extends SavedData {
     public int kills(UUID instanceId,String nodeId){return node(instanceId,nodeId).defeatedEntities.size();}
     public long elapsedMillis(UUID instanceId,String nodeId){return node(instanceId,nodeId).activeTicks*50L;}
     public boolean claimSettlement(UUID instanceId,String nodeId){NodeRecord r=node(instanceId,nodeId);if(r.settled)return false;r.settled=true;setDirty();return true;}
+
+    /** 未通关实例从头开始时，重新开始该实例所有节点的统计和结算。 */
+    public void resetInstance(UUID instanceId) {
+        if (instances.remove(instanceId) != null) setDirty();
+    }
+
     @Override public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries){ListTag list=new ListTag();instances.forEach((id,nodes)->nodes.forEach((node,r)->{CompoundTag e=new CompoundTag();e.putUUID("Instance",id);e.putString("Node",node);e.putLong("ActiveTicks",r.activeTicks);e.putBoolean("Settled",r.settled);ListTag ks=new ListTag();for(UUID k:r.defeatedEntities){CompoundTag ke=new CompoundTag();ke.putUUID("Entity",k);ks.add(ke);}e.put("Kills",ks);list.add(e);}));tag.put("Nodes",list);return tag;}
     public static DungeonSettlementData load(CompoundTag tag, HolderLookup.Provider registries){DungeonSettlementData d=new DungeonSettlementData();ListTag list=tag.getList("Nodes",Tag.TAG_COMPOUND);for(int i=0;i<list.size();i++){CompoundTag e=list.getCompound(i);if(!e.hasUUID("Instance")||e.getString("Node").isBlank())continue;NodeRecord r=d.node(e.getUUID("Instance"),e.getString("Node"));r.activeTicks=Math.max(0,e.getLong("ActiveTicks"));r.settled=e.getBoolean("Settled");ListTag ks=e.getList("Kills",Tag.TAG_COMPOUND);for(int j=0;j<ks.size();j++){CompoundTag k=ks.getCompound(j);if(k.hasUUID("Entity"))r.defeatedEntities.add(k.getUUID("Entity"));}}return d;}
     public static DungeonSettlementData get(ServerLevel level){return level.getServer().overworld().getDataStorage().computeIfAbsent(new SavedData.Factory<>(DungeonSettlementData::new,DungeonSettlementData::load,null),"piranport_dungeon_settlements");}

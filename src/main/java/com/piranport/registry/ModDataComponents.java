@@ -23,6 +23,13 @@ public class ModDataComponents {
     public static final DeferredRegister<DataComponentType<?>> DATA_COMPONENTS =
             DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, PiranPort.MOD_ID);
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.component.CustomData>>
+            SHIPGIRL_STATE = DATA_COMPONENTS.register("shipgirl_state",
+            () -> DataComponentType.<net.minecraft.world.item.component.CustomData>builder()
+                    .persistent(net.minecraft.world.item.component.CustomData.CODEC)
+                    .networkSynchronized(net.minecraft.world.item.component.CustomData.STREAM_CODEC)
+                    .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>>
             SHIP_CORE_TRANSFORMED = DATA_COMPONENTS.register("ship_core_transformed",
             () -> DataComponentType.<Boolean>builder()

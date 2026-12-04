@@ -51,7 +51,8 @@ public class ShipGirlCombatGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!shipGirl.isCombatAiEnabled()) return false;
-        if (shipGirl.getFollowerInstance() != null) return true;
+        if (shipGirl.isRaisedFollower() && shipGirl.isPatrolOrder()) return false;
+        if (shipGirl.getFollowerInstance() != null || shipGirl.isRaisedFollower()) return true;
         // 对空优先：飞机不是 LivingEntity，无法进入原版 targetSelector/getTarget
         if (findHostileAircraft() != null) return true;
         LivingEntity target = shipGirl.getTarget();
@@ -67,7 +68,7 @@ public class ShipGirlCombatGoal extends Goal {
 
     @Override
     public void tick() {
-        if (shipGirl.getFollowerInstance() != null) {
+        if (shipGirl.getFollowerInstance() != null || shipGirl.isRaisedFollower()) {
             tickFollowerCombat();
             return;
         }
@@ -121,11 +122,13 @@ public class ShipGirlCombatGoal extends Goal {
                     (float) (config.damage().get() * config.barrels().get() * config.accuracy().get())
                             * shipGirl.getFollowerDamageScale());
         }
+        if (!shipGirl.canFireGrowthWeapons()) return;
         if (shipGirl.tickCount % 10 != 0) return;
         double range = shipGirl.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
         var enemyList = level.getEntitiesOfClass(AbstractDeepOceanEntity.class,
                 shipGirl.getBoundingBox().inflate(range),
                 enemy -> enemy.isAlive() && !(enemy instanceof DeepOceanTransportEntity)
+                        && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(shipGirl, enemy)
                         && shipGirl.distanceToSqr(enemy) <= range * range);
         var distance = java.util.Comparator.<AbstractDeepOceanEntity>comparingDouble(shipGirl::distanceToSqr);
         var asw = shipGirl.equipment(DepthChargeLauncherItem.class).findFirst().orElse(null);
@@ -136,7 +139,8 @@ public class ShipGirlCombatGoal extends Goal {
 
         if (submarine != null) {
             shipGirl.steerFollowerTo(submarine.position(), 1.1);
-            if (depthChargeCooldown == 0 && shipGirl.distanceToSqr(submarine) <= 16 * 16) {
+            if (depthChargeCooldown == 0 && shipGirl.distanceToSqr(submarine) <= 16 * 16
+                    && shipGirl.consumeGrowthAmmo(stack -> stack.is(com.piranport.registry.ModItems.DEPTH_CHARGE.get()), asw.getChargeCount())) {
                 var configDamage = com.piranport.config.ModProjectilesConfig.DEPTH_CHARGE_DAMAGE.get();
                 var power = com.piranport.config.ModProjectilesConfig.DEPTH_CHARGE_EXPLOSION_POWER.get();
                 for (int i = 0; i < asw.getChargeCount(); i++) {
@@ -156,16 +160,20 @@ public class ShipGirlCombatGoal extends Goal {
             if (target == null && submarine == null) target = surface;
             if (target != null) {
                 for (ArtilleryItem gun : cannons) {
+                    ItemStack weapon = new ItemStack(gun);
+                    if (!shipGirl.consumeGrowthAmmo(ammo -> com.piranport.combat.cannon.CannonAmmoRules.matchesCaliber(ammo, weapon, level), 1)) continue;
                     fireCannon(target, target instanceof AircraftEntity, gun.getDamage()
                             * shipGirl.getFollowerDamageScale(), false);
                 }
-                fireCooldown = ModEquipmentConfig.FOLLOW_COMBAT_FIRE_COOLDOWN.get();
+                fireCooldown = (int) Math.ceil(ModEquipmentConfig.FOLLOW_COMBAT_FIRE_COOLDOWN.get() * shipGirl.growthReload());
             }
         }
         if (surface != null && submarine == null && torpedoCooldown == 0
                 && shipGirl.distanceToSqr(surface) <= NpcCombatTuning.torpedoRange() * NpcCombatTuning.torpedoRange()) {
             var launchers = shipGirl.equipment(TorpedoLauncherItem.class).toList();
             for (var launcher : launchers) {
+                if (!shipGirl.consumeGrowthAmmo(stack -> stack.getItem() instanceof com.piranport.item.TorpedoItem torpedo
+                        && torpedo.getCaliber() == launcher.getCaliber(), launcher.getTubeCount())) continue;
                 fireTorpedoSalvo(surface, launcher.getTubeCount(), 8 * shipGirl.getFollowerDamageScale());
             }
             if (!launchers.isEmpty()) torpedoCooldown = 400;
@@ -174,6 +182,7 @@ public class ShipGirlCombatGoal extends Goal {
             for (var plane : shipGirl.equipment(AircraftItem.class).toList()) {
                 var stack = new ItemStack(plane);
                 if (com.piranport.aviation.AircraftDefinitionService.resolve(stack) == null) continue;
+                if (!shipGirl.consumeGrowthAmmo(ammo -> ammo.is(com.piranport.registry.ModItems.FUEL.get()), 1)) continue;
                 level.addFreshEntity(AircraftEntity.createFollowerAircraft(shipGirl, stack, surface));
                 sortieCooldown = 400;
             }
@@ -201,7 +210,7 @@ public class ShipGirlCombatGoal extends Goal {
         // 爆炸威力与深海炮弹共用同一终端参数，避免两处各写一份 1.5f 后改一处漏一处。
         float explosionPower = legacy ? ModEquipmentConfig.DEEP_OCEAN_PROJECTILE_EXPLOSION_POWER.get().floatValue() : 0;
         DeepOceanProjectileEntity shell = new DeepOceanProjectileEntity(
-                shipGirl.level(), shipGirl, damage, explosionPower, ballistic);
+                shipGirl.level(), shipGirl, shipGirl.growthDamage(damage), explosionPower, ballistic);
 
         if (tracking) {
             shell.setTrackingTarget(target);
@@ -211,7 +220,7 @@ public class ShipGirlCombatGoal extends Goal {
         double hDist = aim.horizontalDistance();
         double arcY = hDist * ModEquipmentConfig.FOLLOW_COMBAT_SHELL_ARC_FACTOR.get();
         shell.shoot(aim.x, aim.y + arcY, aim.z,
-                NpcCombatTuning.shellSpeed(), NpcCombatTuning.shellInaccuracy());
+                NpcCombatTuning.shellSpeed(), NpcCombatTuning.shellInaccuracy() * shipGirl.growthSpread());
 
         shipGirl.level().addFreshEntity(shell);
     }

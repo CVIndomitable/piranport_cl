@@ -273,6 +273,13 @@ public final class MainlineRewardService {
         int chapter = chapterNumber(stage.chapter());
         if (chapter < 1 || chapter > 7) return;
 
+        giveStack(player, com.piranport.item.ShipGirlCoreItem.create(
+                com.piranport.npc.shipgirl.ShipGirlRoster.roll(player.getRandom()), player.getUUID()), result);
+        if ("7-5".equals(stageId)) {
+            giveStack(player, com.piranport.item.ShipGirlCoreItem.create(
+                    com.piranport.npc.shipgirl.ShipGirlRoster.PACHINA, player.getUUID()), result);
+        }
+
         // 材料包：从本章池独立抽 2 次，允许重复。
         List<Amount> pool = MATERIAL_POOLS.get(chapter);
         if (pool != null && !pool.isEmpty()) {

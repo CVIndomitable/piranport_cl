@@ -245,6 +245,11 @@ public final class SpecialtyItems {
                     () -> new CommandSwordItem(new Item.Properties().stacksTo(1)));
 
     // ===== Ship Girl Contract =====
+    public static final DeferredItem<com.piranport.item.ShipGirlCoreItem> SHIPGIRL_CORE = ITEMS.register("shipgirl_core",
+            () -> new com.piranport.item.ShipGirlCoreItem(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredItem<Item> OATH_RING = ITEMS.registerSimpleItem("oath_ring");
+
     public static final DeferredItem<ShipGirlContractItem> SHIP_GIRL_CONTRACT =
             ITEMS.register("ship_girl_contract",
                     () -> new ShipGirlContractItem(new Item.Properties().stacksTo(1),

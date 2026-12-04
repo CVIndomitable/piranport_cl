@@ -652,6 +652,8 @@ public class ModItems {
 
     // ===== Ship Girl Contract (extracted to SpecialtyItems) =====
     public static final DeferredItem<ShipGirlContractItem> SHIP_GIRL_CONTRACT = SpecialtyItems.SHIP_GIRL_CONTRACT;
+    public static final DeferredItem<com.piranport.item.ShipGirlCoreItem> SHIPGIRL_CORE = SpecialtyItems.SHIPGIRL_CORE;
+    public static final DeferredItem<Item> OATH_RING = SpecialtyItems.OATH_RING;
 
     // ===== Taihou's Umbrella (Shield) (extracted to SpecialtyItems) =====
     public static final DeferredItem<TaihouUmbrellaItem> TAIHOU_UMBRELLA = SpecialtyItems.TAIHOU_UMBRELLA;

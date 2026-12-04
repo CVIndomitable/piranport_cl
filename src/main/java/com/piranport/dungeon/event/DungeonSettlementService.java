@@ -51,6 +51,23 @@ public final class DungeonSettlementService {
         DungeonSavedData first = DungeonSavedData.get(l);
 
         DungeonRewardRaft.spawn(l, i, s, n, exitAnchor);
+        int followerXp = switch (s.stageId()) {
+            case "goldencatcat" -> 200;
+            default -> {
+                String[] number = s.stageId().split("-");
+                if (number.length != 2 || !s.stageId().matches("[1-7]-[1-5]")) yield 0;
+                int chapter = Integer.parseInt(number[0]);
+                int stage = Integer.parseInt(number[1]);
+                yield 30 + 10 * (chapter - 1) + (chapter >= 6 ? 5 : 0) + 5 * (stage - 1);
+            }
+        };
+        long tile = com.piranport.dungeon.instance.DungeonNodeBoundary.tile(i.getNodeSpawnPos(n.nodeId()));
+        for (var girl : l.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(), follower ->
+                follower.isAlive() && follower.isRaisedFollower() && i.getInstanceId().equals(follower.getFollowerInstance())
+                        && com.piranport.dungeon.instance.DungeonNodeBoundary.tile(follower.blockPosition()) == tile)) {
+            girl.awardGrowthExperience(followerXp);
+            if (completes) girl.addGrowthRapport(0.1);
+        }
         for (UUID id : i.getPlayerUuids()) {
             ServerPlayer p = l.getServer().getPlayerList().getPlayer(id);
             if (p == null || !p.isAlive() || p.isSpectator()

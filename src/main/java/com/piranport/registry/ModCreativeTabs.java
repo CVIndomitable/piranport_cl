@@ -519,6 +519,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.MYSTERIOUS_WEAPON.get());
                         output.accept(ModItems.RICHELIEU_COMMAND_SWORD.get());
                         output.accept(ModItems.SHIP_GIRL_CONTRACT.get());
+                        output.accept(ModItems.SHIPGIRL_CORE.get());
+                        output.accept(ModItems.OATH_RING.get());
                         output.accept(ModItems.TAIHOU_UMBRELLA.get());
                         output.accept(ModItems.EUGEN_SHIELD.get());
                         // Football Superstar Set

@@ -28,8 +28,7 @@ public class AmmoWorkbenchRecipeCategory implements IRecipeCategory<AmmoWorkbenc
     private static final int INPUT_X = 1;
     private static final int INPUT_Y_ROW1 = 4;
     private static final int INPUT_Y_ROW2 = 22;
-    // 两行共 6 个输入槽。当前 47 条配方最多 5 个输入（4 材料 + 1 张不消耗的蓝图），
-    // 足够容纳；若将来新增配方超过 6 个输入，必须同步加行并下调文字位置，否则会重叠。
+    // 两行前五格用于材料，右下格专用于蓝图。
     private static final int SLOTS_PER_ROW = 3;
     private static final int ARROW_X = 66;
     private static final int ARROW_WIDTH = 28;
@@ -64,12 +63,16 @@ public class AmmoWorkbenchRecipeCategory implements IRecipeCategory<AmmoWorkbenc
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, AmmoWorkbenchJEIRecipe recipe, IFocusGroup focuses) {
         List<ItemStack> inputs = recipe.inputs();
+        boolean hasBlueprint = !inputs.isEmpty()
+                && com.piranport.crafting.WeaponWorkbenchRecipeRegistry.isWorkbenchBlueprint(inputs.getLast());
         for (int i = 0; i < inputs.size(); i++) {
-            int row = i / SLOTS_PER_ROW;
-            int col = i % SLOTS_PER_ROW;
+            boolean blueprint = hasBlueprint && i == inputs.size() - 1;
+            int slot = blueprint ? 5 : i;
+            int row = slot / SLOTS_PER_ROW;
+            int col = slot % SLOTS_PER_ROW;
             int x = INPUT_X + col * SLOT_SIZE;
             int y = (row == 0) ? INPUT_Y_ROW1 : INPUT_Y_ROW2;
-            builder.addSlot(RecipeIngredientRole.INPUT, x, y)
+            builder.addSlot(blueprint ? RecipeIngredientRole.CATALYST : RecipeIngredientRole.INPUT, x, y)
                     .addItemStack(inputs.get(i));
         }
         builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)

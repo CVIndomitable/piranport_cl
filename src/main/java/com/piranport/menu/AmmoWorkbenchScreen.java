@@ -52,14 +52,13 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
     private AmmoRecipe currentRecipe;
 
     private final Map<Item, Integer> cachedInventory = new HashMap<>();
-    private int lastScanTick = -1;
 
     public AmmoWorkbenchScreen(AmmoWorkbenchMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         this.imageWidth = 230;
-        this.imageHeight = 228;
+        this.imageHeight = 264;
         this.inventoryLabelX = INV_X;
-        this.inventoryLabelY = 137;
+        this.inventoryLabelY = 173;
     }
 
     @Override
@@ -115,21 +114,12 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         }
     }
 
-    private Map<Item, Integer> scanPlayerInventory() {
-        if (minecraft == null || minecraft.player == null) return Map.of();
-        int tick = minecraft.player.tickCount;
-        if (tick == lastScanTick && !cachedInventory.isEmpty()) {
-            return cachedInventory;
-        }
+    private Map<Item, Integer> scanMaterialSlots() {
         cachedInventory.clear();
-        Inventory inv = minecraft.player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack stack = inv.getItem(i);
-            if (!stack.isEmpty()) {
-                cachedInventory.merge(stack.getItem(), stack.getCount(), Integer::sum);
-            }
+        for (int i = 0; i < com.piranport.block.entity.AmmoWorkbenchBlockEntity.MATERIAL_COUNT; i++) {
+            ItemStack stack = menu.getSlot(com.piranport.block.entity.AmmoWorkbenchBlockEntity.MATERIAL_START + i).getItem();
+            if (!stack.isEmpty()) cachedInventory.merge(stack.getItem(), stack.getCount(), Integer::sum);
         }
-        lastScanTick = tick;
         return cachedInventory;
     }
 
@@ -140,7 +130,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
             int has = MaterialCompat.count(available, mat.item().get());
             if (has < required) return false;
         }
-        return true;
+        return menu.hasBlueprint(currentRecipe);
     }
 
     private boolean canOutputAcceptResult(ItemStack result) {
@@ -188,16 +178,25 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         renderProgressBar(g, x, y);
 
         drawSlotBg(g, x + 206, y + 130);
+        for (int i = 0; i < com.piranport.block.entity.AmmoWorkbenchBlockEntity.MATERIAL_COUNT; i++) {
+            drawSlotBg(g, x + AmmoWorkbenchMenu.INPUT_X - 1 + i * 18, y + AmmoWorkbenchMenu.INPUT_Y - 1);
+        }
+        drawSlotBg(g, x + AmmoWorkbenchMenu.BLUEPRINT_X - 1, y + AmmoWorkbenchMenu.INPUT_Y - 1);
+        if (currentRecipe != null && currentRecipe.requiredBlueprint() != null
+                && menu.getSlot(com.piranport.block.entity.AmmoWorkbenchBlockEntity.BLUEPRINT_SLOT).getItem().isEmpty()) {
+            g.renderItem(new ItemStack(currentRecipe.requiredBlueprint().get()),
+                    x + AmmoWorkbenchMenu.BLUEPRINT_X, y + AmmoWorkbenchMenu.INPUT_Y);
+        }
 
-        g.fill(x + 4, y + 144, x + imageWidth - 4, y + 145, 0xFF8B8B8B);
+        g.fill(x + 4, y + 180, x + imageWidth - 4, y + 181, 0xFF8B8B8B);
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                drawSlotBg(g, x + INV_X - 1 + col * 18, y + 147 + row * 18);
+                drawSlotBg(g, x + INV_X - 1 + col * 18, y + 183 + row * 18);
             }
         }
         for (int col = 0; col < 9; col++) {
-            drawSlotBg(g, x + INV_X - 1 + col * 18, y + 205);
+            drawSlotBg(g, x + INV_X - 1 + col * 18, y + 241);
         }
     }
 
@@ -245,12 +244,12 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
             return;
         }
 
-        Map<Item, Integer> available = scanPlayerInventory();
+        Map<Item, Integer> available = scanMaterialSlots();
         int qty = getQuantity();
         List<AmmoRecipe.MaterialRequirement> mats = currentRecipe.materials();
 
         for (int i = 0; i < mats.size(); i++) {
-            int barY = y + 88 + i * 12;
+            int barY = y + 86 + i * 8;
             AmmoRecipe.MaterialRequirement mat = mats.get(i);
             int required = mat.getRequired(qty);
             int has = MaterialCompat.count(available, mat.item().get());
@@ -265,7 +264,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
 
             int barX = x + 60;
             int barW = 100;
-            int barH = 8;
+            int barH = 7;
             g.fill(barX, barY, barX + barW, barY + barH, 0xFF373737);
             g.fill(barX + 1, barY + 1, barX + barW - 1, barY + barH - 1, 0xFF555555);
 
@@ -285,7 +284,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
     private void renderCraftButton(GuiGraphics g, int x, int y, int mouseX, int mouseY) {
         int bx = x + 6, by = y + 128, bw = 56, bh = 14;
         boolean crafting = menu.isCrafting();
-        Map<Item, Integer> available = scanPlayerInventory();
+        Map<Item, Integer> available = scanMaterialSlots();
         int qty = getQuantity();
         ItemStack result = currentRecipe != null ? currentRecipe.getResultStack(qty) : ItemStack.EMPTY;
         boolean canCraft = !crafting && currentRecipe != null
@@ -466,7 +465,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         if (mx >= bx && mx < bx + bw && my >= by && my < by + bh) {
             if (!menu.isCrafting() && currentRecipe != null) {
                 int qty = getQuantity();
-                Map<Item, Integer> available = scanPlayerInventory();
+                Map<Item, Integer> available = scanMaterialSlots();
                 ItemStack result = currentRecipe.getResultStack(qty);
                 if (allMaterialsSufficient(available, qty) && canOutputAcceptResult(result)) {
                     PacketDistributor.sendToServer(

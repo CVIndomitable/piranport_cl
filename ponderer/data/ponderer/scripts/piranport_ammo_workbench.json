@@ -66,8 +66,8 @@
           "type": "text",
           "duration": 80,
           "text": {
-            "zh_cn": "界面顶部选择分类：炮弹、鱼雷、航弹、深弹、导弹。下方投入对应配方材料。",
-            "en_us": "Pick a category at the top: shells, torpedoes, bombs, depth charges, missiles. Slot the matching ingredients below."
+            "zh_cn": "在顶部选择弹药分类。五个原料格可同时放入五种材料。特种弹药需要把对应蓝图放进右侧蓝图格，蓝图不会消耗。",
+            "en_us": "Select an ammo category at the top. Use the five ingredient slots for up to five materials. Special ammunition requires its blueprint in the dedicated slot on the right. The blueprint is reusable."
           },
           "point": [2.5, 3.2, 2.5],
           "color": "input",
@@ -141,8 +141,8 @@
           "type": "text",
           "duration": 80,
           "text": {
-            "zh_cn": "工作台不直接接收漏斗送入的材料。漏斗上的物品不会被自动消耗，必须在 GUI 内手动点配方。",
-            "en_us": "The workbench does not pull ingredients from hoppers directly. Items dropped in by hoppers stay there until you pick the recipe manually."
+            "zh_cn": "把材料手动放进原料格，再选择配方并开始合成。",
+            "en_us": "Place materials into the ingredient slots, select a recipe, then start crafting."
           },
           "point": [2.5, 2.4, 2.5],
           "placeNearTarget": true,

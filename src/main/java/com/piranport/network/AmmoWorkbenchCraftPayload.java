@@ -4,7 +4,6 @@ import com.piranport.PiranPort;
 import com.piranport.ammo.AmmoRecipe;
 import com.piranport.ammo.AmmoRecipeRegistry;
 import com.piranport.block.entity.AmmoWorkbenchBlockEntity;
-import com.piranport.compat.MaterialCompat;
 import com.piranport.menu.AmmoWorkbenchMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -13,11 +12,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -75,7 +72,7 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
             if (!menu.stillValid(player)) return;
 
             if (!(player.level().getBlockEntity(pos) instanceof AmmoWorkbenchBlockEntity be)) return;
-            if (be.isCrafting()) return;
+            if (!be.isOwnedBy(player) || be.isCrafting()) return;
 
             // Validate recipe
             AmmoRecipe recipe = AmmoRecipeRegistry.findById(payload.recipeId);
@@ -91,67 +88,8 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
                 if (existing.getCount() + pendingResult.getCount() > existing.getMaxStackSize()) return;
             }
 
-            // 扫描材料：仅遍历主背包（36格）+ 副手，排除盔甲槽
-            Map<Item, Integer> available = new HashMap<>();
-            for (int i = 0; i < player.getInventory().items.size(); i++) {
-                ItemStack stack = player.getInventory().items.get(i);
-                if (!stack.isEmpty()) {
-                    available.merge(stack.getItem(), stack.getCount(), Integer::sum);
-                }
-            }
-            ItemStack offhandStack = player.getInventory().offhand.get(0);
-            if (!offhandStack.isEmpty()) {
-                available.merge(offhandStack.getItem(), offhandStack.getCount(), Integer::sum);
-            }
-            for (AmmoRecipe.MaterialRequirement mat : recipe.materials()) {
-                int required = mat.getRequired(qty);
-                int has = MaterialCompat.count(available, mat.item().get());
-                if (has < required) return;
-            }
-
-            // 特种弹药蓝图（数值/09）：VT 要先进蓝图，三种三式弹各要自己的改良蓝图。
-            // 蓝图不消耗；创造蓝图可替代任意配方蓝图。
-            if (recipe.requiredBlueprint() != null) {
-                boolean hasCreative = available.getOrDefault(
-                        com.piranport.registry.ModItems.CREATIVE_BLUEPRINT.get(), 0) > 0;
-                boolean hasBlueprint = available.getOrDefault(recipe.requiredBlueprint().get(), 0) > 0;
-                if (!hasCreative && !hasBlueprint) return;
-            }
-
-            // Transfer materials from player inventory into BE's pending buffer.
-            NonNullList<ItemStack> taken = NonNullList.create();
-            for (AmmoRecipe.MaterialRequirement mat : recipe.materials()) {
-                int toConsume = mat.getRequired(qty);
-                // 仅遍历主背包（items, 0-35）+ 副手，排除盔甲槽
-                for (int i = 0; i < player.getInventory().items.size() && toConsume > 0; i++) {
-                    ItemStack stack = player.getInventory().items.get(i);
-                    if (MaterialCompat.matches(mat.item().get(), stack)) {
-                        int take = Math.min(toConsume, stack.getCount());
-                        ItemStack movedPart = stack.copyWithCount(take);
-                        stack.shrink(take);
-                        // P0 #3: 扣除后检查并清空空槽位，防止负数堆叠导致物品复制
-                        if (stack.getCount() <= 0) {
-                            player.getInventory().setItem(i, ItemStack.EMPTY);
-                        }
-                        taken.add(movedPart);
-                        toConsume -= take;
-                    }
-                }
-                // 检查副手
-                if (toConsume > 0) {
-                    ItemStack oh = player.getInventory().offhand.get(0);
-                    if (MaterialCompat.matches(mat.item().get(), oh)) {
-                        int take = Math.min(toConsume, oh.getCount());
-                        ItemStack movedPart = oh.copyWithCount(take);
-                        oh.shrink(take);
-                        if (oh.getCount() <= 0) {
-                            player.getInventory().offhand.set(0, ItemStack.EMPTY);
-                        }
-                        taken.add(movedPart);
-                        toConsume -= take;
-                    }
-                }
-            }
+            NonNullList<ItemStack> taken = be.takeRecipeMaterials(recipe, qty);
+            if (taken == null) return;
 
             be.startCrafting(player, payload.recipeId, qty, taken);
         });

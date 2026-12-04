@@ -24,10 +24,12 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
     private static final int INV_X = 34;
 
     // Slot indices in this menu.
-    private static final int OUTPUT_IDX = 0;
-    private static final int INV_START = 1;
-    private static final int HOTBAR_START = 28;
-    private static final int TOTAL_SLOTS = 37;
+    private static final int INV_START = AmmoWorkbenchBlockEntity.TOTAL_SLOTS;
+    private static final int HOTBAR_START = INV_START + 27;
+    private static final int TOTAL_SLOTS = HOTBAR_START + 9;
+    static final int INPUT_X = 35;
+    static final int INPUT_Y = 148;
+    static final int BLUEPRINT_X = INPUT_X + 6 * 18;
 
     private static class OutputSlot extends SlotItemHandler {
         private final AmmoWorkbenchBlockEntity be;
@@ -64,15 +66,20 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
         IItemHandler handler = be.getItemHandler();
 
         addSlot(new OutputSlot(handler, 0, 207, 131, be));
+        for (int i = 0; i < AmmoWorkbenchBlockEntity.MATERIAL_COUNT; i++) {
+            addSlot(new SlotItemHandler(handler, AmmoWorkbenchBlockEntity.MATERIAL_START + i,
+                    INPUT_X + i * 18, INPUT_Y));
+        }
+        addSlot(new SlotItemHandler(handler, AmmoWorkbenchBlockEntity.BLUEPRINT_SLOT, BLUEPRINT_X, INPUT_Y));
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9,
-                        INV_X + col * 18, 148 + row * 18));
+                        INV_X + col * 18, 184 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, INV_X + col * 18, 206));
+            addSlot(new Slot(playerInventory, col, INV_X + col * 18, 242));
         }
 
         addDataSlots(be.dataAccess);
@@ -89,13 +96,14 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack result = ItemStack.EMPTY;
         Slot slot = slots.get(index);
-        if (!slot.hasItem()) return result;
+        if (!slot.hasItem() || !slot.mayPickup(player)) return result;
         ItemStack stack = slot.getItem();
         result = stack.copy();
 
-        if (index == OUTPUT_IDX) {
-            // Output → inventory
+        if (index < INV_START) {
             if (!moveItemStackTo(stack, INV_START, TOTAL_SLOTS, true)) return ItemStack.EMPTY;
+        } else if (moveItemStackTo(stack, AmmoWorkbenchBlockEntity.MATERIAL_START, INV_START, false)) {
+            // Slot validation routes blueprints to their dedicated slot.
         } else if (index >= INV_START && index < HOTBAR_START) {
             // Main inventory → hotbar
             if (!moveItemStackTo(stack, HOTBAR_START, TOTAL_SLOTS, false)) return ItemStack.EMPTY;
@@ -109,6 +117,10 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
         else slot.setChanged();
         return result;
+    }
+
+    public boolean hasBlueprint(com.piranport.ammo.AmmoRecipe recipe) {
+        return AmmoWorkbenchBlockEntity.hasBlueprint(recipe, getSlot(AmmoWorkbenchBlockEntity.BLUEPRINT_SLOT).getItem());
     }
 
     @Override

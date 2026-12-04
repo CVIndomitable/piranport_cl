@@ -28,7 +28,10 @@ import java.util.UUID;
 
 public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvider {
     public static final int OUTPUT_SLOT = 0;
-    public static final int TOTAL_SLOTS = 1;
+    public static final int MATERIAL_START = 1;
+    public static final int MATERIAL_COUNT = 5;
+    public static final int BLUEPRINT_SLOT = MATERIAL_START + MATERIAL_COUNT;
+    public static final int TOTAL_SLOTS = BLUEPRINT_SLOT + 1;
 
     private static final int DATA_SIZE = 2;
     private static final int SAVE_INTERVAL_TICKS = 20;
@@ -47,12 +50,9 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return false;
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return stack;
+            if (slot == OUTPUT_SLOT) return false;
+            boolean blueprint = com.piranport.crafting.WeaponWorkbenchRecipeRegistry.isWorkbenchBlueprint(stack);
+            return slot == BLUEPRINT_SLOT ? blueprint : !blueprint;
         }
     };
 
@@ -105,6 +105,32 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
     }
 
     public ItemStackHandler getItemHandler() { return itemHandler; }
+
+    public static boolean hasBlueprint(AmmoRecipe recipe, ItemStack blueprint) {
+        return recipe.requiredBlueprint() == null || blueprint.is(recipe.requiredBlueprint().get())
+                || blueprint.is(com.piranport.registry.ModItems.CREATIVE_BLUEPRINT.get());
+    }
+
+    public NonNullList<ItemStack> takeRecipeMaterials(AmmoRecipe recipe, int quantity) {
+        if (!hasBlueprint(recipe, itemHandler.getStackInSlot(BLUEPRINT_SLOT))) return null;
+        int[] counts = new int[MATERIAL_COUNT];
+        for (AmmoRecipe.MaterialRequirement material : recipe.materials()) {
+            int needed = material.getRequired(quantity);
+            for (int i = 0; i < MATERIAL_COUNT && needed > 0; i++) {
+                ItemStack stack = itemHandler.getStackInSlot(MATERIAL_START + i);
+                if (!com.piranport.compat.MaterialCompat.matches(material.item().get(), stack)) continue;
+                int used = Math.min(needed, stack.getCount() - counts[i]);
+                counts[i] += used;
+                needed -= used;
+            }
+            if (needed > 0) return null;
+        }
+        NonNullList<ItemStack> taken = NonNullList.create();
+        for (int i = 0; i < MATERIAL_COUNT; i++) {
+            if (counts[i] > 0) taken.add(itemHandler.extractItem(MATERIAL_START + i, counts[i], false));
+        }
+        return taken;
+    }
 
     public boolean isCrafting() { return craftingTotalTime > 0; }
 
@@ -397,7 +423,11 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("inventory")) itemHandler.deserializeNBT(registries, tag.getCompound("inventory"));
+        if (tag.contains("inventory")) {
+            CompoundTag inventory = tag.getCompound("inventory").copy();
+            inventory.putInt("Size", TOTAL_SLOTS);
+            itemHandler.deserializeNBT(registries, inventory);
+        }
         craftingProgress = Math.max(0, Math.min(Integer.MAX_VALUE / 2, tag.getInt("craftingProgress")));
         craftingTotalTime = Math.max(0, Math.min(Integer.MAX_VALUE / 2, tag.getInt("craftingTotalTime")));
         craftingRecipeId = tag.getString("craftingRecipeId");

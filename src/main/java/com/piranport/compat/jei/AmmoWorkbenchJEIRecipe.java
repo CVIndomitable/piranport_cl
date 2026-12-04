@@ -16,7 +16,7 @@ public record AmmoWorkbenchJEIRecipe(
         List<ItemStack> inputs = new java.util.ArrayList<>(recipe.materials().stream()
                 .map(m -> new ItemStack(m.item().get(), m.count()))
                 .toList());
-        // 蓝图作为额外输入展示：它不消耗，但合成时必须在背包里。
+        // 蓝图在专用格校验，不消耗。
         if (recipe.requiredBlueprint() != null) {
             inputs.add(new ItemStack(recipe.requiredBlueprint().get()));
         }

@@ -55,6 +55,7 @@ public final class EscortRuntime {
         transport.addTag(TRANSPORT_TAG);
         transport.addTag("piranport_dungeon");
         if (transport instanceof DeepOceanTransportEntity ship) {
+            ship.setLivery(DeepOceanTransportEntity.Livery.fromDimension(instance.getLecternDimension()));
             ship.setEscortTarget(targetPoint(instance, node));
         }
         level.addFreshEntity(transport);

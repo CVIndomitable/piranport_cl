@@ -14,8 +14,7 @@
       "text": "piranport.book.cannons.basics.craft"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:standard_weapon_blueprint",
+      "type": "patchouli:text",
       "text": "piranport.book.cannons.basics.medium"
     },
     {

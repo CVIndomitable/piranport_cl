@@ -22,8 +22,9 @@ import net.minecraft.world.item.Item;
  */
 public class ReloadHelper {
 
-    /** 有再装填部件时的海上装填读条（ticks）。无部件不再走「3000 tick 长读条」。 */
+    /** 海上装填读条，单位为 tick。 */
     public static final int TORPEDO_RELOAD_TICKS = 400;
+    public static final int STANDARD_TORPEDO_RELOAD_TICKS = 3000;
     /** 任何手感参数超过这个值都视为异常数据，回落到默认值，避免天文数字读条。 */
     public static final int MAX_REASONABLE_TICKS = 12_000;
 
@@ -47,8 +48,7 @@ public class ReloadHelper {
     /**
      * 从背包装填鱼雷发射器。
      *
-     * <p>生存与创造都<b>必须</b>装备鱼雷再装填部件；缺部件时只提示、不启动读条。
-     * 开读条时只检查同口径鱼雷数量，不扣物品；读到 {@code durationTicks} 结束后由
+     * <p>鱼雷再装填强化缩短读条。开读条时只检查同口径鱼雷数量，
      * {@code WeaponReloadLifecycle} 统一扣除。创造模式同样要求真实弹药来源
      * （背包实体鱼雷或创造弹药库），不能凭空装填。</p>
      *
@@ -60,19 +60,17 @@ public class ReloadHelper {
      * @param coreSlot    核心所在槽位
      */
     public static void reloadTorpedoLauncher(Player player, Inventory inv, ItemStack launcherStack,
-                                              int weaponSlot, ItemStack coreStack, int coreSlot,
-                                              int durationTicks, boolean showStartMessage) {
+                                              int weaponSlot, ItemStack coreStack, int coreSlot) {
         // P1修复: 添加服务器端验证
         if (player.level().isClientSide()) return;
 
         if (!(launcherStack.getItem() instanceof TorpedoLauncherItem launcher)) return;
 
-        // 新规则（2026-10-26）：生存与创造都必须装备鱼雷再装填部件。
-        // 缺部件时不写 PENDING/冷却、不启动读条，只给动作栏提示。
-        if (!TransformationManager.hasTorpedoReloadEquipped(player, coreStack)) {
-            player.displayClientMessage(Component.translatable("message.piranport.need_torpedo_reload"), true);
+        if (launcherStack.has(ModDataComponents.PENDING_TORPEDO_RELOAD.get())) {
+            player.displayClientMessage(Component.translatable("message.piranport.already_reloading"), true);
             return;
         }
+        boolean enhanced = TransformationManager.hasTorpedoReloadEquipped(player, coreStack);
 
         int tubeCount = launcher.getTubeCount();
         int caliber = launcher.getCaliber();
@@ -175,14 +173,13 @@ public class ReloadHelper {
         // ShipCoreCombat 的开火前检查只读 SLOT_COOLDOWNS，写了它会让"刚装填完"的武器被静默拦截
         // 5-7 秒（无任何提示），即玩家报告的"显示装填了但无法发射"。
         // 保留 WEAPON_COOLDOWN 是为了让 ReloadProgressHudLayer 继续画装填进度条。
-        int cooldownTicks = Math.max(1,
-                TransformationManager.boostedCooldown(player, sanitizeTorpedoReloadTicks(durationTicks)));
+        int cooldownTicks = enhanced ? TORPEDO_RELOAD_TICKS : STANDARD_TORPEDO_RELOAD_TICKS;
         launcherStack.set(ModDataComponents.WEAPON_COOLDOWN.get(),
                 WeaponCooldown.of(player.getUUID(), player.level().getGameTime(), cooldownTicks));
 
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5f, 1.4f);
-        if (showStartMessage) {
+        if (enhanced) {
             player.displayClientMessage(Component.translatable("message.piranport.reload_start"), true);
         }
     }

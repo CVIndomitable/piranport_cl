@@ -33,12 +33,16 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -551,16 +555,21 @@ public class AircraftFireStrategy {
             player.displayClientMessage(Component.translatable("message.piranport.aircraft_already_loaded"), true);
             return;
         }
-        if (!suppliesAvailable(player, inv, aircraftStack, weaponSlot, coreSlot, definition, state, stats)) {
+        if (!suppliesAvailable(player, inv, weaponSlot, coreSlot, definition, state, stats)) {
             return; // 缺什么已由 suppliesAvailable 提示
         }
 
-        int ticks = TransformationManager.boostedCooldown(player, stats.reloadTime());
-        aircraftStack.set(ModDataComponents.WEAPON_COOLDOWN.get(),
-                WeaponCooldown.of(player.getUUID(), now, ticks));
+        startSortiePreparation(player, aircraftStack, stats, now);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.6f);
         player.displayClientMessage(Component.translatable("message.piranport.reload_start"), true);
+    }
+
+    private static void startSortiePreparation(Player player, ItemStack aircraftStack,
+                                               ResolvedAircraftStats stats, long now) {
+        int ticks = TransformationManager.boostedCooldown(player, stats.reloadTime());
+        aircraftStack.set(ModDataComponents.WEAPON_COOLDOWN.get(),
+                WeaponCooldown.of(player.getUUID(), now, ticks));
     }
 
     /**
@@ -581,6 +590,57 @@ public class AircraftFireStrategy {
             tickReloadSlot(player, inv, slot, inv.items.get(slot), now);
         }
         tickReloadSlot(player, inv, 40, inv.offhand.get(0), now);
+        if (now % 10 == 0) startAutomaticPreparation(player, inv, now);
+    }
+
+    private record Preparation(ItemStack stack, ResolvedAircraftStats stats, Item fuel, Item payload) {}
+
+    private static void startAutomaticPreparation(Player player, Inventory inv, long now) {
+        int coreSlot = com.piranport.combat.cannon.CannonInventory.findCoreSlotIndex(inv, player, -1);
+        if (coreSlot == -1) return;
+        List<Preparation> readyToStart = new ArrayList<>();
+        Map<Item, Integer> demand = new HashMap<>();
+        for (int slot = 0; slot <= 40; slot++) {
+            if (slot >= inv.items.size() && slot != 40) continue;
+            ItemStack stack = stackAt(inv, slot);
+            if (!(stack.getItem() instanceof AircraftItem)) continue;
+            WeaponCooldown cooldown = stack.get(ModDataComponents.WEAPON_COOLDOWN.get());
+            boolean preparing = cooldown != null && cooldown.isOnCooldown(now);
+            if (slot >= 9 && slot != 40 && !preparing) continue;
+            AircraftDefinition definition = AircraftDefinitionService.resolve(stack);
+            if (definition == null) continue;
+            AircraftState state = AircraftDefinitionService.stateOf(stack);
+            ResolvedAircraftStats stats = AircraftStatsService.resolve(definition);
+            if (isReadyForSortie(state, definition, stats)) continue;
+            Item fuel = AircraftSortieReadiness.needsFuel(state, stats) ? ModItems.FUEL.get() : null;
+            Item payload = AircraftSortieReadiness.needsPayload(definition, state)
+                    ? selectPayloadItem(player, inv, definition, slot, coreSlot) : null;
+            if (fuel != null) demand.merge(fuel, 1, Integer::sum);
+            if (payload != null) demand.merge(payload, 1, Integer::sum);
+            if (!preparing && (payload != null || !AircraftSortieReadiness.needsPayload(definition, state))) {
+                readyToStart.add(new Preparation(stack, stats, fuel, payload));
+            }
+        }
+        if (readyToStart.isEmpty()) return;
+        int airborne = AircraftIndex.snapshot(player.getUUID()).size();
+        Map<Item, Integer> stock = new HashMap<>();
+        for (ItemStack stack : inv.items) {
+            if (!stack.isEmpty()) stock.merge(stack.getItem(), stack.getCount(), Integer::sum);
+        }
+        ItemStack offhand = inv.offhand.getFirst();
+        if (!offhand.isEmpty()) stock.merge(offhand.getItem(), offhand.getCount(), Integer::sum);
+        for (Preparation preparation : readyToStart) {
+            if (hasSurplus(player, preparation.fuel(), demand, stock, airborne)
+                    && hasSurplus(player, preparation.payload(), demand, stock, airborne)) {
+                startSortiePreparation(player, preparation.stack(), preparation.stats(), now);
+            }
+        }
+    }
+
+    private static boolean hasSurplus(Player player, Item item, Map<Item, Integer> demand,
+                                      Map<Item, Integer> stock, int airborne) {
+        return item == null || CreativeAmmoCache.isInfinite(player, item)
+                || stock.getOrDefault(item, 0) >= airborne + demand.getOrDefault(item, 0);
     }
 
     private static void tickReloadSlot(Player player, Inventory inv, int slot, ItemStack stack, long now) {
@@ -603,19 +663,17 @@ public class AircraftFireStrategy {
     }
 
     /** 补给是否齐备；不齐时提示缺什么并返回 false（读条前置校验用）。 */
-    private static boolean suppliesAvailable(Player player, Inventory inv, ItemStack aircraftStack,
+    private static boolean suppliesAvailable(Player player, Inventory inv,
                                              int weaponSlot, int coreSlot,
                                              AircraftDefinition definition, AircraftState state,
                                              ResolvedAircraftStats stats) {
         net.minecraft.world.item.Item payload = selectPayloadItem(player, inv, definition, weaponSlot, coreSlot);
         boolean payloadInfinite = payload != null && CreativeAmmoCache.isInfinite(player, payload);
         boolean fuelInfinite = CreativeAmmoCache.isInfinite(player, ModItems.FUEL.get());
-        int payloadCount = payload == ModItems.NUCLEAR_AERIAL_BOMB.get()
-                ? 1 : Math.max(1, stats.ammoCapacity());
 
         if (AircraftSortieReadiness.needsPayload(definition, state)
                 && !payloadInfinite
-                && !hasPayloadCount(inv, payload, payloadCount, weaponSlot, coreSlot)) {
+                && findPayloadSlot(inv, payload, weaponSlot, coreSlot) < 0) {
             player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
             return false;
         }
@@ -693,14 +751,7 @@ public class AircraftFireStrategy {
         int fuelSlot = needsFuel && !fuelInfinite
                 ? findPayloadSlot(inv, ModItems.FUEL.get(), weaponSlot, coreSlot) : -1;
 
-        int payloadCount = payloadItem == ModItems.NUCLEAR_AERIAL_BOMB.get()
-                ? 1 : Math.max(1, stats.ammoCapacity());
         if (needsPayload && !payloadInfinite && payloadSlot < 0) {
-            if (warn) player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
-            return false;
-        }
-        if (needsPayload && !payloadInfinite && payloadSlot >= 0
-                && stackAt(inv, payloadSlot).getCount() < payloadCount) {
             if (warn) player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
             return false;
         }
@@ -718,7 +769,7 @@ public class AircraftFireStrategy {
         }
         if (needsPayload) {
             if (!payloadInfinite) {
-                stackAt(inv, payloadSlot).shrink(payloadCount);
+                stackAt(inv, payloadSlot).shrink(1);
             }
             state = state.withPayload(true, payloadItem == ModItems.NUCLEAR_AERIAL_BOMB.get());
         }
@@ -754,12 +805,6 @@ public class AircraftFireStrategy {
             if (!oh.isEmpty() && oh.getItem() == item) return 40;
         }
         return -1;
-    }
-
-    private static boolean hasPayloadCount(Inventory inv, net.minecraft.world.item.Item item, int count,
-                                           int weaponSlot, int coreSlot) {
-        int slot = findPayloadSlot(inv, item, weaponSlot, coreSlot);
-        return slot >= 0 && stackAt(inv, slot).getCount() >= count;
     }
 
     // ===== Auto-launch (Phase 36) =====

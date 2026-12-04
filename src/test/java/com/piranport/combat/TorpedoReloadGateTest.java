@@ -11,9 +11,9 @@ import java.nio.file.Path;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 2026-10-26 鱼雷装填/开火门禁：
+ * 鱼雷装填与开火门禁：
  * <ul>
- *   <li>生存与创造都必须装备「鱼雷再装填」部件，缺部件不启动读条；</li>
+ *   <li>有无再装填部件分别使用 400 和 3000 tick；</li>
  *   <li>创造模式不是弹药来源，必须有实体鱼雷或创造弹药库；</li>
  *   <li>没有满膛鱼雷不得发射，装填中提示「装填中」；</li>
  *   <li>0/负数/离谱时长回落到合法值，避免超长读条。</li>
@@ -69,17 +69,13 @@ class TorpedoReloadGateTest {
     // ===== 源码契约 =====
 
     @Test
-    void reloadRequiresPartBeforeAnyStateWrite() throws Exception {
+    void reloadUsesPartToChooseDurationAndRequiresAmmo() throws Exception {
         String body = methodBody(read("combat/ReloadHelper.java"),
                 "public static void reloadTorpedoLauncher(");
-        assertTrue(body.contains("hasTorpedoReloadEquipped(player, coreStack)"),
-                "缺部件必须直接拒绝装填");
-        assertTrue(body.contains("message.piranport.need_torpedo_reload"),
-                "缺部件只给动作栏提示");
-        int gate = body.indexOf("hasTorpedoReloadEquipped(player, coreStack)");
-        int pendingWrite = body.indexOf("PENDING_TORPEDO_RELOAD.get(),");
-        assertTrue(gate > 0 && pendingWrite > gate,
-                "缺部件检查必须早于 PENDING / 冷却写入");
+        assertTrue(body.contains("hasTorpedoReloadEquipped(player, coreStack)"));
+        assertTrue(body.contains("enhanced ? TORPEDO_RELOAD_TICKS : STANDARD_TORPEDO_RELOAD_TICKS"));
+        assertEquals(3000, ReloadHelper.STANDARD_TORPEDO_RELOAD_TICKS);
+        assertEquals(400, ReloadHelper.TORPEDO_RELOAD_TICKS);
         assertFalse(body.contains("getAbilities().instabuild"),
                 "创造模式不能绕过真实弹药校验");
         assertTrue(body.contains("hasTorpedoAmmoSource("),
@@ -87,12 +83,8 @@ class TorpedoReloadGateTest {
     }
 
     @Test
-    void manualReloadPayloadNoLongerUsesNoPart3000Ticks() throws Exception {
-        String source = read("network/ManualReloadPayload.java");
-        assertTrue(source.contains("ReloadHelper.TORPEDO_RELOAD_TICKS"),
-                "R 键只使用有部件的合法读条时长");
-        assertFalse(source.contains("3000,"), "无部件 3000 tick 长读条分支必须移除");
-        assertFalse(source.contains("? 400 : 3000"), "不再按部件是否存在切换读条时长");
+    void inventoryDraggingCannotLoadATorpedoLauncher() throws Exception {
+        assertFalse(read("item/TorpedoLauncherItem.java").contains("overrideOtherStackedOnMe("));
     }
 
     @Test
@@ -114,7 +106,7 @@ class TorpedoReloadGateTest {
     }
 
     @Test
-    void hudOnlyShowsTorpedoBarWithReloadPart() throws Exception {
+    void hudShowsTorpedoBarForBothReloadDurations() throws Exception {
         // 只锚方法签名、不断言可见性：hasReloadBar 现在是包内可见，
         // 供 WeaponReloadDecorator 复用同一套"是否该画装填条"判断。
         String body = methodBody(read("client/ReloadProgressHudLayer.java"),
@@ -123,8 +115,7 @@ class TorpedoReloadGateTest {
                 "鱼雷发射冷却没有 pending 装填时不得显示装填条");
         assertTrue(body.contains("pending == null || !pending.isValid()"),
                 "只有有效的手动装填 pending 才能显示鱼雷装填条");
-        assertTrue(body.contains("hasTorpedoReloadEquipped(player, core)"),
-                "没有再装填部件时不画鱼雷读条");
+        assertFalse(body.contains("hasTorpedoReloadEquipped"));
     }
 
     @Test

@@ -18,12 +18,19 @@ import java.util.EnumSet;
 public class CannonAttackGoal extends Goal {
 
     private final AbstractDeepOceanEntity mob;
+    private final boolean secondary;
     private int fireCooldown = 0;
+    private int followUpTicks;
     private int shotsFired = 0;
     private int nextTrackingShotAt;
 
     public CannonAttackGoal(AbstractDeepOceanEntity mob) {
+        this(mob, false);
+    }
+
+    public CannonAttackGoal(AbstractDeepOceanEntity mob, boolean secondary) {
         this.mob = mob;
+        this.secondary = secondary;
         int span = Math.max(mob.getTrackingIntervalMax() - mob.getTrackingIntervalMin() + 1, 1);
         this.nextTrackingShotAt = mob.getTrackingIntervalMin() + mob.getRandom().nextInt(span);
         setFlags(EnumSet.noneOf(Flag.class));
@@ -34,7 +41,7 @@ public class CannonAttackGoal extends Goal {
         LivingEntity target = mob.getTarget();
         if (target == null || !target.isAlive()) return false;
         double dist = mob.distanceTo(target);
-        return dist <= mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        return dist <= (secondary ? 24 : mob.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE));
     }
 
     @Override
@@ -43,24 +50,35 @@ public class CannonAttackGoal extends Goal {
     }
 
     @Override
-    public void tick() {
-        if (fireCooldown > 0) {
-            fireCooldown--;
-            return;
-        }
+    public boolean requiresUpdateEveryTick() {
+        return true;
+    }
 
+    @Override
+    public void stop() {
+        followUpTicks = 0;
+    }
+
+    @Override
+    public void tick() {
         LivingEntity target = mob.getTarget();
         if (target == null || !target.isAlive()) return;
+        if (followUpTicks > 0 && --followUpTicks == 0) fireAtTarget(target);
+        if (fireCooldown > 0 && --fireCooldown > 0) return;
 
         fireAtTarget(target);
-        fireCooldown = mob.getFireInterval();
+        fireCooldown = secondary ? 80 : mob.getFireInterval();
+        if (mob instanceof com.piranport.npc.deepocean.DeepOceanDestroyerEntity
+                || mob instanceof com.piranport.npc.deepocean.DeepOceanAirDefenseDestroyerEntity) {
+            followUpTicks = 12;
+        }
     }
 
     private void fireAtTarget(LivingEntity target) {
         if (mob.level().isClientSide()) return;
 
         shotsFired++;
-        boolean tracking = (shotsFired >= nextTrackingShotAt);
+        boolean tracking = !secondary && shotsFired >= nextTrackingShotAt;
         if (tracking) {
             int span = Math.max(mob.getTrackingIntervalMax() - mob.getTrackingIntervalMin() + 1, 1);
             shotsFired = 0;
@@ -71,7 +89,15 @@ public class CannonAttackGoal extends Goal {
                 ? DeepOceanProjectileEntity.BallisticType.PARABOLIC_TRACKING
                 : DeepOceanProjectileEntity.BallisticType.PARABOLIC;
         DeepOceanProjectileEntity shell = new DeepOceanProjectileEntity(
-                mob.level(), mob, mob.getShellDamage(), mob.getExplosionPower(), ballistic);
+                mob.level(), mob, secondary ? secondaryDamage() : mob.getShellDamage(),
+                secondary ? 0 : mob.getExplosionPower(), ballistic);
+        if (!secondary && mob instanceof com.piranport.npc.deepocean.DeepOceanBattleshipEntity) {
+            shell.setArmorIgnore(0.4f);
+        }
+        if (target instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity transport
+                && transport.getEscortTarget() != null) {
+            shell.setEscortTarget(transport.getUUID());
+        }
 
         if (tracking) {
             shell.setTrackingTarget(target);
@@ -85,5 +111,9 @@ public class CannonAttackGoal extends Goal {
                 NpcCombatTuning.shellSpeed(), NpcCombatTuning.shellInaccuracy());
 
         mob.level().addFreshEntity(shell);
+    }
+
+    private float secondaryDamage() {
+        return mob.getType() == com.piranport.registry.ModEntityTypes.DEEP_OCEAN_BATTLESHIP.get() ? 3 : 4;
     }
 }

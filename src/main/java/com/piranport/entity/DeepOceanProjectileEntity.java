@@ -48,6 +48,8 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
     private float explosionPower = (float) (double) ModEquipmentConfig.DEEP_OCEAN_PROJECTILE_EXPLOSION_POWER.get();
     private BallisticType ballisticType = BallisticType.PARABOLIC;
     private UUID trackingTargetUuid;
+    private UUID escortTargetUuid;
+    private float armorIgnore;
     private boolean pastApex = false;
     private Vec3 prevVelocity = Vec3.ZERO;
     private boolean exploded = false;
@@ -79,6 +81,14 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
 
     public void setTrackingTarget(Entity target) {
         this.trackingTargetUuid = target != null ? target.getUUID() : null;
+    }
+
+    public void setEscortTarget(UUID target) {
+        escortTargetUuid = target;
+    }
+
+    public void setArmorIgnore(float fraction) {
+        armorIgnore = fraction;
     }
 
     public void setProximityFuse(boolean enabled, double range) {
@@ -181,7 +191,7 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
     @Override
     protected boolean canHitEntity(Entity target) {
         // Don't hit other deep ocean entities (friendly fire protection)
-        if (target instanceof AbstractDeepOceanEntity) return false;
+        if (target instanceof AbstractDeepOceanEntity && !target.getUUID().equals(escortTargetUuid)) return false;
         return super.canHitEntity(target);
     }
 
@@ -190,9 +200,29 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
         super.onHitEntity(result);
         if (!level().isClientSide && !exploded) {
             Entity target = result.getEntity();
-            target.hurt(damageSources().explosion(this, getOwner()), damage);
+            hurtDirectly(target);
             detonate();
         }
+    }
+
+    private void hurtDirectly(Entity target) {
+        if (armorIgnore > 0 && target instanceof LivingEntity living) {
+            var armor = living.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+            if (armor != null) {
+                var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        "piranport", "abyssal_armor_penetration/" + getUUID());
+                armor.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                        id, -armor.getValue() * armorIgnore,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+                try {
+                    living.hurt(damageSources().explosion(this, getOwner()), damage);
+                } finally {
+                    armor.removeModifier(id);
+                }
+                return;
+            }
+        }
+        target.hurt(damageSources().explosion(this, getOwner()), damage);
     }
 
     @Override
@@ -296,6 +326,8 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
         tag.putDouble("ProxRange", proximityRange);
         tag.putFloat("ProxDamage", proximityDamage);
         if (trackingTargetUuid != null) tag.putUUID("TrackingTarget", trackingTargetUuid);
+        if (escortTargetUuid != null) tag.putUUID("EscortTarget", escortTargetUuid);
+        tag.putFloat("ArmorIgnore", armorIgnore);
         tag.putBoolean("PastApex", pastApex);
         tag.putDouble("PrevVelX", prevVelocity.x);
         tag.putDouble("PrevVelY", prevVelocity.y);
@@ -319,6 +351,8 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
         if (proximityRange < 0) proximityRange = 0;
         proximityDamage = Math.max(0.0f, tag.getFloat("ProxDamage"));
         trackingTargetUuid = tag.hasUUID("TrackingTarget") ? tag.getUUID("TrackingTarget") : null;
+        escortTargetUuid = tag.hasUUID("EscortTarget") ? tag.getUUID("EscortTarget") : null;
+        armorIgnore = net.minecraft.util.Mth.clamp(tag.getFloat("ArmorIgnore"), 0, 1);
         pastApex = tag.getBoolean("PastApex");
         prevVelocity = new Vec3(
                 tag.getDouble("PrevVelX"),

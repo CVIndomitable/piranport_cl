@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "piranport:pineapple" }
+  ],
+  "result": { "id": "piranport:pineapple_seed", "count": 1 }
+}

@@ -1,6 +1,7 @@
 package com.piranport.registry;
 
 import com.piranport.component.AircraftState;
+import com.piranport.component.EquipmentTier;
 import com.piranport.component.WeaponCategory;
 import com.piranport.item.AircraftItem;
 import com.piranport.item.EngineItem;
@@ -246,7 +247,8 @@ public final class AircraftItems {
     public static final DeferredItem<EngineItem> STANDARD_ENGINE =
             ITEMS.register("standard_engine",
                     () -> new EngineItem(new Item.Properties().stacksTo(1)
-                            .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.ENGINE), 0.05, 5));
+                            .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.ENGINE),
+                            0.05, 5, EquipmentTier.STANDARD));
     public static final DeferredItem<EngineItem> IMPROVED_ENGINE =
             ITEMS.register("improved_engine",
                     () -> new EngineItem(new Item.Properties().stacksTo(1)

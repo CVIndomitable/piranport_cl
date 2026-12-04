@@ -244,14 +244,13 @@ public final class WeaponWorkbenchRecipeRegistry {
 
     private static void registerAll(List<WeaponWorkbenchRecipe> r) {
         // ===== Tab 0: 火炮 =====
-        // 数值/09：single_small_gun（日本12厘米单装炮，2026-10-25 已并入 07 表）与 medium_gun
-        // 仍属通用占位炮，生存模式不给配方；其余 07 表火炮进工作台。
         // 数值/07 注册表 62 门：改良/先进验装备专属蓝图，材料按口径族与联装（数值/09）。
-        // 法国四联380单独注册；追加在图鉴炮之后，保留存档里的火炮配方下标。
+        // 新增配方保留旧存档中的火炮配方下标。
         List<Item> guns = new ArrayList<>(WeaponItems.allCatalogGuns());
+        guns.remove(ModItems.SINGLE_SMALL_GUN.get());
         guns.add(ModItems.FRENCH_QUAD_380MM_GUN.get());
+        guns.add(ModItems.SINGLE_SMALL_GUN.get());
         for (Item gun : guns) {
-            if (gun == ModItems.SINGLE_SMALL_GUN.get()) continue;
             if (isUncraftable(gun)) continue;
             if (!(gun instanceof com.piranport.artillery.ArtilleryItem artillery)) continue;
             var data = artillery.getData();
@@ -457,6 +456,11 @@ public final class WeaponWorkbenchRecipeRegistry {
                 new ItemStack(Items.PISTON, 2),
                 new ItemStack(Items.HOPPER),
                 new ItemStack(Items.REDSTONE, 4)), null, 240);
+        add(r, 5, ModItems.STANDARD_ENGINE.get(), List.of(
+                new ItemStack(Items.IRON_INGOT, 8),
+                new ItemStack(Items.COPPER_INGOT, 4),
+                new ItemStack(Items.PISTON),
+                new ItemStack(Items.DIAMOND)), null, 200);
 
         // ===== Tab 4: 飞机 =====
         for (var aircraft : CraftableAircraft.ALL) {

@@ -103,6 +103,11 @@ public final class MainlineRewardService {
     /** 蓝图池只写装备注册名，发放时拼 {@code _blueprint} 并以实际注册表过滤。 */
     private static final Map<String, List<String>> BLUEPRINT_POOLS = buildBlueprintPools();
 
+    /** 武器匠的商品目录按主线奖池判断，与购买者个人进度无关。 */
+    public static boolean hasMainlineBlueprint(String equipmentId) {
+        return BLUEPRINT_POOLS.values().stream().anyMatch(pool -> pool.contains(equipmentId));
+    }
+
     private static Map<String, List<String>> buildBlueprintPools() {
         Map<String, List<String>> m = new LinkedHashMap<>();
         // 2-1 起加入可合成的改良、先进近防炮；初期/标准可合成但不要蓝图。
@@ -301,6 +306,7 @@ public final class MainlineRewardService {
 
     private static void giveBossDrops(ServerPlayer player, String stageId, List<String> result) {
         switch (stageId) {
+            case "2-4" -> giveStack(player, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
             case "3-4" -> give(player, "piranport:high_pressure_boiler", 1, result);
             case "4-4" -> give(player, "piranport:japanese_triple_460mm_gun", 1, result);
             case "6-3" -> give(player, "piranport:soviet_triple_460mm_gun", 1, result);

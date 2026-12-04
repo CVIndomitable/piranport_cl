@@ -410,12 +410,7 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         // 战斗单位不掉钥匙（《副本/17》§5）：钥匙只经遗迹宝箱、活动与合成等路径获得
 
-        if (this instanceof DeepOceanCarrierEntity) {
-            // 深海翔鹤 Boss 替代为深海航母：1/20 概率必掉镰刀（旗舰主掉落之外的稳定来源）
-            if (random.nextFloat() < 0.05f) {
-                spawnAtLocation(new ItemStack(ModItems.SHOUKAKU_SCYTHE.get(), 1));
-            }
-        } else if (this instanceof DeepOceanSupplyEntity) {
+        if (this instanceof DeepOceanSupplyEntity) {
             dropSupplyLoot();
         } else if (this instanceof DeepOceanDestroyerEntity) {
             spawnAtLocation(new ItemStack(Items.IRON_INGOT, 1 + random.nextInt(2)));
@@ -463,9 +458,6 @@ public abstract class AbstractDeepOceanEntity extends Monster {
             spawnAtLocation(new ItemStack(Items.GUNPOWDER, 4 + random.nextInt(3)));
             spawnAtLocation(new ItemStack(ModItems.FUEL.get(), 3 + random.nextInt(3)));
             spawnAtLocation(new ItemStack(ModItems.RAW_ALUMINUM.get(), 4 + random.nextInt(5)));
-            if (random.nextFloat() < 0.15f) {
-                spawnAtLocation(new ItemStack(ModItems.ELITE_DAMAGE_CONTROL.get(), 1));
-            }
         }
     }
 

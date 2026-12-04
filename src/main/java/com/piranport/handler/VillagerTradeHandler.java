@@ -3,6 +3,7 @@ package com.piranport.handler;
 import com.piranport.PiranPort;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.config.TerminalConfigValue;
+import com.piranport.dungeon.event.MainlineRewardService;
 import com.piranport.registry.ModItems;
 import com.piranport.registry.ModVillagerProfessions;
 import com.piranport.registry.WeaponItems;
@@ -247,7 +248,8 @@ public class VillagerTradeHandler {
         List<Supplier<? extends ItemLike>> out = new ArrayList<>();
         for (var entry : WeaponItems.EQUIPMENT_BLUEPRINTS.entrySet()) {
             String id = entry.getKey();
-            if (id.contains("radar") || id.endsWith("_sonar") || id.contains("engine")
+            if (!MainlineRewardService.hasMainlineBlueprint(id)
+                    || id.contains("radar") || id.endsWith("_sonar") || id.contains("engine")
                     || id.contains("depth_charge") || ciws.contains(id)) {
                 continue;
             }

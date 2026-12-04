@@ -158,9 +158,6 @@ public final class TargetResolution {
             // 自主飞机没有 ownerUUID；有主的才是玩家飞机
             return !other.isAutonomous() && other.getOwnerUUID() != null;
         }
-        if (entity instanceof FlyingMob) {
-            return !(entity instanceof com.piranport.entity.AircraftEntity other && other.isAutonomous());
-        }
         return entity instanceof Mob mob && !(mob instanceof Enemy) && !mob.isNoAi()
                 && !(mob instanceof com.piranport.npc.shipgirl.ShipGirlEntity);
     }

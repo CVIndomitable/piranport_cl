@@ -1,8 +1,11 @@
 {
   "caliber": 16,
   "barrels": 4,
-  "damage": 20.0,
-  "reloadTime": 70,
+  "damage": 31.0,
+  "reloadTime": 171.183240869,
+  "caliberInches": 15.0,
+  "tier": "advanced",
+  "velocityClass": "standard",
   "durability": 2600,
   "scopeZoom": 4.0,
   "initialSpeed": 3.5,

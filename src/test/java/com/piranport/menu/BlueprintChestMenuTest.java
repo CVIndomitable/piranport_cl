@@ -289,12 +289,12 @@ class BlueprintChestMenuTest {
     }
 
     @Test
-    void frenchQuad380RequiresItsOwnBlueprintAndImprovedLargeGunMaterials() {
+    void frenchQuad380RequiresItsOwnBlueprintAndAdvancedLargeGunMaterials() {
         var recipes = WeaponWorkbenchRecipeRegistry.getRecipesForTab(0);
         var matches = recipes.stream().filter(r -> r.result() == ModItems.FRENCH_QUAD_380MM_GUN.get()).toList();
         assertEquals(1, matches.size());
         var recipe = matches.getFirst();
-        assertEquals(600, recipe.craftingTime());
+        assertEquals(800, recipe.craftingTime());
         assertTrue(WeaponWorkbenchRecipeRegistry.unlocked(recipe, 0));
 
         var bench = new WeaponWorkbenchBlockEntity(BlockPos.ZERO, ModBlocks.WEAPON_WORKBENCH.get().defaultBlockState());
@@ -304,15 +304,16 @@ class BlueprintChestMenuTest {
         int first = WeaponWorkbenchBlockEntity.MATERIAL_START;
         slots.setStackInSlot(first, new ItemStack(Items.IRON_INGOT, 28));
         slots.setStackInSlot(first + 1, new ItemStack(ModItems.ALUMINUM_INGOT.get(), 12));
-        slots.setStackInSlot(first + 2, new ItemStack(Items.DIAMOND, 2));
+        slots.setStackInSlot(first + 2, new ItemStack(Items.NETHERITE_SCRAP, 3));
         assertFalse(bench.startCrafting());
         var blueprints = com.piranport.registry.WeaponItems.EQUIPMENT_BLUEPRINTS;
         slots.setStackInSlot(WeaponWorkbenchBlockEntity.BLUEPRINT_SLOT, blueprints.get("italian_triple_381mm_gun").get().getDefaultInstance());
         assertFalse(bench.startCrafting());
         slots.setStackInSlot(WeaponWorkbenchBlockEntity.BLUEPRINT_SLOT, blueprints.get("french_quad_380mm_gun").get().getDefaultInstance());
-        slots.setStackInSlot(first + 2, new ItemStack(Items.DIAMOND));
+        slots.setStackInSlot(first + 3, new ItemStack(Items.END_CRYSTAL));
+        slots.setStackInSlot(first + 2, new ItemStack(Items.NETHERITE_SCRAP, 2));
         assertFalse(bench.startCrafting());
-        slots.setStackInSlot(first + 2, new ItemStack(Items.DIAMOND, 2));
+        slots.setStackInSlot(first + 2, new ItemStack(Items.NETHERITE_SCRAP, 3));
         assertTrue(bench.startCrafting());
     }
 
@@ -348,7 +349,7 @@ class BlueprintChestMenuTest {
     }
 
     @Test
-    void armorAndReloadCanStartWithOnlySurvivalMaterials() {
+    void armorAndReloadRequireTheirSurvivalMaterialsAndTheReloadBlueprint() {
         var recipes = WeaponWorkbenchRecipeRegistry.getRecipesForTab(5);
         for (var item : List.of(ModItems.SMALL_ARMOR_PLATE.get(), ModItems.MEDIUM_ARMOR_PLATE.get(),
                 ModItems.LARGE_ARMOR_PLATE.get(), ModItems.TORPEDO_RELOAD.get())) {
@@ -369,6 +370,13 @@ class BlueprintChestMenuTest {
             bench.getItemHandler().setStackInSlot(lastSlot, last.copyWithCount(last.getCount() - 1));
             assertFalse(bench.startCrafting());
             bench.getItemHandler().setStackInSlot(lastSlot, last.copy());
+            if (item == ModItems.TORPEDO_RELOAD.get()) {
+                assertFalse(bench.startCrafting());
+                var blueprint = com.piranport.registry.WeaponItems.EQUIPMENT_BLUEPRINTS.get("torpedo_reload").get();
+                assertSame(blueprint, recipe.requiredBlueprint());
+                bench.getItemHandler().setStackInSlot(WeaponWorkbenchBlockEntity.BLUEPRINT_SLOT,
+                        blueprint.getDefaultInstance());
+            }
             assertTrue(bench.startCrafting());
         }
     }

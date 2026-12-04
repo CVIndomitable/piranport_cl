@@ -143,15 +143,15 @@ public final class WeaponItems {
     /**
      * 法国四联380毫米炮 — 大型火炮，四联装。
      *
-     * <p>按《数值/06》以真实口径 15 英寸、四联、改良档派生：单发面板 31、齐射 124。
-     * 装填采用对照表定稿值 167.7 tick（06 公式四联改良为 160.55，此处以项目定稿值为准）。
+     * <p>按《数值/07》以 15 英寸、四联、先进档派生。
      * 物理参数沿用 380 口径族（与 {@link #GERMAN_TWIN_380MM_GUN} 一致），保证弹道解算相同。
      */
     public static final DeferredItem<Item> FRENCH_QUAD_380MM_GUN =
             ITEMS.register("french_quad_380mm_gun", () -> new ArtilleryItem(new Item.Properties().stacksTo(1)
+                    .rarity(net.minecraft.world.item.Rarity.RARE)
                     .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.CANNON)
                     .durability(2600),
-                    new ArtilleryCannonData(16, 4, 0.0f, 0.0f, 2600, 4.0f,
+                    new ArtilleryCannonData(16, 4, 31.0f, 171.18324f, 2600, 4.0f,
                             List.of(new MuzzlePos(0.3, 0.3, 0),
                                     new MuzzlePos(0.1, 0.3, 0),
                                     new MuzzlePos(-0.1, 0.3, 0),
@@ -159,7 +159,7 @@ public final class WeaponItems {
                             3.5f, 0.008f, 9.8f, 2.0f, 0.0f,
                             20, 4, 3.0f,
                             800.0f, 0.0f, 0.0f, 45.0f, 3.0f, "MANUAL",
-                            15.0f, "improved", "standard", 0.0f), "french_quad_380mm_gun"));
+                            15.0f, "advanced", "standard", 0.0f), "french_quad_380mm_gun"));
 
     /**
      * 一星期主炮群 — 14联装极限齐射火炮。
@@ -498,13 +498,13 @@ public final class WeaponItems {
 
     private static java.util.Map<String, DeferredItem<Item>> registerEquipmentBlueprints() {
         java.util.Map<String, DeferredItem<Item>> map = new java.util.LinkedHashMap<>();
-        // 火炮：07 表按档位；法系四联380 是表外独立注册的改良炮。
+        // 火炮按《数值/07》档位。
         for (com.piranport.artillery.CannonCatalog.Entry e : com.piranport.artillery.CannonCatalog.ENTRIES) {
             if (e.tier() == EquipmentTier.INITIAL || e.tier() == EquipmentTier.STANDARD) continue;
             if (com.piranport.crafting.WeaponCraftability.isUncraftableId(e.id())) continue;
             registerBlueprint(map, e.id(), e.tier());
         }
-        registerBlueprint(map, "french_quad_380mm_gun", EquipmentTier.IMPROVED);
+        registerBlueprint(map, "french_quad_380mm_gun", EquipmentTier.ADVANCED);
         // 鱼雷发射器：通用三件 + 08 表图鉴发射器，只列可合成的改良/先进。
         registerLauncherBlueprint(map, "quad_torpedo_launcher", EquipmentTier.IMPROVED);
         registerLauncherBlueprint(map, "quintuple_torpedo_launcher", EquipmentTier.IMPROVED);
@@ -554,6 +554,7 @@ public final class WeaponItems {
         registerBlueprint(map, "advanced_engine", EquipmentTier.ADVANCED);
         registerBlueprint(map, "improved_sonar", EquipmentTier.IMPROVED);
         registerBlueprint(map, "advanced_sonar", EquipmentTier.ADVANCED);
+        registerBlueprint(map, "torpedo_reload", EquipmentTier.ADVANCED);
         return java.util.Collections.unmodifiableMap(map);
     }
 

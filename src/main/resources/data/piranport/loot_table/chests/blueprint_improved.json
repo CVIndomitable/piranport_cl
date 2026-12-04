@@ -51,7 +51,7 @@
         },
         {
           "type": "minecraft:item",
-          "name": "piranport:french_quad_380mm_gun_blueprint",
+          "name": "piranport:french_quad_37mm_aa_blueprint",
           "weight": 1
         },
         {
@@ -101,7 +101,17 @@
         },
         {
           "type": "minecraft:item",
+          "name": "piranport:japanese_28_tube_aa_rocket_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "piranport:mk16_triple_6inch_gun_flashless_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:octuple_pom_pom_40mm_blueprint",
           "weight": 1
         },
         {
@@ -171,6 +181,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "piranport:sm24_zif_twin_57mm_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "piranport:soviet_triple_180mm_gun_blueprint",
           "weight": 1
         },
@@ -207,6 +222,11 @@
         {
           "type": "minecraft:item",
           "name": "piranport:us_mk16dp_twin_6inch_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:us_quad_bofors_40mm_blueprint",
           "weight": 1
         },
         {

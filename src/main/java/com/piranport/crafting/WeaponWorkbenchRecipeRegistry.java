@@ -408,7 +408,7 @@ public final class WeaponWorkbenchRecipeRegistry {
                 blueprintFor("advanced_engine", EquipmentTier.ADVANCED), 400);
 
         // ===== 自动近防炮（舰装/06）=====
-        // 初期/标准不查蓝图，改良/先进各要自己的专属蓝图；2-1 通关池抽的正是后 11 张。
+        // 初期/标准不查蓝图，改良/先进各要自己的专属蓝图。
         for (var holder : com.piranport.registry.WeaponItems.CIWS_ITEMS) {
             com.piranport.item.AutoCIWSItem ciws = holder.get();
             String id = BuiltInRegistries.ITEM.getKey(ciws).getPath();
@@ -455,7 +455,7 @@ public final class WeaponWorkbenchRecipeRegistry {
                 new ItemStack(Items.IRON_INGOT, 8),
                 new ItemStack(Items.PISTON, 2),
                 new ItemStack(Items.HOPPER),
-                new ItemStack(Items.REDSTONE, 4)), null, 240);
+                new ItemStack(Items.REDSTONE, 4)), blueprintFor("torpedo_reload", EquipmentTier.ADVANCED), 240);
         add(r, 5, ModItems.STANDARD_ENGINE.get(), List.of(
                 new ItemStack(Items.IRON_INGOT, 8),
                 new ItemStack(Items.COPPER_INGOT, 4),

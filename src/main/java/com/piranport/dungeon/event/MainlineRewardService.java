@@ -13,11 +13,9 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.util.RandomSource;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * 副本/21 主线奖励：每次通关发本关对应的材料、蓝图与下一关钥匙，章末额外发奖章。
@@ -87,79 +85,130 @@ public final class MainlineRewardService {
             "2-4", new Amount("piranport:fuel", 4, 4)
     );
 
-    // 下面两个共用池必须先于 BLUEPRINT_POOLS 声明：Java 按源码顺序初始化静态字段，
-    // buildBlueprintPools() 在 BLUEPRINT_POOLS 初始化时就会执行；若把这两个字段挪到它之后，
-    // Map 里会存进「键存在、值为 null」的条目，抽蓝图时 for-each 直接 NPE（2-1 曾因此崩溃）。
-    private static final List<String> CIWS_BLUEPRINTS = List.of(
-            "french_quad_37mm_aa", "us_quad_bofors_40mm", "octuple_pom_pom_40mm",
-            "japanese_28_tube_aa_rocket", "sm24_zif_twin_57mm",
-            "ak230", "british_sextuple_bofors_40mm", "sm20_zif_quad_45mm",
-            "bofors_m1951_twin_57mm", "zif75_quad_57mm", "us_twin_3inch_aa");
+    enum Category {
+        GUN, TORPEDO_533, TORPEDO_610, CIWS, AIRCRAFT, ENGINE, RADAR, SONAR, ASW, AMMO, MISSILE
+    }
 
-    private static final List<String> MISSILE_LAUNCHER_BLUEPRINTS = List.of(
+    private static final List<String> MISSILE_LAUNCHERS = List.of(
             "ship_rocket_launcher", "seacat_launcher", "sea_dart_launcher",
             "terrier_launcher", "mk14_harpoon_launcher", "sy1_launcher");
+    private static final Map<Category, List<String>> MISSILE_POOL = Map.of(Category.MISSILE, MISSILE_LAUNCHERS);
+    private static final List<String> CHAPTER_FIVE = List.of("5-1", "5-2", "5-3", "5-4");
+    private static final List<String> ADVANCED_SOURCES =
+            List.of("5-1", "5-2", "5-3", "5-4", "6-1", "6-2", "6-3", "6-4", "7-1", "7-2");
 
-    /** 蓝图池只写装备注册名，发放时拼 {@code _blueprint} 并以实际注册表过滤。 */
-    private static final Map<String, List<String>> BLUEPRINT_POOLS = buildBlueprintPools();
+    private static final Map<String, Map<Category, List<String>>> BLUEPRINT_POOLS = Map.ofEntries(
+            Map.entry("3-1", Map.of(
+                    Category.GUN, List.of("oto_twin_76mm_rapid_gun", "type79_twin_100mm_gun"),
+                    Category.AMMO, List.of("small_type3_shell", "medium_type3_shell", "large_type3_shell"))),
+            Map.entry("3-2", Map.of(
+                    Category.GUN, List.of("bofors_twin_120mm_gun", "us_twin_5inch_dp_gun"))),
+            Map.entry("3-3", Map.of(
+                    Category.GUN, List.of("us_triple_6inch_gun", "mk16_triple_6inch_gun_flashless"))),
+            Map.entry("3-4", Map.of(
+                    Category.GUN, List.of("german_twin_203mm_gun", "soviet_triple_180mm_gun"))),
+            Map.entry("4-1", Map.of(
+                    Category.GUN, List.of("us_triple_8inch_gun", "german_triple_283mm_gun"),
+                    Category.TORPEDO_533, List.of("quintuple_533mm_torpedo", "quintuple_533mm_torpedo_mk17",
+                            "quintuple_21in_torpedo_mk35"),
+                    Category.CIWS, List.of("french_quad_37mm_aa", "us_quad_bofors_40mm"))),
+            Map.entry("4-2", Map.of(
+                    Category.GUN, List.of("us_triple_12inch_gun", "italian_triple_320mm_gun"),
+                    Category.TORPEDO_533, List.of("quintuple_torpedo_launcher_53_56", "quintuple_torpedo_launcher_53_65"),
+                    Category.AIRCRAFT, List.of("btd_destroyer"),
+                    Category.ENGINE, List.of("improved_engine", "advanced_engine"),
+                    Category.RADAR, List.of("improved_surface_radar", "improved_aa_radar"),
+                    Category.CIWS, List.of("octuple_pom_pom_40mm"))),
+            Map.entry("4-3", Map.of(
+                    Category.GUN, List.of("british_quad_14inch_gun", "british_twin_15inch_gun_kai",
+                            "italian_triple_381mm_gun"),
+                    Category.TORPEDO_610, List.of("quad_61cm_torpedo", "quad_61cm_oxygen_torpedo", "torpedo_launcher_61cm_type9"),
+                    Category.CIWS, List.of("japanese_28_tube_aa_rocket"))),
+            Map.entry("4-4", Map.of(
+                    Category.GUN, List.of("us_twin_16inch_gun_kai", "us_triple_16inch_gun_mk6",
+                            "british_triple_16inch_gun_kai", "british_single_18inch_gun",
+                            "us_twin_18inch_gun"),
+                    Category.CIWS, List.of("sm24_zif_twin_57mm"))),
+            Map.entry("5-1", Map.of(
+                    Category.GUN, List.of("british_twin_3inch_rapid_gun", "type79b_twin_100mm_gun",
+                            "twin_5inch_l54_dp_gun"),
+                    Category.TORPEDO_610, List.of("quintuple_61cm_torpedo", "quintuple_61cm_oxygen_torpedo"),
+                    Category.ASW, List.of("depth_charge_launcher_advanced"),
+                    Category.AMMO, List.of("small_vt_shell"),
+                    Category.RADAR, List.of("advanced_surface_radar", "advanced_aa_radar"),
+                    Category.AIRCRAFT, List.of("f4u_corsair", "saiun_recon"))),
+            Map.entry("5-2", Map.of(
+                    Category.GUN, List.of("improved_triple_6inch_gun", "triple_152mm_dp_gun_46",
+                            "swedish_triple_152mm_gun"),
+                    Category.RADAR, List.of("improved_fire_control_radar"),
+                    Category.AIRCRAFT, List.of("f6f_hellcat_rocket", "suisei_bomber"))),
+            Map.entry("5-3", Map.of(
+                    Category.GUN, List.of("soviet_improved_triple_180mm_gun", "italian_twin_203mm_gun",
+                            "german_triple_203mm_gun"),
+                    Category.AIRCRAFT, List.of("tenzan_torpedo", "tbf_torpedo"))),
+            Map.entry("5-4", Map.of(
+                    Category.GUN, List.of("us_triple_14inch_gun_kai", "british_quad_14inch_gun_284"),
+                    Category.AIRCRAFT, List.of("tbf_asw"))),
+            Map.entry("6-1", Map.of(
+                    Category.GUN, List.of("italian_triple_381mm_gun_kai", "german_twin_406mm_gun",
+                            "us_triple_16inch_gun_mk7", "german_skc40_triple_420mm_gun",
+                            "french_quad_380mm_gun"),
+                    Category.RADAR, List.of("advanced_fire_control_radar"),
+                    Category.SONAR, List.of("improved_sonar"),
+                    Category.CIWS, List.of("ak230", "british_sextuple_bofors_40mm"))),
+            Map.entry("6-2", Map.of(
+                    Category.MISSILE, List.of("ship_rocket_launcher", "seacat_launcher", "sea_dart_launcher"),
+                    Category.CIWS, List.of("sm20_zif_quad_45mm", "bofors_m1951_twin_57mm"))),
+            Map.entry("6-3", Map.of(
+                    Category.TORPEDO_610, List.of("japanese_sextuple_61cm_torpedo"),
+                    Category.CIWS, List.of("zif75_quad_57mm"))),
+            Map.entry("6-4", Map.of(
+                    Category.AIRCRAFT, List.of("seiun_kai_bomber", "b25_bomber", "reppu", "seafang", "xf5u"),
+                    Category.CIWS, List.of("us_twin_3inch_aa"))),
+            Map.entry("7-1", Map.of(
+                    Category.MISSILE, List.of("terrier_launcher", "mk14_harpoon_launcher"),
+                    Category.AIRCRAFT, List.of("wyvern", "f4u7", "skyraider"),
+                    Category.SONAR, List.of("advanced_sonar"))),
+            Map.entry("7-2", Map.of(
+                    Category.MISSILE, List.of("sy1_launcher"),
+                    Category.AIRCRAFT, List.of("tenga", "ryusei"))),
+            Map.entry("7-4", MISSILE_POOL),
+            Map.entry("7-5", MISSILE_POOL)
+    );
 
-    /** 武器匠的商品目录按主线奖池判断，与购买者个人进度无关。 */
+    private static final Map<String, List<String>> AIRCRAFT_DROPS = Map.of(
+            "3-1", List.of("f4u_corsair", "saiun_recon"),
+            "3-2", List.of("f6f_hellcat_rocket", "suisei_bomber"),
+            "3-3", List.of("tenzan_torpedo", "tbf_torpedo"),
+            "3-4", List.of("tbf_asw")
+    );
+
+    /** 商品目录按内容来源判断，与购买者个人进度无关。 */
     public static boolean hasMainlineBlueprint(String equipmentId) {
-        return BLUEPRINT_POOLS.values().stream().anyMatch(pool -> pool.contains(equipmentId));
+        return BLUEPRINT_POOLS.values().stream()
+                .flatMap(categories -> categories.values().stream())
+                .anyMatch(pool -> pool.contains(equipmentId));
     }
 
-    private static Map<String, List<String>> buildBlueprintPools() {
-        Map<String, List<String>> m = new LinkedHashMap<>();
-        // 2-1 起加入可合成的改良、先进近防炮；初期/标准可合成但不要蓝图。
-        m.put("2-1", Objects.requireNonNull(CIWS_BLUEPRINTS));
-        m.put("3-1", List.of("oto_twin_76mm_rapid_gun", "type79_twin_100mm_gun",
-                "small_type3_shell", "medium_type3_shell", "large_type3_shell"));
-        m.put("3-2", List.of("bofors_twin_120mm_gun", "us_twin_5inch_dp_gun"));
-        m.put("3-3", List.of("us_triple_6inch_gun", "mk16_triple_6inch_gun_flashless"));
-        m.put("3-4", List.of("german_twin_203mm_gun", "soviet_triple_180mm_gun"));
-        m.put("4-1", List.of("us_triple_8inch_gun", "german_triple_283mm_gun"));
-        m.put("4-2", List.of("us_triple_12inch_gun", "italian_triple_320mm_gun",
-                "btd_destroyer", "improved_engine", "advanced_engine",
-                "improved_surface_radar", "improved_aa_radar"));
-        m.put("4-3", List.of("british_quad_14inch_gun", "british_twin_15inch_gun_kai",
-                "italian_triple_381mm_gun", "french_quad_380mm_gun"));
-        m.put("4-4", List.of("us_twin_16inch_gun_kai", "us_triple_16inch_gun_mk6",
-                "british_triple_16inch_gun_kai", "british_single_18inch_gun",
-                "quintuple_533mm_torpedo", "quintuple_533mm_torpedo_mk17",
-                "quintuple_21in_torpedo_mk35", "quintuple_torpedo_launcher_53_56",
-                "quintuple_torpedo_launcher_53_65", "quad_61cm_torpedo",
-                "quad_61cm_oxygen_torpedo", "torpedo_launcher_61cm_type9",
-                "quintuple_61cm_torpedo", "quintuple_61cm_oxygen_torpedo"));
-        m.put("5-1", List.of("british_twin_3inch_rapid_gun", "type79b_twin_100mm_gun",
-                "twin_5inch_l54_dp_gun", "depth_charge_launcher_advanced",
-                "small_vt_shell", "advanced_surface_radar", "advanced_aa_radar"));
-        m.put("5-2", List.of("improved_triple_6inch_gun", "triple_152mm_dp_gun_46",
-                "swedish_triple_152mm_gun", "improved_fire_control_radar"));
-        m.put("5-3", List.of("soviet_improved_triple_180mm_gun", "italian_twin_203mm_gun",
-                "german_triple_203mm_gun"));
-        m.put("5-4", List.of("us_triple_14inch_gun_kai", "british_quad_14inch_gun_284"));
-        m.put("6-1", List.of("italian_triple_381mm_gun_kai", "german_twin_406mm_gun",
-                "us_triple_16inch_gun_mk7", "german_skc40_triple_420mm_gun",
-                "advanced_fire_control_radar", "improved_sonar"));
-        m.put("6-2", List.of("ship_rocket_launcher", "seacat_launcher", "sea_dart_launcher"));
-        m.put("6-3", List.of("japanese_sextuple_61cm_torpedo"));
-        m.put("6-4", List.of("seiun_kai_bomber", "b25_bomber", "reppu", "seafang", "xf5u"));
-        m.put("7-1", List.of("terrier_launcher", "mk14_harpoon_launcher",
-                "wyvern", "f4u7", "skyraider", "advanced_sonar"));
-        m.put("7-2", List.of("sy1_launcher", "tenga", "ryusei"));
-        m.put("7-4", Objects.requireNonNull(MISSILE_LAUNCHER_BLUEPRINTS));
-        m.put("7-5", Objects.requireNonNull(MISSILE_LAUNCHER_BLUEPRINTS));
-        return m;
-    }
-
-    /** 5-5 是 5-1 至 5-4 的合并池；7-3 是 5-1 至 7-2 的先进档合并池。 */
-    private static List<String> unionPools(String... stages) {
-        List<String> out = new ArrayList<>();
-        for (String stage : stages) {
-            List<String> p = BLUEPRINT_POOLS.get(stage);
-            if (p != null) out.addAll(p);
+    static Map<Category, List<Item>> blueprintChoices(String stageId) {
+        List<String> sources = switch (stageId) {
+            case "5-5" -> CHAPTER_FIVE;
+            case "7-3" -> ADVANCED_SOURCES;
+            default -> List.of(stageId);
+        };
+        Map<Category, List<Item>> choices = new EnumMap<>(Category.class);
+        for (Category category : Category.values()) {
+            List<Item> pool = sources.stream()
+                    .flatMap(stage -> BLUEPRINT_POOLS.getOrDefault(stage, Map.of())
+                            .getOrDefault(category, List.of()).stream())
+                    .distinct()
+                    .map(base -> BuiltInRegistries.ITEM.get(parse(base + "_blueprint")))
+                    .filter(item -> item != Items.AIR)
+                    .filter(item -> !"7-3".equals(stageId) || item.getDefaultInstance().getRarity() == Rarity.RARE)
+                    .toList();
+            if (!pool.isEmpty()) choices.put(category, pool);
         }
-        return out;
+        return choices;
     }
 
     /**
@@ -211,9 +260,6 @@ public final class MainlineRewardService {
             giveMedal(player, chapter, result);
         }
 
-        // 蓝图：1-1 至 1-4 没有，2-1 起按关卡池抽 1 张。
-        rollBlueprint(player, stageId, result);
-
         Amount extra = STAGE_EXTRAS.get(stageId);
         if (extra != null) give(player, extra.item(), roll(player.getRandom(), extra), result);
 
@@ -224,7 +270,15 @@ public final class MainlineRewardService {
             }
         }
 
+        List<String> aircraft = AIRCRAFT_DROPS.get(stageId);
+        if (aircraft != null && player.getRandom().nextFloat() < 0.15f) {
+            give(player, aircraft.get(player.getRandom().nextInt(aircraft.size())), 1, result);
+        }
         giveBossDrops(player, stageId, result);
+
+        if (!blueprintChoices(stageId).isEmpty()) {
+            BlueprintRewardClaims.offer(player, stageId);
+        }
 
         // 1-4 独立发放空白 ulan 钥匙。
         if ("1-4".equals(stageId)) {
@@ -267,49 +321,19 @@ public final class MainlineRewardService {
         if (!medal.isEmpty()) giveStack(player, medal, result);
     }
 
-    private static void rollBlueprint(ServerPlayer player, String stageId, List<String> result) {
-        List<String> pool;
-        if ("5-5".equals(stageId)) {
-            pool = unionPools("5-1", "5-2", "5-3", "5-4");
-        } else if ("7-3".equals(stageId)) {
-            // 「先进蓝图」按蓝图物品稀有度判定，避免在代码里再抄一份档位表。
-            pool = unionPools("5-1", "5-2", "5-3", "5-4", "5-5",
-                    "6-1", "6-2", "6-3", "6-4", "7-1", "7-2");
-            pool = pool.stream().filter(MainlineRewardService::isAdvancedBlueprint).toList();
-        } else {
-            // 注意 get() 而非 getOrDefault()：若键存在但值为 null，getOrDefault 会返回 null。
-            List<String> p = BLUEPRINT_POOLS.get(stageId);
-            pool = p != null ? p : List.of();
-        }
-        List<Item> available = new ArrayList<>();
-        for (String base : pool) {
-            Item blueprint = blueprintItem(base);
-            if (blueprint != null) available.add(blueprint);
-        }
-        if (available.isEmpty()) return;
-        Item chosen = available.get(player.getRandom().nextInt(available.size()));
-        giveStack(player, new ItemStack(chosen), result);
-    }
-
-    private static boolean isAdvancedBlueprint(String base) {
-        Item blueprint = blueprintItem(base);
-        return blueprint != null && blueprint.getDefaultInstance().getRarity() == Rarity.RARE;
-    }
-
-    /** 装备没有注册时返回 null：奖池先按文档收全，等装备落地后自动进入随机。 */
-    private static Item blueprintItem(String base) {
-        ResourceLocation id = parse(base + "_blueprint");
-        if (id == null) return null;
-        Item item = BuiltInRegistries.ITEM.get(id);
-        return item == Items.AIR ? null : item;
-    }
-
     private static void giveBossDrops(ServerPlayer player, String stageId, List<String> result) {
         switch (stageId) {
             case "2-4" -> giveStack(player, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
-            case "3-4" -> give(player, "piranport:high_pressure_boiler", 1, result);
             case "4-4" -> give(player, "piranport:japanese_triple_460mm_gun", 1, result);
-            case "6-3" -> give(player, "piranport:soviet_triple_460mm_gun", 1, result);
+            case "6-3" -> {
+                give(player, "piranport:soviet_triple_460mm_gun", 1, result);
+                give(player, "piranport:british_twin_20inch_gun", 1, result);
+                give(player, "piranport:sextuple_61cm_torpedo_launcher_93m3", 1, result);
+            }
+            case "7-1" -> {
+                give(player, "piranport:septuple_torpedo_launcher", 1, result);
+                give(player, "piranport:torpedo_reload_blueprint", 1, result);
+            }
             case "7-3" -> {
                 give(player, "piranport:f2h_banshee", 1, result);
                 give(player, "piranport:xa2j_bomber", 1, result);
@@ -317,12 +341,9 @@ public final class MainlineRewardService {
             }
             case "7-5" -> {
                 give(player, "piranport:us_twin_20inch_gun", 1, result);
-                give(player, "piranport:british_twin_20inch_gun", 1, result);
                 give(player, "piranport:japanese_triple_72cm_torpedo", 1, result);
                 give(player, "piranport:quad_type0_72cm_torpedo", 1, result);
                 give(player, "piranport:clt_quad_torpedo_launcher_type0", 1, result);
-                give(player, "piranport:sextuple_61cm_torpedo_launcher_93m3", 1, result);
-                give(player, "piranport:septuple_torpedo_launcher", 1, result);
                 give(player, "piranport:septuple_torpedo_launcher_93m3", 1, result);
                 give(player, "piranport:confidential_cargo",
                         4 + player.getRandom().nextInt(4), result);

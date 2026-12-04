@@ -20,7 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 副本/21 主线奖励：每次通关发材料包、随机蓝图与进度奖励（下一关钥匙或章末奖章），重打照发。
+ * 副本/21 主线奖励：每次通关发本关对应的材料、蓝图与下一关钥匙，章末额外发奖章。
  * <p>节点自身的 {@code rewards} 由 {@link DungeonSettlementService} 另行发放，不走这里。
  * 活动 {@code goldencatcat}、彩蛋 {@code ulan} 与《副本/18》的妄想舰队/地狱群岛
  * 是特例，不套主线表。</p>
@@ -197,19 +197,13 @@ public final class MainlineRewardService {
             }
         }
 
-        // 钥匙 / 奖章：非章末关发下一关钥匙，章末关发本章奖章（用于合成下一章 1-1 钥匙）。
-        // 每次通关都发，重打照发。
+        // 下一关钥匙和章末奖章分别发放，最后一关只发奖章。
+        String nextStage = DungeonKeyItems.nextStage(stageId);
+        if (nextStage != null) {
+            giveStack(player, new ItemStack(DungeonKeyItems.stageKey(nextStage)), result);
+        }
         if (DungeonKeyItems.isFinalStage(stageId)) {
             giveMedal(player, chapter, result);
-        } else {
-            String nextStage = DungeonKeyItems.nextStage(stageId);
-            Item nextKey = nextStage == null ? null : DungeonKeyItems.stageKey(nextStage);
-            if (nextKey != null) {
-                giveStack(player, new ItemStack(nextKey), result);
-            } else {
-                // 关卡表缺失时的兜底：至少不要吞掉本该发放的进度奖励。
-                giveMedal(player, chapter, result);
-            }
         }
 
         // 蓝图：1-1 至 1-4 没有，2-1 起按关卡池抽 1 张。
@@ -227,7 +221,7 @@ public final class MainlineRewardService {
 
         giveBossDrops(player, stageId, result);
 
-        // 1-4 另给空白 ulan 钥匙；它不替代第二章奖章，也不从遗迹箱出。
+        // 1-4 独立发放空白 ulan 钥匙。
         if ("1-4".equals(stageId)) {
             ItemStack key = new ItemStack(ModItems.DUNGEON_KEY.get());
             DungeonKeyItem.setStageId(key, "ulan");

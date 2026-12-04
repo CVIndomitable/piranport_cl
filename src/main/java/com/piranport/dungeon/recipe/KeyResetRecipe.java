@@ -57,7 +57,7 @@ import java.util.Optional;
  * stageId + progress，由讲台据此建一个全新副本实例。</p>
  *
  * <h2>为什么 {@link #isSpecial()} 覆写为 {@code false}</h2>
- * <p>与 {@link ChapterKeyRecipe} 同因：{@link CustomRecipe} 默认 {@code isSpecial() == true}，
+ * <p>{@link CustomRecipe} 默认 {@code isSpecial() == true}，
  * JEI 不显示特殊配方；本配方语义上是普通合成，故改为 {@code false} 让 JEI / 配方书可见。
  * 匹配逻辑仍完全以 {@link #matches} 为准。</p>
  */

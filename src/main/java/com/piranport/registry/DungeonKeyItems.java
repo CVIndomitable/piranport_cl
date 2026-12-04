@@ -76,7 +76,7 @@ public final class DungeonKeyItems {
         return holder == null ? null : holder.get();
     }
 
-    /** 该关是否本章最后一关（章末关发奖章，不再发下一关钥匙）。 */
+    /** 该关是否本章最后一关（章末关额外发本章奖章）。 */
     public static boolean isFinalStage(String stageId) {
         for (List<String> stages : MAINLINE_STAGES.values()) {
             if (!stages.isEmpty() && stages.get(stages.size() - 1).equals(stageId)) return true;
@@ -84,14 +84,9 @@ public final class DungeonKeyItems {
         return false;
     }
 
-    /** 同章下一关；章末关或未知关卡返回 null。 */
+    /** 主线下一关（章末跨章）；最后一关或未知关卡返回 null。 */
     public static String nextStage(String stageId) {
-        for (List<String> stages : MAINLINE_STAGES.values()) {
-            int index = stages.indexOf(stageId);
-            if (index >= 0) {
-                return index + 1 < stages.size() ? stages.get(index + 1) : null;
-            }
-        }
-        return null;
+        int index = ALL_STAGES.indexOf(stageId);
+        return index >= 0 && index + 1 < ALL_STAGES.size() ? ALL_STAGES.get(index + 1) : null;
     }
 }

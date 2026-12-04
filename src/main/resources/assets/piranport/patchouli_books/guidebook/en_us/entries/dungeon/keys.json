@@ -14,11 +14,6 @@
       "text": "piranport.book.dungeon.keys.craft_ch1"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:chapter_key_from_medal",
-      "text": "piranport.book.dungeon.keys.craft_ch2"
-    },
-    {
       "type": "patchouli:text",
       "text": "piranport.book.dungeon.keys.p2"
     },

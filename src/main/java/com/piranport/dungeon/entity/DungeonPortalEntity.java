@@ -30,7 +30,7 @@ import java.util.UUID;
 
 /**
  * Portal entity spawned when a dungeon node's flagship is defeated.
- * All dungeon players must enter the portal to advance.
+ * 玩家各自通过出口推进、回访或离开。
  */
 public class DungeonPortalEntity extends Entity {
     private static final EntityDataAccessor<Integer> SPIN_TICK =
@@ -49,9 +49,6 @@ public class DungeonPortalEntity extends Entity {
     private static final EntityDataAccessor<String> DATA_INSTANCE_KEY =
             SynchedEntityData.defineId(DungeonPortalEntity.class, EntityDataSerializers.STRING);
 
-    /** Auto-discard a portal that nobody touches in 10 minutes — prevents orphan portals
-     *  if NBT was corrupted (instanceId == null) or instance was cleaned up early. */
-    private static final int ORPHAN_DESPAWN_TICKS = 10 * 60 * 20;
     /** 走近门群的水平半径：相邻门间距为 14 格，半径 6 保证两扇门的触发区不重叠。 */
     private static final double APPROACH_RADIUS = 6.0;
     /** Defensive cap for persisted/observed portal entries. */
@@ -69,7 +66,6 @@ public class DungeonPortalEntity extends Entity {
     private final Set<UUID> enteredPlayers = new HashSet<>();
     /** 当前仍在走近范围内的玩家；只在内存中，离开后清除，再次走近会重新触发。 */
     private final Set<UUID> approachedPlayers = new HashSet<>();
-    private int orphanTicks = 0;
     /** 玩家 → 剩余倒数 tick。只在服务端内存里：重登/重启即取消，不会把半截演出带进存档。 */
     private final Map<UUID, Integer> pendingTransit = new HashMap<>();
     /** 倒数走完却没被传走的玩家 → 剩余重试冷却，避免"留在门内等待"时每秒重播演出。 */
@@ -185,7 +181,8 @@ public class DungeonPortalEntity extends Entity {
         }
         DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) level());
         DungeonInstance instance = mgr.getInstance(instanceId);
-        if (instance == null) {
+        // 重开后原先未加载的旧门也要失效。有效出口随已清节点持久保留。
+        if (instance == null || !instance.getClearedNodes().contains(nodeId)) {
             discard();
             return;
         }
@@ -199,7 +196,6 @@ public class DungeonPortalEntity extends Entity {
         Set<UUID> touching = tickTransit(instance);
         enteredPlayers.clear();
         enteredPlayers.addAll(touching);
-        tickOrphanDespawn(instance, touching);
     }
 
     /**
@@ -280,20 +276,6 @@ public class DungeonPortalEntity extends Entity {
             transitCooldown.put(playerId, TRANSIT_TICKS);
         }
         return touching;
-    }
-
-    /** 没人碰门超过 {@link #ORPHAN_DESPAWN_TICKS} 就销毁，避免实例被清理后留下孤儿门。 */
-    private void tickOrphanDespawn(DungeonInstance instance, Set<UUID> touching) {
-        if (tickCount % 10 != 0) return;
-        // 用"本 tick 有人碰"而不是历史记录判断：出口要一直留给仍在战场里的玩家和回访者。
-        if (!touching.isEmpty()) {
-            orphanTicks = 0;
-            return;
-        }
-        orphanTicks += 10;
-        if (orphanTicks > ORPHAN_DESPAWN_TICKS) {
-            discard();
-        }
     }
 
     public UUID getInstanceId() { return instanceId; }

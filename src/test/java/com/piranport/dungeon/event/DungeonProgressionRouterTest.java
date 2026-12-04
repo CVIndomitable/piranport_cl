@@ -57,6 +57,21 @@ class DungeonProgressionRouterTest {
         assertNull(DungeonProgressionRouter.chooseNext(instance, stage(), "D"));
     }
 
+    @Test
+    void completedInstanceOnlyRevisitsClearedAdjacentNodes() {
+        DungeonInstance instance = instance();
+        instance.addClearedNode("A");
+        instance.addClearedNode("C");
+        instance.addClearedNode("D");
+        instance.setState(DungeonInstance.State.COMPLETED);
+
+        assertNull(DungeonProgressionRouter.chooseRevisitTarget(instance, stage(), "A", "B"));
+        assertNull(DungeonProgressionRouter.chooseRevisitTarget(instance, stage(), "A", "D"));
+        assertEquals("C", DungeonProgressionRouter.chooseRevisitTarget(instance, stage(), "A", ""));
+        assertEquals("D", DungeonProgressionRouter.chooseRevisitTarget(instance, stage(), "C", "D"));
+        assertNull(DungeonProgressionRouter.chooseRevisitTarget(instance, stage(), "D", ""));
+    }
+
     private static DungeonInstance instance() {
         DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "test", 0);
         instance.setState(DungeonInstance.State.ACTIVE);

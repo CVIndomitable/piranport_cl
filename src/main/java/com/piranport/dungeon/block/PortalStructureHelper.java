@@ -345,7 +345,9 @@ public class PortalStructureHelper {
 
         // 《副本/22》多后继节点：每个未清后继一扇门，玩家走进哪扇就去哪个节点。
         // 单后继/无后继保持原来的单门（target=null 时由 DungeonProgressionRouter 自动选路）。
-        List<String> targets = doorTargets(instance, nodeId);
+        if (!instance.getClearedNodes().contains(nodeId)) return null;
+        List<String> targets = instance.getState() == DungeonInstance.State.COMPLETED
+                ? List.of() : doorTargets(instance, nodeId);
         if (targets.size() <= 1) {
             return buildOneExitSite(level, cornerPos, instanceId, nodeId,
                     targets.isEmpty() ? null : targets.get(0));
@@ -447,8 +449,7 @@ public class PortalStructureHelper {
         var portal = com.piranport.dungeon.entity.DungeonPortalEntity.create(level, instanceId, nodeId,
                 targetNodeId, center.getX() + 0.5, surfaceY, center.getZ() + 0.5);
         if (portal == null) return null;
-        level.addFreshEntity(portal);
-        return center;
+        return level.addFreshEntity(portal) ? center : null;
     }
 
     /**

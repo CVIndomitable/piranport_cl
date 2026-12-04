@@ -164,7 +164,8 @@ public class DungeonInstance {
     }
 
     public boolean clearNode(String node) {
-        return enteredNodes.contains(node) && clearedNodes.add(node);
+        return state != State.COMPLETED && state != State.CLEANUP
+                && enteredNodes.contains(node) && clearedNodes.add(node);
     }
     public Set<UUID> getPlayerUuids() { return java.util.Collections.unmodifiableSet(playerUuids); }
     /** 整合版 §3.2：返回玩家个人最新记录点 id（null 表示尚未踩过任何 checkpoint）。 */

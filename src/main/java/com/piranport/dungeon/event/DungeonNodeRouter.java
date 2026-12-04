@@ -106,7 +106,6 @@ public final class DungeonNodeRouter {
 
     /** 首次进入时生成战场；重返只传送当前玩家，不重复登记或生成。 */
     private static void finishNonBattleNode(DungeonInstance instance, NodeData node, ServerPlayer player) {
-        DungeonEventHandler.onNodeCompleted(player.serverLevel(), instance, node.nodeId());
         com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(player.serverLevel(),
                 instance.getNodeSpawnPos(node.nodeId()).offset(4, 0, 0), instance.getInstanceId(), node.nodeId());
     }

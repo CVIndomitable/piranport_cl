@@ -33,7 +33,6 @@ public class DungeonContinueScreen extends Screen {
     /** 右栏节点图的屏幕坐标缓存（render 时计算，mouseClicked 复用）。 */
     private Map<String, int[]> nodePositions = Map.of();
 
-    /** 通关后钥匙解绑实例，直接进本按钮必须置灰，取出再插回才能重开。 */
     private Button continueButton;
     private Button restartButton;
 
@@ -79,16 +78,9 @@ public class DungeonContinueScreen extends Screen {
         updateEntryButtons();
     }
 
-    /**
-     * 直接进本按钮只在钥匙绑定了实例时可用。
-     *
-     * <p>通关后实例被解绑，书台进入失效状态；此时继续/从头开始都会被服务端拒绝，
-     * 界面必须同步置灰，避免玩家点出一个静默失败。</p>
-     */
+    /** 直接进本按钮只在钥匙绑定了实例时可用。 */
     private void updateEntryButtons() {
-        ItemStack stack = keyStack();
-        boolean bound = stack.getItem() instanceof DungeonKeyItem
-                && DungeonKeyItem.getInstanceId(stack) != null;
+        boolean bound = hasBoundInstance();
         if (continueButton != null) continueButton.active = bound;
         if (restartButton != null) restartButton.active = bound;
     }
@@ -105,9 +97,13 @@ public class DungeonContinueScreen extends Screen {
     }
 
     private ItemStack keyStack() {
-        if (minecraft == null || minecraft.level == null) return ItemStack.EMPTY;
-        if (!(minecraft.level.getBlockEntity(lecternPos) instanceof DungeonLecternBlockEntity be)) return ItemStack.EMPTY;
-        return be.getKeyStack();
+        DungeonLecternBlockEntity lectern = lectern();
+        return lectern == null ? ItemStack.EMPTY : lectern.getKeyStack();
+    }
+
+    private DungeonLecternBlockEntity lectern() {
+        if (minecraft == null || minecraft.level == null) return null;
+        return minecraft.level.getBlockEntity(lecternPos) instanceof DungeonLecternBlockEntity be ? be : null;
     }
 
     /** 从钥匙上的 stageId 查关卡数据（客户端注册表已同步）。 */
@@ -126,13 +122,15 @@ public class DungeonContinueScreen extends Screen {
         if (button == 0) {
             String hit = DungeonNodeMapRenderer.hitTest(nodePositions, mouseX, mouseY);
             if (hit != null) {
-                // 通关后实例已解绑时节点图不可进本。
                 if (!hasBoundInstance()) return true;
                 StageData st = stage();
                 DungeonProgress progress = progress();
                 if (st != null) {
-                    Set<String> reachable = DungeonNodeMapRenderer.computeReachable(st, progress);
-                    if (reachable.contains(hit) && !progress.clearedNodes().contains(hit)) {
+                    var lectern = lectern();
+                    boolean canSelect = lectern != null && lectern.isLabelCompleted()
+                            ? progress.clearedNodes().contains(hit)
+                            : DungeonNodeMapRenderer.computeReachable(st, progress).contains(hit);
+                    if (canSelect) {
                         PacketDistributor.sendToServer(
                                 new SelectNodePayload(lecternPos, -1, hit));
                         onClose();

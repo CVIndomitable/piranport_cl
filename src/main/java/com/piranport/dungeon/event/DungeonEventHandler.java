@@ -7,11 +7,7 @@ import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
-import com.piranport.dungeon.instance.NodeBattleField;
 import com.piranport.dungeon.key.DungeonKeyItem;
-import com.piranport.dungeon.saved.DungeonSavedData;
-import com.piranport.dungeon.script.DungeonScriptManager;
-import com.piranport.advancement.ModAdvancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -300,14 +296,9 @@ public class DungeonEventHandler {
             snapshotFinalBattleParticipants(dungeonLevel.getServer(), instance, nodeId);
         }
         DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes);
-        if (completes) completeDungeon(dungeonLevel, instance, stage);
-    }
-
-    /** 传送门只负责离开/推进；它不能把节点标记完成或再次结算。 */
-    public static void onPortalComplete(ServerLevel dungeonLevel, DungeonInstance instance,
-                                         String nodeId) {
-        if (instance.getClearedNodes().contains(nodeId)) {
-            teleportAllPlayersToLectern(dungeonLevel.getServer(), instance);
+        if (completes && manager.completeInstance(instance.getInstanceId())) {
+            // 脚本调度器会收尾。钥匙、节点出口和战利品保留，供参与者自行离开和回访。
+            refreshLecternStatus(instance, dungeonLevel.getServer());
         }
     }
 
@@ -336,8 +327,7 @@ public class DungeonEventHandler {
                 || DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance) {
             return;
         }
-        // 《副本/12》：非 Boss 终点不退本，出口直接送往下一条节点（有分支时走带路判定）。
-        // 只有当前节点没有后继、实例已通关或无法推进时，才按原逻辑送回讲台。
+        // 中间节点的门负责推进或回访，终点门送触发者回书台。
         StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
         if (node != null && DungeonProgressionRouter.tryAdvance(
@@ -366,74 +356,7 @@ public class DungeonEventHandler {
         DungeonInstanceManager.get(server.overworld()).setDirty();
     }
 
-    private static void completeDungeon(ServerLevel dungeonLevel, DungeonInstance instance,
-                                         StageData stage) {
-        MinecraftServer server = dungeonLevel.getServer();
-        DungeonInstanceManager mgr = DungeonInstanceManager.get(dungeonLevel);
-        if (!mgr.completeInstance(instance.getInstanceId())) return;
-        // 结算保留现场供玩家自行离开；脚本调度器看到 COMPLETED 后自行移除，
-        // 避免脚本正在遍历时回调删除当前 Map 条目。
-
-        // 实例马上会被 cleanupInstance 移除，必须先解绑钥匙上即将失效的 instanceId，
-        // 否则钥匙会因「instanceId 指向不存在的实例」被判失效；取出再插回即可重开新实例。
-        releaseKeyAfterClear(instance, server);
-
-        // 奖励与结算页已在 settleNode(completes=true) 发放；
-        // 这里只负责回城与清理，避免再发一页空奖励把刚发的列表盖掉。
-        for (UUID playerUuid : instance.getPlayerUuids()) {
-            ServerPlayer player = server.getPlayerList().getPlayer(playerUuid);
-            if (player == null) continue;
-            teleportToLectern(player, instance);
-        }
-
-        // Cleanup instance
-        com.piranport.dungeon.instance.DungeonNodeSnapshotService.clearInstance(
-                dungeonLevel, instance.getInstanceId());
-        NodeBattleField.cleanupRegion(dungeonLevel, instance);
-        mgr.cleanupInstance(instance.getInstanceId());
-        DungeonScriptManager.get(server).remove(instance.getInstanceId());
-        // 实例移除后再刷一次书台状态：章节钥匙应立刻变成「等待选关」/「已失效」，
-        // 而不是等下一次 20 tick 轮询。
-        refreshLecternStatus(instance, server);
-    }
-
-    /**
-     * 通关时解绑即将被清理的实例，让钥匙回到「未绑定」状态。
-     *
-     * <p>钥匙权威源是书台 BE；书台已毁时兜底扫描参与玩家背包里 instanceId 相同的钥匙。
-     * 取出再插回讲台会按钥匙自身的关卡建一个全新实例（重打照发奖励）。</p>
-     */
-    private static void releaseKeyAfterClear(DungeonInstance instance, MinecraftServer server) {
-        ItemStack keyStack = findKeyBoundToInstance(instance, server);
-        if (!(keyStack.getItem() instanceof DungeonKeyItem)) return;
-        DungeonKeyItem.clearInstanceId(keyStack);
-        PiranPort.LOGGER.info("[副本] 通关后解绑钥匙：关卡 {}（instance {}）",
-                instance.getStageId(), instance.getInstanceId());
-    }
-
-    /** 优先读书台 BE 的钥匙；书台缺失时扫描参与者背包，找绑定了该实例的钥匙。 */
-    private static ItemStack findKeyBoundToInstance(DungeonInstance instance, MinecraftServer server) {
-        ItemStack fromLectern = readKeyFromLectern(instance, server);
-        if (fromLectern.getItem() instanceof DungeonKeyItem
-                && instance.getInstanceId().equals(DungeonKeyItem.getInstanceId(fromLectern))) {
-            return fromLectern;
-        }
-        for (UUID playerUuid : instance.getPlayerUuids()) {
-            ServerPlayer player = server.getPlayerList().getPlayer(playerUuid);
-            if (player == null) continue;
-            var inventory = player.getInventory();
-            for (int i = 0; i < inventory.getContainerSize(); i++) {
-                ItemStack stack = inventory.getItem(i);
-                if (stack.getItem() instanceof DungeonKeyItem
-                        && instance.getInstanceId().equals(DungeonKeyItem.getInstanceId(stack))) {
-                    return stack;
-                }
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
-    /** 让书台立刻按新钥匙状态重算纹路与字幕（实例已清理后调用）。 */
+    /** 结算后立即同步书台的已通关字幕和钥匙进度。 */
     private static void refreshLecternStatus(DungeonInstance instance, MinecraftServer server) {
         if (instance.getLecternPos() == null || instance.getLecternDimension() == null) return;
         ResourceLocation parsed = ResourceLocation.tryParse(instance.getLecternDimension());
@@ -492,16 +415,6 @@ public class DungeonEventHandler {
             }
         }
         return targetLevel != null ? targetLevel : player.server.overworld();
-    }
-
-    public static void teleportAllPlayersToLectern(MinecraftServer server,
-                                                     DungeonInstance instance) {
-        for (UUID playerUuid : instance.getPlayerUuids()) {
-            ServerPlayer player = server.getPlayerList().getPlayer(playerUuid);
-            if (player != null && DungeonInstanceManager.get(server.overworld()).getInstanceForPlayer(player) == instance) {
-                teleportToLectern(player, instance);
-            }
-        }
     }
 
     public static void checkAndSuspendIfEmpty(MinecraftServer server,

@@ -19,8 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>《副本/12》明确：舰R 里打完就回港的非 Boss 终点，皮兰港不退本；该节点过关后
  * 应亮出通往下一节点的门。本类负责在玩家走进已清节点的出口时，直接把他送到节点图
- * 里的下一个节点。只有当前节点没有后继、实例已通关，或读不到讲台钥匙时才返回
- * false，由 {@link DungeonEventHandler#onPortalEntered} 按原逻辑送回讲台。</p>
+ * 里的下一个节点。已通关实例允许通过原有节点门回访已清的后继。</p>
  *
  * <p>多后继节点（菱形图的 B/C 支路）当前按 edges 顺序取第一个未清理目标。
  * 带分支条件的节点仍交给 {@link DungeonBranchRouter}；真正的“多扇门由玩家选择”
@@ -53,6 +52,13 @@ public final class DungeonProgressionRouter {
     public static boolean tryAdvance(ServerPlayer player, DungeonInstance instance,
                                      StageData stage, NodeData clearedNode, String targetNodeId) {
         if (player == null || instance == null || stage == null || clearedNode == null) return false;
+        if (instance.getState() == DungeonInstance.State.COMPLETED) {
+            String revisit = chooseRevisitTarget(instance, stage, clearedNode.nodeId(), targetNodeId);
+            if (revisit == null) return false;
+            DungeonNodeRouter.teleportToNode(player, instance, revisit,
+                    instance.getPlayerSpawnPos(revisit), player.getYRot());
+            return true;
+        }
         if (instance.getState() != DungeonInstance.State.ACTIVE) return false;
 
         // 分支节点的出口是按目标分扇的门：走入哪扇门由 DungeonBranchRouter 按定格快照裁决。
@@ -65,6 +71,18 @@ public final class DungeonProgressionRouter {
                 : targetNodeId;
         if (target == null) return false;
         return advanceTo(player, instance, stage, target);
+    }
+
+    static String chooseRevisitTarget(DungeonInstance instance, StageData stage, String fromNode,
+                                      String targetNodeId) {
+        // 无目标的最终出口始终回书台。旧存档的中间单门沿已清的直连边回访。
+        boolean auto = targetNodeId == null || targetNodeId.isBlank();
+        if (auto && stage.bossNodes().contains(fromNode)) return null;
+        for (StageData.EdgeData edge : stage.edges()) {
+            if (edge.from().equals(fromNode) && (auto || edge.to().equals(targetNodeId))
+                    && instance.getClearedNodes().contains(edge.to())) return edge.to();
+        }
+        return null;
     }
 
     /**

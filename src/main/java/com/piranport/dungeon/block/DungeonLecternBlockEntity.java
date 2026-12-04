@@ -123,8 +123,6 @@ public class DungeonLecternBlockEntity extends BlockEntity {
                 built = LecternBuildScheduler.isBuilt(serverLevel.getServer(), instance, stage);
                 if (!built) buildPercent = LecternBuildScheduler.buildPercent(serverLevel.getServer(), instance, stage);
             }
-            // 关卡钥匙通关后实例会被清理、instanceId 被解绑：钥匙停在 INVALID，
-            // 取出再插回会按钥匙自身关卡建新实例（重打），不会自动新建。
             status = LecternPattern.status(true, instance != null && stage != null, built, labelPresent);
         }
         syncHasKeyState();
@@ -209,6 +207,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
             if (instance != null) {
                 instance.setLecternPos(worldPosition);
                 instance.setLecternDimension(level.dimension().location().toString());
+                manager.syncKey(instance, keyStack);
                 manager.setDirty();
             }
             return;

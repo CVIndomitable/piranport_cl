@@ -1,0 +1,25 @@
+{
+  "name": "152毫米三联高平炮(46)",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:triple_152mm_dp_gun_46",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:triple_152mm_dp_gun_46",
+      "title": "152毫米三联高平炮(46)",
+      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 先进型$(br)负重 21$(br)口径 6.00 英寸"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 400 tick。$(br)铁锭 ×17、铝锭 ×5、下界合金碎片 ×2、龙息 ×1$(br)所需蓝图 $(l:piranport:catalog/triple_152mm_dp_gun_46_blueprint)152毫米三联高平炮(46)蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/medium_he_shell)中口径HE炮弹$(/l)$(br)$(l:piranport:catalog/medium_ap_shell)中口径AP炮弹$(/l)$(br)$(l:piranport:catalog/medium_type3_shell)中口径三式弹$(/l)$(br)$(l:piranport:catalog/super_heavy_ap_shell)超重穿甲弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)查看使用说明$(/l)"
+    }
+  ]
+}

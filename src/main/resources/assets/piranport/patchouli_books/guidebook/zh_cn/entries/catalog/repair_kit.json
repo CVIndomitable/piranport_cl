@@ -1,0 +1,29 @@
+{
+  "name": "维修台",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:repair_kit",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:repair_kit",
+      "title": "维修台",
+      "text": "用于维修。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旧式舰娘交易 · 粗铝 ×8 + 书 ×1 换 ×1 · 库存 6 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旧式舰娘交易 · 经验炮弹 ×1 + 粗铝 ×8 换 ×2 · 库存 6 次 · 好感须达 50。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

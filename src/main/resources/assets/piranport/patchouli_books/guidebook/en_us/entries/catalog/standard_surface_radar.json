@@ -1,0 +1,21 @@
+{
+  "name": "Standard Surface Radar",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:standard_surface_radar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:standard_surface_radar",
+      "title": "Standard Surface Radar",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Standard$(br)Weight 4$(br)Detection range 32 blocks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)4× Iron Ingot, 1× Daylight Detector, 2× Copper Ingot$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

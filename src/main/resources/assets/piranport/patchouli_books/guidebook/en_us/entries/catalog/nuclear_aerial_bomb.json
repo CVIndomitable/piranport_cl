@@ -1,0 +1,21 @@
+{
+  "name": "Nuclear Aerial Bomb",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:nuclear_aerial_bomb",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:nuclear_aerial_bomb",
+      "title": "Nuclear Aerial Bomb",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 1× in 200 ticks.$(br)1× Confidential Cargo, 2× Iron Ingot, 4× Gunpowder, 1× Netherite Scrap$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

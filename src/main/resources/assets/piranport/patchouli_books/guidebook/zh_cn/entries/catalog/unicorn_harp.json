@@ -1,0 +1,21 @@
+{
+  "name": "独角兽的竖琴",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:unicorn_harp",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:unicorn_harp",
+      "title": "独角兽的竖琴",
+      "text": "手持竖琴演奏。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)planks ×2, 线 ×2, 木棍 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

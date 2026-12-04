@@ -1,0 +1,29 @@
+{
+  "name": "XTB2D",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:xtb2d",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:xtb2d",
+      "title": "XTB2D",
+      "text": "舰装武器槽搭载，整备需要燃料和匹配的挂载。$(br2)负重 16$(br)鱼雷机"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "创造专用。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/aerial_torpedo)航空鱼雷$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)查看使用说明$(/l)"
+    }
+  ]
+}

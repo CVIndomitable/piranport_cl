@@ -1,0 +1,7 @@
+{
+  "name": "Torpedo launchers",
+  "description": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.",
+  "icon": "piranport:triple_torpedo_launcher",
+  "sortnum": 2,
+  "parent": "piranport:13_catalog"
+}

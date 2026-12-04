@@ -1,0 +1,37 @@
+{
+  "name": "Triple 533mm Torpedo",
+  "category": "piranport:catalog_torpedoes",
+  "icon": "piranport:triple_533mm_torpedo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:triple_533mm_torpedo",
+      "title": "Triple 533mm Torpedo",
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Initial$(br)Weight 5$(br)533 mm, 3 tubes"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 225 ticks.$(br)7× Iron Ingot, 5× Aluminum Ingot, 1× Redstone Dust$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/acoustic_torpedo_533mm)533mm Acoustic Torpedo$(/l)$(br)$(l:piranport:catalog/acoustic_torpedo_533mm_g7e)533mm G7e Electric Acoustic Torpedo$(/l)$(br)$(l:piranport:catalog/acoustic_torpedo_533mm_mk27)533mm Mk27 Acoustic Torpedo$(/l)$(br)$(l:piranport:catalog/magnetic_torpedo_533mm)533mm Magnetic Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/magnetic_torpedo_533mm_g7a)533mm G7a Magnetic Torpedo$(/l)$(br)$(l:piranport:catalog/magnetic_torpedo_533mm_g7e)533mm G7e Electric Magnetic Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_530mm_type95)530mm Type 95 Oxygen Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_533mm)533mm Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/torpedo_533mm_53_38)533mm 53-38 Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_533mm_g7a)533mm G7a Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_533mm_mk13)533mm MK13 Aerial Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_533mm_mk14)533mm Mk14 Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/torpedo_533mm_mk16)533mm HTP Torpedo Mk16$(/l)$(br)$(l:piranport:catalog/torpedo_533mm_mk17)533mm HTP Torpedo Mk17$(/l)$(br)$(l:piranport:catalog/wire_guided_torpedo_533mm)533mm Wire-Guided Torpedo$(/l)$(br)$(l:piranport:catalog/wire_guided_torpedo_533mm_g7e)533mm G7e Electric Wire-Guided Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:torpedoes/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "导弹与深弹投射器",
+  "description": "舰装武器槽或手持使用。",
+  "icon": "piranport:depth_charge_launcher",
+  "sortnum": 3,
+  "parent": "piranport:13_catalog"
+}

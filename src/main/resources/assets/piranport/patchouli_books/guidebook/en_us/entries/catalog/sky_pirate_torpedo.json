@@ -1,0 +1,33 @@
+{
+  "name": "Sky Pirate (Torpedo)",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:sky_pirate_torpedo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:sky_pirate_torpedo",
+      "title": "Sky Pirate (Torpedo)",
+      "text": "Carry in a rigging weapon slot. Sorties require fuel and compatible payloads.$(br2)Weight 16$(br)Torpedo Bomber"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial awards 1× finished items on every qualifying clear."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Master Weaponsmith · Hentai Trophy ×48 for 1× · default 3 uses before restock · offer pool of 9 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/aerial_torpedo)Aerial Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)Read the usage guide$(/l)"
+    }
+  ]
+}

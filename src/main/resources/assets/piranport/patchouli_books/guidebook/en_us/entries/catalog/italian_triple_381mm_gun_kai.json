@@ -1,0 +1,29 @@
+{
+  "name": "Italian Triple 381mm Gun Kai",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:italian_triple_381mm_gun_kai",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:italian_triple_381mm_gun_kai",
+      "title": "Italian Triple 381mm Gun Kai",
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 72$(br)Caliber 15.00 in"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 800 ticks.$(br)24× Iron Ingot, 10× Aluminum Ingot, 3× Netherite Scrap, 1× End Crystal$(br)Required blueprint $(l:piranport:catalog/italian_triple_381mm_gun_kai_blueprint)Italian Triple 381mm Gun Kai Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/large_he_shell)Large HE Shell$(/l)$(br)$(l:piranport:catalog/large_ap_shell)Large AP Shell$(/l)$(br)$(l:piranport:catalog/large_type3_shell)Large Type 3 Shell$(/l)$(br)$(l:piranport:catalog/type_91_ap_shell)Type 91 AP Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/type_1_ap_shell)Type 1 AP Shell$(/l)$(br)$(l:piranport:catalog/mk23_nuclear_shell)MK23 Nuclear Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

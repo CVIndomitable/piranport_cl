@@ -1,0 +1,21 @@
+{
+  "name": "UP Mark I AA Rocket Launcher",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:up_mark_i",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:up_mark_i",
+      "title": "UP Mark I AA Rocket Launcher",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Standard$(br)Weight 6"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 125 ticks.$(br)6× Iron Ingot, 2× Copper Ingot, 1× Diamond$(br)Requires your clear of 2-1 空袭来临时.$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

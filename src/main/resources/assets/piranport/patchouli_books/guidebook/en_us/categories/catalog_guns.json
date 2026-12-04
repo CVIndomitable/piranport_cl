@@ -1,0 +1,7 @@
+{
+  "name": "Naval guns",
+  "description": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.",
+  "icon": "piranport:single_small_gun",
+  "sortnum": 1,
+  "parent": "piranport:13_catalog"
+}

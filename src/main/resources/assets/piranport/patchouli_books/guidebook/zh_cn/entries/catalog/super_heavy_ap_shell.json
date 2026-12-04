@@ -1,0 +1,25 @@
+{
+  "name": "超重穿甲弹",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:super_heavy_ap_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:super_heavy_ap_shell",
+      "title": "超重穿甲弹",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×4，耗时 80 tick。$(br)铜锭 ×6、火药 ×3、金粒 ×12$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "大师后勤员 · 战利品 ×12 换 ×16 · 补货前默认 3 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

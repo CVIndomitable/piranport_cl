@@ -1,0 +1,25 @@
+{
+  "name": "Seacat Launcher",
+  "category": "piranport:catalog_launchers",
+  "icon": "piranport:seacat_launcher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:seacat_launcher",
+      "title": "Seacat Launcher",
+      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 6"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 400 ticks.$(br)6× Iron Ingot, 2× Netherite Scrap, 1× Shulker Shell$(br)Required blueprint $(l:piranport:catalog/seacat_launcher_blueprint)Seacat Launcher Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/seacat_missile)Seacat Missile$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/missiles)Read the usage guide$(/l)"
+    }
+  ]
+}

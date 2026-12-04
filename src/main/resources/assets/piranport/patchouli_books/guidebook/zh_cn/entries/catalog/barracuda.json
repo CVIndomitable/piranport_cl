@@ -1,0 +1,33 @@
+{
+  "name": "梭鱼",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:barracuda",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:barracuda",
+      "title": "梭鱼",
+      "text": "舰装武器槽搭载，整备需要燃料和匹配的挂载。$(br2)装备档位 标准型$(br)负重 16$(br)鱼雷机"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 250 tick。$(br)铝锭 ×12、钻石 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×1 · 池内 1/37。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "学徒武器匠 · 绿宝石 ×20 换 ×1 · 补货前默认 12 次；报价池 6 件候选。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/aerial_torpedo)航空鱼雷$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)查看使用说明$(/l)"
+    }
+  ]
+}

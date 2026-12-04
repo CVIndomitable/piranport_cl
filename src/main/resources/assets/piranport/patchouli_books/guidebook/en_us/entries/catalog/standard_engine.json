@@ -1,0 +1,21 @@
+{
+  "name": "Standard Engine",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:standard_engine",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:standard_engine",
+      "title": "Standard Engine",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Standard$(br)Weight 5$(br)Speed bonus +0.05"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 1× Piston, 1× Diamond$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

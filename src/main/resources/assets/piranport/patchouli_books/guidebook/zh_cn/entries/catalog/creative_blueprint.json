@@ -1,0 +1,25 @@
+{
+  "name": "创造模式蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:creative_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:creative_blueprint",
+      "title": "创造模式蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "创造专用。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

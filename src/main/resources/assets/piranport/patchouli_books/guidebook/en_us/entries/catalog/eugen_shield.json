@@ -1,0 +1,21 @@
+{
+  "name": "Eugen's Ship Shield",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:eugen_shield",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:eugen_shield",
+      "title": "Eugen's Ship Shield",
+      "text": "Hold to block frontal attacks."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Shield ×1, Copper Ingot ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Fighter Ammo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:fighter_ammo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:fighter_ammo",
+      "title": "Fighter Ammo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 16× in 40 ticks.$(br)1× Iron Ingot, 1× Gunpowder$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 4–16× · 1/37 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

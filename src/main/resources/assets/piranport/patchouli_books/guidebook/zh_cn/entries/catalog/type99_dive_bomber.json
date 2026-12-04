@@ -1,0 +1,29 @@
+{
+  "name": "九九舰爆（轰炸）",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:type99_dive_bomber",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:type99_dive_bomber",
+      "title": "九九舰爆（轰炸）",
+      "text": "舰装武器槽搭载，整备需要燃料和匹配的挂载。$(br2)装备档位 初期$(br)负重 16$(br)俯冲轰炸机"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 200 tick。$(br)铝锭 ×8、红石粉 ×4$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×1 · 池内 1/37。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/aerial_bomb)航空炸弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)查看使用说明$(/l)"
+    }
+  ]
+}

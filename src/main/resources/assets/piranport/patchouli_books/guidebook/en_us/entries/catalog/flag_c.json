@@ -1,0 +1,21 @@
+{
+  "name": "Flag C",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:flag_c",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:flag_c",
+      "title": "Flag C",
+      "text": "Cosmetic flag used to craft its associated skin cores."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Yellow Dye ×1, Red Dye ×5, Paper ×3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

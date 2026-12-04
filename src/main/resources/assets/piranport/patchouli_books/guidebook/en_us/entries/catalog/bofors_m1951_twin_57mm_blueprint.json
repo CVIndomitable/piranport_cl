@@ -1,0 +1,37 @@
+{
+  "name": "Bofors M1951 Twin 57mm AA Gun Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:bofors_m1951_twin_57mm_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:bofors_m1951_twin_57mm_blueprint",
+      "title": "Bofors M1951 Twin 57mm AA Gun Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6-2 Multi-role ASW: on each qualifying clear, choose CIWS, then receive one of 2 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose CIWS, then receive one of 6 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/bofors_m1951_twin_57mm)Bofors M1951 Twin 57mm AA Gun$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

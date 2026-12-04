@@ -1,0 +1,37 @@
+{
+  "name": "XF5U Flying Pancake Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:xf5u_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:xf5u_blueprint",
+      "title": "XF5U Flying Pancake Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6-4 Deep-water Reckoning: on each qualifying clear, choose Aircraft, then receive one of 5 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose Aircraft, then receive one of 10 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/xf5u)XF5U Flying Pancake$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

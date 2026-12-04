@@ -1,0 +1,25 @@
+{
+  "name": "美国单装5英寸炮",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:us_single_5inch_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_single_5inch_gun",
+      "title": "美国单装5英寸炮",
+      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 标准型$(br)负重 8$(br)口径 5.00 英寸"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 125 tick。$(br)铁锭 ×6、铜锭 ×2、钻石 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/small_he_shell)小口径HE炮弹$(/l)$(br)$(l:piranport:catalog/small_ap_shell)小口径AP炮弹$(/l)$(br)$(l:piranport:catalog/small_vt_shell)小口径VT弹$(/l)$(br)$(l:piranport:catalog/small_type3_shell)小口径三式弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)查看使用说明$(/l)"
+    }
+  ]
+}

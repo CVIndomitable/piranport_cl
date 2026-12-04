@@ -1,0 +1,33 @@
+{
+  "name": "F4U海盗",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:f4u_corsair",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:f4u_corsair",
+      "title": "F4U海盗",
+      "text": "舰装武器槽搭载，整备需要燃料和匹配的挂载。$(br2)装备档位 改良型$(br)负重 12$(br)战斗机"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铝锭 ×16、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/f4u_corsair_blueprint)F4U海盗蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "3-1 复合护航 每次合资格通关独立 15% 触发飞机成品池，2 件候选等权抽 ×1。单件总概率 7.5%。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×1 · 池内 1/37。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/fighter_ammo)子弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)查看使用说明$(/l)"
+    }
+  ]
+}

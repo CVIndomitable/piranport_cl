@@ -1,0 +1,33 @@
+{
+  "name": "法国四联37毫米防空炮蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:french_quad_37mm_aa_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:french_quad_37mm_aa_blueprint",
+      "title": "法国四联37毫米防空炮蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。$(br2)装备档位 改良型"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "4-1 交叉火力 每次合资格通关可先选近防炮，再于该类别 2 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "下界堡垒或远古城市战利品箱可能给 ×1 · 池内 1/55。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套装备$(br2)$(l:piranport:catalog/french_quad_37mm_aa)法国四联37毫米防空炮$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

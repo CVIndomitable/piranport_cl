@@ -1,0 +1,25 @@
+{
+  "name": "Japanese 12cm Single Gun",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:single_small_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:single_small_gun",
+      "title": "Japanese 12cm Single Gun",
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Initial$(br)Weight 8$(br)Caliber 4.72 in"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 100 ticks.$(br)6× Iron Ingot, 2× Copper Ingot, 2× Redstone Dust$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/small_he_shell)Small HE Shell$(/l)$(br)$(l:piranport:catalog/small_ap_shell)Small AP Shell$(/l)$(br)$(l:piranport:catalog/small_vt_shell)Small VT Shell$(/l)$(br)$(l:piranport:catalog/small_type3_shell)Small Type 3 Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

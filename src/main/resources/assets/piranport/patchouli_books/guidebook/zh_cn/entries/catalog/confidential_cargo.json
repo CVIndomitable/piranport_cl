@@ -1,0 +1,25 @@
+{
+  "name": "机密货物",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:confidential_cargo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:confidential_cargo",
+      "title": "机密货物",
+      "text": "可用作后期弹药制造材料。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-5 百慕大防波堤 每次合资格通关固定额外发成品 ×4–7。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

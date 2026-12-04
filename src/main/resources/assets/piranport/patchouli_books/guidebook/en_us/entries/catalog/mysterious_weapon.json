@@ -1,0 +1,21 @@
+{
+  "name": "Mysterious Weapon",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:mysterious_weapon",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:mysterious_weapon",
+      "title": "Mysterious Weapon",
+      "text": "Special handheld weapon."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Copper Ingot ×2, Iron Ingot ×1, Redstone Dust ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

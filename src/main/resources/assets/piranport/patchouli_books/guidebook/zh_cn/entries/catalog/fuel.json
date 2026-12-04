@@ -1,0 +1,73 @@
+{
+  "name": "燃料桶",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:fuel",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:fuel",
+      "title": "燃料桶",
+      "text": "给舰装和舰载机补充燃料。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)木炭 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "熔炉制作 ×1$(br)木炭 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "熔炉制作 ×1$(br)煤炭 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旧式舰娘交易 · 燃料桶 ×3 换 ×2 · 库存 12 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旧式舰娘交易 · 书 ×1 + 粗铝 ×6 换 ×4 · 库存 8 次 · 好感须达 20。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "hell_3 地狱群岛 Ex-3 击破新型战舰 C 点竹筏奖励 ×4，每人节点结算概率 100%。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-5 百慕大防波堤 C 点竹筏奖励 ×8，每人节点结算概率 100%。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "delusion_1 妄想舰队 Ex-1 制空权夺取 D 点竹筏奖励 ×2，每人节点结算概率 100%。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "delusion_3 妄想舰队 Ex-3 雷击网突破 H 点竹筏奖励 ×4，每人节点结算概率 100%。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "深海基地补给箱可能给 ×12。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站补给箱可能给 ×6。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×6。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "书台遗迹箱可能给 ×2。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "补给站补给箱可能给 ×4。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

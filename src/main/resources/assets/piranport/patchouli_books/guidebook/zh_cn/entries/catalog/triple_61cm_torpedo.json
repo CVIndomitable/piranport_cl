@@ -1,0 +1,29 @@
+{
+  "name": "61厘米三连装鱼雷",
+  "category": "piranport:catalog_torpedoes",
+  "icon": "piranport:triple_61cm_torpedo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:triple_61cm_torpedo",
+      "title": "61厘米三连装鱼雷",
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 标准型$(br)负重 7$(br)610 毫米，3 管"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 281 tick。$(br)铁锭 ×9、铝锭 ×6、钻石 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/torpedo_610mm)610mm氧气鱼雷$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type91)610mm常规鱼雷九一式$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type92)610mm氧气鱼雷九二式$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type93_mk1)610mm氧气鱼雷九三式一型高速$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/torpedo_610mm_type93_mk3)610mm氧气鱼雷九三式三型长程$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type95_mk2)610mm氧气鱼雷九五式二型$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:torpedoes/basics)查看使用说明$(/l)"
+    }
+  ]
+}

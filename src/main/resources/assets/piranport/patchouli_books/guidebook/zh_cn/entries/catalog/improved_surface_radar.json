@@ -1,0 +1,21 @@
+{
+  "name": "改良型对海雷达",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:improved_surface_radar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:improved_surface_radar",
+      "title": "改良型对海雷达",
+      "text": "装入舰装强化槽。$(br2)装备档位 改良型$(br)负重 6$(br)探测范围 48 格"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铁锭 ×4、铜灯 ×1、钻石 ×1、铜锭 ×2$(br)所需蓝图 $(l:piranport:catalog/improved_surface_radar_blueprint)改良型对海雷达蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

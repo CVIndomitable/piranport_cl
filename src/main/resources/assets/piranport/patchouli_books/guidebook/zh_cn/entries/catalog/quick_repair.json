@@ -1,0 +1,25 @@
+{
+  "name": "紧急维修",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:quick_repair",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:quick_repair",
+      "title": "紧急维修",
+      "text": "用于快速维修。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "当前无生存获取。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Large Ship Core",
+  "category": "piranport:catalog_cores",
+  "icon": "piranport:large_ship_core",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:large_ship_core",
+      "title": "Large Ship Core",
+      "text": "Equip rigging cores in the offhand and supply fuel. Use a follower core on the ground to deploy its shipgirl."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Iron Ingot ×4, Aluminum Ingot ×4, Diamond ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Skill enchantments$(br2)$(l:piranport:catalog/skill_books)Skill enchantment books$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/transformation)Read the usage guide$(/l)"
+    }
+  ]
+}

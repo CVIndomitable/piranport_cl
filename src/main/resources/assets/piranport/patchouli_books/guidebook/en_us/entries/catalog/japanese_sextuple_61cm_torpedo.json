@@ -1,0 +1,29 @@
+{
+  "name": "Japanese Sextuple 61cm Torpedo",
+  "category": "piranport:catalog_torpedoes",
+  "icon": "piranport:japanese_sextuple_61cm_torpedo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:japanese_sextuple_61cm_torpedo",
+      "title": "Japanese Sextuple 61cm Torpedo",
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 12$(br)610 mm, 6 tubes"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 600 ticks.$(br)12× Iron Ingot, 9× Aluminum Ingot, 2× Netherite Scrap, 1× Shulker Shell$(br)Required blueprint $(l:piranport:catalog/japanese_sextuple_61cm_torpedo_blueprint)Japanese Sextuple 61cm Torpedo Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/torpedo_610mm)610mm Oxygen Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type91)610mm Type 91 Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type92)610mm Type 92 Oxygen Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type93_mk1)610mm Type 93 Mk1 High-Speed$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/torpedo_610mm_type93_mk3)610mm Type 93 Mk3 Long-Range$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type95_mk2)610mm Type 95 Mk2 Oxygen Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:torpedoes/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

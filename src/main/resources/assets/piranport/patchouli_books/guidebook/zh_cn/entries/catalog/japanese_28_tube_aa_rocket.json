@@ -1,0 +1,21 @@
+{
+  "name": "日制十二糎二八连装喷进炮",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:japanese_28_tube_aa_rocket",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:japanese_28_tube_aa_rocket",
+      "title": "日制十二糎二八连装喷进炮",
+      "text": "装入舰装强化槽。$(br2)装备档位 改良型$(br)负重 8"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 150 tick。$(br)铁锭 ×8、铜锭 ×4、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/japanese_28_tube_aa_rocket_blueprint)日制十二糎二八连装喷进炮蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

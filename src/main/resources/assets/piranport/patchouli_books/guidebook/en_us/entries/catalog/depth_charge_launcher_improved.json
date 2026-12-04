@@ -1,0 +1,25 @@
+{
+  "name": "Depth Charge Launcher Mk.II",
+  "category": "piranport:catalog_launchers",
+  "icon": "piranport:depth_charge_launcher_improved",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:depth_charge_launcher_improved",
+      "title": "Depth Charge Launcher Mk.II",
+      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)6× Iron Ingot, 1× Diamond$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/depth_charge)Depth Charge$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/missiles)Read the usage guide$(/l)"
+    }
+  ]
+}

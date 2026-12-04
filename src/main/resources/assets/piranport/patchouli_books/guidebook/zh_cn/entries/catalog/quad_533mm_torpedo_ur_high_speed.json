@@ -1,0 +1,37 @@
+{
+  "name": "四联533毫米鱼雷（ur高速）",
+  "category": "piranport:catalog_torpedoes",
+  "icon": "piranport:quad_533mm_torpedo_ur_high_speed",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:quad_533mm_torpedo_ur_high_speed",
+      "title": "四联533毫米鱼雷（ur高速）",
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 标准型$(br)负重 7$(br)533 毫米，4 管"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 312 tick。$(br)铁锭 ×8、铝锭 ×6、钻石 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/acoustic_torpedo_533mm)533mm声导鱼雷$(/l)$(br)$(l:piranport:catalog/acoustic_torpedo_533mm_g7e)533mmG7e电动声导鱼雷$(/l)$(br)$(l:piranport:catalog/acoustic_torpedo_533mm_mk27)533mm声导鱼雷MK27$(/l)$(br)$(l:piranport:catalog/magnetic_torpedo_533mm)533mm磁性鱼雷$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/magnetic_torpedo_533mm_g7a)533mm磁性鱼雷G7a型$(/l)$(br)$(l:piranport:catalog/magnetic_torpedo_533mm_g7e)533mmG7e电动磁性鱼雷$(/l)$(br)$(l:piranport:catalog/torpedo_530mm_type95)530mm氧气鱼雷九五式$(/l)$(br)$(l:piranport:catalog/torpedo_533mm)533mm标准鱼雷$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/torpedo_533mm_53_38)533mm常规鱼雷53-38型$(/l)$(br)$(l:piranport:catalog/torpedo_533mm_g7a)533mm常规鱼雷G7a型$(/l)$(br)$(l:piranport:catalog/torpedo_533mm_mk13)533mm航空鱼雷MK13$(/l)$(br)$(l:piranport:catalog/torpedo_533mm_mk14)533mm常规鱼雷MK14$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/torpedo_533mm_mk16)533mm过氧化氢鱼雷MK16$(/l)$(br)$(l:piranport:catalog/torpedo_533mm_mk17)533mm过氧化氢鱼雷MK17$(/l)$(br)$(l:piranport:catalog/wire_guided_torpedo_533mm)533mm线导鱼雷$(/l)$(br)$(l:piranport:catalog/wire_guided_torpedo_533mm_g7e)533mmG7e电动线导鱼雷$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:torpedoes/basics)查看使用说明$(/l)"
+    }
+  ]
+}

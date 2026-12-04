@@ -1,0 +1,21 @@
+{
+  "name": "Flag E",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:flag_e",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:flag_e",
+      "title": "Flag E",
+      "text": "Cosmetic flag used to craft its associated skin cores."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Red Dye ×4, Blue Dye ×4, Paper ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

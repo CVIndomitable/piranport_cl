@@ -1,0 +1,21 @@
+{
+  "name": "Diesel Engine",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:diesel_engine",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:diesel_engine",
+      "title": "Diesel Engine",
+      "text": "Fit in a rigging upgrade slot.$(br2)Weight 2$(br)Speed bonus +0.08"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 2× Piston, 2× Fuel Barrel, 1× Diamond$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

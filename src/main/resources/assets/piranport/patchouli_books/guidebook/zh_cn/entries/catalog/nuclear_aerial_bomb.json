@@ -1,0 +1,21 @@
+{
+  "name": "核航弹",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:nuclear_aerial_bomb",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:nuclear_aerial_bomb",
+      "title": "核航弹",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×1，耗时 200 tick。$(br)机密货物 ×1、铁锭 ×2、火药 ×4、下界合金碎片 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

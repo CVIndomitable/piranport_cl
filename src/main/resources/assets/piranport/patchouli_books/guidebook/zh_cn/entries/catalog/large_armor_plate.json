@@ -1,0 +1,21 @@
+{
+  "name": "大型附加装甲",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:large_armor_plate",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:large_armor_plate",
+      "title": "大型附加装甲",
+      "text": "装入舰装强化槽。$(br2)负重 30$(br)护甲 +6"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铁锭 ×18、铝锭 ×6、钻石 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

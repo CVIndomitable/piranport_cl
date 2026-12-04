@@ -1,0 +1,25 @@
+{
+  "name": "中型舰装核心",
+  "category": "piranport:catalog_cores",
+  "icon": "piranport:medium_ship_core",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:medium_ship_core",
+      "title": "中型舰装核心",
+      "text": "副手装配舰装核心并使用燃料。舰娘养成核心右键地面放出随从。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铁锭 ×4, 铝锭 ×4, 红石粉 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "技能附魔$(br2)$(l:piranport:catalog/skill_books)技能附魔书$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/transformation)查看使用说明$(/l)"
+    }
+  ]
+}

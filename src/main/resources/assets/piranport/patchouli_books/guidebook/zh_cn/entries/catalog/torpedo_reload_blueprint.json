@@ -1,0 +1,29 @@
+{
+  "name": "鱼雷再装填蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:torpedo_reload_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_reload_blueprint",
+      "title": "鱼雷再装填蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。$(br2)装备档位 先进型"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-1 导弹时代 每次合资格通关固定额外发成品 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套装备$(br2)$(l:piranport:catalog/torpedo_reload)鱼雷再装填$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

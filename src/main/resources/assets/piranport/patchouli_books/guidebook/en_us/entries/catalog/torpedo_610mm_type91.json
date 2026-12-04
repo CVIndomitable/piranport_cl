@@ -1,0 +1,21 @@
+{
+  "name": "610mm Type 91 Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_610mm_type91",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_610mm_type91",
+      "title": "610mm Type 91 Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 80 ticks.$(br)7× Iron Ingot, 3× Gunpowder, 2× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

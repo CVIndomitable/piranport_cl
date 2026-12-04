@@ -1,0 +1,21 @@
+{
+  "name": "欧根的舰盾",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:eugen_shield",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:eugen_shield",
+      "title": "欧根的舰盾",
+      "text": "手持格挡正面攻击。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)盾牌 ×1, 铜锭 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

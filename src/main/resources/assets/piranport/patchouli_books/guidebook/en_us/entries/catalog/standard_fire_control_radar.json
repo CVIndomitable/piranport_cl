@@ -1,0 +1,21 @@
+{
+  "name": "Standard Fire Control Radar",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:standard_fire_control_radar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:standard_fire_control_radar",
+      "title": "Standard Fire Control Radar",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Standard$(br)Weight 4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)4× Iron Ingot, 1× Daylight Detector, 1× Redstone Comparator$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

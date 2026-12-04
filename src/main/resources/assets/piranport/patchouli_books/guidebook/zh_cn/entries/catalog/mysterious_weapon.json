@@ -1,0 +1,21 @@
+{
+  "name": "神秘武器",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:mysterious_weapon",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:mysterious_weapon",
+      "title": "神秘武器",
+      "text": "手持特殊武器。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铜锭 ×2, 铁锭 ×1, 红石粉 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

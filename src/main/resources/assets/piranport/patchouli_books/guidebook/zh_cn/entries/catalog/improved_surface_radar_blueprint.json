@@ -1,0 +1,33 @@
+{
+  "name": "改良型对海雷达蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:improved_surface_radar_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:improved_surface_radar_blueprint",
+      "title": "改良型对海雷达蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。$(br2)装备档位 改良型"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "4-2 钢铁运输线 每次合资格通关可先选雷达，再于该类别 2 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "下界堡垒或远古城市战利品箱可能给 ×1 · 池内 1/55。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套装备$(br2)$(l:piranport:catalog/improved_surface_radar)改良型对海雷达$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

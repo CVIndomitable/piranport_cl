@@ -1,0 +1,25 @@
+{
+  "name": "610mm Type 93 Mk3 Long-Range",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_610mm_type93_mk3",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_610mm_type93_mk3",
+      "title": "610mm Type 93 Mk3 Long-Range",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 1× in 100 ticks.$(br)9× Iron Ingot, 5× Gunpowder, 3× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Expert Quartermaster · Hentai Trophy ×8 for 8× · default 3 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

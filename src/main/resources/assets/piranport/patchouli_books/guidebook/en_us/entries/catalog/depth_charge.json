@@ -1,0 +1,25 @@
+{
+  "name": "Depth Charge",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:depth_charge",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:depth_charge",
+      "title": "Depth Charge",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 40 ticks.$(br)3× Iron Ingot, 2× Gunpowder, 1× Redstone Dust$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apprentice Quartermaster · Emerald ×12 for 8× · default 12 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

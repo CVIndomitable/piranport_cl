@@ -1,0 +1,29 @@
+{
+  "name": "XTB2D",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:xtb2d",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:xtb2d",
+      "title": "XTB2D",
+      "text": "Carry in a rigging weapon slot. Sorties require fuel and compatible payloads.$(br2)Weight 16$(br)Torpedo Bomber"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Creative mode only."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/aerial_torpedo)Aerial Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)Read the usage guide$(/l)"
+    }
+  ]
+}

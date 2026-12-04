@@ -1,0 +1,25 @@
+{
+  "name": "改良型动力系统",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:improved_engine",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:improved_engine",
+      "title": "改良型动力系统",
+      "text": "装入舰装强化槽。$(br2)装备档位 改良型$(br)负重 10$(br)航速加成 +0.1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铁锭 ×8、铝锭 ×6、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/improved_engine_blueprint)改良型动力系统蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×1 · 15% 独立事件 · 标准声呐或改良引擎。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

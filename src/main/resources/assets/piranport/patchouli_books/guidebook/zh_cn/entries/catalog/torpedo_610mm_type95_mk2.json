@@ -1,0 +1,21 @@
+{
+  "name": "610mm氧气鱼雷九五式二型",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_610mm_type95_mk2",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_610mm_type95_mk2",
+      "title": "610mm氧气鱼雷九五式二型",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×2，耗时 80 tick。$(br)铁锭 ×8、火药 ×4、燃料桶 ×3$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

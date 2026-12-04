@@ -1,0 +1,21 @@
+{
+  "name": "Small Armor Plate",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:small_armor_plate",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:small_armor_plate",
+      "title": "Small Armor Plate",
+      "text": "Fit in a rigging upgrade slot.$(br2)Weight 10$(br)Armor +2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 120 ticks.$(br)6× Iron Ingot, 2× Copper Ingot$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

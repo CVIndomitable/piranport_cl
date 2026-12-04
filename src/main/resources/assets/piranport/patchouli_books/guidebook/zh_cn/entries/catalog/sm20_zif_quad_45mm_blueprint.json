@@ -1,0 +1,37 @@
+{
+  "name": "СМ-20-ЗИФ四联45毫米炮蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:sm20_zif_quad_45mm_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:sm20_zif_quad_45mm_blueprint",
+      "title": "СМ-20-ЗИФ四联45毫米炮蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。$(br2)装备档位 先进型"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6-2 多任务反潜 每次合资格通关可先选近防炮，再于该类别 2 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 终焉试炼 每次合资格通关可先选近防炮，再于该类别 6 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "末地城战利品箱可能给 ×1 · 池内 1/45。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套装备$(br2)$(l:piranport:catalog/sm20_zif_quad_45mm)СМ-20-ЗИФ四联45毫米炮$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "СМ-24-ЗИФ双联57毫米炮蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:sm24_zif_twin_57mm_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:sm24_zif_twin_57mm_blueprint",
+      "title": "СМ-24-ЗИФ双联57毫米炮蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。$(br2)装备档位 改良型"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "4-4 多维绞杀 每次合资格通关可先选近防炮，再于该类别 1 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "下界堡垒或远古城市战利品箱可能给 ×1 · 池内 1/55。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套装备$(br2)$(l:piranport:catalog/sm24_zif_twin_57mm)СМ-24-ЗИФ双联57毫米炮$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

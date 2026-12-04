@@ -1,0 +1,29 @@
+{
+  "name": "US MK16DP Twin 6-inch AA Gun Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:us_mk16dp_twin_6inch_gun_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_mk16dp_twin_6inch_gun_blueprint",
+      "title": "US MK16DP Twin 6-inch AA Gun Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Improved"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Nether fortress or ancient city treasure chest can yield 1× · 1/55 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/us_mk16dp_twin_6inch_gun)US MK16DP Twin 6-inch AA Gun$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

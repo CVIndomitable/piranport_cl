@@ -1,0 +1,41 @@
+{
+  "name": "德国三联203毫米炮蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:german_triple_203mm_gun_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:german_triple_203mm_gun_blueprint",
+      "title": "德国三联203毫米炮蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。$(br2)装备档位 先进型"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-3 深水清算 每次合资格通关可先选火炮，再于该类别 3 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-5 直布罗陀要塞 每次合资格通关可先选火炮，再于该类别 11 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 终焉试炼 每次合资格通关可先选火炮，再于该类别 16 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "末地城战利品箱可能给 ×1 · 池内 1/45。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套装备$(br2)$(l:piranport:catalog/german_triple_203mm_gun)德国三联203毫米炮$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

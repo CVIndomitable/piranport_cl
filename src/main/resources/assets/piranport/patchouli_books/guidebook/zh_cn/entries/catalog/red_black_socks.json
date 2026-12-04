@@ -1,0 +1,21 @@
+{
+  "name": "红黑球袜",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:red_black_socks",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:red_black_socks",
+      "title": "红黑球袜",
+      "text": "穿在护腿槽。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)wool ×1, 红色染料 ×1, 黑色染料 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

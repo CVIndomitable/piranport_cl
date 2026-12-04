@@ -1,0 +1,25 @@
+{
+  "name": "舰载火箭弹发射器",
+  "category": "piranport:catalog_launchers",
+  "icon": "piranport:ship_rocket_launcher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:ship_rocket_launcher",
+      "title": "舰载火箭弹发射器",
+      "text": "舰装武器槽或手持使用。$(br2)负重 8"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 400 tick。$(br)铁锭 ×6、火药 ×4、下界合金碎片 ×1、龙息 ×1$(br)所需蓝图 $(l:piranport:catalog/ship_rocket_launcher_blueprint)舰载火箭弹发射器蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/rocket_ammo)火箭弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/missiles)查看使用说明$(/l)"
+    }
+  ]
+}

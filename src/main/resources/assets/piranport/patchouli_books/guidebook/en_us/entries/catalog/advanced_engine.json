@@ -1,0 +1,21 @@
+{
+  "name": "Advanced Engine",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:advanced_engine",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:advanced_engine",
+      "title": "Advanced Engine",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Advanced$(br)Weight 15$(br)Speed bonus +0.15"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 400 ticks.$(br)10× Iron Ingot, 8× Aluminum Ingot, 2× Netherite Scrap, 1× End Crystal$(br)Required blueprint $(l:piranport:catalog/advanced_engine_blueprint)Advanced Engine Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

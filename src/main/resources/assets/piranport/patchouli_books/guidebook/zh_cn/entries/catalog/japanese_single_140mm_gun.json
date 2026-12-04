@@ -1,0 +1,25 @@
+{
+  "name": "日本14厘米单装炮",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:japanese_single_140mm_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:japanese_single_140mm_gun",
+      "title": "日本14厘米单装炮",
+      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 初期$(br)负重 10$(br)口径 5.51 英寸"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 200 tick。$(br)铁锭 ×11、铝锭 ×3、红石粉 ×2$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/medium_he_shell)中口径HE炮弹$(/l)$(br)$(l:piranport:catalog/medium_ap_shell)中口径AP炮弹$(/l)$(br)$(l:piranport:catalog/medium_type3_shell)中口径三式弹$(/l)$(br)$(l:piranport:catalog/super_heavy_ap_shell)超重穿甲弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)查看使用说明$(/l)"
+    }
+  ]
+}

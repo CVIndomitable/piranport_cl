@@ -1,0 +1,25 @@
+{
+  "name": "610mm氧气鱼雷九三式三型长程",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_610mm_type93_mk3",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_610mm_type93_mk3",
+      "title": "610mm氧气鱼雷九三式三型长程",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×1，耗时 100 tick。$(br)铁锭 ×9、火药 ×5、燃料桶 ×3$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "专家后勤员 · 战利品 ×8 换 ×8 · 补货前默认 3 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

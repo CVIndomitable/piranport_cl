@@ -1,0 +1,25 @@
+{
+  "name": "720mm Type 0 Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_720mm_type0",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_720mm_type0",
+      "title": "720mm Type 0 Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 1× in 100 ticks.$(br)10× Iron Ingot, 5× Gunpowder, 4× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Expert Quartermaster · Hentai Trophy ×8 for 8× · default 3 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

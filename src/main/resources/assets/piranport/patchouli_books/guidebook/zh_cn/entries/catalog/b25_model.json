@@ -1,0 +1,25 @@
+{
+  "name": "B25模型",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:b25_model",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:b25_model",
+      "title": "B25模型",
+      "text": "装饰用途，可摆放的 B-25 模型。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "创造专用。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/skins)查看使用说明$(/l)"
+    }
+  ]
+}

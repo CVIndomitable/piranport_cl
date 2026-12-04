@@ -1,0 +1,25 @@
+{
+  "name": "Type 1 AP Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:type_1_ap_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:type_1_ap_shell",
+      "title": "Type 1 AP Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 100 ticks.$(br)8× Copper Ingot, 4× Gunpowder, 10× Gold Nugget$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Master Quartermaster · Hentai Trophy ×12 for 8× · default 3 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

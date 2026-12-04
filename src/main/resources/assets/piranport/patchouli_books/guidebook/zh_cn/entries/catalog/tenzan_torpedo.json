@@ -1,0 +1,33 @@
+{
+  "name": "天山（鱼雷）",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:tenzan_torpedo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:tenzan_torpedo",
+      "title": "天山（鱼雷）",
+      "text": "舰装武器槽搭载，整备需要燃料和匹配的挂载。$(br2)装备档位 改良型$(br)负重 16$(br)鱼雷机"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铝锭 ×16、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/tenzan_torpedo_blueprint)天山（鱼雷）蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "3-3 岛礁伏击 每次合资格通关独立 15% 触发飞机成品池，2 件候选等权抽 ×1。单件总概率 7.5%。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×1 · 池内 1/37。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/aerial_torpedo)航空鱼雷$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Improved Sonar",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:improved_sonar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:improved_sonar",
+      "title": "Improved Sonar",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Improved$(br)Weight 3$(br)Detection range 32 blocks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 300 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 1× Redstone Comparator, 4× Prismarine Crystals, 1× Diamond$(br)Required blueprint $(l:piranport:catalog/improved_sonar_blueprint)Improved Sonar Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

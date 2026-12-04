@@ -1,0 +1,21 @@
+{
+  "name": "奇迹球鞋",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:miracle_boots",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:miracle_boots",
+      "title": "奇迹球鞋",
+      "text": "穿在靴子槽。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)皮革 ×2, 线 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

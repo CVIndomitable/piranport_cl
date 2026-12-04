@@ -1,0 +1,21 @@
+{
+  "name": "Unicorn's Harp",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:unicorn_harp",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:unicorn_harp",
+      "title": "Unicorn's Harp",
+      "text": "Play the harp by hand."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)planks ×2, String ×2, Stick ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

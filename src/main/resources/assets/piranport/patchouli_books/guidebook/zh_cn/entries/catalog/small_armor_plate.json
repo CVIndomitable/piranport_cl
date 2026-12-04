@@ -1,0 +1,21 @@
+{
+  "name": "小型附加装甲",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:small_armor_plate",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:small_armor_plate",
+      "title": "小型附加装甲",
+      "text": "装入舰装强化槽。$(br2)负重 10$(br)护甲 +2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 120 tick。$(br)铁锭 ×6、铜锭 ×2$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "British Quad 14-inch Main Gun (284)",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:british_quad_14inch_gun_284",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:british_quad_14inch_gun_284",
+      "title": "British Quad 14-inch Main Gun (284)",
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 82$(br)Caliber 14.00 in"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 800 ticks.$(br)28× Iron Ingot, 12× Aluminum Ingot, 3× Netherite Scrap, 1× End Crystal$(br)Required blueprint $(l:piranport:catalog/british_quad_14inch_gun_284_blueprint)British Quad 14-inch Main Gun (284) Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/large_he_shell)Large HE Shell$(/l)$(br)$(l:piranport:catalog/large_ap_shell)Large AP Shell$(/l)$(br)$(l:piranport:catalog/large_type3_shell)Large Type 3 Shell$(/l)$(br)$(l:piranport:catalog/type_91_ap_shell)Type 91 AP Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/type_1_ap_shell)Type 1 AP Shell$(/l)$(br)$(l:piranport:catalog/mk23_nuclear_shell)MK23 Nuclear Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

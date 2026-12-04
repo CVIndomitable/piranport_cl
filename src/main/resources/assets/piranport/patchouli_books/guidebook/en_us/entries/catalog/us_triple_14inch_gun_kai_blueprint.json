@@ -1,0 +1,41 @@
+{
+  "name": "US Triple 14-inch Gun (Kai) Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:us_triple_14inch_gun_kai_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_triple_14inch_gun_kai_blueprint",
+      "title": "US Triple 14-inch Gun (Kai) Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-4 Deep-sea Hunt: on each qualifying clear, choose Guns, then receive one of 2 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-5 Gibraltar Fortress: on each qualifying clear, choose Guns, then receive one of 11 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose Guns, then receive one of 16 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/us_triple_14inch_gun_kai)US Triple 14-inch Gun (Kai)$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

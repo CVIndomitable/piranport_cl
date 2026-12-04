@@ -1,0 +1,21 @@
+{
+  "name": "SY-1 Missile",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:sy1_missile",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:sy1_missile",
+      "title": "SY-1 Missile",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 100 ticks.$(br)4× Iron Ingot, 3× Gunpowder, 1× Fuel Barrel, 2× Redstone Dust, 1× Redstone Comparator$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

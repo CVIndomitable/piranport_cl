@@ -1,0 +1,21 @@
+{
+  "name": "法国四联37毫米防空炮",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:french_quad_37mm_aa",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:french_quad_37mm_aa",
+      "title": "法国四联37毫米防空炮",
+      "text": "装入舰装强化槽。$(br2)装备档位 改良型$(br)负重 4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 150 tick。$(br)铁锭 ×8、铜锭 ×4、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/french_quad_37mm_aa_blueprint)法国四联37毫米防空炮蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

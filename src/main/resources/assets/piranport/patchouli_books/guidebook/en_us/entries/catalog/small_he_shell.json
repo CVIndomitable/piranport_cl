@@ -1,0 +1,25 @@
+{
+  "name": "Small HE Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:small_he_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:small_he_shell",
+      "title": "Small HE Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 8× in 40 ticks.$(br)2× Copper Ingot, 1× Gunpowder$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Novice Quartermaster · Emerald ×6 for 8× · default 12 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

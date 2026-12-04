@@ -1,0 +1,29 @@
+{
+  "name": "BTD毁灭者",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:btd_destroyer",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:btd_destroyer",
+      "title": "BTD毁灭者",
+      "text": "舰装武器槽搭载，整备需要燃料和匹配的挂载。$(br2)装备档位 改良型$(br)负重 16$(br)俯冲轰炸机"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铝锭 ×16、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/btd_destroyer_blueprint)BTD毁灭者蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×1 · 池内 1/37。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/aerial_bomb)航空炸弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)查看使用说明$(/l)"
+    }
+  ]
+}

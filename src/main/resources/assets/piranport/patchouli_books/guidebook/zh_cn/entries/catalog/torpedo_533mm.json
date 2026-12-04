@@ -1,0 +1,29 @@
+{
+  "name": "533mm标准鱼雷",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_533mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_533mm",
+      "title": "533mm标准鱼雷",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×4，耗时 60 tick。$(br)铁锭 ×4、火药 ×2、燃料桶 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "新手武器匠 · 绿宝石 ×20 换 ×8 · 补货前默认 12 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "学徒后勤员 · 绿宝石 ×32 换 ×8 · 补货前默认 12 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

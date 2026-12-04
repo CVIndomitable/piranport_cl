@@ -1,0 +1,7 @@
+{
+  "name": "Special gear and combat supplies",
+  "description": "Combat and support gear.",
+  "icon": "piranport:richelieu_command_sword",
+  "sortnum": 6,
+  "parent": "piranport:13_catalog"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Red & Black Socks",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:red_black_socks",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:red_black_socks",
+      "title": "Red & Black Socks",
+      "text": "Wear in the leg slot."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)wool ×1, Red Dye ×1, Black Dye ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

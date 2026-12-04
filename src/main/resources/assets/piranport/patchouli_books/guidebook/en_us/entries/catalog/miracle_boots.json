@@ -1,0 +1,21 @@
+{
+  "name": "Miracle Boots",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:miracle_boots",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:miracle_boots",
+      "title": "Miracle Boots",
+      "text": "Wear in the feet slot."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Leather ×2, String ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

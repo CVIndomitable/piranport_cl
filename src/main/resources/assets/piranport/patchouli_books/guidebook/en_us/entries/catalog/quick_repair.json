@@ -1,0 +1,25 @@
+{
+  "name": "Quick Repair",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:quick_repair",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:quick_repair",
+      "title": "Quick Repair",
+      "text": "Use for quick repairs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "No current survival source."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

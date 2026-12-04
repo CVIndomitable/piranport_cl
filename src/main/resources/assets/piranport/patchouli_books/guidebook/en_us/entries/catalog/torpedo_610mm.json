@@ -1,0 +1,25 @@
+{
+  "name": "610mm Oxygen Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_610mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_610mm",
+      "title": "610mm Oxygen Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 80 ticks.$(br)6× Iron Ingot, 3× Gunpowder, 2× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apprentice Quartermaster · Emerald ×96 (64 + 32) for 8× · default 12 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

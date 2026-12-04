@@ -1,0 +1,7 @@
+{
+  "name": "特殊装备与战斗道具",
+  "description": "战斗与支援道具。",
+  "icon": "piranport:richelieu_command_sword",
+  "sortnum": 6,
+  "parent": "piranport:13_catalog"
+}

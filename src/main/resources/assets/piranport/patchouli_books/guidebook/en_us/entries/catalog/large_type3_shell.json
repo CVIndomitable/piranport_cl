@@ -1,0 +1,21 @@
+{
+  "name": "Large Type 3 Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:large_type3_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:large_type3_shell",
+      "title": "Large Type 3 Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 80 ticks.$(br)5× Copper Ingot, 4× Gunpowder, 2× Redstone Dust$(br)Required blueprint Large Type 3 Shell Blueprint"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

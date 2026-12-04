@@ -1,0 +1,21 @@
+{
+  "name": "皮肤核心·胡德",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_core_23",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:skin_core_23",
+      "title": "皮肤核心·胡德",
+      "text": "使用皮肤核心切换外观。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)E国旗 ×1, 书 ×1, 纸 ×1, 荧光墨囊 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/skins)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "改进型声纳",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:improved_sonar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:improved_sonar",
+      "title": "改进型声纳",
+      "text": "装入舰装强化槽。$(br2)装备档位 改良型$(br)负重 3$(br)探测范围 32 格"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铁锭 ×8、铜锭 ×4、红石比较器 ×1、海晶砂粒 ×4、钻石 ×1$(br)所需蓝图 $(l:piranport:catalog/improved_sonar_blueprint)改进型声纳蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

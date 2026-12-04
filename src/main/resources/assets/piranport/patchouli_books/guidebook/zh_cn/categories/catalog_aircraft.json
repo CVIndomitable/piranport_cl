@@ -1,0 +1,7 @@
+{
+  "name": "舰载机",
+  "description": "舰装武器槽搭载，整备需要燃料和匹配的挂载。",
+  "icon": "piranport:f4f_wildcat",
+  "sortnum": 4,
+  "parent": "piranport:13_catalog"
+}

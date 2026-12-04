@@ -1,0 +1,21 @@
+{
+  "name": "皮肤核心·丹阳 R 贝雷帽",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_core_7",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:skin_core_7",
+      "title": "皮肤核心·丹阳 R 贝雷帽",
+      "text": "使用皮肤核心切换外观。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)C国旗 ×1, 书 ×1, 纸 ×1, 荧光墨囊 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/skins)查看使用说明$(/l)"
+    }
+  ]
+}

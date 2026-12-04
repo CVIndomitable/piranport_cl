@@ -1,0 +1,37 @@
+{
+  "name": "Japanese Sextuple 61cm Torpedo Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:japanese_sextuple_61cm_torpedo_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:japanese_sextuple_61cm_torpedo_blueprint",
+      "title": "Japanese Sextuple 61cm Torpedo Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6-3 Ironbottom Sound: on each qualifying clear, choose 610 mm launchers, then receive one of 1 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose 610 mm launchers, then receive one of 1 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/japanese_sextuple_61cm_torpedo)Japanese Sextuple 61cm Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "French Quad 37mm AA Gun",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:french_quad_37mm_aa",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:french_quad_37mm_aa",
+      "title": "French Quad 37mm AA Gun",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Improved$(br)Weight 4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 150 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/french_quad_37mm_aa_blueprint)French Quad 37mm AA Gun Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

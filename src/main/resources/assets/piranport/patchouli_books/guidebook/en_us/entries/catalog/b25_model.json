@@ -1,0 +1,25 @@
+{
+  "name": "B25 Model",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:b25_model",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:b25_model",
+      "title": "B25 Model",
+      "text": "Decorative placeable B-25 model."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Creative mode only."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/skins)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "Repair Kit",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:repair_kit",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:repair_kit",
+      "title": "Repair Kit",
+      "text": "Use for repairs."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Legacy shipgirl trade · 8 Raw Aluminum + 1 Book for 1× · 6 uses."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Legacy shipgirl trade · 1 Experience Shell + 8 Raw Aluminum for 2× · 6 uses · requires 50 rapport."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

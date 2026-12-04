@@ -1,0 +1,25 @@
+{
+  "name": "533mm Mk27 Acoustic Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:acoustic_torpedo_533mm_mk27",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:acoustic_torpedo_533mm_mk27",
+      "title": "533mm Mk27 Acoustic Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 60 ticks.$(br)5× Iron Ingot, 2× Gunpowder, 1× Fuel Barrel, 1× Redstone Comparator, 1× Redstone Torch$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apprentice Quartermaster · Emerald ×88 (64 + 24) for 8× · default 12 uses before restock · offer pool of 2 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

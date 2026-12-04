@@ -1,0 +1,21 @@
+{
+  "name": "Large Armor Plate",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:large_armor_plate",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:large_armor_plate",
+      "title": "Large Armor Plate",
+      "text": "Fit in a rigging upgrade slot.$(br2)Weight 30$(br)Armor +6"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 300 ticks.$(br)18× Iron Ingot, 6× Aluminum Ingot, 1× Diamond$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "黎塞留的指挥刀",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:richelieu_command_sword",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:richelieu_command_sword",
+      "title": "黎塞留的指挥刀",
+      "text": "手持向随从下令或管理随从。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铁剑 ×1, 铜锭 ×1, 红色染料 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

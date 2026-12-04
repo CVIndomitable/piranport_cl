@@ -1,0 +1,21 @@
+{
+  "name": "柴油机",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:diesel_engine",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:diesel_engine",
+      "title": "柴油机",
+      "text": "装入舰装强化槽。$(br2)负重 2$(br)航速加成 +0.08"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 200 tick。$(br)铁锭 ×8、铜锭 ×4、活塞 ×2、燃料桶 ×2、钻石 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

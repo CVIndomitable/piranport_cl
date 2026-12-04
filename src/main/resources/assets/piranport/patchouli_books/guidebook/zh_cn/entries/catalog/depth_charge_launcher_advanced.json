@@ -1,0 +1,25 @@
+{
+  "name": "深弹投射器·改二",
+  "category": "piranport:catalog_launchers",
+  "icon": "piranport:depth_charge_launcher_advanced",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:depth_charge_launcher_advanced",
+      "title": "深弹投射器·改二",
+      "text": "舰装武器槽或手持使用。$(br2)负重 5"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铁锭 ×8、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/depth_charge_launcher_advanced_blueprint)深弹投射器·改二蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/depth_charge)深水炸弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/missiles)查看使用说明$(/l)"
+    }
+  ]
+}

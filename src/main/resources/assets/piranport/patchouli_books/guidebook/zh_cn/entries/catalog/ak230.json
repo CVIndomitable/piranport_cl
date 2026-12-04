@@ -1,0 +1,21 @@
+{
+  "name": "AK-230近防炮",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:ak230",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:ak230",
+      "title": "AK-230近防炮",
+      "text": "装入舰装强化槽。$(br2)装备档位 先进型$(br)负重 3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 200 tick。$(br)铁锭 ×10、铜锭 ×4、下界合金碎片 ×2、潜影壳 ×1$(br)所需蓝图 $(l:piranport:catalog/ak230_blueprint)AK-230近防炮蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

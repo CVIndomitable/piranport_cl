@@ -1,0 +1,21 @@
+{
+  "name": "中口径三式弹",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:medium_type3_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:medium_type3_shell",
+      "title": "中口径三式弹",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×8，耗时 60 tick。$(br)铜锭 ×3、火药 ×3、红石粉 ×1$(br)所需蓝图 三式弹（中口径）蓝图"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

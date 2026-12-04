@@ -1,0 +1,21 @@
+{
+  "name": "Richelieu's Command Sword",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:richelieu_command_sword",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:richelieu_command_sword",
+      "title": "Richelieu's Command Sword",
+      "text": "Hold to command and manage followers."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Iron Sword ×1, Copper Ingot ×1, Red Dye ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

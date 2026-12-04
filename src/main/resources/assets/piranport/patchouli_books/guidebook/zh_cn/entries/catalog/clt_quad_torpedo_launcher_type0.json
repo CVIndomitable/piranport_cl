@@ -1,0 +1,33 @@
+{
+  "name": "（CLT）四联鱼雷发射器（零式）",
+  "category": "piranport:catalog_torpedoes",
+  "icon": "piranport:clt_quad_torpedo_launcher_type0",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:clt_quad_torpedo_launcher_type0",
+      "title": "（CLT）四联鱼雷发射器（零式）",
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 先进型$(br)负重 11$(br)720 毫米，4 管"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-5 百慕大防波堤 每次合资格通关固定额外发成品 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "大师武器匠 · 战利品 ×48 换 ×1 · 补货前默认 3 次；报价池 9 件候选。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/torpedo_720mm_type0)720mm常规鱼雷零式$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:torpedoes/basics)查看使用说明$(/l)"
+    }
+  ]
+}

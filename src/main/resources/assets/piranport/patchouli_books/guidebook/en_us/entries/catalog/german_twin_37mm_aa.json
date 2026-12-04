@@ -1,0 +1,21 @@
+{
+  "name": "German Twin 37mm AA Gun",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:german_twin_37mm_aa",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:german_twin_37mm_aa",
+      "title": "German Twin 37mm AA Gun",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Initial$(br)Weight 2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 100 ticks.$(br)4× Iron Ingot, 2× Copper Ingot, 2× Redstone Dust$(br)Requires your clear of 2-1 空袭来临时.$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

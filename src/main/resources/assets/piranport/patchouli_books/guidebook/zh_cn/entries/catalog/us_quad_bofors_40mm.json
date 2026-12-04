@@ -1,0 +1,21 @@
+{
+  "name": "美国四联40毫米博福斯炮",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:us_quad_bofors_40mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_quad_bofors_40mm",
+      "title": "美国四联40毫米博福斯炮",
+      "text": "装入舰装强化槽。$(br2)装备档位 改良型$(br)负重 5"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 150 tick。$(br)铁锭 ×8、铜锭 ×4、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/us_quad_bofors_40mm_blueprint)美国四联40毫米博福斯炮蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

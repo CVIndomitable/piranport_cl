@@ -1,0 +1,21 @@
+{
+  "name": "美国双联3英寸防空炮",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:us_twin_3inch_aa",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_twin_3inch_aa",
+      "title": "美国双联3英寸防空炮",
+      "text": "装入舰装强化槽。$(br2)装备档位 先进型$(br)负重 5"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 200 tick。$(br)铁锭 ×10、铜锭 ×4、下界合金碎片 ×2、潜影壳 ×1$(br)所需蓝图 $(l:piranport:catalog/us_twin_3inch_aa_blueprint)美国双联3英寸防空炮蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

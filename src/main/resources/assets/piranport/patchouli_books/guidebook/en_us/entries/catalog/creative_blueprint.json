@@ -1,0 +1,25 @@
+{
+  "name": "Creative Mode Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:creative_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:creative_blueprint",
+      "title": "Creative Mode Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Creative mode only."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

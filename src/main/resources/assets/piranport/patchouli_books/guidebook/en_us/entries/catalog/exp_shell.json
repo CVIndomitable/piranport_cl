@@ -1,0 +1,29 @@
+{
+  "name": "Experience Shell",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:exp_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:exp_shell",
+      "title": "Experience Shell",
+      "text": "Carry for experience and aircraft bonuses."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "goldencatcat 活动 金猫猫打靶练习 awards 16× finished items on every qualifying clear."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Legacy shipgirl trade · 1 Book for 1× · 16 uses."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

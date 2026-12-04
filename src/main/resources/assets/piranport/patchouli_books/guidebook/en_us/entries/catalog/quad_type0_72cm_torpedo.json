@@ -1,0 +1,33 @@
+{
+  "name": "Quadruple Type 0 72cm Torpedo",
+  "category": "piranport:catalog_torpedoes",
+  "icon": "piranport:quad_type0_72cm_torpedo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:quad_type0_72cm_torpedo",
+      "title": "Quadruple Type 0 72cm Torpedo",
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 11$(br)720 mm, 4 tubes"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-5 Bermuda Breakwater awards 1× finished items on every qualifying clear."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Master Weaponsmith · Hentai Trophy ×48 for 1× · default 3 uses before restock · offer pool of 9 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/torpedo_720mm_type0)720mm Type 0 Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:torpedoes/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

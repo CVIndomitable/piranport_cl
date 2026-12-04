@@ -1,0 +1,49 @@
+{
+  "name": "Sea Dart Launcher Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:sea_dart_launcher_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:sea_dart_launcher_blueprint",
+      "title": "Sea Dart Launcher Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6-2 Multi-role ASW: on each qualifying clear, choose Missiles, then receive one of 3 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose Missiles, then receive one of 6 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-4 Final Defense Line: on each qualifying clear, choose Missiles, then receive one of 6 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-5 Bermuda Breakwater: on each qualifying clear, choose Missiles, then receive one of 6 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Journeyman Weaponsmith · Hentai Trophy ×24 for 1× · default 3 uses before restock · offer pool of 6 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/sea_dart_launcher)Sea Dart Launcher$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

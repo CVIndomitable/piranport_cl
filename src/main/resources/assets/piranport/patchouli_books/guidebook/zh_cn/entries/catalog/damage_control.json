@@ -1,0 +1,21 @@
+{
+  "name": "损害管制",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:damage_control",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:damage_control",
+      "title": "损害管制",
+      "text": "消耗品，用于损害管制。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铁锭 ×4, 红石粉 ×4, 酿造台 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

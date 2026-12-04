@@ -1,0 +1,25 @@
+{
+  "name": "533mm G7a Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_533mm_g7a",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_533mm_g7a",
+      "title": "533mm G7a Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 60 ticks.$(br)5× Iron Ingot, 2× Gunpowder, 1× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apprentice Quartermaster · Emerald ×80 (64 + 16) for 8× · default 12 uses before restock · offer pool of 4 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "US Quad Bofors 40mm AA Gun",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:us_quad_bofors_40mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_quad_bofors_40mm",
+      "title": "US Quad Bofors 40mm AA Gun",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Improved$(br)Weight 5"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 150 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/us_quad_bofors_40mm_blueprint)US Quad Bofors 40mm AA Gun Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

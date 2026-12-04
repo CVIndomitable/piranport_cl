@@ -1,0 +1,25 @@
+{
+  "name": "Confidential Cargo",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:confidential_cargo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:confidential_cargo",
+      "title": "Confidential Cargo",
+      "text": "Material for late-game ammunition."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-5 Bermuda Breakwater awards 4–7× finished items on every qualifying clear."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

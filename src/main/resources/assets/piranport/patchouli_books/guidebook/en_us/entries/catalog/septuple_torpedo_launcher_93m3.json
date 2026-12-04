@@ -1,0 +1,37 @@
+{
+  "name": "Septuple Torpedo Launcher (Type 93 Mod 3)",
+  "category": "piranport:catalog_torpedoes",
+  "icon": "piranport:septuple_torpedo_launcher_93m3",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:septuple_torpedo_launcher_93m3",
+      "title": "Septuple Torpedo Launcher (Type 93 Mod 3)",
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 13$(br)610 mm, 7 tubes"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-5 Bermuda Breakwater awards 1× finished items on every qualifying clear."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Master Weaponsmith · Hentai Trophy ×48 for 1× · default 3 uses before restock · offer pool of 9 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/torpedo_610mm)610mm Oxygen Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type91)610mm Type 91 Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type92)610mm Type 92 Oxygen Torpedo$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type93_mk1)610mm Type 93 Mk1 High-Speed$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/torpedo_610mm_type93_mk3)610mm Type 93 Mk3 Long-Range$(/l)$(br)$(l:piranport:catalog/torpedo_610mm_type95_mk2)610mm Type 95 Mk2 Oxygen Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:torpedoes/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

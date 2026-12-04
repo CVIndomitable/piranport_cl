@@ -1,0 +1,25 @@
+{
+  "name": "British Twin 6-inch Gun",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:british_twin_6inch_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:british_twin_6inch_gun",
+      "title": "British Twin 6-inch Gun",
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Initial$(br)Weight 16$(br)Caliber 6.00 in"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)14× Iron Ingot, 4× Aluminum Ingot, 2× Redstone Dust$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/medium_he_shell)Medium HE Shell$(/l)$(br)$(l:piranport:catalog/medium_ap_shell)Medium AP Shell$(/l)$(br)$(l:piranport:catalog/medium_type3_shell)Medium Type 3 Shell$(/l)$(br)$(l:piranport:catalog/super_heavy_ap_shell)Super Heavy AP Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

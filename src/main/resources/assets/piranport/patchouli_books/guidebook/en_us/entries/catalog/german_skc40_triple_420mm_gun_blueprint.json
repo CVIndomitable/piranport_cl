@@ -1,0 +1,37 @@
+{
+  "name": "German SK C/40 42cm Triple Main Gun Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:german_skc40_triple_420mm_gun_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:german_skc40_triple_420mm_gun_blueprint",
+      "title": "German SK C/40 42cm Triple Main Gun Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6-1 Abyssal Hunting Grounds: on each qualifying clear, choose Guns, then receive one of 5 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose Guns, then receive one of 16 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/german_skc40_triple_420mm_gun)German SK C/40 42cm Triple Main Gun$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

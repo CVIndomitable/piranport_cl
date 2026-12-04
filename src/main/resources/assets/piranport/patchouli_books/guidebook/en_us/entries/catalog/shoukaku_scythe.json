@@ -1,0 +1,25 @@
+{
+  "name": "Shoukaku's Scythe",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:shoukaku_scythe",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:shoukaku_scythe",
+      "title": "Shoukaku's Scythe",
+      "text": "Handheld melee weapon."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "2-4 斩首行动 awards 1× finished items on every qualifying clear."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

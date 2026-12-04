@@ -1,0 +1,21 @@
+{
+  "name": "Large HE Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:large_he_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:large_he_shell",
+      "title": "Large HE Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 80 ticks.$(br)5× Copper Ingot, 3× Gunpowder$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

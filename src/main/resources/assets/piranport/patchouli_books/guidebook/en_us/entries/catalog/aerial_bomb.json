@@ -1,0 +1,29 @@
+{
+  "name": "Aerial Bomb",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:aerial_bomb",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:aerial_bomb",
+      "title": "Aerial Bomb",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 8× in 40 ticks.$(br)2× Iron Ingot, 2× Gunpowder, 1× Redstone Dust$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 4–16× · 1/37 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apprentice Quartermaster · Emerald ×8 for 8× · default 12 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

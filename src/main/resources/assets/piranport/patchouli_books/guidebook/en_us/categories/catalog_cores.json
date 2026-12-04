@@ -1,0 +1,7 @@
+{
+  "name": "Rigging and follower cores",
+  "description": "Equip rigging cores in the offhand and supply fuel. Use a follower core on the ground to deploy its shipgirl.",
+  "icon": "piranport:small_ship_core",
+  "sortnum": 0,
+  "parent": "piranport:13_catalog"
+}

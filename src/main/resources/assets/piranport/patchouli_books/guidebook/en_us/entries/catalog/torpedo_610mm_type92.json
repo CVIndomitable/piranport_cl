@@ -1,0 +1,21 @@
+{
+  "name": "610mm Type 92 Oxygen Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_610mm_type92",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_610mm_type92",
+      "title": "610mm Type 92 Oxygen Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 80 ticks.$(br)7× Iron Ingot, 3× Gunpowder, 2× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

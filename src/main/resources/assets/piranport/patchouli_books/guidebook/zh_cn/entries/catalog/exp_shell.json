@@ -1,0 +1,29 @@
+{
+  "name": "经验炮弹",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:exp_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:exp_shell",
+      "title": "经验炮弹",
+      "text": "携带后提供经验与舰载机增益。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "goldencatcat 活动 金猫猫打靶练习 每次合资格通关固定额外发成品 ×16。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旧式舰娘交易 · 书 ×1 换 ×1 · 库存 16 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

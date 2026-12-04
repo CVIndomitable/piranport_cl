@@ -1,0 +1,25 @@
+{
+  "name": "530mm Type 95 Oxygen Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_530mm_type95",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_530mm_type95",
+      "title": "530mm Type 95 Oxygen Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 60 ticks.$(br)5× Iron Ingot, 3× Gunpowder, 1× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apprentice Quartermaster · Emerald ×80 (64 + 16) for 8× · default 12 uses before restock · offer pool of 4 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "SM-24-ZIF Twin 57mm AA Gun",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:sm24_zif_twin_57mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:sm24_zif_twin_57mm",
+      "title": "SM-24-ZIF Twin 57mm AA Gun",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Improved$(br)Weight 3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 150 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/sm24_zif_twin_57mm_blueprint)SM-24-ZIF Twin 57mm AA Gun Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

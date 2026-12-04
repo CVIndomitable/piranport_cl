@@ -1,0 +1,25 @@
+{
+  "name": "533mmG7e电动声导鱼雷",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:acoustic_torpedo_533mm_g7e",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:acoustic_torpedo_533mm_g7e",
+      "title": "533mmG7e电动声导鱼雷",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×4，耗时 60 tick。$(br)铁锭 ×5、火药 ×2、燃料桶 ×1、红石比较器 ×1、红石火把 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "学徒后勤员 · 绿宝石 ×88 (64 + 24) 换 ×8 · 补货前默认 12 次；报价池 2 件候选。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

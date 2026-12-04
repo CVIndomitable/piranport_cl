@@ -1,0 +1,29 @@
+{
+  "name": "舰娘契约",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:ship_girl_contract",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:ship_girl_contract",
+      "title": "舰娘契约",
+      "text": "手持旧舰娘契约与舰娘交互。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)纸 ×4, 书 ×1, 绿宝石 ×4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旧式舰娘交易 · 1-1 钥匙 ×1 + 书 ×1 换 ×1 · 库存 2 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旧式舰娘交易 · 书 ×2 + J国旗 ×1 换 ×1 · 库存 2 次 · 好感须达 80。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

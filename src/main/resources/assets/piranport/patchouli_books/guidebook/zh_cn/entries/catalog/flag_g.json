@@ -1,0 +1,21 @@
+{
+  "name": "G国旗",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:flag_g",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:flag_g",
+      "title": "G国旗",
+      "text": "外观旗帜，可制作对应皮肤核心。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)黑色染料 ×3, 红色染料 ×2, 纸 ×1, 黄色染料 ×3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

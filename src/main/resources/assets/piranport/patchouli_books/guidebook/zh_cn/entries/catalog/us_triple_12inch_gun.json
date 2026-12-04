@@ -1,0 +1,25 @@
+{
+  "name": "美国三联12英寸炮",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:us_triple_12inch_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_triple_12inch_gun",
+      "title": "美国三联12英寸炮",
+      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 改良型$(br)负重 52$(br)口径 12.00 英寸"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铁锭 ×17、铝锭 ×5、钻石 ×2$(br)所需蓝图 $(l:piranport:catalog/us_triple_12inch_gun_blueprint)美国三联12英寸炮蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/medium_he_shell)中口径HE炮弹$(/l)$(br)$(l:piranport:catalog/medium_ap_shell)中口径AP炮弹$(/l)$(br)$(l:piranport:catalog/medium_type3_shell)中口径三式弹$(/l)$(br)$(l:piranport:catalog/super_heavy_ap_shell)超重穿甲弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)查看使用说明$(/l)"
+    }
+  ]
+}

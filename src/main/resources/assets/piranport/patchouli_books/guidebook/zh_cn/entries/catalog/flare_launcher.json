@@ -1,0 +1,21 @@
+{
+  "name": "照明弹发射器",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:flare_launcher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:flare_launcher",
+      "title": "照明弹发射器",
+      "text": "发射照明弹。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铜锭 ×1, 火把 ×1, 红色染料 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

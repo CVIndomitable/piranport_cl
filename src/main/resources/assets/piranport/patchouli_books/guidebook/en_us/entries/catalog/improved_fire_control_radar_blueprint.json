@@ -1,0 +1,37 @@
+{
+  "name": "Improved Fire Control Radar Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:improved_fire_control_radar_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:improved_fire_control_radar_blueprint",
+      "title": "Improved Fire Control Radar Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Improved"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-2 Sonar Hunters: on each qualifying clear, choose Radar, then receive one of 1 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-5 Gibraltar Fortress: on each qualifying clear, choose Radar, then receive one of 3 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Nether fortress or ancient city treasure chest can yield 1× · 1/55 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/improved_fire_control_radar)Improved Fire Control Radar$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

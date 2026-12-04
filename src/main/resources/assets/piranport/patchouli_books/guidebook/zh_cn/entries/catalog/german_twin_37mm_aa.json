@@ -1,0 +1,21 @@
+{
+  "name": "德国双联37毫米防空炮",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:german_twin_37mm_aa",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:german_twin_37mm_aa",
+      "title": "德国双联37毫米防空炮",
+      "text": "装入舰装强化槽。$(br2)装备档位 初期$(br)负重 2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 100 tick。$(br)铁锭 ×4、铜锭 ×2、红石粉 ×2$(br)本人须先通关 2-1 空袭来临时。$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

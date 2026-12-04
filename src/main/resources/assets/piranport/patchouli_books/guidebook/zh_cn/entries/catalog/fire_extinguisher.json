@@ -1,0 +1,21 @@
+{
+  "name": "灭火器",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:fire_extinguisher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:fire_extinguisher",
+      "title": "灭火器",
+      "text": "用于处理起火。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铁锭 ×4, 铁桶 ×2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

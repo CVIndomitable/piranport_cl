@@ -1,0 +1,25 @@
+{
+  "name": "Flag J",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:flag_j",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:flag_j",
+      "title": "Flag J",
+      "text": "Cosmetic flag used to craft its associated skin cores."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)White Dye ×7, Red Dye ×1, Paper ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Legacy shipgirl trade · 12 Paper + 1 Book for 1× · 4 uses."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

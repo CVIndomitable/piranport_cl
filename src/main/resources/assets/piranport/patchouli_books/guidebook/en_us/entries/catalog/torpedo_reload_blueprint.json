@@ -1,0 +1,29 @@
+{
+  "name": "Torpedo Reload Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:torpedo_reload_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_reload_blueprint",
+      "title": "Torpedo Reload Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-1 Missile Age awards 1× finished items on every qualifying clear."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/torpedo_reload)Torpedo Reload$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "蓝色战袍",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:blue_jersey",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:blue_jersey",
+      "title": "蓝色战袍",
+      "text": "穿在胸甲槽。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)wool ×2, 线 ×1, 蓝色染料 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

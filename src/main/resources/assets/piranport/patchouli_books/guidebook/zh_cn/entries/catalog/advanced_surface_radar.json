@@ -1,0 +1,21 @@
+{
+  "name": "先进型对海雷达",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:advanced_surface_radar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:advanced_surface_radar",
+      "title": "先进型对海雷达",
+      "text": "装入舰装强化槽。$(br2)装备档位 先进型$(br)负重 8$(br)探测范围 64 格"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 400 tick。$(br)铁锭 ×6、末影之眼 ×1、下界合金碎片 ×1、铜锭 ×2$(br)所需蓝图 $(l:piranport:catalog/advanced_surface_radar_blueprint)先进型对海雷达蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

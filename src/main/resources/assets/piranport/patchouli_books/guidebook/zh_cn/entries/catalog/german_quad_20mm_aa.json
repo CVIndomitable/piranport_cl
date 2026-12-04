@@ -1,0 +1,21 @@
+{
+  "name": "德国四联20毫米防空炮",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:german_quad_20mm_aa",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:german_quad_20mm_aa",
+      "title": "德国四联20毫米防空炮",
+      "text": "装入舰装强化槽。$(br2)装备档位 标准型$(br)负重 4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 125 tick。$(br)铁锭 ×6、铜锭 ×2、钻石 ×1$(br)本人须先通关 2-1 空袭来临时。$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Zero Model 52",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:zero_model52",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:zero_model52",
+      "title": "Zero Model 52",
+      "text": "Carry in a rigging weapon slot. Sorties require fuel and compatible payloads.$(br2)Equipment tier Standard$(br)Weight 12$(br)Fighter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 250 ticks.$(br)12× Aluminum Ingot, 1× Diamond$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 1× · 1/37 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apprentice Weaponsmith · Emerald ×20 for 1× · default 12 uses before restock · offer pool of 6 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/fighter_ammo)Fighter Ammo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)Read the usage guide$(/l)"
+    }
+  ]
+}

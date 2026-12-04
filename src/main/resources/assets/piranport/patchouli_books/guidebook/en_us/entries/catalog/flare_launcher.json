@@ -1,0 +1,21 @@
+{
+  "name": "Flare Launcher",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:flare_launcher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:flare_launcher",
+      "title": "Flare Launcher",
+      "text": "Launches an illumination flare."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Copper Ingot ×1, Torch ×1, Red Dye ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

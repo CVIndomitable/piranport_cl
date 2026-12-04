@@ -1,0 +1,41 @@
+{
+  "name": "Saiun Recon Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:saiun_recon_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:saiun_recon_blueprint",
+      "title": "Saiun Recon Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Improved"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-1 Underwater Threat: on each qualifying clear, choose Aircraft, then receive one of 2 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-5 Gibraltar Fortress: on each qualifying clear, choose Aircraft, then receive one of 7 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Nether fortress or ancient city treasure chest can yield 1× · 1/55 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Journeyman Weaponsmith · Hentai Trophy ×4 for 1× · default 3 uses before restock · offer pool of 38 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/saiun_recon)Saiun Recon$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

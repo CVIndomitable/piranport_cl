@@ -1,0 +1,25 @@
+{
+  "name": "Hentai Trophy",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:hentai_trophy",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:hentai_trophy",
+      "title": "Hentai Trophy",
+      "text": "Currency for weaponsmith and quartermaster trades."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "A lost transport drops 1× when sunk."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

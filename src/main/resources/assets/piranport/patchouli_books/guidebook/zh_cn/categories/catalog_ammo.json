@@ -1,0 +1,7 @@
+{
+  "name": "弹药",
+  "description": "由匹配的武器消耗。",
+  "icon": "piranport:small_he_shell",
+  "sortnum": 8,
+  "parent": "piranport:13_catalog"
+}

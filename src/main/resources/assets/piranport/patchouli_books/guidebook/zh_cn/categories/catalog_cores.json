@@ -1,0 +1,7 @@
+{
+  "name": "舰装与随从核心",
+  "description": "副手装配舰装核心并使用燃料。舰娘养成核心右键地面放出随从。",
+  "icon": "piranport:small_ship_core",
+  "sortnum": 0,
+  "parent": "piranport:13_catalog"
+}

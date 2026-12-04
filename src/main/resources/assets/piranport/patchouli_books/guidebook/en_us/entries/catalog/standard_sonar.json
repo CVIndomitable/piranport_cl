@@ -1,0 +1,25 @@
+{
+  "name": "Standard Sonar",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:standard_sonar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:standard_sonar",
+      "title": "Standard Sonar",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Standard$(br)Weight 10$(br)Detection range 24 blocks"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 300 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 4× Redstone Dust, 1× Redstone Comparator$(br)Requires your clear of 4-2 Steel Supply Line.$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 1× · 15% independent roll · Standard Sonar or Improved Engine."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

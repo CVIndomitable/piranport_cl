@@ -1,0 +1,37 @@
+{
+  "name": "Italian Triple 381mm Gun Kai Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:italian_triple_381mm_gun_kai_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:italian_triple_381mm_gun_kai_blueprint",
+      "title": "Italian Triple 381mm Gun Kai Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6-1 Abyssal Hunting Grounds: on each qualifying clear, choose Guns, then receive one of 5 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose Guns, then receive one of 16 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/italian_triple_381mm_gun_kai)Italian Triple 381mm Gun Kai$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

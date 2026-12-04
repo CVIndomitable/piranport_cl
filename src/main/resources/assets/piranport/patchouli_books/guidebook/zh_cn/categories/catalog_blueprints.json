@@ -1,0 +1,7 @@
+{
+  "name": "专属蓝图",
+  "description": "放入配套制造台的蓝图格。制造时保留蓝图。",
+  "icon": "piranport:torpedo_reload_blueprint",
+  "sortnum": 9,
+  "parent": "piranport:13_catalog"
+}

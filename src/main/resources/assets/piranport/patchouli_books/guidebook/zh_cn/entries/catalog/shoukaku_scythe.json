@@ -1,0 +1,25 @@
+{
+  "name": "翔鹤的镰刀",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:shoukaku_scythe",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:shoukaku_scythe",
+      "title": "翔鹤的镰刀",
+      "text": "手持近战武器。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "2-4 斩首行动 每次合资格通关固定额外发成品 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Super Heavy AP Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:super_heavy_ap_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:super_heavy_ap_shell",
+      "title": "Super Heavy AP Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 80 ticks.$(br)6× Copper Ingot, 3× Gunpowder, 12× Gold Nugget$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Master Quartermaster · Hentai Trophy ×12 for 16× · default 3 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "J国旗",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:flag_j",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:flag_j",
+      "title": "J国旗",
+      "text": "外观旗帜，可制作对应皮肤核心。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)白色染料 ×7, 红色染料 ×1, 纸 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "旧式舰娘交易 · 纸 ×12 + 书 ×1 换 ×1 · 库存 4 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

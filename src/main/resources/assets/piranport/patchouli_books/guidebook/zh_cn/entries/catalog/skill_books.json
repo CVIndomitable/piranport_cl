@@ -1,0 +1,32 @@
+{
+  "name": "技能附魔书",
+  "category": "piranport:catalog_blueprints",
+  "icon": "minecraft:enchanted_book",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:enchanted_book",
+      "text": "铁砧消耗一本技能附魔书，为尚无技能的舰装核心或舰娘养成核心附魔。每件载体只允许一条技能，砂轮可驱魔。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "主线自 3-1 起每次合资格通关独立 10%；每座深海基地稀有箱另独立 15%。命中各给 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版合法钓鱼抽中宝藏后，5% 将宝藏替换为技能附魔书。各书池命中后等权抽一条。附魔台可直接附核心，按原版最终附魔能力筛选。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "羁绊$(br)冷战先锋$(br)萤火虫的无畏撞击$(br)四大金刚"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "远洋破袭$(br)祥瑞$(br)多用途航母$(br)皇家荣耀"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "穿梭轰炸$(br)潜行突袭$(br)水雷战队$(br)矢志不渝"
+    }
+  ]
+}

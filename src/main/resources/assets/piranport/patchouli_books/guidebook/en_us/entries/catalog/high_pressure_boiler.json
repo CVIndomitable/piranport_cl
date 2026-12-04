@@ -1,0 +1,25 @@
+{
+  "name": "High-Pressure Boiler",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:high_pressure_boiler",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:high_pressure_boiler",
+      "title": "High-Pressure Boiler",
+      "text": "Fit in a rigging upgrade slot.$(br2)Weight 20$(br)Speed bonus +0.12"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 1× · 15% independent roll."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

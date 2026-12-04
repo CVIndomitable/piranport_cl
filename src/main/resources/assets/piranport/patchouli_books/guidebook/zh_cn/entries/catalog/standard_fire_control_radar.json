@@ -1,0 +1,21 @@
+{
+  "name": "标准型火控雷达",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:standard_fire_control_radar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:standard_fire_control_radar",
+      "title": "标准型火控雷达",
+      "text": "装入舰装强化槽。$(br2)装备档位 标准型$(br)负重 4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 200 tick。$(br)铁锭 ×4、阳光探测器 ×1、红石比较器 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "name": "XA2J (Bomber)",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:xa2j_bomber",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:xa2j_bomber",
+      "title": "XA2J (Bomber)",
+      "text": "Carry in a rigging weapon slot. Sorties require fuel and compatible payloads.$(br2)Weight 22$(br)Level Bomber"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial awards 1× finished items on every qualifying clear."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Master Weaponsmith · Hentai Trophy ×48 for 1× · default 3 uses before restock · offer pool of 9 candidates."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/aerial_bomb)Aerial Bomb$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)Read the usage guide$(/l)"
+    }
+  ]
+}

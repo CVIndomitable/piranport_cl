@@ -1,0 +1,21 @@
+{
+  "name": "Spider Gloves",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:spider_gloves",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:spider_gloves",
+      "title": "Spider Gloves",
+      "text": "Wear in the head slot."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Leather ×1, String ×2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

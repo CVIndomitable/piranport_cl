@@ -1,0 +1,33 @@
+{
+  "name": "French Quad 37mm AA Gun Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:french_quad_37mm_aa_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:french_quad_37mm_aa_blueprint",
+      "title": "French Quad 37mm AA Gun Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Improved"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "4-1 Crossfire: on each qualifying clear, choose CIWS, then receive one of 2 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Nether fortress or ancient city treasure chest can yield 1× · 1/55 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/french_quad_37mm_aa)French Quad 37mm AA Gun$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Oath Ring",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:oath_ring",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:oath_ring",
+      "title": "Oath Ring",
+      "text": "Give to an eligible follower to raise her affection cap."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Aluminum Ingot ×3, Diamond ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

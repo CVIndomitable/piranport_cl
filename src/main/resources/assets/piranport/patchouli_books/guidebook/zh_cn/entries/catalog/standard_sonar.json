@@ -1,0 +1,25 @@
+{
+  "name": "标准型声纳",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:standard_sonar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:standard_sonar",
+      "title": "标准型声纳",
+      "text": "装入舰装强化槽。$(br2)装备档位 标准型$(br)负重 10$(br)探测范围 24 格"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 300 tick。$(br)铁锭 ×8、铜锭 ×4、红石粉 ×4、红石比较器 ×1$(br)本人须先通关 4-2 钢铁运输线。$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×1 · 15% 独立事件 · 标准声呐或改良引擎。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

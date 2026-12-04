@@ -1,0 +1,32 @@
+{
+  "name": "Skill enchantment books",
+  "category": "piranport:catalog_blueprints",
+  "icon": "minecraft:enchanted_book",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "minecraft:enchanted_book",
+      "text": "Use an anvil to consume one book and enchant a rigging or follower core that has no skill. One skill per carrier. Remove it with a grindstone."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Independent 10% per qualifying mainline clear from 3-1. Each abyssal base rare chest separately rolls 15%. Each success awards one book."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Once eligible vanilla fishing rolls treasure, there is a 5% chance to replace it with one skill book. Each pool chooses uniformly among skills. Enchant a core directly at the table using vanilla final enchantment power."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Bonds$(br)Cold War Vanguard$(br)Fearless Ram$(br)Four Guardians"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Long-range Raid$(br)Lucky E$(br)Multirole Carrier$(br)Royal Glory"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Shuttle Bombing$(br)Submarine Ambush$(br)Torpedo Squadron$(br)Unwavering"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "德国SKC/40型42厘米三联主炮",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:german_skc40_triple_420mm_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:german_skc40_triple_420mm_gun",
+      "title": "德国SKC/40型42厘米三联主炮",
+      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 先进型$(br)负重 84$(br)口径 16.50 英寸"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 800 tick。$(br)铁锭 ×24、铝锭 ×10、下界合金碎片 ×3、末地水晶 ×1$(br)所需蓝图 $(l:piranport:catalog/german_skc40_triple_420mm_gun_blueprint)德国SKC/40型42厘米三联主炮蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/large_he_shell)大口径HE炮弹$(/l)$(br)$(l:piranport:catalog/large_ap_shell)大口径AP炮弹$(/l)$(br)$(l:piranport:catalog/large_type3_shell)大口径三式弹$(/l)$(br)$(l:piranport:catalog/type_91_ap_shell)九一式穿甲弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/type_1_ap_shell)一式穿甲弹$(/l)$(br)$(l:piranport:catalog/mk23_nuclear_shell)MK23 核炮弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)查看使用说明$(/l)"
+    }
+  ]
+}

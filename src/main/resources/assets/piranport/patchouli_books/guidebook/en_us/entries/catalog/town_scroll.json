@@ -1,0 +1,25 @@
+{
+  "name": "Town Scroll",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:town_scroll",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:town_scroll",
+      "title": "Town Scroll",
+      "text": "Use inside a dungeon to leave the instance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 3×$(br)Paper ×3, Amethyst Shard ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Receive 1× when entering a dungeon from outside if you carry none."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

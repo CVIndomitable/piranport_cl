@@ -1,0 +1,21 @@
+{
+  "name": "基林级发带",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:kirin_headband",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:kirin_headband",
+      "title": "基林级发带",
+      "text": "戴在头部槽，获得隐身。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)wool ×1, 线 ×1, 羽毛 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

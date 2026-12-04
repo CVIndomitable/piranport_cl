@@ -1,0 +1,6 @@
+{
+  "name": "装备图鉴",
+  "description": "浏览装备、配套弹药和获取方式。",
+  "icon": "piranport:single_small_gun",
+  "sortnum": 12
+}

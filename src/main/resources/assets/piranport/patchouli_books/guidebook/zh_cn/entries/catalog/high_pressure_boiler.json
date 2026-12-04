@@ -1,0 +1,25 @@
+{
+  "name": "高温高压锅炉",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:high_pressure_boiler",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:high_pressure_boiler",
+      "title": "高温高压锅炉",
+      "text": "装入舰装强化槽。$(br2)负重 20$(br)航速加成 +0.12"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×1 · 15% 独立事件。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

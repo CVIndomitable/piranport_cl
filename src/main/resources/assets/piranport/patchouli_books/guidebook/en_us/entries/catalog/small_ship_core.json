@@ -1,0 +1,29 @@
+{
+  "name": "Small Ship Core",
+  "category": "piranport:catalog_cores",
+  "icon": "piranport:small_ship_core",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:small_ship_core",
+      "title": "Small Ship Core",
+      "text": "Equip rigging cores in the offhand and supply fuel. Use a follower core on the ground to deploy its shipgirl."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Iron Ingot ×2, Aluminum Ingot ×2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Supply depot equipment chest can yield 1× · 20% independent roll."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Skill enchantments$(br2)$(l:piranport:catalog/skill_books)Skill enchantment books$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/transformation)Read the usage guide$(/l)"
+    }
+  ]
+}

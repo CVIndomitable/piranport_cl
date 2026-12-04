@@ -1,0 +1,37 @@
+{
+  "name": "美国双联3英寸防空炮蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:us_twin_3inch_aa_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_twin_3inch_aa_blueprint",
+      "title": "美国双联3英寸防空炮蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。$(br2)装备档位 先进型"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "6-4 深水清算 每次合资格通关可先选近防炮，再于该类别 1 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 终焉试炼 每次合资格通关可先选近防炮，再于该类别 6 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "末地城战利品箱可能给 ×1 · 池内 1/45。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套装备$(br2)$(l:piranport:catalog/us_twin_3inch_aa)美国双联3英寸防空炮$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

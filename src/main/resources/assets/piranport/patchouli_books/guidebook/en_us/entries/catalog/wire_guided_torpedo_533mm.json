@@ -1,0 +1,21 @@
+{
+  "name": "533mm Wire-Guided Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:wire_guided_torpedo_533mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:wire_guided_torpedo_533mm",
+      "title": "533mm Wire-Guided Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 60 ticks.$(br)4× Iron Ingot, 2× Gunpowder, 1× Fuel Barrel, 1× Tripwire Hook, 2× String$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

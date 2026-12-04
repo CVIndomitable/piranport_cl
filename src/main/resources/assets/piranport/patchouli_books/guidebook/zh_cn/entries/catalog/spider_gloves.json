@@ -1,0 +1,21 @@
+{
+  "name": "蜘蛛手套",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:spider_gloves",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:spider_gloves",
+      "title": "蜘蛛手套",
+      "text": "戴在头部槽。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)皮革 ×1, 线 ×2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

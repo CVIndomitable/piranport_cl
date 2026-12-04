@@ -1,0 +1,21 @@
+{
+  "name": "Medium Type 3 Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:medium_type3_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:medium_type3_shell",
+      "title": "Medium Type 3 Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 8× in 60 ticks.$(br)3× Copper Ingot, 3× Gunpowder, 1× Redstone Dust$(br)Required blueprint Medium Type 3 Shell Blueprint"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "610mm Type 93 Mk1 High-Speed",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_610mm_type93_mk1",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_610mm_type93_mk1",
+      "title": "610mm Type 93 Mk1 High-Speed",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 80 ticks.$(br)8× Iron Ingot, 4× Gunpowder, 3× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "舰娘养成核心",
+  "category": "piranport:catalog_cores",
+  "icon": "piranport:shipgirl_core",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:shipgirl_core",
+      "title": "舰娘养成核心",
+      "text": "主人右键地面放出随从。核心保存该随从的培养状态。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "主线每次合资格通关固定抽取普通 16 人池 ×1。7-5 另固定发帕奇纳 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "技能附魔$(br2)$(l:piranport:catalog/skill_books)技能附魔书$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/transformation)查看使用说明$(/l)"
+    }
+  ]
+}

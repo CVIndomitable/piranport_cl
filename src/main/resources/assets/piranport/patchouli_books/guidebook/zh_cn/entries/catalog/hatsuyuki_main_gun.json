@@ -1,0 +1,25 @@
+{
+  "name": "初雪的主炮",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:hatsuyuki_main_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:hatsuyuki_main_gun",
+      "title": "初雪的主炮",
+      "text": "手持专属主炮。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "专家武器匠 · 战利品 ×12 换 ×1 · 补货前默认 3 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

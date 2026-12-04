@@ -1,0 +1,25 @@
+{
+  "name": "深水炸弹",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:depth_charge",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:depth_charge",
+      "title": "深水炸弹",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×4，耗时 40 tick。$(br)铁锭 ×3、火药 ×2、红石粉 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "学徒后勤员 · 绿宝石 ×12 换 ×8 · 补货前默认 12 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

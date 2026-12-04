@@ -1,0 +1,21 @@
+{
+  "name": "Fire Extinguisher",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:fire_extinguisher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:fire_extinguisher",
+      "title": "Fire Extinguisher",
+      "text": "Use to extinguish fires."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Iron Ingot ×4, Bucket ×2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

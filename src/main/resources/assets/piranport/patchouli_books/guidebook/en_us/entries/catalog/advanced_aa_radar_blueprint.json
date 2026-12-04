@@ -1,0 +1,41 @@
+{
+  "name": "Advanced AA Radar Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:advanced_aa_radar_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:advanced_aa_radar_blueprint",
+      "title": "Advanced AA Radar Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-1 Underwater Threat: on each qualifying clear, choose Radar, then receive one of 2 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-5 Gibraltar Fortress: on each qualifying clear, choose Radar, then receive one of 3 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose Radar, then receive one of 3 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/advanced_aa_radar)Advanced AA Radar$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Ship Rocket Launcher",
+  "category": "piranport:catalog_launchers",
+  "icon": "piranport:ship_rocket_launcher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:ship_rocket_launcher",
+      "title": "Ship Rocket Launcher",
+      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 8"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 400 ticks.$(br)6× Iron Ingot, 4× Gunpowder, 1× Netherite Scrap, 1× Dragon's Breath$(br)Required blueprint $(l:piranport:catalog/ship_rocket_launcher_blueprint)Ship Rocket Launcher Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/rocket_ammo)Rocket Ammo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/missiles)Read the usage guide$(/l)"
+    }
+  ]
+}

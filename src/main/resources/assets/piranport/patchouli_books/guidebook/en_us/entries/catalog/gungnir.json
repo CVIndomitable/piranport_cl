@@ -1,0 +1,21 @@
+{
+  "name": "Gungnir",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:gungnir",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:gungnir",
+      "title": "Gungnir",
+      "text": "Special handheld weapon."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Iron Ingot ×4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

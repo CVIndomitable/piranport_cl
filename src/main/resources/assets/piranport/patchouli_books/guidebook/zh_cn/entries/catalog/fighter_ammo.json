@@ -1,0 +1,25 @@
+{
+  "name": "子弹",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:fighter_ammo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:fighter_ammo",
+      "title": "子弹",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×16，耗时 40 tick。$(br)铁锭 ×1、火药 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "前哨站航空补给箱可能给 ×4–16 · 池内 1/37。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

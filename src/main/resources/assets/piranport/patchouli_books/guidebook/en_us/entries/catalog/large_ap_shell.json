@@ -1,0 +1,21 @@
+{
+  "name": "Large AP Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:large_ap_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:large_ap_shell",
+      "title": "Large AP Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 80 ticks.$(br)5× Copper Ingot, 3× Gunpowder, 5× Gold Nugget$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

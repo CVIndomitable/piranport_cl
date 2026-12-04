@@ -1,0 +1,21 @@
+{
+  "name": "MK23 Nuclear Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:mk23_nuclear_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:mk23_nuclear_shell",
+      "title": "MK23 Nuclear Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 1× in 200 ticks.$(br)1× Confidential Cargo, 4× Copper Ingot, 4× Gunpowder, 1× Netherite Scrap$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

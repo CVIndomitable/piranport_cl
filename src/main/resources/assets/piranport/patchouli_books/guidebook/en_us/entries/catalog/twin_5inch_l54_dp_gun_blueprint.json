@@ -1,0 +1,41 @@
+{
+  "name": "5-inch L54 Twin Dual-Purpose Gun Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:twin_5inch_l54_dp_gun_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:twin_5inch_l54_dp_gun_blueprint",
+      "title": "5-inch L54 Twin Dual-Purpose Gun Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Advanced"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-1 Underwater Threat: on each qualifying clear, choose Guns, then receive one of 3 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "5-5 Gibraltar Fortress: on each qualifying clear, choose Guns, then receive one of 11 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 Final Trial: on each qualifying clear, choose Guns, then receive one of 16 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "End City treasure chest can yield 1× · 1/45 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/twin_5inch_l54_dp_gun)5-inch L54 Twin Dual-Purpose Gun$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

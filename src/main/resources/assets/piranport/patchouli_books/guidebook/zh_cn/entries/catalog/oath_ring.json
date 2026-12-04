@@ -1,0 +1,21 @@
+{
+  "name": "誓约之戒",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:oath_ring",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:oath_ring",
+      "title": "誓约之戒",
+      "text": "给予达到誓约条件的随从，提升好感上限。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铝锭 ×3, 钻石 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "回城卷轴",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:town_scroll",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:town_scroll",
+      "title": "回城卷轴",
+      "text": "在副本内使用可撤离。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×3$(br)纸 ×3, 紫水晶碎片 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "从外进入副本时，身上无卷轴则补发 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

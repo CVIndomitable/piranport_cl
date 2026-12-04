@@ -1,0 +1,21 @@
+{
+  "name": "Kirin-class Headband",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:kirin_headband",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:kirin_headband",
+      "title": "Kirin-class Headband",
+      "text": "Wear in the head slot for invisibility."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)wool ×1, String ×1, Feather ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

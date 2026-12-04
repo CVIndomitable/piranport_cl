@@ -1,0 +1,25 @@
+{
+  "name": "Entity Core: Pinghai",
+  "category": "piranport:catalog_cores",
+  "icon": "piranport:entity_core_pinghai",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:entity_core_pinghai",
+      "title": "Entity Core: Pinghai",
+      "text": "Use on the ground to summon Ping Hai."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Flag C ×1, Book ×1, Paper ×1, Ink Sac ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Skill enchantments$(br2)$(l:piranport:catalog/skill_books)Skill enchantment books$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/transformation)Read the usage guide$(/l)"
+    }
+  ]
+}

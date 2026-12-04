@@ -1,0 +1,21 @@
+{
+  "name": "Small Type 3 Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:small_type3_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:small_type3_shell",
+      "title": "Small Type 3 Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 8× in 40 ticks.$(br)2× Copper Ingot, 2× Gunpowder, 1× Redstone Dust$(br)Required blueprint Small Type 3 Shell Blueprint"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "中口径HE炮弹",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:medium_he_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:medium_he_shell",
+      "title": "中口径HE炮弹",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×8，耗时 60 tick。$(br)铜锭 ×3、火药 ×2$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "新手后勤员 · 绿宝石 ×10 换 ×8 · 补货前默认 12 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

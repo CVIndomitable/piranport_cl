@@ -1,0 +1,21 @@
+{
+  "name": "鱼雷再装填",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:torpedo_reload",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_reload",
+      "title": "鱼雷再装填",
+      "text": "装入舰装强化槽。$(br2)负重 8"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 240 tick。$(br)铁锭 ×8、活塞 ×2、漏斗 ×1、红石粉 ×4$(br)所需蓝图 $(l:piranport:catalog/torpedo_reload_blueprint)鱼雷再装填蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

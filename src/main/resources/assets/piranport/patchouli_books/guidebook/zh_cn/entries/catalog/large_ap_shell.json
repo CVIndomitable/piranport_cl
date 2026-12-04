@@ -1,0 +1,21 @@
+{
+  "name": "大口径AP炮弹",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:large_ap_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:large_ap_shell",
+      "title": "大口径AP炮弹",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×4，耗时 80 tick。$(br)铜锭 ×5、火药 ×3、金粒 ×5$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

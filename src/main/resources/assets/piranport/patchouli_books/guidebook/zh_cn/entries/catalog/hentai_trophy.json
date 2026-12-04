@@ -1,0 +1,25 @@
+{
+  "name": "战利品",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:hentai_trophy",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:hentai_trophy",
+      "title": "战利品",
+      "text": "武器匠和后勤员交易货币。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "击沉迷路的运输舰固定掉落 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

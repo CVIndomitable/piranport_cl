@@ -1,0 +1,7 @@
+{
+  "name": "Blueprints",
+  "description": "Put the matching blueprint in the workbench slot. Crafting preserves it.",
+  "icon": "piranport:torpedo_reload_blueprint",
+  "sortnum": 9,
+  "parent": "piranport:13_catalog"
+}

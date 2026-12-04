@@ -1,0 +1,29 @@
+{
+  "name": "British Triple 16-inch Gun (Kai)",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:british_triple_16inch_gun_kai",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:british_triple_16inch_gun_kai",
+      "title": "British Triple 16-inch Gun (Kai)",
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Improved$(br)Weight 80$(br)Caliber 16.00 in"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 600 ticks.$(br)24× Iron Ingot, 10× Aluminum Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/british_triple_16inch_gun_kai_blueprint)British Triple 16-inch Gun (Kai) Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/large_he_shell)Large HE Shell$(/l)$(br)$(l:piranport:catalog/large_ap_shell)Large AP Shell$(/l)$(br)$(l:piranport:catalog/large_type3_shell)Large Type 3 Shell$(/l)$(br)$(l:piranport:catalog/type_91_ap_shell)Type 91 AP Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/type_1_ap_shell)Type 1 AP Shell$(/l)$(br)$(l:piranport:catalog/mk23_nuclear_shell)MK23 Nuclear Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

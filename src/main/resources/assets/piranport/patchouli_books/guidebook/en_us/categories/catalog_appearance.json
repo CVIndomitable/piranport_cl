@@ -1,0 +1,7 @@
+{
+  "name": "Skins and cosmetics",
+  "description": "Use a skin core to change appearance.",
+  "icon": "piranport:skin_core_4",
+  "sortnum": 7,
+  "parent": "piranport:13_catalog"
+}

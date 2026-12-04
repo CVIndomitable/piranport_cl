@@ -1,0 +1,29 @@
+{
+  "name": "Ship Girl Contract",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:ship_girl_contract",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:ship_girl_contract",
+      "title": "Ship Girl Contract",
+      "text": "Use the legacy contract to interact with a shipgirl."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Paper ×4, Book ×1, Emerald ×4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Legacy shipgirl trade · 1 Stage 1-1 Key + 1 Book for 1× · 2 uses."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Legacy shipgirl trade · 2 Books + 1 J Flag for 1× · 2 uses · requires 80 rapport."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

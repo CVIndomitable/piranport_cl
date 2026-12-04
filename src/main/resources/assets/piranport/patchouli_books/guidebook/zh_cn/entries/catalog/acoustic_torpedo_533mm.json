@@ -1,0 +1,21 @@
+{
+  "name": "533mm声导鱼雷",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:acoustic_torpedo_533mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:acoustic_torpedo_533mm",
+      "title": "533mm声导鱼雷",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×4，耗时 60 tick。$(br)铁锭 ×4、火药 ×2、燃料桶 ×1、红石比较器 ×1、红石火把 ×1$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "发烟筒",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:smoke_candle",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:smoke_candle",
+      "title": "发烟筒",
+      "text": "制造烟幕。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)纸 ×1, 木炭 ×1, 线 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

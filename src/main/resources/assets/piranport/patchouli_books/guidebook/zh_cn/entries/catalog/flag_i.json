@@ -1,0 +1,21 @@
+{
+  "name": "I国旗",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:flag_i",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:flag_i",
+      "title": "I国旗",
+      "text": "外观旗帜，可制作对应皮肤核心。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)绿色染料 ×2, 白色染料 ×2, 红色染料 ×2, 纸 ×3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

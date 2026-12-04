@@ -1,0 +1,29 @@
+{
+  "name": "Shipgirl Core",
+  "category": "piranport:catalog_cores",
+  "icon": "piranport:shipgirl_core",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:shipgirl_core",
+      "title": "Shipgirl Core",
+      "text": "The owner can deploy the follower on the ground. The core stores her progression."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "One core drawn from the standard 16-character pool per qualifying mainline clear. 7-5 also awards Pachina."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Skill enchantments$(br2)$(l:piranport:catalog/skill_books)Skill enchantment books$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/transformation)Read the usage guide$(/l)"
+    }
+  ]
+}

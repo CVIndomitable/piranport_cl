@@ -1,0 +1,25 @@
+{
+  "name": "610mm氧气鱼雷",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_610mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_610mm",
+      "title": "610mm氧气鱼雷",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×2，耗时 80 tick。$(br)铁锭 ×6、火药 ×3、燃料桶 ×2$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "学徒后勤员 · 绿宝石 ×96 (64 + 32) 换 ×8 · 补货前默认 12 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

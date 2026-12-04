@@ -1,0 +1,21 @@
+{
+  "name": "Medium Armor Plate",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:medium_armor_plate",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:medium_armor_plate",
+      "title": "Medium Armor Plate",
+      "text": "Fit in a rigging upgrade slot.$(br2)Weight 20$(br)Armor +4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)12× Iron Ingot, 4× Aluminum Ingot$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

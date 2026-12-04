@@ -1,0 +1,33 @@
+{
+  "name": "F4U Corsair",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:f4u_corsair",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:f4u_corsair",
+      "title": "F4U Corsair",
+      "text": "Carry in a rigging weapon slot. Sorties require fuel and compatible payloads.$(br2)Equipment tier Improved$(br)Weight 12$(br)Fighter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 300 ticks.$(br)16× Aluminum Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/f4u_corsair_blueprint)F4U Corsair Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "3-1 Combined Escort independently rolls a 15% aircraft drop each qualifying clear. One of 2 equally likely aircraft; 7.5% overall for this item."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 1× · 1/37 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/fighter_ammo)Fighter Ammo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)Read the usage guide$(/l)"
+    }
+  ]
+}

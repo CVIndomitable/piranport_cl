@@ -1,0 +1,33 @@
+{
+  "name": "SM-24-ZIF Twin 57mm AA Gun Blueprint",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:sm24_zif_twin_57mm_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:sm24_zif_twin_57mm_blueprint",
+      "title": "SM-24-ZIF Twin 57mm AA Gun Blueprint",
+      "text": "Put the matching blueprint in the workbench slot. Crafting preserves it.$(br2)Equipment tier Improved"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "4-4 Multi-front Assault: on each qualifying clear, choose CIWS, then receive one of 1 equally likely blueprints in that category."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Nether fortress or ancient city treasure chest can yield 1× · 1/55 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Matching equipment$(br2)$(l:piranport:catalog/sm24_zif_twin_57mm)SM-24-ZIF Twin 57mm AA Gun$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)Read the usage guide$(/l)"
+    }
+  ]
+}

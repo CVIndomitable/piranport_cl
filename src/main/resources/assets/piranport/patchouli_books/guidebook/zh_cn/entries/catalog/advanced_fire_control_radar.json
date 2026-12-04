@@ -1,0 +1,21 @@
+{
+  "name": "先进型火控雷达",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:advanced_fire_control_radar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:advanced_fire_control_radar",
+      "title": "先进型火控雷达",
+      "text": "装入舰装强化槽。$(br2)装备档位 先进型$(br)负重 8"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 400 tick。$(br)铁锭 ×6、末影之眼 ×1、下界合金碎片 ×1、红石比较器 ×1$(br)所需蓝图 $(l:piranport:catalog/advanced_fire_control_radar_blueprint)先进型火控雷达蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

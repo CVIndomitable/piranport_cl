@@ -1,0 +1,25 @@
+{
+  "name": "Soviet Improved Triple 180mm Gun",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:soviet_improved_triple_180mm_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:soviet_improved_triple_180mm_gun",
+      "title": "Soviet Improved Triple 180mm Gun",
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 25$(br)Caliber 7.00 in"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 400 ticks.$(br)17× Iron Ingot, 5× Aluminum Ingot, 2× Netherite Scrap, 1× Dragon's Breath$(br)Required blueprint $(l:piranport:catalog/soviet_improved_triple_180mm_gun_blueprint)Soviet Improved Triple 180mm Gun Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/medium_he_shell)Medium HE Shell$(/l)$(br)$(l:piranport:catalog/medium_ap_shell)Medium AP Shell$(/l)$(br)$(l:piranport:catalog/medium_type3_shell)Medium Type 3 Shell$(/l)$(br)$(l:piranport:catalog/super_heavy_ap_shell)Super Heavy AP Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

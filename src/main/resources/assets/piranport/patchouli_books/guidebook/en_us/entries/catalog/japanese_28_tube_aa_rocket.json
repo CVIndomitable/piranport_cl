@@ -1,0 +1,21 @@
+{
+  "name": "Japanese 28-Tube 12cm AA Rocket",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:japanese_28_tube_aa_rocket",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:japanese_28_tube_aa_rocket",
+      "title": "Japanese 28-Tube 12cm AA Rocket",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Improved$(br)Weight 8"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 150 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/japanese_28_tube_aa_rocket_blueprint)Japanese 28-Tube 12cm AA Rocket Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

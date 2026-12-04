@@ -1,0 +1,73 @@
+{
+  "name": "Fuel Barrel",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:fuel",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:fuel",
+      "title": "Fuel Barrel",
+      "text": "Refuels rigging and aircraft."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Charcoal ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Furnace makes 1×$(br)Charcoal ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Furnace makes 1×$(br)Coal ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Legacy shipgirl trade · 3 Fuel for 2× · 12 uses."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Legacy shipgirl trade · 1 Book + 6 Raw Aluminum for 4× · 8 uses · requires 20 rapport."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "hell_3 地狱群岛 Ex-3 击破新型战舰 node C raft loot, 4×, 100% per-player node reward chance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-5 Bermuda Breakwater node C raft loot, 8×, 100% per-player node reward chance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "delusion_1 妄想舰队 Ex-1 制空权夺取 node D raft loot, 2×, 100% per-player node reward chance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "delusion_3 妄想舰队 Ex-3 雷击网突破 node H raft loot, 4×, 100% per-player node reward chance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Abyssal base supply chest can yield 12×."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost supply chest can yield 6×."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 6×."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Lectern ruin chest can yield 2×."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Supply depot supply chest can yield 4×."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

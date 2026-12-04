@@ -1,0 +1,37 @@
+{
+  "name": "流星蓝图",
+  "category": "piranport:catalog_blueprints",
+  "icon": "piranport:ryusei_blueprint",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:ryusei_blueprint",
+      "title": "流星蓝图",
+      "text": "放入配套制造台的蓝图格。制造时保留蓝图。$(br2)装备档位 先进型"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-2 饱和海域 每次合资格通关可先选舰载机，再于该类别 2 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "7-3 终焉试炼 每次合资格通关可先选舰载机，再于该类别 10 张图中等权抽 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "末地城战利品箱可能给 ×1 · 池内 1/45。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套装备$(br2)$(l:piranport:catalog/ryusei)流星$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/crafting)查看使用说明$(/l)"
+    }
+  ]
+}

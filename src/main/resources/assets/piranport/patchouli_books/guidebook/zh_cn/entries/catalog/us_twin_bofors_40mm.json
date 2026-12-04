@@ -1,0 +1,21 @@
+{
+  "name": "美国双联40毫米博福斯炮",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:us_twin_bofors_40mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:us_twin_bofors_40mm",
+      "title": "美国双联40毫米博福斯炮",
+      "text": "装入舰装强化槽。$(br2)装备档位 标准型$(br)负重 3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 125 tick。$(br)铁锭 ×6、铜锭 ×2、钻石 ×1$(br)本人须先通关 2-1 空袭来临时。$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)查看使用说明$(/l)"
+    }
+  ]
+}

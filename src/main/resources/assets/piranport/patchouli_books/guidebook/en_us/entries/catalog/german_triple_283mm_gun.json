@@ -1,0 +1,25 @@
+{
+  "name": "German Triple 283mm Gun",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:german_triple_283mm_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:german_triple_283mm_gun",
+      "title": "German Triple 283mm Gun",
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Improved$(br)Weight 46$(br)Caliber 11.00 in"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 300 ticks.$(br)17× Iron Ingot, 5× Aluminum Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/german_triple_283mm_gun_blueprint)German Triple 283mm Gun Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/medium_he_shell)Medium HE Shell$(/l)$(br)$(l:piranport:catalog/medium_ap_shell)Medium AP Shell$(/l)$(br)$(l:piranport:catalog/medium_type3_shell)Medium Type 3 Shell$(/l)$(br)$(l:piranport:catalog/super_heavy_ap_shell)Super Heavy AP Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

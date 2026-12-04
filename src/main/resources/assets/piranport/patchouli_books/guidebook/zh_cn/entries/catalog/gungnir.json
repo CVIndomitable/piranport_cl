@@ -1,0 +1,21 @@
+{
+  "name": "冈格尼尔",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:gungnir",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:gungnir",
+      "title": "冈格尼尔",
+      "text": "手持特殊武器。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铁锭 ×4"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Smoke Candle",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:smoke_candle",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:smoke_candle",
+      "title": "Smoke Candle",
+      "text": "Creates a smoke screen."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Paper ×1, Charcoal ×1, String ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

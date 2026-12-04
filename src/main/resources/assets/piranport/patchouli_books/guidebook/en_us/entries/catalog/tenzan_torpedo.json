@@ -1,0 +1,33 @@
+{
+  "name": "Tenzan (Torpedo)",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:tenzan_torpedo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:tenzan_torpedo",
+      "title": "Tenzan (Torpedo)",
+      "text": "Carry in a rigging weapon slot. Sorties require fuel and compatible payloads.$(br2)Equipment tier Improved$(br)Weight 16$(br)Torpedo Bomber"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 300 ticks.$(br)16× Aluminum Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/tenzan_torpedo_blueprint)Tenzan (Torpedo) Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "3-3 Reef Ambush independently rolls a 15% aircraft drop each qualifying clear. One of 2 equally likely aircraft; 7.5% overall for this item."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 1× · 1/37 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/aerial_torpedo)Aerial Torpedo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)Read the usage guide$(/l)"
+    }
+  ]
+}

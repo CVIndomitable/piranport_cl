@@ -1,0 +1,29 @@
+{
+  "name": "Chinese Twin 140mm Gun",
+  "category": "piranport:catalog_guns",
+  "icon": "piranport:chinese_twin_140mm_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:chinese_twin_140mm_gun",
+      "title": "Chinese Twin 140mm Gun",
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Initial$(br)Weight 16$(br)Caliber 5.51 in"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "No current survival source."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/medium_he_shell)Medium HE Shell$(/l)$(br)$(l:piranport:catalog/medium_ap_shell)Medium AP Shell$(/l)$(br)$(l:piranport:catalog/medium_type3_shell)Medium Type 3 Shell$(/l)$(br)$(l:piranport:catalog/super_heavy_ap_shell)Super Heavy AP Shell$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/basics)Read the usage guide$(/l)"
+    }
+  ]
+}

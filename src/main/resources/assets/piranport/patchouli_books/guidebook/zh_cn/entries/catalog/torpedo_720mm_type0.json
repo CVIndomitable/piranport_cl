@@ -1,0 +1,25 @@
+{
+  "name": "720mm常规鱼雷零式",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_720mm_type0",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_720mm_type0",
+      "title": "720mm常规鱼雷零式",
+      "text": "由匹配的武器消耗。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "弹药合成台制造 ×1，耗时 100 tick。$(br)铁锭 ×10、火药 ×5、燃料桶 ×4$(br)无需蓝图。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "专家后勤员 · 战利品 ×8 换 ×8 · 补货前默认 3 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)查看使用说明$(/l)"
+    }
+  ]
+}

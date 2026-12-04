@@ -1,0 +1,21 @@
+{
+  "name": "Octuple Pom-Pom 40mm AA Gun",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:octuple_pom_pom_40mm",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:octuple_pom_pom_40mm",
+      "title": "Octuple Pom-Pom 40mm AA Gun",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Improved$(br)Weight 8"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 150 ticks.$(br)8× Iron Ingot, 4× Copper Ingot, 2× Diamond$(br)Required blueprint $(l:piranport:catalog/octuple_pom_pom_40mm_blueprint)Octuple Pom-Pom 40mm AA Gun Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

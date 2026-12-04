@@ -1,0 +1,7 @@
+{
+  "name": "Ammunition",
+  "description": "Consumed by matching weapons.",
+  "icon": "piranport:small_he_shell",
+  "sortnum": 8,
+  "parent": "piranport:13_catalog"
+}

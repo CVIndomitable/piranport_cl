@@ -1,0 +1,21 @@
+{
+  "name": "Damage Control",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:damage_control",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:damage_control",
+      "title": "Damage Control",
+      "text": "Consumable for damage control."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Iron Ingot ×4, Redstone Dust ×4, Brewing Stand ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

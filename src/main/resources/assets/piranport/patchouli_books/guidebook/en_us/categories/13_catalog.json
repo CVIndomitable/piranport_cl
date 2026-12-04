@@ -1,0 +1,6 @@
+{
+  "name": "Equipment Catalog",
+  "description": "Browse equipment, compatible ammunition, and acquisition sources.",
+  "icon": "piranport:single_small_gun",
+  "sortnum": 12
+}

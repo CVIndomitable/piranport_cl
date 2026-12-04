@@ -1,0 +1,29 @@
+{
+  "name": "F4U Corsair (Ice Cream)",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:f4u_corsair_ice",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:f4u_corsair_ice",
+      "title": "F4U Corsair (Ice Cream)",
+      "text": "Carry in a rigging weapon slot. Sorties require fuel and compatible payloads.$(br2)Weight 12$(br)Fighter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Creative mode only."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/fighter_ammo)Fighter Ammo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)Read the usage guide$(/l)"
+    }
+  ]
+}

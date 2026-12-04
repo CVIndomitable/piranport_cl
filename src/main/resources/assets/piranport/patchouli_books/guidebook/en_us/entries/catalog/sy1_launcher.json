@@ -1,0 +1,25 @@
+{
+  "name": "SY-1 Missile Launcher",
+  "category": "piranport:catalog_launchers",
+  "icon": "piranport:sy1_launcher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:sy1_launcher",
+      "title": "SY-1 Missile Launcher",
+      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 14"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 500 ticks.$(br)8× Iron Ingot, 4× Aluminum Ingot, 2× Netherite Scrap, 1× Nether Star$(br)Required blueprint $(l:piranport:catalog/sy1_launcher_blueprint)SY-1 Missile Launcher Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/sy1_missile)SY-1 Missile$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/missiles)Read the usage guide$(/l)"
+    }
+  ]
+}

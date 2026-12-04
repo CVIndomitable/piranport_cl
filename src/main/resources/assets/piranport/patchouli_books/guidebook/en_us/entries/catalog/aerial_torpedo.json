@@ -1,0 +1,29 @@
+{
+  "name": "Aerial Torpedo",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:aerial_torpedo",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:aerial_torpedo",
+      "title": "Aerial Torpedo",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 4× in 60 ticks.$(br)3× Iron Ingot, 2× Gunpowder, 1× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 4–16× · 1/37 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Apprentice Quartermaster · Emerald ×16 for 8× · default 12 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

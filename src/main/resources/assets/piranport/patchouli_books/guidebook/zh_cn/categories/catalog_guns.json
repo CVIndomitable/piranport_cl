@@ -1,0 +1,7 @@
+{
+  "name": "火炮",
+  "description": "舰装武器槽或手持使用，对应口径炮弹见下方。",
+  "icon": "piranport:single_small_gun",
+  "sortnum": 1,
+  "parent": "piranport:13_catalog"
+}

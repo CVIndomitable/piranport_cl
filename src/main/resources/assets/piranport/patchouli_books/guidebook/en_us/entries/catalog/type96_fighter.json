@@ -1,0 +1,29 @@
+{
+  "name": "Type 96 Fighter",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:type96_fighter",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:type96_fighter",
+      "title": "Type 96 Fighter",
+      "text": "Carry in a rigging weapon slot. Sorties require fuel and compatible payloads.$(br2)Equipment tier Initial$(br)Weight 12$(br)Fighter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)8× Aluminum Ingot, 4× Redstone Dust$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Outpost aviation supply chest can yield 1× · 1/37 within pool."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/fighter_ammo)Fighter Ammo$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)Read the usage guide$(/l)"
+    }
+  ]
+}

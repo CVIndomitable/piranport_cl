@@ -1,0 +1,25 @@
+{
+  "name": "Medium AP Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:medium_ap_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:medium_ap_shell",
+      "title": "Medium AP Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 8× in 60 ticks.$(br)3× Copper Ingot, 2× Gunpowder, 3× Gold Nugget$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Novice Quartermaster · Emerald ×12 for 8× · default 12 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

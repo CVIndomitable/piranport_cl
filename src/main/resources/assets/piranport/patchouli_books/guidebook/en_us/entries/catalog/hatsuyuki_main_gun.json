@@ -1,0 +1,25 @@
+{
+  "name": "Hatsuyuki's Main Gun",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:hatsuyuki_main_gun",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:hatsuyuki_main_gun",
+      "title": "Hatsuyuki's Main Gun",
+      "text": "Character-specific handheld gun."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Cannot be crafted."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Expert Weaponsmith · Hentai Trophy ×12 for 1× · default 3 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

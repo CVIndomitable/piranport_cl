@@ -1,0 +1,29 @@
+{
+  "name": "精英损害管制小队",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:elite_damage_control",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:elite_damage_control",
+      "title": "精英损害管制小队",
+      "text": "消耗品，用于精英损害管制。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)铝锭 ×8, 不死图腾 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "主线自 4-3 起每次合资格通关独立 40% 得 ×1。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "专家后勤员 · 战利品 ×18 换 ×1 · 补货前默认 3 次。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)查看使用说明$(/l)"
+    }
+  ]
+}

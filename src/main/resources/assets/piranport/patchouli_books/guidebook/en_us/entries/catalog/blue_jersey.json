@@ -1,0 +1,21 @@
+{
+  "name": "Blue Jersey",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:blue_jersey",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:blue_jersey",
+      "title": "Blue Jersey",
+      "text": "Wear in the chest slot."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)wool ×2, String ×1, Blue Dye ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

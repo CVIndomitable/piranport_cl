@@ -1,0 +1,21 @@
+{
+  "name": "AK-230 CIWS",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:ak230",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:ak230",
+      "title": "AK-230 CIWS",
+      "text": "Fit in a rigging upgrade slot.$(br2)Equipment tier Advanced$(br)Weight 3"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 200 ticks.$(br)10× Iron Ingot, 4× Copper Ingot, 2× Netherite Scrap, 1× Shulker Shell$(br)Required blueprint $(l:piranport:catalog/ak230_blueprint)AK-230 CIWS Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

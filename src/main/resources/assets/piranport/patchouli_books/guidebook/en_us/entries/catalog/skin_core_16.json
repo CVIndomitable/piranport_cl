@@ -1,0 +1,21 @@
+{
+  "name": "Skin Core: Pachina",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_core_16",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:skin_core_16",
+      "title": "Skin Core: Pachina",
+      "text": "Use a skin core to change appearance."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Flag I ×1, Book ×1, Paper ×1, Glow Ink Sac ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/skins)Read the usage guide$(/l)"
+    }
+  ]
+}

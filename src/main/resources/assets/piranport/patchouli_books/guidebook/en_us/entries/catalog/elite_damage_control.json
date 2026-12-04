@@ -1,0 +1,29 @@
+{
+  "name": "Elite Damage Control Squad",
+  "category": "piranport:catalog_special",
+  "icon": "piranport:elite_damage_control",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:elite_damage_control",
+      "title": "Elite Damage Control Squad",
+      "text": "Consumable for elite damage control."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Crafting table makes 1×$(br)Aluminum Ingot ×8, Totem of Undying ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Independent 40% chance for 1× on each qualifying mainline clear from 4-3 onward."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Expert Quartermaster · Hentai Trophy ×18 for 1× · default 3 uses before restock."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/special_items)Read the usage guide$(/l)"
+    }
+  ]
+}

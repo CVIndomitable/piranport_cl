@@ -1,0 +1,21 @@
+{
+  "name": "Torpedo Reload",
+  "category": "piranport:catalog_upgrades",
+  "icon": "piranport:torpedo_reload",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_reload",
+      "title": "Torpedo Reload",
+      "text": "Fit in a rigging upgrade slot.$(br2)Weight 8"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 240 ticks.$(br)8× Iron Ingot, 2× Piston, 1× Hopper, 4× Redstone Dust$(br)Required blueprint $(l:piranport:catalog/torpedo_reload_blueprint)Torpedo Reload Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:equipment/armor_engine)Read the usage guide$(/l)"
+    }
+  ]
+}

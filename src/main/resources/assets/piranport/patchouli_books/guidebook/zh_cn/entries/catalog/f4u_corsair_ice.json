@@ -1,0 +1,29 @@
+{
+  "name": "F4U冰激凌",
+  "category": "piranport:catalog_aircraft",
+  "icon": "piranport:f4u_corsair_ice",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:f4u_corsair_ice",
+      "title": "F4U冰激凌",
+      "text": "舰装武器槽搭载，整备需要燃料和匹配的挂载。$(br2)负重 12$(br)战斗机"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "无法合成。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "创造专用。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/fighter_ammo)子弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:aviation/aircraft)查看使用说明$(/l)"
+    }
+  ]
+}

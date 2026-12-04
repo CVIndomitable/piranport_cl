@@ -1,0 +1,25 @@
+{
+  "name": "实体核心·平海",
+  "category": "piranport:catalog_cores",
+  "icon": "piranport:entity_core_pinghai",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:entity_core_pinghai",
+      "title": "实体核心·平海",
+      "text": "右键地面放出平海。"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "原版工作台制作 ×1$(br)C国旗 ×1, 书 ×1, 纸 ×1, 墨囊 ×1"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "技能附魔$(br2)$(l:piranport:catalog/skill_books)技能附魔书$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:intro/transformation)查看使用说明$(/l)"
+    }
+  ]
+}

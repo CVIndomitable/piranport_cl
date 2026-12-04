@@ -1,0 +1,21 @@
+{
+  "name": "Type 91 AP Shell",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:type_91_ap_shell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:type_91_ap_shell",
+      "title": "Type 91 AP Shell",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 100 ticks.$(br)7× Copper Ingot, 4× Gunpowder, 8× Gold Nugget$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

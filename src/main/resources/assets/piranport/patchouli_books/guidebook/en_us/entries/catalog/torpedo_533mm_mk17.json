@@ -1,0 +1,21 @@
+{
+  "name": "533mm HTP Torpedo Mk17",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:torpedo_533mm_mk17",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:torpedo_533mm_mk17",
+      "title": "533mm HTP Torpedo Mk17",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 80 ticks.$(br)6× Iron Ingot, 3× Gunpowder, 2× Fuel Barrel$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

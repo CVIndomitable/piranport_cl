@@ -1,0 +1,21 @@
+{
+  "name": "Terrier Missile",
+  "category": "piranport:catalog_ammo",
+  "icon": "piranport:terrier_missile",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:terrier_missile",
+      "title": "Terrier Missile",
+      "text": "Consumed by matching weapons."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Ammo workbench makes 2× in 80 ticks.$(br)3× Iron Ingot, 2× Gunpowder, 2× Redstone Dust, 1× Redstone Comparator$(br)No blueprint required."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:cannons/ammo_selection)Read the usage guide$(/l)"
+    }
+  ]
+}

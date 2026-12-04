@@ -109,6 +109,8 @@ public class ModLifecycleEvents {
                 DeepOceanBattleCruiserEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_BATTLESHIP.get(),
                 DeepOceanBattleshipEntity.createAttributes().build());
+        event.put(ModEntityTypes.DEEP_OCEAN_YAMATO.get(),
+                com.piranport.npc.deepocean.DeepOceanYamatoEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_LIGHT_CARRIER.get(),
                 DeepOceanLightCarrierEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_CARRIER.get(),

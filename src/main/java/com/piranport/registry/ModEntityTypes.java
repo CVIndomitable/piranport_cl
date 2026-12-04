@@ -242,6 +242,12 @@ public class ModEntityTypes {
                     .sized(2.00f, 2.68f).clientTrackingRange(16).updateInterval(3)
                     .build("piranport:deep_ocean_battleship"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanYamatoEntity>>
+            DEEP_OCEAN_YAMATO = ENTITY_TYPES.register("deep_ocean_yamato",
+            () -> EntityType.Builder.of(com.piranport.npc.deepocean.DeepOceanYamatoEntity::new, MobCategory.MONSTER)
+                    .sized(2.00f, 2.68f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_yamato"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanLightCarrierEntity>>
             DEEP_OCEAN_LIGHT_CARRIER = ENTITY_TYPES.register("deep_ocean_light_carrier",
             () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanLightCarrierEntity>of(

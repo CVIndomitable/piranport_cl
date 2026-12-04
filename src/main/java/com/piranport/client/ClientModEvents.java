@@ -616,6 +616,7 @@ public class ClientModEvents {
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BATTLESHIP.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_YAMATO.get(), YamatoRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_LIGHT_CARRIER.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_CARRIER.get(),

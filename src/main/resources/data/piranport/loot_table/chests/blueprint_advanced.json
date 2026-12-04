@@ -156,6 +156,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "piranport:small_vt_shell_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "piranport:soviet_improved_triple_180mm_gun_blueprint",
           "weight": 1
         },

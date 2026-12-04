@@ -27,6 +27,7 @@ public final class ModRegistryFixture {
         bindAll(ModDataComponents.DATA_COMPONENTS);
         bindAll(ModBlocks.BLOCKS);
         bindAll(ModBlockEntityTypes.BLOCK_ENTITY_TYPES);
+        DungeonKeyItems.init();
         bindAll(ModItems.ITEMS);
         bindAll(ModMenuTypes.MENU_TYPES);
         ready = true;

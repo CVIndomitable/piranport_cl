@@ -1,19 +1,14 @@
 package com.piranport.dungeon.recipe;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.google.gson.JsonParser;
 import com.piranport.dungeon.key.DungeonKeyItem;
 import com.piranport.dungeon.key.DungeonProgress;
 import com.piranport.registry.DungeonKeyItems;
-import net.minecraft.SharedConstants;
-import net.minecraft.core.MappedRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.component.DataComponentType;
+import com.piranport.registry.ModItems;
+import com.piranport.testsupport.ModRegistryFixture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -40,9 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * 「按七格铝+铜摆好后复制到别的关卡」不会发生：每条配方只认自己声明的 {@code key}，
  * 左上 Ingredient 也只包含这一种钥匙。</p>
  *
- * <p>注册表 bootstrap：项目其余测试都不碰注册表，所以这里手工把 DungeonKeyItem 和三个
- * DataComponentType 按正式 ID 塞进已解冻的内建注册表；随后加载 {@code ModItems} 时，
- * 它的 DeferredHolder 会按 ID 绑定到这些实例上（DeferredHolder.bind 是 Registry 查表）。</p>
+ * <p>注册表使用项目共享测试夹具。</p>
  *
  * <p><b>必须用 {@code mc-bootstrap} 标签单独跑：</b>普通单测依赖「JVM 从未 bootstrap」
  * （见 {@code DungeonDataValidator.registriesAvailable()}），而 bootstrap 后的
@@ -64,66 +57,18 @@ class KeyResetRecipeTest {
             "6-1", "6-2", "6-3", "6-4",
             "7-1", "7-2", "7-3", "7-4", "7-5");
 
-    private static DataComponentType<String> stageIdType;
-    private static DataComponentType<UUID> instanceIdType;
-    private static DataComponentType<DungeonProgress> progressType;
-
     private static DungeonKeyItem key32;
     private static DungeonKeyItem key51;
     private static DungeonKeyItem genericKey;
     private static Item aluminum;
 
-    private static boolean bootstrapped;
-
     @BeforeAll
     static void bootstrap() {
-        if (bootstrapped) return;
-        bootstrapped = true;
-
-        SharedConstants.tryDetectVersion();
-        // 纯 JUnit 环境没有 FML 启动流程；FeatureFlags.<clinit> 会读 LoadingModList。
-        // 塞一个空列表进去，加载器就会认为"没有模组声明特性开关"，bootstrap 得以继续。
-        net.neoforged.fml.loading.LoadingModList.of(
-                List.of(), List.of(), List.of(), List.of(), java.util.Map.of());
-        Bootstrap.bootStrap();
-
-        // 解冻后手工注册，模拟 RegisterEvent 的注册结果。
-        unfreeze(BuiltInRegistries.DATA_COMPONENT_TYPE);
-        unfreeze(BuiltInRegistries.ITEM);
-
-        stageIdType = DataComponentType.<String>builder()
-                .persistent(Codec.STRING)
-                .build();
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
-                ResourceLocation.fromNamespaceAndPath(NS, "dungeon_stage_id"), stageIdType);
-
-        instanceIdType = DataComponentType.<UUID>builder()
-                .persistent(UUIDUtil.CODEC)
-                .build();
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
-                ResourceLocation.fromNamespaceAndPath(NS, "dungeon_instance_id"), instanceIdType);
-
-        progressType = DataComponentType.<DungeonProgress>builder()
-                .persistent(DungeonProgress.CODEC)
-                .build();
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
-                ResourceLocation.fromNamespaceAndPath(NS, "dungeon_progress"), progressType);
-
-        // 30 把关卡钥匙 + 通用钥匙全部注册，复制 JSON 的展示产物才能解析到真实物品。
-        for (String stage : ALL_STAGES) {
-            registerKey(itemId(stage), stage);
-        }
-        key32 = (DungeonKeyItem) BuiltInRegistries.ITEM.get(itemRl("3-2"));
-        key51 = (DungeonKeyItem) BuiltInRegistries.ITEM.get(itemRl("5-1"));
-        genericKey = registerKey("dungeon_key", null);
-        aluminum = new Item(new Item.Properties());
-        Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(NS, "aluminum_ingot"), aluminum);
-
-        // 触发 ModItems 类初始化，让它的 DeferredHolder 绑定到上面的同名条目。
-        assertSame(key32, com.piranport.registry.ModItems.stageDungeonKey("3-2"),
-                "ModItems 的 3-2 钥匙应绑定到测试注册的同 ID 实例");
-        assertSame(aluminum, com.piranport.registry.ModItems.ALUMINUM_INGOT.get());
+        ModRegistryFixture.bootstrap();
+        key32 = (DungeonKeyItem) ModItems.stageDungeonKey("3-2");
+        key51 = (DungeonKeyItem) ModItems.stageDungeonKey("5-1");
+        genericKey = ModItems.DUNGEON_KEY.get();
+        aluminum = ModItems.ALUMINUM_INGOT.get();
 
         // 关卡表必须与注册表一致（防止 MAINLINE_STAGES 与 chapters JSON 漂移）。
         assertEquals(ALL_STAGES, DungeonKeyItems.ALL_STAGES);
@@ -132,9 +77,6 @@ class KeyResetRecipeTest {
         assertEquals("5-5", DungeonKeyItems.nextStage("5-4"));
         assertNull(DungeonKeyItems.nextStage("7-5"));
 
-        // 恢复全局状态：注册完立即冻结，避免影响同一 JVM 里其它测试类。
-        freeze(BuiltInRegistries.DATA_COMPONENT_TYPE);
-        freeze(BuiltInRegistries.ITEM);
     }
 
     /** 关卡钥匙：左上自己的钥匙 + 正中铜锭 + 其余七格铝锭。 */
@@ -334,20 +276,4 @@ class KeyResetRecipeTest {
         return CraftingInput.of(3, 3, items);
     }
 
-    private static DungeonKeyItem registerKey(String id, String stageId) {
-        DungeonKeyItem item = new DungeonKeyItem(stageId, new Item.Properties().stacksTo(1)
-                .component(progressType, DungeonProgress.EMPTY));
-        Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath(NS, id), item);
-        return item;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> void unfreeze(Registry<T> registry) {
-        ((MappedRegistry<T>) registry).unfreeze();
-    }
-
-    private static <T> void freeze(Registry<T> registry) {
-        registry.freeze();
-    }
 }

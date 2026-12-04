@@ -219,6 +219,7 @@ public final class DungeonEntryService {
         // 等起点就绪后再重置，避免队列重试重复清理同一实例。
         if (reset) {
             UUID instanceId = instance.getInstanceId();
+            com.piranport.dungeon.saved.DungeonRaftRewards.get(dungeonLevel).reset(instanceId);
             NodeBattleField.cleanupRegion(dungeonLevel, instance);
             DungeonNodeSnapshotService.clearInstance(dungeonLevel, instanceId);
             DungeonObjectiveData.get(dungeonLevel).resetInstance(instanceId);

@@ -1,0 +1,182 @@
+package com.piranport.dungeon.event;
+
+import com.piranport.PiranPort;
+import com.piranport.dungeon.DungeonConstants;
+import com.piranport.dungeon.data.NodeData;
+import com.piranport.dungeon.data.StageData;
+import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.DungeonInstanceManager;
+import com.piranport.dungeon.instance.DungeonScaling;
+import com.piranport.dungeon.saved.DungeonRaftRewards;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.ChestBoat;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+@EventBusSubscriber(modid = PiranPort.MOD_ID)
+public final class DungeonRewardRaft {
+    private static final String INSTANCE_ID = "piranportRewardInstance";
+
+    private DungeonRewardRaft() {}
+
+    static void spawn(ServerLevel level, DungeonInstance instance, StageData stage, NodeData node, BlockPos exit) {
+        if (node.rewards().isEmpty()) return;
+        double scale = DungeonScaling.effectiveDifficulty(node.difficultyScale(), stage.difficultyScale());
+        Map<UUID, List<ItemStack>> rewards = new HashMap<>();
+        for (UUID player : instance.getPlayerUuids()) {
+            rewards.put(player, RewardDispatcher.rollShare(node.rewards(), scale, level.getRandom()));
+        }
+
+        ChestBoat raft = new ChestBoat(level, exit.getX() + 0.5, DungeonConstants.SPAWN_Y, exit.getZ() + 5.5);
+        raft.setVariant(Boat.Type.BAMBOO);
+        UUID instanceId = instance.getInstanceId();
+        raft.getPersistentData().putUUID(INSTANCE_ID, instanceId);
+        DungeonRaftRewards data = DungeonRaftRewards.get(level);
+        data.add(instanceId, raft.getUUID(), rewards);
+        if (!level.addFreshEntity(raft)) {
+            data.remove(instanceId, raft.getUUID());
+            PiranPort.LOGGER.warn("Could not spawn reward raft for {} / {}", instanceId, node.nodeId());
+        }
+    }
+
+    private static UUID instanceId(Entity entity) {
+        if (entity instanceof ChestBoat && entity.getPersistentData().hasUUID(INSTANCE_ID)) {
+            return entity.getPersistentData().getUUID(INSTANCE_ID);
+        }
+        return null;
+    }
+
+    @SubscribeEvent
+    public static void onJoin(EntityJoinLevelEvent event) {
+        UUID id = instanceId(event.getEntity());
+        if (id != null && event.getLevel() instanceof ServerLevel level
+                && !DungeonRaftRewards.get(level).contains(id, event.getEntity().getUUID())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onInteract(PlayerInteractEvent.EntityInteract event) {
+        UUID id = instanceId(event.getTarget());
+        if (id == null || !(event.getEntity() instanceof ServerPlayer player)) return;
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.CONSUME);
+        ChestBoat raft = (ChestBoat) event.getTarget();
+        ServerLevel level = player.serverLevel();
+        DungeonInstance instance = DungeonInstanceManager.get(level).getInstanceForPlayer(player);
+        if (instance == null || !id.equals(instance.getInstanceId()) || !player.isAlive() || player.isSpectator()) return;
+
+        DungeonRaftRewards data = DungeonRaftRewards.get(level);
+        UUID playerId = player.getUUID();
+        DungeonRaftRewards.Share share = data.shares(id, raft.getUUID()).get(playerId);
+        player.openMenu(new SimpleMenuProvider((menuId, inventory, owner) -> {
+            // A previous menu has already closed by the time the provider runs.
+            if (share != null && share.open()) {
+                return new RewardMenu(menuId, inventory, share, raft, () -> {
+                    if (data.contains(id, raft.getUUID())) drop(raft, share);
+                });
+            }
+            // An opened share can still contain items after an interrupted server session.
+            if (share != null) drop(raft, share);
+            return new RewardMenu(menuId, inventory, new SimpleContainer(27), raft, () -> {});
+        }, Component.translatable("item.minecraft.bamboo_chest_raft")));
+    }
+
+    @SubscribeEvent
+    public static void onTick(EntityTickEvent.Post event) {
+        Entity raft = event.getEntity();
+        if (!(raft instanceof ChestBoat) || raft.tickCount % 10 != 0
+                || !(raft.level() instanceof ServerLevel level)) return;
+        UUID id = instanceId(raft);
+        if (id == null) return;
+        var shares = DungeonRaftRewards.get(level).shares(id, raft.getUUID());
+        for (ServerPlayer player : level.players()) {
+            DungeonRaftRewards.Share share = shares.get(player.getUUID());
+            if (share != null && !share.opened() && player.distanceToSqr(raft) < 128 * 128) {
+                level.sendParticles(player, ParticleTypes.SMOKE, true, raft.getX(), raft.getY() + 1,
+                        raft.getZ(), 6, 0.3, 0.2, 0.3, 0.02);
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLeave(EntityLeaveLevelEvent event) {
+        Entity raft = event.getEntity();
+        UUID id = instanceId(raft);
+        Entity.RemovalReason reason = raft.getRemovalReason();
+        if (id != null && reason != null && reason.shouldDestroy()
+                && event.getLevel() instanceof ServerLevel level) {
+            DungeonRaftRewards.get(level).remove(id, raft.getUUID()).values()
+                    .forEach(share -> drop(raft, share));
+        }
+    }
+
+    private static void drop(Entity raft, SimpleContainer share) {
+        for (ItemStack stack : share.removeAllItems()) raft.spawnAtLocation(stack, 0.3f);
+    }
+
+    private static final class RewardMenu extends ChestMenu {
+        private final Entity raft;
+        private final Runnable onClose;
+
+        RewardMenu(int id, Inventory inventory, SimpleContainer container, Entity raft, Runnable onClose) {
+            super(container.getContainerSize() <= 27 ? MenuType.GENERIC_9x3 : MenuType.GENERIC_9x6,
+                    id, inventory, container, container.getContainerSize() <= 27 ? 3 : 6);
+            this.raft = raft;
+            this.onClose = onClose;
+        }
+
+        @Override
+        protected Slot addSlot(Slot slot) {
+            if (slot.container == getContainer()) {
+                slot = new Slot(slot.container, slot.getContainerSlot(), slot.x, slot.y) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return false;
+                    }
+                };
+            }
+            return super.addSlot(slot);
+        }
+
+        @Override
+        public ItemStack quickMoveStack(Player player, int index) {
+            return index < getRowCount() * 9 ? super.quickMoveStack(player, index) : ItemStack.EMPTY;
+        }
+
+        @Override
+        public boolean stillValid(Player player) {
+            return player.level() == raft.level() && raft.isAlive() && player.distanceToSqr(raft) <= 64;
+        }
+
+        @Override
+        public void removed(Player player) {
+            super.removed(player);
+            onClose.run();
+        }
+    }
+}

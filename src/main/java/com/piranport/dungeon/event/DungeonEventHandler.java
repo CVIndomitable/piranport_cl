@@ -266,7 +266,7 @@ public class DungeonEventHandler {
 
     /** 真实胜利判定的唯一节点完成入口；奖励和结算界面在此立即处理。 */
     public static void onNodeCompleted(ServerLevel dungeonLevel, DungeonInstance instance,
-                                       String nodeId) {
+                                       String nodeId, BlockPos exitAnchor) {
         StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
         if (stage == null) return;
 
@@ -295,7 +295,7 @@ public class DungeonEventHandler {
         if (completes) {
             snapshotFinalBattleParticipants(dungeonLevel.getServer(), instance, nodeId);
         }
-        DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes);
+        DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes, exitAnchor);
         if (completes && manager.completeInstance(instance.getInstanceId())) {
             // 脚本调度器会收尾。钥匙、节点出口和战利品保留，供参与者自行离开和回访。
             refreshLecternStatus(instance, dungeonLevel.getServer());

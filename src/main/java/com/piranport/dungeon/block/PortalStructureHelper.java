@@ -341,7 +341,7 @@ public class PortalStructureHelper {
         DungeonInstance instance = com.piranport.dungeon.instance.DungeonInstanceManager.get(level)
                 .getInstance(instanceId);
         if (instance == null) return null;
-        com.piranport.dungeon.event.DungeonEventHandler.onNodeCompleted(level, instance, nodeId);
+        com.piranport.dungeon.event.DungeonEventHandler.onNodeCompleted(level, instance, nodeId, cornerPos);
 
         // 《副本/22》多后继节点：每个未清后继一扇门，玩家走进哪扇就去哪个节点。
         // 单后继/无后继保持原来的单门（target=null 时由 DungeonProgressionRouter 自动选路）。

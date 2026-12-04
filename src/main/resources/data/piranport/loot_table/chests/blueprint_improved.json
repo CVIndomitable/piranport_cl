@@ -106,6 +106,16 @@
         },
         {
           "type": "minecraft:item",
+          "name": "piranport:large_type3_shell_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:medium_type3_shell_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
           "name": "piranport:mk16_triple_6inch_gun_flashless_blueprint",
           "weight": 1
         },
@@ -182,6 +192,11 @@
         {
           "type": "minecraft:item",
           "name": "piranport:sm24_zif_twin_57mm_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranport:small_type3_shell_blueprint",
           "weight": 1
         },
         {

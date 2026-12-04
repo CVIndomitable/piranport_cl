@@ -7,13 +7,13 @@ import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.data.TerrainType;
 import com.piranport.dungeon.data.TestNodes;
-import net.minecraft.SharedConstants;
+import com.piranport.registry.ModBlocks;
+import com.piranport.testsupport.ModRegistryFixture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -41,9 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class DungeonOceanGeneratorTest {
     @BeforeAll
     static void bootstrap() {
-        SharedConstants.tryDetectVersion();
-        net.neoforged.fml.loading.LoadingModList.of(List.of(), List.of(), List.of(), List.of(), Map.of());
-        Bootstrap.bootStrap();
+        ModRegistryFixture.bootstrap();
     }
 
     @Test
@@ -111,7 +109,7 @@ class DungeonOceanGeneratorTest {
             generator.fillFromNoise(null, null, null, platform).join();
             assertEquals(Blocks.OAK_PLANKS.defaultBlockState(), platform.getBlockState(spawn.below()));
             assertEquals(Blocks.AIR.defaultBlockState(), platform.getBlockState(spawn));
-            assertEquals(Blocks.LODESTONE.defaultBlockState(), platform.getBlockState(spawn.offset(2, 0, 2)));
+            assertTrue(platform.getBlockState(spawn.offset(2, 0, 2)).is(ModBlocks.DUNGEON_CHECKPOINT.get()));
             BlockPos playerSpawn = instance.getPlayerSpawnPos("A");
             var playerPlatform = new ProtoChunk(new ChunkPos(playerSpawn), UpgradeData.EMPTY, height, biomes, null);
             generator.fillFromNoise(null, null, null, playerPlatform).join();

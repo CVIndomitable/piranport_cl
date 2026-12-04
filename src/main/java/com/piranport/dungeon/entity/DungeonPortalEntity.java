@@ -48,6 +48,8 @@ public class DungeonPortalEntity extends Entity {
             SynchedEntityData.defineId(DungeonPortalEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_INSTANCE_KEY =
             SynchedEntityData.defineId(DungeonPortalEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_SURFACE_PREVIEW =
+            SynchedEntityData.defineId(DungeonPortalEntity.class, EntityDataSerializers.STRING);
 
     /** 走近门群的水平半径：相邻门间距为 14 格，半径 6 保证两扇门的触发区不重叠。 */
     private static final double APPROACH_RADIUS = 6.0;
@@ -113,6 +115,7 @@ public class DungeonPortalEntity extends Entity {
         builder.define(DATA_STAGE_ID, "");
         builder.define(DATA_OBJECTIVE_KEY, "");
         builder.define(DATA_INSTANCE_KEY, "");
+        builder.define(DATA_SURFACE_PREVIEW, "");
     }
 
     /** 这扇门通往的节点；空串 = 单门自动选路（旧存档/终局出口）。 */
@@ -139,6 +142,8 @@ public class DungeonPortalEntity extends Entity {
 
     public String getInstanceKey() { return entityData.get(DATA_INSTANCE_KEY); }
 
+    public String getSurfacePreview() { return entityData.get(DATA_SURFACE_PREVIEW); }
+
     /**
      * 把门的展示信息从实例推到同步数据：客户端没有实例，只能靠这里带过去。
      * 目标节点不存在时不写入，标签保持空白，避免显示成错误的节点名。
@@ -152,6 +157,11 @@ public class DungeonPortalEntity extends Entity {
         entityData.set(DATA_STAGE_ID, instance.getStageId());
         entityData.set(DATA_OBJECTIVE_KEY, NodeCaption.objectiveKey(stage, targetNode));
         entityData.set(DATA_INSTANCE_KEY, instance.getInstanceId().toString());
+        NodeData source = stage.nodes().get(nodeId);
+        if (source != null && source.hasBranches()) {
+            entityData.set(DATA_SURFACE_PREVIEW,
+                    com.piranport.dungeon.instance.TerrainGenerationPipeline.surfacePreview(instance, stage, targetNode));
+        }
     }
 
     @Override

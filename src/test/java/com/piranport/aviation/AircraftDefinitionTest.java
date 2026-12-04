@@ -175,7 +175,7 @@ class AircraftDefinitionTest {
     @Test
     void allRegisteredAircraftResourcesResolveToValidDefinitions() {
         List<String> ids = List.of(
-                "xtb2d", "swordfish_torpedo", "swordfish_asw", "tbf_torpedo",
+                "xtb2d", "swordfish_torpedo", "swordfish_asw", "tbf_torpedo", "tbd_devastator",
                 "tbf_asw", "tenzan_torpedo", "type97_torpedo", "sky_pirate_torpedo",
                 "petrel_bomber", "type99_dive_bomber", "sbd_dauntless", "firefly_as_mk5",
                 "suisei_bomber", "seiun_kai_bomber", "b25_bomber", "xa2j_bomber",

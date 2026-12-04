@@ -21,15 +21,22 @@ import org.jetbrains.annotations.Nullable;
 public class RuinDegradationProcessor extends StructureProcessor {
 
     public static final MapCodec<RuinDegradationProcessor> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
-            Codec.FLOAT.fieldOf("integrity").forGetter(p -> p.integrity)
+            Codec.FLOAT.fieldOf("integrity").forGetter(p -> p.integrity),
+            Codec.BOOL.optionalFieldOf("preserve_footprint", false).forGetter(p -> p.preserveFootprint)
     ).apply(inst, RuinDegradationProcessor::new));
 
     public static final StructureProcessorType<RuinDegradationProcessor> TYPE = () -> CODEC;
 
     private final float integrity;
+    private final boolean preserveFootprint;
 
     public RuinDegradationProcessor(float integrity) {
+        this(integrity, false);
+    }
+
+    private RuinDegradationProcessor(float integrity, boolean preserveFootprint) {
         this.integrity = integrity;
+        this.preserveFootprint = preserveFootprint;
     }
 
     @Nullable
@@ -57,7 +64,7 @@ public class RuinDegradationProcessor extends StructureProcessor {
 
         if (random.nextFloat() > integrity) {
             // 70% chance → air, 30% chance → cobblestone (rubble)
-            if (random.nextFloat() < 0.7f) {
+            if (!preserveFootprint && random.nextFloat() < 0.7f) {
                 return null; // 移除方块
             } else {
                 return new StructureTemplate.StructureBlockInfo(

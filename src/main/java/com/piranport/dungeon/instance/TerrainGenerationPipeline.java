@@ -32,6 +32,8 @@ import java.util.function.BiConsumer;
 public final class TerrainGenerationPipeline {
     public static final int MAX_DEPTH = 16;
     private static final int SEA = DungeonConstants.SEA_LEVEL;
+    public static final int PREVIEW_COLUMNS = 24;
+    public static final int PREVIEW_ROWS = 12;
 
     private TerrainGenerationPipeline() {}
 
@@ -231,6 +233,27 @@ public final class TerrainGenerationPipeline {
             }
         }
         add.accept(playerSpawn.above(), Blocks.AIR.defaultBlockState());
+    }
+
+    /** Sample the visible terrain of a destination without loading its chunks. */
+    public static String surfacePreview(DungeonInstance instance, StageData stage, NodeData node) {
+        char[] cells = new char[PREVIEW_COLUMNS * PREVIEW_ROWS];
+        java.util.Arrays.fill(cells, '0');
+        BlockPos center = instance.getNodeSpawnPos(node.nodeId());
+        int half = DungeonConstants.NODE_AREA_SIZE / 2;
+        planNode(instance, stage, node, (pos, state) -> {
+            if (state.isAir() || pos.getY() < SEA - 1) return;
+            int x = pos.getX() - center.getX() + half;
+            int z = pos.getZ() - center.getZ() + half;
+            if (x < 0 || z < 0 || x >= half * 2 || z >= half * 2) return;
+            int column = x * PREVIEW_COLUMNS / (half * 2);
+            int row = z * PREVIEW_ROWS / (half * 2);
+            int index = row * PREVIEW_COLUMNS + column;
+            char color = pos.getY() < SEA ? '1' : state.is(Blocks.SAND) ? '3'
+                    : state.is(Blocks.OAK_PLANKS) || state.is(Blocks.SMOOTH_STONE) ? '4' : '2';
+            cells[index] = (char) Math.max(cells[index], color);
+        });
+        return new String(cells);
     }
 
     static int depthAt(long seed, int x, int z) {

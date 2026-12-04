@@ -33,7 +33,7 @@ public final class FollowerSummonPool {
         CL(24, 12, 12, "us_triple_6inch_gun", "depth_charge_launcher", "us_quad_bofors_40mm", "us_twin_oerlikon_20mm"),
         CA(24, 12, 12, "us_triple_8inch_gun", "us_triple_8inch_gun", "us_twin_bofors_40mm"),
         BB(32, 16, 10, "british_twin_15inch_gun", "british_twin_15inch_gun", "medium_armor_plate"),
-        CV(32, 16, 10, "f4f_wildcat", "sbd_dauntless", "tbf_torpedo"),
+        CV(32, 16, 10, "f4f_wildcat", "sbd_dauntless", "tbd_devastator"),
         SS(10, 4, 10, "quad_533mm_torpedo", "quad_533mm_torpedo");
 
         final int health;

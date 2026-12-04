@@ -9,6 +9,7 @@ import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.entity.DungeonPortalEntity;
 import com.piranport.dungeon.event.BranchDoorText;
 import com.piranport.dungeon.event.BranchDoors;
+import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import com.piranport.dungeon.network.ClientDungeonData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -38,7 +39,7 @@ import java.util.List;
  * <p>标签按本地玩家自己的快照着色：条件满足绿色、未满足红色；没有快照（尚未走近）时
  * 条件灰色、不表态。隐藏门不画标签，让玩家只看到确实可走的路线。</p>
  *
- * <p>环境粒子仍由 {@link DungeonPortalEntity#tick()} 在客户端发出，不在这里绘制。</p>
+ * <p>环境粒子由客户端实体 tick 事件发出。</p>
  */
 public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     private static final ResourceLocation BEAM = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
@@ -92,27 +93,78 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
         // 让门面的 +Z 法线指向镜头：镜头视线为 (-sinYaw, 0, cosYaw)，
         // 绕 Y 轴转 (180 - yaw) 度后平面法线正好与之相反。
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-        VertexConsumer consumer = buffer.getBuffer(RenderType.endPortal());
         Matrix4f pose = poseStack.last().pose();
         var stage = ClientDungeonData.getStage(entity.getStageId());
         var source = stage == null ? null : stage.nodes().get(entity.getSourceNodeId());
-        if (source != null && source.hasBranches() && !entity.getTargetNodeId().isBlank()) {
-            VertexConsumer water = buffer.getBuffer(RenderType.entityTranslucentEmissive(WATER));
-            var matrix = poseStack.last();
-            int tint = entity.level().getBiome(entity.blockPosition()).value().getWaterColor() | 0xFF000000;
-            float frame = (entity.level().getGameTime() / 2 % 32) / 32f;
-            waterVertex(water, matrix, -SHEET_HALF_WIDTH, SHEET_BOTTOM, 0, frame + 1f / 32, tint);
-            waterVertex(water, matrix, SHEET_HALF_WIDTH, SHEET_BOTTOM, 1, frame + 1f / 32, tint);
-            waterVertex(water, matrix, SHEET_HALF_WIDTH, SHEET_HEIGHT, 1, frame, tint);
-            waterVertex(water, matrix, -SHEET_HALF_WIDTH, SHEET_HEIGHT, 0, frame, tint);
+        var destination = stage == null ? null : stage.nodes().get(entity.getTargetNodeId());
+        if (source != null && source.hasBranches() && destination != null) {
+            renderDestination(entity, destination, poseStack.last(), buffer);
             poseStack.popPose();
             return;
         }
+        VertexConsumer consumer = buffer.getBuffer(RenderType.endPortal());
         consumer.addVertex(pose, -SHEET_HALF_WIDTH, SHEET_BOTTOM, 0.0F);
         consumer.addVertex(pose, SHEET_HALF_WIDTH, SHEET_BOTTOM, 0.0F);
         consumer.addVertex(pose, SHEET_HALF_WIDTH, SHEET_HEIGHT, 0.0F);
         consumer.addVertex(pose, -SHEET_HALF_WIDTH, SHEET_HEIGHT, 0.0F);
         poseStack.popPose();
+    }
+
+    private static void renderDestination(DungeonPortalEntity entity, NodeData destination, PoseStack.Pose pose,
+                                          MultiBufferSource buffer) {
+        float horizon = 1.9f;
+        var scene = destination.scene() == null ? com.piranport.dungeon.data.SceneData.DAY : destination.scene();
+        int sky = switch (scene) {
+            case NIGHT -> 0xFF192D51;
+            case STORM -> 0xFF737D88;
+            case FOG -> 0xFFAAB8B8;
+            case HOT_SUN -> 0xFFE2CA9E;
+            default -> 0xFF91C9ED;
+        };
+        int sea = switch (scene) {
+            case NIGHT -> 0xFF326A90;
+            case STORM -> 0xFF446673;
+            case FOG -> 0xFF71979C;
+            default -> 0xFF489DCC;
+        };
+        VertexConsumer water = buffer.getBuffer(RenderType.entityTranslucentEmissive(WATER));
+        float frame = (entity.level().getGameTime() / 2 % 32) / 32f;
+        waterVertex(water, pose, -SHEET_HALF_WIDTH, SHEET_BOTTOM, 0, frame + 1f / 32, sea);
+        waterVertex(water, pose, SHEET_HALF_WIDTH, SHEET_BOTTOM, 1, frame + 1f / 32, sea);
+        waterVertex(water, pose, SHEET_HALF_WIDTH, horizon, 1, frame, sea);
+        waterVertex(water, pose, -SHEET_HALF_WIDTH, horizon, 0, frame, sea);
+        VertexConsumer colors = buffer.getBuffer(RenderType.debugQuads());
+        quad(colors, pose.pose(), -SHEET_HALF_WIDTH, horizon, SHEET_HALF_WIDTH, SHEET_HEIGHT, 0, sky);
+        String preview = entity.getSurfacePreview();
+        int columns = TerrainGenerationPipeline.PREVIEW_COLUMNS;
+        int rows = TerrainGenerationPipeline.PREVIEW_ROWS;
+        if (preview.length() != columns * rows) return;
+        for (int row = rows - 1; row >= 0; row--) {
+            float y = SHEET_BOTTOM + (horizon - SHEET_BOTTOM) * row / rows;
+            for (int column = 0; column < columns; column++) {
+                char tile = preview.charAt(row * columns + column);
+                int color = switch (tile) {
+                    case '1' -> 0xFF477F86;
+                    case '2' -> 0xFF667B73;
+                    case '3' -> 0xFFCCBC8C;
+                    case '4' -> 0xFF967F64;
+                    default -> 0;
+                };
+                if (color == 0) continue;
+                float left = -SHEET_HALF_WIDTH + 2 * SHEET_HALF_WIDTH * column / columns;
+                float right = left + 2 * SHEET_HALF_WIDTH / columns;
+                quad(colors, pose.pose(), left, y, right, y + (tile == '1' ? 0.05f : 0.15f),
+                        0.006f + (rows - row) * 0.001f, color);
+            }
+        }
+    }
+
+    private static void quad(VertexConsumer consumer, Matrix4f pose, float left, float bottom,
+                             float right, float top, float depth, int color) {
+        consumer.addVertex(pose, left, bottom, depth).setColor(color);
+        consumer.addVertex(pose, right, bottom, depth).setColor(color);
+        consumer.addVertex(pose, right, top, depth).setColor(color);
+        consumer.addVertex(pose, left, top, depth).setColor(color);
     }
 
     private static void waterVertex(VertexConsumer water, PoseStack.Pose pose, float x, float y,

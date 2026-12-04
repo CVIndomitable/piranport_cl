@@ -40,6 +40,7 @@ public final class AircraftItems {
 
     /** TBF（鱼雷）— 1×533鱼雷21, HP5, 56节 */
     public static final DeferredItem<AircraftItem> TBF_TORPEDO = aircraft("tbf_torpedo");
+    public static final DeferredItem<AircraftItem> TBD_DEVASTATOR = aircraft("tbd_devastator");
 
     /** TBF（反潜）— 4×深弹8, HP5, 56节 */
     public static final DeferredItem<AircraftItem> TBF_ASW = aircraft("tbf_asw");
@@ -163,7 +164,7 @@ public final class AircraftItems {
 
     /** 所有飞机物品的注册名。创建标签、调试命令与测试从这里遍历。 */
     public static final List<DeferredItem<AircraftItem>> AIRCRAFT_ITEMS = List.of(
-            XTB2D, SWORDFISH_TORPEDO, SWORDFISH_ASW, TBF_TORPEDO, TBF_ASW,
+            XTB2D, SWORDFISH_TORPEDO, SWORDFISH_ASW, TBF_TORPEDO, TBD_DEVASTATOR, TBF_ASW,
             TENZAN_TORPEDO, TYPE97_TORPEDO, SKY_PIRATE_TORPEDO,
             PETREL_BOMBER, TYPE99_DIVE_BOMBER, SBD_DAUNTLESS, FIREFLY_AS_MK5, SUISEI_BOMBER,
             SEIUN_KAI_BOMBER, B25_BOMBER, XA2J_BOMBER,

@@ -6,7 +6,8 @@
     },
     {
       "processor_type": "piranport:ruin_degradation",
-      "integrity": 0.70
+      "integrity": 0.70,
+      "preserve_footprint": true
     }
   ]
 }

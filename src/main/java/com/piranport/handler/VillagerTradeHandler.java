@@ -8,8 +8,12 @@ import com.piranport.registry.ModItems;
 import com.piranport.registry.ModVillagerProfessions;
 import com.piranport.registry.WeaponItems;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.item.Item;
@@ -22,6 +26,7 @@ import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.BasicItemListing;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
 import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
@@ -70,6 +75,42 @@ public class VillagerTradeHandler {
         } else if (type == ModVillagerProfessions.PORT_QUARTERMASTER.get()) {
             addQuartermaster(trades);
         }
+    }
+
+    /** Villagers persist their selected offers, so restocking alone cannot apply the new prices. */
+    @SubscribeEvent
+    public static void updateSavedOffers(PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getTarget() instanceof Villager villager) || villager.level().isClientSide()
+                || villager.isTrading()) return;
+        var profession = villager.getVillagerData().getProfession();
+        boolean weaponsmith = profession == ModVillagerProfessions.PORT_WEAPONSMITH.get();
+        if (!weaponsmith && profession != ModVillagerProfessions.PORT_QUARTERMASTER.get()) return;
+        String versionKey = "piranportTradeCatalog";
+        if (villager.getPersistentData().getString(versionKey).equals(profession.name())) return;
+
+        Int2ObjectMap<List<VillagerTrades.ItemListing>> catalog = new Int2ObjectOpenHashMap<>();
+        for (int level = 1; level <= 5; level++) catalog.put(level, new ArrayList<>());
+        if (weaponsmith) addWeaponsmith(catalog);
+        else addQuartermaster(catalog);
+
+        var offers = villager.getOffers();
+        offers.replaceAll(old -> {
+            for (int level = 1; level <= villager.getVillagerData().getLevel(); level++) {
+                for (var listing : catalog.get(level)) {
+                    if (listing instanceof CatalogTrade trade && trade.matches(old)) {
+                        return trade.update(old);
+                    }
+                }
+            }
+            String id = BuiltInRegistries.ITEM.getKey(old.getResult().getItem()).getPath();
+            if (weaponsmith && old.getXp() == XP[3] && old.getBaseCostA().is(ModItems.HENTAI_TROPHY.get())
+                    && id.endsWith("_blueprint") && !catalog.get(3).isEmpty()) {
+                // This slot held an old blueprint which no longer belongs to the mainline catalog.
+                return ((CatalogTrade) catalog.get(3).getFirst()).updateWithRandomResult(old, villager.getRandom());
+            }
+            return old;
+        });
+        villager.getPersistentData().putString(versionKey, profession.name());
     }
 
     // ===== 一、皮兰港武器匠 =====
@@ -278,11 +319,7 @@ public class VillagerTradeHandler {
     static VillagerTrades.ItemListing sell(Supplier<? extends ItemLike> cost, int costCount,
                                            Supplier<? extends ItemLike> result, int resultCount,
                                            TerminalConfigValue<Integer> maxUses, int level) {
-        int xp = XP[level];
-        int uses = maxUses.get();
-        float priceMultiplier = (float) (double) ModEquipmentConfig.VILLAGER_PRICE_MULTIPLIER.get();
-        return (trader, rand) -> offer(cost.get(), costCount,
-                new ItemStack(result.get(), resultCount), uses, xp, priceMultiplier);
+        return sellRandom(cost, costCount, List.of(result), resultCount, maxUses, level);
     }
 
     /** 按注册名构造单输入交易；商品缺失时返回 null，调用方直接跳过。 */
@@ -301,14 +338,42 @@ public class VillagerTradeHandler {
                                                  List<Supplier<? extends ItemLike>> results, int resultCount,
                                                  TerminalConfigValue<Integer> maxUses, int level) {
         if (results.isEmpty()) return null;
-        int xp = XP[level];
-        int uses = maxUses.get();
         float priceMultiplier = (float) (double) ModEquipmentConfig.VILLAGER_PRICE_MULTIPLIER.get();
-        return (trader, rand) -> {
-            Supplier<? extends ItemLike> pick = results.get(rand.nextInt(results.size()));
-            return offer(cost.get(), costCount, new ItemStack(pick.get(), resultCount),
-                    uses, xp, priceMultiplier);
-        };
+        return new CatalogTrade(cost, costCount, results, resultCount, maxUses.get(), XP[level], priceMultiplier);
+    }
+
+    private record CatalogTrade(Supplier<? extends ItemLike> currency, int price,
+                                List<Supplier<? extends ItemLike>> results, int batch,
+                                int maxUses, int xp, float priceMultiplier) implements VillagerTrades.ItemListing {
+        @Override
+        public MerchantOffer getOffer(Entity trader, RandomSource random) {
+            ItemLike result = results.get(random.nextInt(results.size())).get();
+            return offer(currency.get(), price, new ItemStack(result, batch), maxUses, xp, priceMultiplier);
+        }
+
+        boolean matches(MerchantOffer old) {
+            Item result = old.getResult().getItem();
+            return results.stream().anyMatch(candidate -> candidate.get().asItem() == result)
+                    && (old.getBaseCostA().is(currency.get().asItem()) || old.getBaseCostA().is(result));
+        }
+
+        MerchantOffer update(MerchantOffer old) {
+            return withStock(old, new ItemStack(old.getResult().getItem(), batch));
+        }
+
+        MerchantOffer updateWithRandomResult(MerchantOffer old, RandomSource random) {
+            return withStock(old, new ItemStack(results.get(random.nextInt(results.size())).get(), batch));
+        }
+
+        private MerchantOffer withStock(MerchantOffer old, ItemStack result) {
+            if (old.getBaseCostA().is(currency.get().asItem())
+                    && old.getBaseCostA().getCount() + old.getCostB().getCount() == price
+                    && ItemStack.matches(old.getResult(), result)) return old;
+            MerchantOffer configured = offer(currency.get(), price, result, maxUses, xp, priceMultiplier);
+            int uses = old.isOutOfStock() ? maxUses : Math.min(old.getUses(), maxUses);
+            return new MerchantOffer(configured.getItemCostA(), configured.getItemCostB(),
+                    result, uses, maxUses, xp, priceMultiplier, old.getDemand());
+        }
     }
 
     private static MerchantOffer offer(ItemLike currency, int count, ItemStack result,

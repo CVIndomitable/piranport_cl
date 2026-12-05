@@ -13,6 +13,7 @@ import com.piranport.client.model.F4u7Model;
 import com.piranport.client.model.SkyraiderModel;
 import com.piranport.client.model.WyvernModel;
 import com.piranport.client.model.BtdDestroyerModel;
+import com.piranport.client.model.TbdDevastatorModel;
 import com.piranport.client.model.Ju87cModel;
 import com.piranport.client.model.BarracudaModel;
 import com.piranport.client.model.F4FModel;
@@ -43,6 +44,7 @@ public class AircraftRenderer extends EntityRenderer<AircraftEntity> {
     private final Ju87cModel<AircraftEntity> ju87cModel;
 
     private final BtdDestroyerModel<AircraftEntity> btdDestroyerModel;
+    private final TbdDevastatorModel<AircraftEntity> tbdDevastatorModel;
 
     private final WyvernModel<AircraftEntity> wyvernModel;
 
@@ -70,6 +72,7 @@ public class AircraftRenderer extends EntityRenderer<AircraftEntity> {
         this.tengaModel = new TengaModel<>(ctx.bakeLayer(TengaModel.LAYER_LOCATION));
         this.ju87cModel = new Ju87cModel<>(ctx.bakeLayer(Ju87cModel.LAYER_LOCATION));
         this.btdDestroyerModel = new BtdDestroyerModel<>(ctx.bakeLayer(BtdDestroyerModel.LAYER_LOCATION));
+        this.tbdDevastatorModel = new TbdDevastatorModel<>(ctx.bakeLayer(TbdDevastatorModel.LAYER_LOCATION));
         this.wyvernModel = new WyvernModel<>(ctx.bakeLayer(WyvernModel.LAYER_LOCATION));
         this.skyraiderModel = new SkyraiderModel<>(ctx.bakeLayer(SkyraiderModel.LAYER_LOCATION));
         this.f4u7Model = new F4u7Model<>(ctx.bakeLayer(F4u7Model.LAYER_LOCATION));
@@ -125,6 +128,7 @@ public class AircraftRenderer extends EntityRenderer<AircraftEntity> {
             case TENGA -> tengaModel;
             case JU87C -> ju87cModel;
             case BTD_DESTROYER -> btdDestroyerModel;
+            case TBD_DEVASTATOR -> tbdDevastatorModel;
             case WYVERN -> wyvernModel;
             case SKYRAIDER -> skyraiderModel;
             case F4U7 -> f4u7Model;

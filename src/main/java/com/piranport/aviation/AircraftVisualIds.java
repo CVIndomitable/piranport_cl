@@ -23,6 +23,7 @@ public final class AircraftVisualIds {
     public static final String JU87C = "ju87c";
     /** btd_destroyer 专属模型。 */
     public static final String BTD_DESTROYER = "btd_destroyer";
+    public static final String TBD_DEVASTATOR = "tbd_devastator";
     /** wyvern 专属模型。 */
     public static final String WYVERN = "wyvern";
     /** skyraider 专属模型。 */
@@ -51,7 +52,7 @@ public final class AircraftVisualIds {
 
     private static final Set<String> KNOWN = Set.of(
             B25, F4F, XF5U, SEAFANG, REPPU, F2A_BUFFALO, TYPE96_FIGHTER, F4U7, SKYRAIDER, WYVERN, BTD_DESTROYER, JU87C, BARRACUDA, RYUSEI, TENGA, FIGHTER, ROCKET_FIGHTER, DIVE_BOMBER,
-            LEVEL_BOMBER, TORPEDO_BOMBER, ASW, RECON, PLACEHOLDER);
+            LEVEL_BOMBER, TORPEDO_BOMBER, ASW, RECON, PLACEHOLDER, TBD_DEVASTATOR);
 
     private AircraftVisualIds() {}
 

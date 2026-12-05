@@ -1015,6 +1015,10 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
             cachedDefinition = definition;
             cachedDefinitionIsPlaceholder = false;
             resolvedStats = AircraftStatsService.resolve(definition);
+            if (id.getNamespace().equals(PiranPort.MOD_ID) && id.getPath().equals("tbd_devastator")
+                    && (visual.isBlank() || visual.equals(AircraftVisualIds.TORPEDO_BOMBER))) {
+                entityData.set(VISUAL_ID_DATA, definition.visualId());
+            }
         }
 
         try { attackMode = AircraftAttackMode.valueOf(tag.getString("AttackMode")); }

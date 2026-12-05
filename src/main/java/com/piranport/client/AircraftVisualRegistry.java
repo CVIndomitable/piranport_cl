@@ -73,6 +73,9 @@ public final class AircraftVisualRegistry {
 
     private static final AircraftVisual BTD_DESTROYER =
             new AircraftVisual(AircraftVisualIds.BTD_DESTROYER, ModelKind.BTD_DESTROYER, BTD_DESTROYER_TEXTURE);
+    private static final AircraftVisual TBD_DEVASTATOR = new AircraftVisual(
+            AircraftVisualIds.TBD_DEVASTATOR, ModelKind.TBD_DEVASTATOR,
+            ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/entity/tbd_devastator.png"));
 
     private static final AircraftVisual WYVERN =
             new AircraftVisual(AircraftVisualIds.WYVERN, ModelKind.WYVERN, WYVERN_TEXTURE);
@@ -118,6 +121,7 @@ public final class AircraftVisualRegistry {
             Map.entry(AircraftVisualIds.SKYRAIDER, SKYRAIDER),
             Map.entry(AircraftVisualIds.WYVERN, WYVERN),
             Map.entry(AircraftVisualIds.BTD_DESTROYER, BTD_DESTROYER),
+            Map.entry(AircraftVisualIds.TBD_DEVASTATOR, TBD_DEVASTATOR),
             Map.entry(AircraftVisualIds.JU87C, JU87C),
             Map.entry(AircraftVisualIds.BARRACUDA, BARRACUDA),
             Map.entry(AircraftVisualIds.RYUSEI, RYUSEI),
@@ -158,6 +162,7 @@ public final class AircraftVisualRegistry {
         TENGA,
         JU87C,
         BTD_DESTROYER,
+        TBD_DEVASTATOR,
         WYVERN,
         SKYRAIDER,
         F4U7,

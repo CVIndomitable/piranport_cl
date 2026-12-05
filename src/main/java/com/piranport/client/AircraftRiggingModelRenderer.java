@@ -8,6 +8,7 @@ import com.piranport.aviation.AircraftDefinitionService;
 import com.piranport.client.model.B25Model;
 import com.piranport.client.model.BarracudaModel;
 import com.piranport.client.model.BtdDestroyerModel;
+import com.piranport.client.model.TbdDevastatorModel;
 import com.piranport.client.model.F2aBuffaloModel;
 import com.piranport.client.model.F4FModel;
 import com.piranport.client.model.F4u7Model;
@@ -69,7 +70,7 @@ public final class AircraftRiggingModelRenderer {
     private AircraftRiggingModelRenderer() {}
 
     /**
-     * 烘焙并缓存 15 个飞机模型。重复调用无副作用。
+     * 烘焙并缓存飞机模型。重复调用无副作用。
      *
      * <p>只在客户端主线程调用；{@code EntityModelSet} 必须有层定义（注册实体渲染器之后）。
      */
@@ -91,6 +92,8 @@ public final class AircraftRiggingModelRenderer {
                 new Ju87cModel<>(modelSet.bakeLayer(Ju87cModel.LAYER_LOCATION)));
         baked.put(AircraftVisualRegistry.ModelKind.BTD_DESTROYER,
                 new BtdDestroyerModel<>(modelSet.bakeLayer(BtdDestroyerModel.LAYER_LOCATION)));
+        baked.put(AircraftVisualRegistry.ModelKind.TBD_DEVASTATOR,
+                new TbdDevastatorModel<>(modelSet.bakeLayer(TbdDevastatorModel.LAYER_LOCATION)));
         baked.put(AircraftVisualRegistry.ModelKind.WYVERN,
                 new WyvernModel<>(modelSet.bakeLayer(WyvernModel.LAYER_LOCATION)));
         baked.put(AircraftVisualRegistry.ModelKind.SKYRAIDER,

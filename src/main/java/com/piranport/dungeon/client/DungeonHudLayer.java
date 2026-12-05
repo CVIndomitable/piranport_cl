@@ -15,7 +15,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 
 /**
  * HUD overlay shown while the player is inside a dungeon.
- * Displays current node, timer, and instance info.
+ * 显示当前关卡、节点与战斗目标。
  *
  * <p>整合版 P3 修复：本类原本实现 {@link LayeredDraw.Layer} 但没有任何地方注册到
  * {@link RegisterGuiLayersEvent}，HUD 实际从不显示。已在 {@link #onRegisterGuiLayers}
@@ -29,8 +29,6 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
     // Client-side state updated by S2C payloads
     private static String currentStageName = "";
     private static String currentNodeName = "";
-    /** 服务端同步下来的关卡总用时。客户端不自己算（原来用墙钟算，暂停后仍在跑）。 */
-    private static long timerElapsedMillis = 0;
     private static boolean inDungeon = false;
     private static String bossName = "";
     private static String bossShipType = "";
@@ -57,7 +55,6 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
         }
         currentStageName = stageName;
         currentNodeName = nodeName;
-        timerElapsedMillis = Math.max(0L, elapsedMillis);
         inDungeon = true;
         if (objectiveKey != null && !objectiveKey.isEmpty()) {
             captionObjectiveKey = objectiveKey;
@@ -74,7 +71,6 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
         inDungeon = false;
         currentStageName = "";
         currentNodeName = "";
-        timerElapsedMillis = 0;
         captionUntilMillis = 0;
         captureProgress = -1f;
         captureFlag = null;
@@ -195,13 +191,6 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
         if (System.currentTimeMillis() < captionUntilMillis) {
             renderEntryCaption(gfx, font, screenWidth, gfx.guiHeight());
         }
-
-        // Timer (top right)：直接画服务端同步值，暂停时没有新包自然停表。
-        // 只显示到秒——服务端 5 tick 同步一次，毫秒位是没有意义的噪声。
-        long totalSec = timerElapsedMillis / 1000;
-        String timeStr = String.format("%02d:%02d", totalSec / 60, totalSec % 60);
-        int tw = font.width(timeStr);
-        gfx.drawString(font, timeStr, screenWidth - tw - 5, 5, 0xFFAAFFAA, false);
 
         if (captureProgress >= 0f) {
             renderCaptureBar(gfx, font, screenWidth, bossVisible && !bossName.isEmpty() ? 76 : 32);

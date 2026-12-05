@@ -84,8 +84,12 @@ class KeyResetRecipeTest {
     void mainlineLayoutMatchesAndCopiesSourceStage() {
         KeyResetRecipe recipe = copyOf("dungeon_key_3_2");
         ItemStack usedKey = new ItemStack(key32);
-        DungeonKeyItem.setProgress(usedKey, new DungeonProgress("B", Set.of("A"), Set.of("A", "B"), 1234L, true));
-        DungeonKeyItem.setInstanceId(usedKey, UUID.randomUUID());
+        UUID owner = UUID.randomUUID();
+        UUID instance = UUID.randomUUID();
+        DungeonProgress progress = new DungeonProgress("B", Set.of("A"), Set.of("A", "B"), 1234L, true,
+                java.util.Map.of(owner, java.util.Map.of("A", "B")));
+        DungeonKeyItem.setProgress(usedKey, progress);
+        DungeonKeyItem.setInstanceId(usedKey, instance);
 
         CraftingInput input = mainlineInput(usedKey);
         assertTrue(recipe.matches(input, null), "合法摆法应匹配");
@@ -93,9 +97,11 @@ class KeyResetRecipeTest {
         ItemStack result = recipe.assemble(input, null);
         assertSame(key32, result.getItem(), "复制的钥匙必须仍是 3-2 钥匙，不能变别的关卡");
         assertEquals("3-2", DungeonKeyItem.getStageId(result));
-        assertEquals(new DungeonProgress("B", Set.of("A"), Set.of("A", "B"), 1234L, true),
-                DungeonKeyItem.getProgress(result), "进度应保留");
+        assertEquals(DungeonProgress.EMPTY, DungeonKeyItem.getProgress(result));
         assertNull(DungeonKeyItem.getInstanceId(result), "instanceId 应清除");
+        ItemStack remaining = recipe.getRemainingItems(input).get(0);
+        assertEquals(progress, DungeonKeyItem.getProgress(remaining));
+        assertEquals(instance, DungeonKeyItem.getInstanceId(remaining));
     }
 
     /**
@@ -139,6 +145,8 @@ class KeyResetRecipeTest {
         KeyResetRecipe recipe = new KeyResetRecipe(0, true, CraftingBookCategory.MISC);
         ItemStack activity = new ItemStack(genericKey);
         DungeonKeyItem.setStageId(activity, "delusion_1");
+        DungeonKeyItem.setProgress(activity, new DungeonProgress("B", Set.of("A"), Set.of("A", "B"), 100L, true));
+        DungeonKeyItem.setInstanceId(activity, UUID.randomUUID());
 
         CraftingInput input = activityInput(activity);
         assertTrue(recipe.matches(input, null));
@@ -146,6 +154,8 @@ class KeyResetRecipeTest {
         ItemStack result = recipe.assemble(input, null);
         assertSame(genericKey, result.getItem());
         assertEquals("delusion_1", DungeonKeyItem.getStageId(result));
+        assertEquals(DungeonProgress.EMPTY, DungeonKeyItem.getProgress(result));
+        assertNull(DungeonKeyItem.getInstanceId(result));
     }
 
     /**

@@ -3,11 +3,8 @@ package com.piranport.dungeon.recipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.piranport.PiranPort;
 import com.piranport.compat.MaterialCompat;
 import com.piranport.dungeon.key.DungeonKeyItem;
-import com.piranport.dungeon.key.DungeonProgress;
-import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -30,8 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 /**
- * 钥匙复制（《副本/17》：副本/09 修订）：保留 stageId 与 progress，仅清除 instanceId，
- * 生成一把同种钥匙的新副本。左上钥匙不消耗，留在格内。
+ * 钥匙复制（《副本/17》）：产出同关卡的空白钥匙。左上的原钥匙及其进度保留。
  *
  * <h2>按钥匙物品拆成多条配方</h2>
  * <p>每条配方只认<u>一种</u>钥匙物品，由 {@code key} 字段声明（例如
@@ -51,10 +47,6 @@ import java.util.Optional;
  * <p>{@code key}：要复制的钥匙物品 ID（30 把主线钥匙各一条）；
  * {@code chapter} / {@code activity}：仅通用活动钥匙使用。
  * 旧版「每章一把」钥匙的复制配方已随物品一并删除。</p>
- *
- * <p>补：{@code copy_from} 这类"记录复制来源"的 DataComponent 并不存在。策划案
- * 《副本/17》的「复制出的空白钥匙」是靠清空 instanceId 实现的：新钥匙复用原钥匙的
- * stageId + progress，由讲台据此建一个全新副本实例。</p>
  *
  * <h2>为什么 {@link #isSpecial()} 覆写为 {@code false}</h2>
  * <p>{@link CustomRecipe} 默认 {@code isSpecial() == true}，
@@ -211,7 +203,6 @@ public class KeyResetRecipe extends CustomRecipe {
             return ItemStack.EMPTY;
         }
 
-        // 输出：新钥匙（同 stageId + 同 progress，仅 instanceId 移除 = 复制语义）
         ItemStack result = new ItemStack(sourceKey.getItem());
         // 通用活动钥匙的关卡在组件里，必须把解析出的关卡一起写回。
         // 关卡钥匙的关卡由物品类型决定，setStageId 会自动忽略。
@@ -219,15 +210,6 @@ public class KeyResetRecipe extends CustomRecipe {
         if (!stageId.isEmpty()) {
             DungeonKeyItem.setStageId(result, stageId);
         }
-        // 保留原有进度（副本/09：复制合成替代重置）
-        DungeonProgress originalProgress = DungeonKeyItem.getProgress(sourceKey);
-        if (originalProgress != null && !originalProgress.equals(DungeonProgress.EMPTY)) {
-            result.set(ModDataComponents.DUNGEON_PROGRESS.get(), originalProgress);
-        }
-        // instanceId 不设置（新副本）
-
-        PiranPort.LOGGER.info("KeyCopy: key={} chapter={} stageId={} (progress preserved, instanceId cleared)",
-                keyId, chapter, stageId);
         return result;
     }
 

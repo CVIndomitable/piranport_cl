@@ -157,16 +157,18 @@ public final class ProjectileLandingMarkerRenderer {
         double gravity = entity instanceof AerialBombEntity bomb
                 ? bomb.getMarkerGravity()
                 : ((CannonProjectileEntity) entity).getMarkerGravity();
-        double customDrag = entity instanceof CannonProjectileEntity shell
-                ? shell.getMarkerDragCoeff() : 0.0;
+        CannonProjectileEntity shell = entity instanceof CannonProjectileEntity cannon ? cannon : null;
+        double customDrag = shell == null ? 0.0 : shell.getMarkerDragCoeff();
+        double segmentRemaining = shell == null ? 1.0 : shell.getMarkerSegmentRemaining();
         for (int step = 0; step < MAX_STEPS; step++) {
-            if (customDrag > 0.0) velocity = velocity.scale(1.0 / (1.0 + customDrag));
-            Vec3 next = position.add(velocity);
+            if (segmentRemaining == 1.0 && customDrag > 0.0) velocity = velocity.scale(1.0 / (1.0 + customDrag));
+            Vec3 next = position.add(velocity.scale(segmentRemaining));
             var hit = level.clip(new ClipContext(position, next,
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, entity));
             if (hit.getType() != HitResult.Type.MISS) return hit.getLocation();
             position = next;
-            velocity = velocity.scale(0.99).add(0.0, -gravity, 0.0);
+            velocity = velocity.scale(shell == null ? 0.99 : (double) 0.99F).add(0.0, -gravity, 0.0);
+            segmentRemaining = 1.0;
             if (position.y < level.getMinBuildHeight()) return position;
         }
         return position;

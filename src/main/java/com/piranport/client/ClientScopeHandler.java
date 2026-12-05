@@ -2,6 +2,7 @@ package com.piranport.client;
 
 import com.piranport.artillery.ArtilleryItem;
 import com.piranport.artillery.config.ArtilleryCannonData;
+import com.piranport.config.ModProjectilesConfig;
 import com.piranport.combat.BallisticSolver;
 import com.piranport.combat.cannon.CannonMuzzlePositions;
 import com.piranport.rigging.RiggingLoadoutResolver;
@@ -283,7 +284,7 @@ public final class ClientScopeHandler {
         double flightTicks = lastOutOfRange
                 ? Double.NaN
                 : BallisticSolver.flightTimeTicks(velocity, lastSolvedAngle, drag, mcGravity,
-                        solveDist, 0.0);
+                        solveDist, 0.0, ModProjectilesConfig.CANNON_TIME_SCALE.get());
         lastFlightSeconds = Double.isFinite(flightTicks) ? flightTicks / 20.0 : Double.NaN;
         hasSolved = true;
     }

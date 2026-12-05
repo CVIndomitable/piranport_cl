@@ -17,6 +17,7 @@ import com.piranport.combat.util.CombatFireUtils;
 import com.piranport.component.LoadedAmmo;
 import com.piranport.config.ModArtilleryConfig;
 import com.piranport.config.ModEquipmentConfig;
+import com.piranport.config.ModProjectilesConfig;
 import com.piranport.item.TorpedoItem;
 import com.piranport.item.TorpedoLauncherItem;
 import com.piranport.item.MissileLauncherItem;
@@ -299,7 +300,7 @@ public final class FireControlVisualRenderer {
             // 这比画一个玩家以为能命中的圈诚实，也比什么都不画更符合「锁定了就有反馈」。
             BallisticSolver.PredictedImpact impact = BallisticSolver.predictImpact(eye, aim, targetVelocity,
                     speed, drag, gravity, BallisticSolver.UNRESTRICTED_MIN_ANGLE, maxElevation,
-                    ModEquipmentConfig.PREDICTION_ITERATIONS.get());
+                    ModEquipmentConfig.PREDICTION_ITERATIONS.get(), ModProjectilesConfig.CANNON_TIME_SCALE.get());
             predicted = impact.point();
             if (!impact.solvable()) {
                 noSolution = true;

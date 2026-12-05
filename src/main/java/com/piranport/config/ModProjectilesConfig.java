@@ -4,6 +4,9 @@ package com.piranport.config;
 public final class ModProjectilesConfig {
     private ModProjectilesConfig() {}
 
+    public static final int MAX_CANNON_TIME_SCALE = 20;
+    public static final TerminalConfigValue<Integer> CANNON_TIME_SCALE =
+            TerminalConfigValue.integer("projectiles", "projectiles", "cannon_time_scale", 1, 1, MAX_CANNON_TIME_SCALE);
 
     public static final TerminalConfigValue<Double> UNDERWATER_EXPLOSION_MULTIPLIER =
             TerminalConfigValue.number("projectiles", "projectiles", "underwater_explosion_multiplier", 0.5, 0.0, 2.0);

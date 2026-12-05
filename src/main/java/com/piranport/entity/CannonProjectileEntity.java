@@ -22,6 +22,7 @@ import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import com.piranport.registry.ModSounds;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -53,11 +54,12 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.ClipContext;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
-public class CannonProjectileEntity extends ThrowableItemProjectile {
+public class CannonProjectileEntity extends ThrowableItemProjectile implements IEntityWithComplexSpawn {
     private float damage = 6f;
     private boolean isHE = true;
     private boolean isVT = false;
@@ -69,6 +71,11 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
     private float initialSpeed = 2.0f;
     /** Phase 2: 自定义阻力系数（每 tick 按比例衰减速度）。 */
     private float dragCoeff = 0.01f;
+    private int timeScale = 1;
+    private int segmentTick;
+    private int completedSegments;
+    private boolean segmentInWater;
+    private boolean movingSubstep;
     /** 开火时抽样的角度散布标准差（度）。同步给客户端，用于落点圈收缩。 */
     private static final EntityDataAccessor<Float> DISPERSION_DEG =
             SynchedEntityData.defineId(CannonProjectileEntity.class, EntityDataSerializers.FLOAT);
@@ -151,6 +158,8 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
                                    ItemStack shellItem, float damage,
                                    boolean isHE, float explosionPower) {
         super(ModEntityTypes.CANNON_PROJECTILE.get(), shooter, level);
+        timeScale = Math.clamp(ModProjectilesConfig.CANNON_TIME_SCALE.get(), 1,
+                ModProjectilesConfig.MAX_CANNON_TIME_SCALE);
         setItem(shellItem);
         this.damage = damage;
         this.isHE = isHE;
@@ -248,11 +257,22 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
     @Override
     public void tick() {
         // Phase 2: 应用自定义阻力系数。阻力只衰减速度，不会把炮弹直接钉停在空中。
-        if (dragCoeff > 0) {
+        if (segmentTick == 0 && dragCoeff > 0) {
             setDeltaMovement(applyDragCoefficient(getDeltaMovement(), dragCoeff));
         }
 
+        if (timeScale > 1) {
+            setDeltaMovement(getDeltaMovement().scale(1.0 / timeScale));
+            movingSubstep = true;
+        }
         super.tick();
+        movingSubstep = false;
+        segmentTick++;
+        boolean completedSegment = segmentTick == timeScale;
+        if (completedSegment) {
+            segmentTick = 0;
+            completedSegments++;
+        }
 
         // 客户端位置插值：每 tick 向目标位置靠近一步
         if (level().isClientSide && clientLerpSteps > 0) {
@@ -280,13 +300,13 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
             }
         }
 
-        if (!level().isClientSide) {
+        if (!level().isClientSide && completedSegment) {
             // 水中弹药销毁：所有弹种通用（VT 弹在 tickVT 中另有近炸逻辑）
             if (!isProximityFuse() && isInWater()) {
                 sendWaterEntryEffectIfNeeded();
                 handleUnderwaterDestruction(isHighExplosive());
             }
-            if (isProximityFuse() && tickCount > vtArmTicks) {
+            if (isProximityFuse() && physicsAge() > vtArmTicks) {
                 tickVT();
             }
             tickWhistleSound();
@@ -297,6 +317,47 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
                 tickRadarTracking();
             }
         }
+    }
+
+    @Override
+    public void updateFluidHeightAndDoFluidPushing() {
+        if (!movingSubstep) {
+            super.updateFluidHeightAndDoFluidPushing();
+            return;
+        }
+        setDeltaMovement(getDeltaMovement().scale(timeScale));
+        super.updateFluidHeightAndDoFluidPushing();
+        setDeltaMovement(getDeltaMovement().scale(1.0 / timeScale));
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return segmentTick == 0 && super.isPushedByFluid();
+    }
+
+    @Override
+    protected void applyGravity() {
+        if (!movingSubstep) {
+            super.applyGravity();
+            return;
+        }
+        // ThrowableProjectile 已按本 tick 介质减速，随后才调用此方法。
+        // 每段只采用起点介质的阻力与一次重力，DeltaMovement 在 tick 之间保存物理速度。
+        boolean inWater = isInWater();
+        if (segmentTick == 0) segmentInWater = inWater;
+        double vanillaDrag = inWater ? 0.8F : 0.99F;
+        double segmentDrag = segmentInWater ? 0.8F : 0.99F;
+        boolean end = segmentTick + 1 == timeScale;
+        setDeltaMovement(getDeltaMovement().scale(timeScale * (end ? segmentDrag : 1.0) / vanillaDrag));
+        if (end) super.applyGravity();
+    }
+
+    private int physicsAge() {
+        return timeScale == 1 ? tickCount : completedSegments;
+    }
+
+    private double impactSpeed() {
+        return getDeltaMovement().length() * (movingSubstep ? timeScale : 1);
     }
 
     /** 火控雷达追踪：只在距目标 range 格内生效，范围外弹道不变。 */
@@ -316,10 +377,11 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
     }
 
     private void tickWhistleSound() {
-        if (tickCount < 8 || tickCount - lastWhistleTick < 24) return;
+        int age = physicsAge();
+        if (age < 8 || age - lastWhistleTick < 24) return;
         double speed = getDeltaMovement().length();
         if (speed < 1.6) return;
-        lastWhistleTick = tickCount;
+        lastWhistleTick = age;
         SoundEvent whistle = getWhistleSound(speed);
         float volume = (float) Math.min(1.6, 0.25 + speed * 0.2 + explosionPower * 0.04f);
         float pitch = getWhistlePitch(whistle);
@@ -347,7 +409,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
         if (waterEntryEffectSent) return;
         waterEntryEffectSent = true;
         float scale = Math.max(0.6f, Math.min(4.0f,
-                explosionPower * 0.55f + (float) getDeltaMovement().length() * 0.35f));
+                explosionPower * 0.55f + (float) impactSpeed() * 0.35f));
         sendImpactEffect(CannonImpactEffectPayload.Kind.WATER, scale);
         level().playSound(null, getX(), getY(), getZ(),
                 SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS,
@@ -428,7 +490,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
         underwaterTicks = 0;
 
         // 检测频率控制：每 vtCheckInterval tick 执行一次
-        if (tickCount % vtCheckInterval != 0) return;
+        if (physicsAge() % vtCheckInterval != 0) return;
 
         checkProximityFuze();
     }
@@ -552,7 +614,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
                         && ShipTypeMitigationHelper.isSmallTransformedPlayer(living);
                 float maxHealth = target instanceof LivingEntity living ? living.getMaxHealth() : 0f;
                 ProjectileImpactResult impact = ProjectileImpactResolver.resolve(
-                        AmmoBehavior.AP, damage, initialSpeed, (float) getDeltaMovement().length(),
+                        AmmoBehavior.AP, damage, initialSpeed, (float) impactSpeed(),
                         apMultiplier, sourceCaliber, smallShip, maxHealth, apArmorIgnore);
                 float apDamage = impact.damage();
                 apArmorIgnore = impact.armorIgnore();
@@ -687,12 +749,34 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
 
     /** Gravity exposed to the client landing marker prediction. */
     public double getMarkerGravity() {
-        return getDefaultGravity();
+        return getGravity();
     }
 
     /** Drag coefficient exposed to the client landing marker prediction. */
     public double getMarkerDragCoeff() {
         return Float.isFinite(dragCoeff) ? Math.max(0.0, dragCoeff) : 0.0;
+    }
+
+    public double getMarkerSegmentRemaining() {
+        return (timeScale - segmentTick) / (double) timeScale;
+    }
+
+    @Override
+    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
+        buffer.writeVarInt(timeScale);
+        buffer.writeVarInt(segmentTick);
+        buffer.writeBoolean(segmentInWater);
+        buffer.writeFloat(dragCoeff);
+        buffer.writeFloat(customGravity);
+    }
+
+    @Override
+    public void readSpawnData(RegistryFriendlyByteBuf buffer) {
+        timeScale = buffer.readVarInt();
+        segmentTick = buffer.readVarInt();
+        segmentInWater = buffer.readBoolean();
+        dragCoeff = buffer.readFloat();
+        customGravity = buffer.readFloat();
     }
 
     @Override
@@ -712,6 +796,12 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
         tag.putBoolean("Exploded", exploded);
         tag.putFloat("CustomGravity", customGravity);
         tag.putInt("SourceCaliber", sourceCaliber);
+        if (timeScale > 1) {
+            tag.putInt("TimeScale", timeScale);
+            tag.putInt("SegmentTick", segmentTick);
+            tag.putInt("CompletedSegments", completedSegments);
+            tag.putBoolean("SegmentInWater", segmentInWater);
+        }
         if (radarTrackingTarget != null) {
             tag.putUUID("RadarTrackingTarget", radarTrackingTarget);
             tag.putDouble("RadarTrackingRange", radarTrackingRange);
@@ -722,6 +812,10 @@ public class CannonProjectileEntity extends ThrowableItemProjectile {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        timeScale = Math.clamp(tag.getInt("TimeScale"), 1, ModProjectilesConfig.MAX_CANNON_TIME_SCALE);
+        segmentTick = Math.clamp(tag.getInt("SegmentTick"), 0, timeScale - 1);
+        completedSegments = Math.max(0, tag.getInt("CompletedSegments"));
+        segmentInWater = tag.getBoolean("SegmentInWater");
         damage = tag.getFloat("Damage");
         if (damage <= 0) damage = 4.0f; // 兜底：避免世界重载后出现零伤害的投射物
         isHE = tag.getBoolean("IsHE");

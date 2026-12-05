@@ -599,6 +599,46 @@ class BallisticSolverTest {
                 "截断角应取低弹道，而非物理最大射程角 " + Math.toDegrees(physicalMaxAngle));
     }
 
+    @Test
+    void timeScalePreservesTheCrossingPointAndStretchesTheFlightTime() {
+        double speed = 2.5;
+        double drag = 0.01;
+        double gravity = 0.05;
+        double targetX = 42.0;
+        double targetY = -2.0;
+        double angle = BallisticSolver.solve(speed, drag, gravity, targetX, targetY, 0.0,
+                BallisticSolver.UNRESTRICTED_MIN_ANGLE, Math.toRadians(89.0)).angle();
+        double standard = BallisticSolver.flightTimeTicks(speed, angle, drag, gravity, targetX, 0.0);
+        int scale = 5;
+        double x = 0.0;
+        double y = 0.0;
+        double vx = speed * Math.cos(angle);
+        double vy = speed * Math.sin(angle);
+        for (int tick = 0; tick < 1000; tick++) {
+            if (tick % scale == 0) {
+                vx /= 1.0 + drag;
+                vy /= 1.0 + drag;
+            }
+            double stepX = vx / scale;
+            double stepY = vy / scale;
+            if (x + stepX >= targetX) {
+                double fraction = (targetX - x) / stepX;
+                assertEquals(targetY, y + stepY * fraction, 0.02);
+                assertEquals(standard * scale, tick + fraction, 1.0e-9);
+                assertEquals(tick + fraction, BallisticSolver.flightTimeTicks(
+                        speed, angle, drag, gravity, targetX, 0.0, scale), 1.0e-9);
+                return;
+            }
+            x += stepX;
+            y += stepY;
+            if (tick % scale == scale - 1) {
+                vx *= (double) 0.99F;
+                vy = vy * (double) 0.99F - gravity;
+            }
+        }
+        org.junit.jupiter.api.Assertions.fail("Scaled trajectory did not reach the target");
+    }
+
     private static void assertProjectileHits(double speed, double drag, double gravity,
                                              double targetX, double targetY, BallisticSolver.Result result) {
         assertEquals(targetY, projectileHeightAt(speed, result.angle(), drag, gravity, targetX), 0.02,

@@ -782,6 +782,11 @@ public final class BallisticSolver {
      */
     public static double flightTimeTicks(double v0, double angle, double dragCoeff, double gravity,
                                          double targetX, double vz0) {
+        return flightTimeTicks(v0, angle, dragCoeff, gravity, targetX, vz0, 1);
+    }
+
+    public static double flightTimeTicks(double v0, double angle, double dragCoeff, double gravity,
+                                         double targetX, double vz0, int timeScale) {
         if (!Double.isFinite(v0) || v0 <= 0.0
                 || !Double.isFinite(angle) || !Double.isFinite(targetX) || targetX <= 0.0) {
             return Double.NaN;
@@ -807,7 +812,9 @@ public final class BallisticSolver {
                 double dx = x - prevX;
                 // step 是 0 基索引：prevX 是第 step tick 结束时的位置，
                 // 因此跨点时刻 = step + 本 tick 内的插值比例
-                return dx < 1.0e-9 ? step + 1.0 : step + (targetX - prevX) / dx;
+                // 子步沿同一线段匀速，交点的线性插值比例不变。
+                double segments = dx < 1.0e-9 ? step + 1.0 : step + (targetX - prevX) / dx;
+                return segments * timeScale;
             }
 
             vx *= VANILLA_AIR_DRAG;
@@ -1120,13 +1127,21 @@ public final class BallisticSolver {
             net.minecraft.world.phys.Vec3 origin, net.minecraft.world.phys.Vec3 targetAimPoint,
             net.minecraft.world.phys.Vec3 targetVelocity, double speed, double drag, double gravity,
             double minAngle, double maxAngle, int iterations) {
+        return predictImpact(origin, targetAimPoint, targetVelocity, speed, drag, gravity,
+                minAngle, maxAngle, iterations, 1);
+    }
+
+    public static PredictedImpact predictImpact(
+            net.minecraft.world.phys.Vec3 origin, net.minecraft.world.phys.Vec3 targetAimPoint,
+            net.minecraft.world.phys.Vec3 targetVelocity, double speed, double drag, double gravity,
+            double minAngle, double maxAngle, int iterations, int timeScale) {
         FlightEstimate estimate = estimateFlightTicksDetailed(
                 origin, targetAimPoint, speed, drag, gravity, minAngle, maxAngle);
         double flightTicks = estimate.ticks();
         boolean solvable = estimate.solvable();
         net.minecraft.world.phys.Vec3 predicted = targetAimPoint;
         for (int i = 0; i < Math.max(1, iterations); i++) {
-            predicted = targetAimPoint.add(targetVelocity.scale(flightTicks));
+            predicted = targetAimPoint.add(targetVelocity.scale(flightTicks * timeScale));
             estimate = estimateFlightTicksDetailed(origin, predicted, speed, drag, gravity, minAngle, maxAngle);
             flightTicks = estimate.ticks();
             solvable = estimate.solvable();

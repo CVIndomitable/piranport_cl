@@ -8,7 +8,6 @@ import com.piranport.entity.FloatingTargetEntity;
 import com.piranport.entity.MissileEntity;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.npc.shipgirl.ShipGirlEntity;
-import com.piranport.registry.ModBlocks;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import com.piranport.worldgen.LootChestProcessor;
@@ -29,12 +28,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.SignBlockEntity;
-import net.minecraft.world.level.block.entity.SignText;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -117,61 +110,6 @@ public final class PiranPortCommands {
                 .then(Commands.literal("target_b25")
                         .executes(ctx -> targetB25(ctx.getSource())))
 
-                // /ppd model_debug <model> [variant] [force]
-                // variant 只对弹体有意义：shell 取 small/medium/large（口径），
-                // missile 取 anti_air/anti_ship/rocket（弹种）。省略时取各族默认档。
-                // force 用于确认在非本指令放置的区域内施工（见 modelDebug 的破坏性防护）。
-                .then(Commands.literal("model_debug")
-                        .then(Commands.argument("model", StringArgumentType.word())
-                                .suggests((ctx, builder) -> {
-                                    builder.suggest("b25");
-                                    builder.suggest("f4f");
-                                    builder.suggest("barracuda");
-                                    builder.suggest("ryusei");
-                                    builder.suggest("tenga");
-                                    builder.suggest("ju87c");
-                                    builder.suggest("btd_destroyer");
-                                    builder.suggest("wyvern");
-                                    builder.suggest("skyraider");
-                                    builder.suggest("f4u7");
-                                    builder.suggest("type96_fighter");
-                                    builder.suggest("f2a_buffalo");
-                                    builder.suggest("reppu");
-                                    builder.suggest("seafang");
-                                    builder.suggest("xf5u");
-                                    builder.suggest("heavy_cruiser");
-                                    builder.suggest("light_carrier");
-                                    builder.suggest("torpedo");
-                                    builder.suggest("shell");
-                                    builder.suggest("missile");
-                                    return builder.buildFuture();
-                                })
-                                .executes(ctx -> modelDebug(ctx.getSource(),
-                                        StringArgumentType.getString(ctx, "model"), "", false))
-                                .then(Commands.argument("variant", StringArgumentType.word())
-                                        .suggests((ctx, builder) -> {
-                                            builder.suggest("small");
-                                            builder.suggest("medium");
-                                            builder.suggest("large");
-                                            builder.suggest("anti_air");
-                                            builder.suggest("anti_ship");
-                                            builder.suggest("rocket");
-                                            builder.suggest("force");
-                                            return builder.buildFuture();
-                                        })
-                                        .executes(ctx -> modelDebug(ctx.getSource(),
-                                                StringArgumentType.getString(ctx, "model"),
-                                                StringArgumentType.getString(ctx, "variant"), false))
-                                        .then(Commands.argument("force", StringArgumentType.word())
-                                                .suggests((ctx, builder) -> {
-                                                    builder.suggest("force");
-                                                    return builder.buildFuture();
-                                                })
-                                                .executes(ctx -> modelDebug(ctx.getSource(),
-                                                        StringArgumentType.getString(ctx, "model"),
-                                                        StringArgumentType.getString(ctx, "variant"),
-                                                        true))))))
-
                 // /ppd acceptance_kit <type>
                 .then(Commands.literal("acceptance_kit")
                         .then(Commands.argument("type", StringArgumentType.word())
@@ -243,41 +181,6 @@ public final class PiranPortCommands {
                 sessionCount > 0 ? "ACTIVE" : "off");
         source.sendSuccess(() -> Component.literal(msg), false);
         return 1;
-    }
-
-    // /ppd model_debug 的合法取值。必须与 ModelDebugBlockEntityRenderer 的两个 switch 保持一致，
-    // 校验与渲染读同一份名单，避免再次出现"补了渲染忘了补校验"的漏档。
-    private static final java.util.List<String> MODEL_DEBUG_TYPES = java.util.List.of(
-            "b25", "f4f", "barracuda", "ryusei", "tenga", "ju87c", "btd_destroyer", "wyvern", "skyraider", "f4u7", "type96_fighter", "f2a_buffalo", "reppu", "seafang", "xf5u", "heavy_cruiser", "light_carrier", "torpedo", "shell", "missile");
-    private static final java.util.List<String> MODEL_DEBUG_VARIANTS = java.util.List.of(
-            "small", "medium", "large", "anti_air", "anti_ship", "rocket");
-
-    /** 弹体域：只有 shell / missile 吃 variant，其余模型忽略该字段。 */
-    private static final java.util.List<String> SHELL_VARIANTS = java.util.List.of("small", "medium", "large");
-    private static final java.util.List<String> MISSILE_VARIANTS = java.util.List.of("anti_air", "anti_ship", "rocket");
-
-    /**
-     * 型号是否支持某个变体。
-     *
-     * <p>两张独立白名单交叉出四种组合，只有两种合法；不查交叉会让
-     * {@code /ppd model_debug shell rocket} 通过校验然后落进渲染器 default 分支。
-     */
-    private static boolean isValidModelVariant(String modelType, String variant) {
-        return switch (modelType) {
-            case "shell" -> SHELL_VARIANTS.contains(variant);
-            case "missile" -> MISSILE_VARIANTS.contains(variant);
-            // 非弹体模型：variant 会被忽略，任何空串以外的值都算"填了没用的参数"，
-            // 直接按不支持处理，免得玩家以为换了贴图。
-            default -> false;
-        };
-    }
-
-    private static java.util.List<String> variantsForModel(String modelType) {
-        return switch (modelType) {
-            case "shell" -> SHELL_VARIANTS;
-            case "missile" -> MISSILE_VARIANTS;
-            default -> java.util.List.of();
-        };
     }
 
     private static final Object TPS_SAMPLE_LOCK = new Object();
@@ -525,7 +428,7 @@ public final class PiranPortCommands {
         }
 
         // target_b25 会放飞一架真实的 B25 并对玩家区域实施轰炸，属于"会伤害玩家的
-        // 破坏性测试指令"，必须与 target_fire 及 model_debug 一样受调试会话门禁约束，
+        // 破坏性测试指令"，必须与 target_fire 一样受调试会话门禁约束，
         // 否则任何 OP 都能在普通游戏里凭空召唤轰炸机。而且调试模式必须由"执行者本人"开启。
         if (!PiranPortDebug.isSessionActive(player.getUUID())) {
             source.sendFailure(Component.literal(
@@ -575,145 +478,6 @@ public final class PiranPortCommands {
 
     /** {@code /ppd target_b25} 单次最多放飞的轰炸机数：够做编队测试，又不至于一把打垮服务端。 */
     private static final int TARGET_B25_MAX_LAUNCH = 8;
-
-    private static int modelDebug(CommandSourceStack source, String modelType, String variant, boolean force) {
-        ServerPlayer player = source.getPlayer();
-        if (player == null) {
-            source.sendFailure(Component.literal("Must be run by a player"));
-            return 0;
-        }
-        if (!PiranPortDebug.isSessionActive(player.getUUID())) {
-            source.sendFailure(Component.literal(
-                    "§c此指令需要先在调试终端的控制页开启调试模式"));
-            return 0;
-        }
-        // `/ppd model_debug b25 force`（省略 variant）时 force 落在 variant 位上，
-        // 把它归一化成"默认档 + 强制"。
-        if ("force".equals(variant)) {
-            variant = "";
-            force = true;
-        }
-        // 支持表与 ModelDebugBlockEntityRenderer 的 switch 一一对应。
-        // 之前这里只放行 b25/f4f，把 heavy_cruiser/light_carrier 也一起挡掉了（补齐时漏改校验）。
-        if (!MODEL_DEBUG_TYPES.contains(modelType)) {
-            source.sendFailure(Component.literal("Unknown model: " + modelType
-                    + " (supported: " + String.join(", ", MODEL_DEBUG_TYPES) + ")"));
-            return 0;
-        }
-        if (!variant.isEmpty() && !MODEL_DEBUG_VARIANTS.contains(variant)) {
-            source.sendFailure(Component.literal("Unknown variant: " + variant
-                    + " (supported: " + String.join(", ", MODEL_DEBUG_VARIANTS) + ")"));
-            return 0;
-        }
-        // 两份名单各自合法不代表组合合法：shell 只认口径（small/medium/large），
-        // missile 只认弹种（anti_air/anti_ship/rocket）。原实现只查两个独立列表，
-        // 于是 `/ppd model_debug shell rocket` 会一路通过校验，最后在渲染器的
-        // switch 里落进 default —— 玩家得到一块什么都不显示的方块，没有报错。
-        if (!variant.isEmpty() && !isValidModelVariant(modelType, variant)) {
-            source.sendFailure(Component.literal("§c型号 " + modelType + " 不支持变体 " + variant
-                    + "（可用: " + String.join(", ", variantsForModel(modelType)) + "）"));
-            return 0;
-        }
-
-        ServerLevel level = player.serverLevel();
-        BlockPos center = player.blockPosition();
-
-        // Clear 7x11x7 working volume.
-        //
-        // 破坏性防护：这个循环会无条件抹掉 539 格（含箱子及其内容物、告示牌、机器），
-        // 而玩家脚下的坐标是完全自由的 —— 站在队友的建筑里敲一下即不可逆摧毁。
-        // 任何"按过 F8"的门禁都拦不住这个（门禁校验的是"你是不是在调试"，
-        // 与"这块地是不是你的"正交）。因此只允许覆盖上一次由本指令自己放下的结构：
-        // 先探测中心格是不是 MODEL_DEBUG 方块，不是就拒绝并要求显式确认。
-        boolean selfPlaced = level.getBlockState(center).is(ModBlocks.MODEL_DEBUG.get());
-        if (!force && !selfPlaced && !hasModelDebugNeighbourhood(level, center)) {
-            source.sendFailure(Component.literal(
-                    "§c拒绝清空 " + center.toShortString() + " 附近的 7×11×7 区域："
-                    + "该处没有本指令上次放置的调试结构。"));
-            source.sendFailure(Component.literal(
-                    "§7若确认要在此施工，请加尾参数 force：/ppd model_debug <model> [variant] force"));
-            return 0;
-        }
-
-        BlockState air = Blocks.AIR.defaultBlockState();
-        for (int x = -3; x <= 3; x++) {
-            for (int y = -5; y <= 5; y++) {
-                for (int z = -3; z <= 3; z++) {
-                    level.setBlock(center.offset(x, y, z), air, 3);
-                }
-            }
-        }
-
-        // Center: model debug block (renders static entity model via BER)
-        level.setBlock(center, ModBlocks.MODEL_DEBUG.get().defaultBlockState(), 3);
-        BlockEntity centerBe = level.getBlockEntity(center);
-        if (centerBe instanceof com.piranport.block.entity.ModelDebugBlockEntity mdbe) {
-            mdbe.setModelType(modelType, variant);
-        }
-
-        // Support blocks so standing signs can survive
-        BlockState support = Blocks.GLOWSTONE.defaultBlockState();
-        level.setBlock(center.offset(0, -1, -3), support, 3);
-        level.setBlock(center.offset(0, -1,  3), support, 3);
-        level.setBlock(center.offset( 3, -1, 0), support, 3);
-        level.setBlock(center.offset(-3, -1, 0), support, 3);
-        level.setBlock(center.offset(0,  3, 0), support, 3);
-        level.setBlock(center.offset(0, -4, 0), support, 3);
-
-        // Six direction signs (rotation points sign face toward center)
-        placeDirectionSign(level, center.offset(0, 0, -3),  0, "NORTH", "-Z");
-        placeDirectionSign(level, center.offset(0, 0,  3),  8, "SOUTH", "+Z");
-        placeDirectionSign(level, center.offset( 3, 0, 0),  4, "EAST",  "+X");
-        placeDirectionSign(level, center.offset(-3, 0, 0), 12, "WEST",  "-X");
-        placeDirectionSign(level, center.offset(0,  4, 0),  0, "UP",    "+Y");
-        placeDirectionSign(level, center.offset(0, -3, 0),  0, "DOWN",  "-Y");
-
-        String finalType = modelType;
-        String finalVariant = variant;
-        String label = (finalVariant.isEmpty() ? finalType : finalType + "/" + finalVariant).toUpperCase();
-        source.sendSuccess(() -> Component.literal(
-                "§a已在 " + center.toShortString() + " 放置 " + label
-                + " 方向核对结构。看模型机头指向的那块告示牌即可确认 yaw=0 的世界方向。"
-                + (finalType.equals("shell") || finalType.equals("missile")
-                        ? "（弹体按固定 +Z 摆放，应指向 SOUTH/+Z）" : "")), true);
-        return 1;
-    }
-
-    /**
-     * 工作区是否残留本指令上次放置的结构（用于把"覆盖上一次的调试台"与"在别人的建筑上施工"区分开）。
-     *
-     * <p>扫 7×11×7 的全部格而不是只查中心：玩家离场再回来、或上次只放了一半就被打断时，
-     * 中心格可能已经不是 MODEL_DEBUG 了，但周围还有告示牌/荧石残留 —— 那仍然是本指令的地盘。
-     */
-    private static boolean hasModelDebugNeighbourhood(ServerLevel level, BlockPos center) {
-        BlockState modelDebug = ModBlocks.MODEL_DEBUG.get().defaultBlockState();
-        for (int x = -3; x <= 3; x++) {
-            for (int y = -5; y <= 5; y++) {
-                for (int z = -3; z <= 3; z++) {
-                    if (level.getBlockState(center.offset(x, y, z)).is(ModBlocks.MODEL_DEBUG.get())) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    }
-
-    private static void placeDirectionSign(ServerLevel level, BlockPos pos, int rotation,
-                                           String line1, String line2) {
-        BlockState signState = Blocks.OAK_SIGN.defaultBlockState()
-                .setValue(BlockStateProperties.ROTATION_16, rotation);
-        level.setBlock(pos, signState, 3);
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof SignBlockEntity sign) {
-            SignText text = sign.getFrontText()
-                    .setMessage(0, Component.literal(line1))
-                    .setMessage(1, Component.literal(line2));
-            sign.setText(text, true);
-            sign.setChanged();
-            level.sendBlockUpdated(pos, signState, signState, 3);
-        }
-    }
 
     private static int acceptanceKit(CommandSourceStack source, String type) {
         ServerPlayer player = source.getPlayer();

@@ -1,0 +1,143 @@
+package com.piranport.client.gui;
+
+import com.piranport.PiranPort;
+import com.piranport.artillery.ArtilleryItem;
+import com.piranport.aviation.AircraftDefinition;
+import com.piranport.aviation.AircraftDefinitionService;
+import com.piranport.combat.cannon.CannonAmmoRules;
+import com.piranport.item.AircraftItem;
+import com.piranport.item.AutoCIWSItem;
+import com.piranport.item.DepthChargeLauncherItem;
+import com.piranport.item.MissileLauncherItem;
+import com.piranport.item.TorpedoLauncherItem;
+import com.piranport.registry.ModItems;
+import net.minecraft.client.resources.language.ClientLanguage;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+final class ModelInspectorCatalog {
+    private ModelInspectorCatalog() {}
+
+    static List<Entry> collect(ClientLanguage chinese) {
+        List<Entry> entries = new ArrayList<>();
+        Map<EntityType<?>, ItemStack> eggs = new HashMap<>();
+        for (var registered : BuiltInRegistries.ITEM.entrySet()) {
+            ResourceLocation id = registered.getKey().location();
+            if (!id.getNamespace().equals(PiranPort.MOD_ID)) continue;
+            Item item = registered.getValue();
+            ItemStack icon = item.getDefaultInstance();
+            if (item instanceof SpawnEggItem egg) {
+                eggs.put(egg.getType(icon), icon);
+            } else if (item instanceof AircraftItem) {
+                AircraftDefinition definition = AircraftDefinitionService.find(id);
+                String group = definition == null ? group("unclassified") :
+                        "tooltip.piranport.aircraft_type." + definition.aircraftClass().getSerializedName();
+                entries.add(new Entry(Category.AIRCRAFT, group, id, name(chinese, item.getDescriptionId()),
+                        icon, definition == null ? null : definition.visualId(), null, null, false, null, null));
+            } else if (item instanceof ArtilleryItem cannon) {
+                String caliber = CannonAmmoRules.familyForData(cannon.getData()).name().toLowerCase(Locale.ROOT);
+                entries.add(hand(Category.CANNON, "tooltip.piranport.cannon.family." + caliber,
+                        chinese, id, icon, true));
+            } else if (item instanceof AutoCIWSItem) {
+                entries.add(hand(Category.CANNON, group("ciws"), chinese, id, icon, true));
+            } else if (item instanceof TorpedoLauncherItem) {
+                entries.add(hand(Category.OTHER_WEAPONS, group("torpedo"), chinese, id, icon, true));
+            } else if (item instanceof MissileLauncherItem) {
+                entries.add(hand(Category.OTHER_WEAPONS, group("missile"), chinese, id, icon, true));
+            } else if (item instanceof DepthChargeLauncherItem) {
+                entries.add(hand(Category.OTHER_WEAPONS, group("depth_charge"), chinese, id, icon, true));
+            } else if (item instanceof BlockItem blockItem) {
+                BlockState state = blockItem.getBlock().defaultBlockState();
+                if (state.getRenderShape() == RenderShape.MODEL) {
+                    entries.add(new Entry(Category.BLOCKS, group(state.hasBlockEntity() ? "facilities" : "blocks"),
+                            id, name(chinese, item.getDescriptionId()), icon, null, null, state, false, null, null));
+                }
+            } else if (!id.getPath().startsWith("shell_projectile_") && !id.getPath().startsWith("missile_projectile_")) {
+                entries.add(hand(Category.ITEMS, group("items"), chinese, id, icon, false));
+            }
+        }
+
+        for (var registered : BuiltInRegistries.ENTITY_TYPE.entrySet()) {
+            ResourceLocation id = registered.getKey().location();
+            if (!id.getNamespace().equals(PiranPort.MOD_ID) || !id.getPath().startsWith("deep_ocean_")) continue;
+            EntityType<?> type = registered.getValue();
+            if (type.getCategory() != MobCategory.MONSTER) continue;
+            String group = switch (id.getPath()) {
+                case "deep_ocean_yamato", "deep_ocean_boss", "deep_ocean_flagship", "deep_ocean_taihou",
+                     "deep_ocean_shinano", "deep_ocean_zuikaku" -> group("flagships");
+                default -> group(id.getPath().startsWith("deep_ocean_high_") ? "advanced" : "standard");
+            };
+            entries.add(new Entry(Category.DEEP_OCEAN, group, id, name(chinese, type.getDescriptionId()),
+                    eggs.getOrDefault(type, ItemStack.EMPTY), null, type, null, false,
+                    ModelInspectorJavaPreview.forShip(id.getPath()), null));
+        }
+
+        entries.add(new Entry(Category.OTHER_WEAPONS, group("projectiles"), PiranPort.modId("torpedo_entity"),
+                Component.translatable(group("torpedo")), ModItems.TORPEDO_533MM.get().getDefaultInstance(),
+                null, null, null, false, ModelInspectorJavaPreview.TORPEDO, null));
+        entries.add(projectile(chinese, ModItems.SMALL_HE_SHELL.get(), ModItems.SHELL_PROJECTILE_SMALL.get()));
+        entries.add(projectile(chinese, ModItems.MEDIUM_HE_SHELL.get(), ModItems.SHELL_PROJECTILE_MEDIUM.get()));
+        entries.add(projectile(chinese, ModItems.LARGE_HE_SHELL.get(), ModItems.SHELL_PROJECTILE_LARGE.get()));
+        entries.add(projectile(chinese, ModItems.SEA_DART_MISSILE.get(), ModItems.MISSILE_PROJECTILE_ANTI_AIR.get()));
+        entries.add(projectile(chinese, ModItems.HARPOON_MISSILE.get(), ModItems.MISSILE_PROJECTILE_ANTI_SHIP.get()));
+        entries.add(projectile(chinese, ModItems.ROCKET_AMMO.get(), ModItems.MISSILE_PROJECTILE_ROCKET.get()));
+        entries.sort(Comparator.comparing(Entry::category).thenComparing(Entry::group).thenComparing(Entry::id));
+        return List.copyOf(entries);
+    }
+
+    private static Entry hand(Category category, String group, ClientLanguage chinese, ResourceLocation id,
+                              ItemStack icon, boolean mounted) {
+        return new Entry(category, group, id, name(chinese, icon.getItem().getDescriptionId()),
+                icon, null, null, null, mounted, null, null);
+    }
+
+    private static Entry projectile(ClientLanguage chinese, Item icon, Item model) {
+        return new Entry(Category.OTHER_WEAPONS, group("projectiles"), BuiltInRegistries.ITEM.getKey(model),
+                name(chinese, model.getDescriptionId()), icon.getDefaultInstance(), null, null, null, false,
+                null, model.getDefaultInstance());
+    }
+
+    private static Component name(ClientLanguage chinese, String key) {
+        return chinese != null && chinese.has(key) ? Component.literal(chinese.getOrDefault(key)) :
+                Component.translatable(key);
+    }
+
+    private static String group(String group) {
+        return "gui.piranport.model_inspector.group." + group;
+    }
+
+    enum Category {
+        AIRCRAFT("aircraft"), CANNON("cannon"), DEEP_OCEAN("deep_ocean"), OTHER_WEAPONS("other_weapons"),
+        BLOCKS("blocks"), ITEMS("items");
+
+        private final String key;
+
+        Category(String key) {
+            this.key = key;
+        }
+
+        String label() {
+            return "gui.piranport.model_inspector.category." + key;
+        }
+    }
+
+    record Entry(Category category, String group, ResourceLocation id, Component name, ItemStack icon,
+                 String aircraftVisual, EntityType<?> entity, BlockState block, boolean mounted,
+                 ModelInspectorJavaPreview javaPreview, ItemStack projectile) {}
+}

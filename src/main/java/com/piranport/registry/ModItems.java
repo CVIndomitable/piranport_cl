@@ -631,6 +631,7 @@ public class ModItems {
 
     // ===== Debug Terminal (extracted to SpecialtyItems) =====
     public static final DeferredItem<com.piranport.item.DebugTerminalItem> DEBUG_TERMINAL = SpecialtyItems.DEBUG_TERMINAL;
+    public static final DeferredItem<com.piranport.item.ModelInspectorItem> MODEL_INSPECTOR = SpecialtyItems.MODEL_INSPECTOR;
 
     // ===== Smoke Candle (extracted to SpecialtyItems) =====
     public static final DeferredItem<SmokeCandleItem> SMOKE_CANDLE = SpecialtyItems.SMOKE_CANDLE;

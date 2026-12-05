@@ -29,6 +29,7 @@
   "gui.piranport.model_inspector.reset": "Reset view",
   "gui.piranport.model_inspector.search": "Search name or ID",
   "gui.piranport.model_inspector.select": "Select a model",
+  "gui.piranport.model_inspector.switch_model": "Switch preview model",
   "gui.piranport.model_inspector.unavailable": "Preview unavailable",
   "dungeon.piranport.formation.entry": "Dungeon Entry",
   "dungeon.piranport.formation.checkpoint": "Checkpoint Formation",

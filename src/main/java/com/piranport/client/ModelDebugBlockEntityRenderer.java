@@ -36,7 +36,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Static entity-model renderer for /ppd model_debug.
+ * 已放置的旧模型调试方块渲染器。
  *
  * <p>调试台的模型分两族，渲染路径完全不同：
  * <ul>

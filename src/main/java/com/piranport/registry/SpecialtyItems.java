@@ -214,6 +214,10 @@ public final class SpecialtyItems {
             ITEMS.register("debug_terminal",
                     () -> new com.piranport.item.DebugTerminalItem(new Item.Properties().stacksTo(1)));
 
+    public static final DeferredItem<com.piranport.item.ModelInspectorItem> MODEL_INSPECTOR =
+            ITEMS.register("model_inspector",
+                    () -> new com.piranport.item.ModelInspectorItem(new Item.Properties().stacksTo(1)));
+
     // ===== Smoke Candle =====
     public static final DeferredItem<SmokeCandleItem> SMOKE_CANDLE =
             ITEMS.register("smoke_candle",

@@ -217,6 +217,11 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
     }
 
     @Override
+    public void openModelInspector() {
+        Minecraft.getInstance().setScreen(new com.piranport.client.gui.ModelInspectorScreen());
+    }
+
+    @Override
     public void openTownScrollScreen() {
         Minecraft.getInstance().setScreen(new TownScrollScreen());
     }

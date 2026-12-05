@@ -159,6 +159,10 @@ public final class ClientHooks {
         bridge.openTownScrollScreen();
     }
 
+    public static void openModelInspector() {
+        bridge.openModelInspector();
+    }
+
     public static void openCreativeAmmoCacheScreen(InteractionHand hand) {
         bridge.openCreativeAmmoCacheScreen(hand);
     }

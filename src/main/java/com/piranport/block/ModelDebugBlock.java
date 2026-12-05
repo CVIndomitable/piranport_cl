@@ -15,7 +15,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
-/** Debug-only block used by /ppd model_debug to render a static entity model for orientation calibration. */
+/** 保留旧存档中已放置的模型调试方块。 */
 public class ModelDebugBlock extends Block implements EntityBlock {
 
     public ModelDebugBlock() {

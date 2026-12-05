@@ -29,6 +29,7 @@
   "gui.piranport.model_inspector.reset": "重置视角",
   "gui.piranport.model_inspector.search": "搜索名称或 ID",
   "gui.piranport.model_inspector.select": "选择一个模型",
+  "gui.piranport.model_inspector.switch_model": "切换预览模型",
   "gui.piranport.model_inspector.unavailable": "暂时无法预览",
   "dungeon.piranport.formation.entry": "副本入口",
   "dungeon.piranport.formation.checkpoint": "记录点编成",

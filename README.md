@@ -188,7 +188,7 @@
 | `/ppd spawn_abyssal <type> [count]` | 刷出深海NPC |
 | `/ppd spawn_ship_girl <variant>` | 刷出舰娘 |
 | `/ppd target_fire` / `target_b25` | 生成测试靶 |
-| `/ppd model_debug <model> [variant]` | 模型调试 |
+| 模型检查器 | 在创造模式「皮兰港设施」取出，手持右键打开模型预览 |
 | `/ppd acceptance_kit <type>` | 验收工具包 |
 | `/ppd locate_ruin <type>` | 定位最近遗迹 |
 | `/ppd tps` | TPS 显示 |

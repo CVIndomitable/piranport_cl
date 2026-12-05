@@ -247,7 +247,7 @@ public class DungeonEventHandler {
         com.piranport.npc.follower.FollowerSummonPool.close(player);
 
         DungeonInstanceManager mgr = DungeonInstanceManager.get(player.server.overworld());
-        mgr.handlePlayerDisconnect(player.server, player.getUUID());
+        mgr.handlePlayerDisconnect(player);
     }
 
     /** 重连后按当前区域恢复；仍在副本里的玩家下次走近门群时重新判定。 */
@@ -256,7 +256,13 @@ public class DungeonEventHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         DungeonInstanceManager manager = DungeonInstanceManager.get(player.serverLevel());
         DungeonInstance instance = manager.getInstanceForPlayer(player);
-        if (instance != null) DungeonBranchRouter.onReentry(player, instance);
+        if (instance != null) {
+            if (manager.tryReconnect(player, instance)) {
+                DungeonBranchRouter.onReentry(player, instance);
+            } else {
+                teleportToLectern(player, instance);
+            }
+        }
         manager.refreshPlayerPresence(player.server);
     }
 

@@ -182,11 +182,9 @@ public final class DungeonEntryService {
             return;
         }
 
-        // 副本/22 §四：同一实例同时在线人数受进本门槛 global.dungeon_capacity.max_players 限制
-        // （默认 4）。这是权威门槛——缩放钳制只影响强度，不能放更多人进来。历史参与者不占位，
-        // 只有实际位于副本区域内的玩家才计入，离开后位置立即释放。
+        // 掉线保留的是直接重连资格，容量按实际在线人数计算。
         int capacity = ModEquipmentConfig.DUNGEON_CAPACITY_MAX_PLAYERS.get();
-        if (instance != null && !instance.getPlayerUuids().contains(player.getUUID())
+        if (instance != null && manager.getInstanceForPlayer(player) != instance
                 && manager.countPresentPlayers(instance, player.server) >= capacity) {
             Reject.INSTANCE_FULL.report(player, capacity);
             return;

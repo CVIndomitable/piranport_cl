@@ -1083,6 +1083,8 @@ public final class ModEquipmentConfig {
      */
     public static final TerminalConfigValue<Integer> DUNGEON_CAPACITY_MAX_PLAYERS =
             TerminalConfigValue.integer("dungeon", "dungeon_capacity", "max_players", 4, 1, 64);
+    public static final TerminalConfigValue<Integer> DUNGEON_RECONNECT_GRACE_SECONDS =
+            TerminalConfigValue.integer("dungeon", "dungeon_capacity", "reconnect_grace_seconds", 300, 0, 3600);
 
     // ---- 难度缩放（target=dungeon_scaling）----
     /**

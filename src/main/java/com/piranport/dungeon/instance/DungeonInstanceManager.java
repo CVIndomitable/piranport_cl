@@ -1,6 +1,7 @@
 package com.piranport.dungeon.instance;
 
 import com.piranport.PiranPort;
+import com.piranport.config.ModEquipmentConfig;
 import com.piranport.dungeon.DungeonConstants;
 import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.data.StageData;
@@ -267,8 +268,23 @@ public class DungeonInstanceManager extends SavedData {
     }
 
     /** 登出事件触发时玩家可能仍在 PlayerList，必须明确排除正在离开的玩家。 */
-    public void handlePlayerDisconnect(MinecraftServer server, UUID playerUuid) {
-        refreshPlayerPresence(playerUuid, (instance, uuid) -> isPlayerPresent(server, instance, uuid));
+    public void handlePlayerDisconnect(ServerPlayer player) {
+        DungeonInstance instance = getInstanceForPlayer(player);
+        if (instance != null) {
+            instance.reserveReconnect(player.getUUID(), System.currentTimeMillis(),
+                    ModEquipmentConfig.DUNGEON_RECONNECT_GRACE_SECONDS.get());
+            setDirty();
+        }
+        refreshPlayerPresence(player.getUUID(), (candidate, uuid) -> isPlayerPresent(player.server, candidate, uuid));
+    }
+
+    public boolean tryReconnect(ServerPlayer player, DungeonInstance instance) {
+        // 登录事件发生时，重连者已在 PlayerList 中，容量只需计算其他在场玩家。
+        int otherOnlinePlayers = countPresentPlayers(instance, player.server) - 1;
+        boolean accepted = instance.consumeReconnect(player.getUUID(), System.currentTimeMillis(),
+                otherOnlinePlayers, ModEquipmentConfig.DUNGEON_CAPACITY_MAX_PLAYERS.get());
+        setDirty();
+        return accepted;
     }
 
     /** 按实际位置找当前实例，历史参与记录不能把玩家归入另一个区域的副本。 */

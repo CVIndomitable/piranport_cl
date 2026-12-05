@@ -37,6 +37,7 @@ public class DungeonInstance {
     /** Player-count snapshot captured when each node is first activated. */
     private final Map<String, Integer> nodePlayerCounts = new HashMap<>();
     private final Set<UUID> playerUuids = new HashSet<>(); // all players who participated
+    private final Map<UUID, Long> reconnectDeadlines = new HashMap<>();
     /** 整合版 §3.2：按玩家个人计算的"最新记录点 id"。每个玩家仅保留最新 checkpoint id。 */
     private final Map<UUID, String> playerCheckpoints = new HashMap<>();
     private final Map<UUID, Set<String>> reachedCheckpoints = new HashMap<>();
@@ -319,6 +320,16 @@ public class DungeonInstance {
     public void setCurrentNode(String node) { this.currentNode = node; }
     public void addClearedNode(String node) { clearedNodes.add(node); }
     public void addPlayer(UUID uuid) { playerUuids.add(uuid); }
+
+    void reserveReconnect(UUID player, long now, int graceSeconds) {
+        reconnectDeadlines.values().removeIf(deadline -> deadline <= now);
+        if (graceSeconds > 0) reconnectDeadlines.put(player, now + graceSeconds * 1000L);
+    }
+
+    boolean consumeReconnect(UUID player, long now, int otherOnlinePlayers, int capacity) {
+        Long deadline = reconnectDeadlines.remove(player);
+        return deadline != null && now < deadline && otherOnlinePlayers < capacity;
+    }
     public void setLecternPos(BlockPos pos) { this.lecternPos = pos; }
     public void setLecternDimension(String dim) { this.lecternDimension = dim; }
     public void setStartTimeMillis(long t) { this.startTimeMillis = t; }
@@ -367,6 +378,15 @@ public class DungeonInstance {
             playerList.add(NbtUtils.createUUID(u));
         }
         tag.put("Players", playerList);
+
+        ListTag reconnects = new ListTag();
+        for (var reservation : reconnectDeadlines.entrySet()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("Player", reservation.getKey());
+            entry.putLong("Deadline", reservation.getValue());
+            reconnects.add(entry);
+        }
+        tag.put("ReconnectDeadlines", reconnects);
 
         // 整合版 §3.2：持久化每个玩家的最新 checkpoint id
         if (!playerCheckpoints.isEmpty()) {
@@ -465,6 +485,14 @@ public class DungeonInstance {
         ListTag playerList = tag.getList("Players", Tag.TAG_INT_ARRAY);
         for (int i = 0; i < playerList.size(); i++) {
             inst.playerUuids.add(NbtUtils.loadUUID(playerList.get(i)));
+        }
+
+        ListTag reconnects = tag.getList("ReconnectDeadlines", Tag.TAG_COMPOUND);
+        for (int i = 0; i < reconnects.size(); i++) {
+            CompoundTag entry = reconnects.getCompound(i);
+            if (entry.hasUUID("Player") && inst.playerUuids.contains(entry.getUUID("Player"))) {
+                inst.reconnectDeadlines.put(entry.getUUID("Player"), entry.getLong("Deadline"));
+            }
         }
 
         // 整合版 §3.2：读玩家 checkpoint 进度

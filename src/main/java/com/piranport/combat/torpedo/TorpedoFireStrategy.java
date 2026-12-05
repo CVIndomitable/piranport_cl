@@ -91,8 +91,9 @@ public class TorpedoFireStrategy {
             TorpedoEntity torpedo = new TorpedoEntity(level, player, caliber);
             if (loadedTorpedo != null) {
                 torpedo.setDamage(ExperienceShellItem.applyDamageBonus(player, loadedTorpedo.getDamage()));
-                torpedo.setSpeed(loadedTorpedo.getSpeed());
+                torpedo.setSpeed(torpedoSpeed);
                 torpedo.setLifetime(loadedTorpedo.getLifetimeTicks());
+                torpedo.setOxygen(loadedTorpedo.isOxygen());
             }
             if (magnetic) torpedo.setMagnetic(true);
             if (wireGuided) torpedo.setWireGuided(true);

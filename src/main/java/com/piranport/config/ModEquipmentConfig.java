@@ -238,7 +238,7 @@ public final class ModEquipmentConfig {
 
     /** 氧气鱼雷航速倍率（无航迹、高速）。默认 1.3。 */
     public static final TerminalConfigValue<Double> TORPEDO_OXYGEN_SPEED_MULTIPLIER =
-            TerminalConfigValue.number("equipment", "torpedo", "oxygen_speed_multiplier", 1.3, 0.1, 10.0);
+            TerminalConfigValue.number("equipment", "torpedo", "oxygen_speed_multiplier", 1.0, 0.1, 10.0);
 
     /** 磁性近炸检测/起爆距离（格）。默认 3.0。 */
     public static final TerminalConfigValue<Double> TORPEDO_MAGNETIC_DETONATE_DIST =

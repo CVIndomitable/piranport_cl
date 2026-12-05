@@ -232,17 +232,12 @@ public class TorpedoEntity extends ThrowableItemProjectile {
     public void setAcoustic(boolean acoustic) {
         this.acoustic = acoustic;
         entityData.set(DATA_ACOUSTIC, acoustic);
-        if (acoustic) setSpeed(0.3f);
     }
 
     /** Phase 27：策划 §3.3 氧气鱼雷 — 高速且无可见航迹 */
     public void setOxygen(boolean oxygen) {
         this.oxygen = oxygen;
         entityData.set(DATA_OXYGEN, oxygen);
-        if (oxygen) {
-            // 氧气推进：航速倍率走终端（默认 1.3，即 +30%）
-            setSpeed(this.torpedoSpeed * (float) (double) ModEquipmentConfig.TORPEDO_OXYGEN_SPEED_MULTIPLIER.get());
-        }
     }
 
     public boolean isOxygen() { return oxygen; }

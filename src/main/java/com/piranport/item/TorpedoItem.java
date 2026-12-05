@@ -33,7 +33,7 @@ public class TorpedoItem extends Item {
 
     public TorpedoItem(Properties properties, int caliber) {
         this(properties, caliber, caliber >= 610 ? 28f : 18f,
-                60, 0.3f, false, false, false, false);
+                60, caliber >= 610 ? 0.25f : 0.3f, false, false, false, false);
     }
 
     public TorpedoItem(Properties properties, int caliber, boolean magnetic) {
@@ -48,7 +48,7 @@ public class TorpedoItem extends Item {
 
     public TorpedoItem(Properties properties, int caliber, boolean magnetic, boolean wireGuided, boolean acoustic) {
         this(properties, caliber, caliber >= 610 ? 28f : 18f,
-                60, 0.3f,
+                60, acoustic ? 0.25f : 0.3f,
                 magnetic, wireGuided, acoustic, false);
     }
 
@@ -65,13 +65,13 @@ public class TorpedoItem extends Item {
      * WHY 需要这一组：上面的简写构造器只传口径/制导标志，跑完参数后 modelKey 落到 null，
      * 于是这些型号在调试终端里根本不可覆盖。注册点本来就知道自己的注册名，
      * 让它把 ID 写在末尾，比让每个注册点展开成 10 参的完整构造器短得多也好读。
-     * 基准航速必须与上面同签名构造器保持一致（口径 610 及以上 28 伤害，航速统一 0.3 格/tick），
+     * 基准航速必须与上面同签名构造器保持一致，
      * 否则同一个型号「有没有传 ID」会算出两种航速。
      */
 
     public TorpedoItem(Properties properties, int caliber, @Nullable String modelKey) {
         this(properties, caliber, caliber >= 610 ? 28f : 18f,
-                60, 0.3f, false, false, false, false, modelKey);
+                60, caliber >= 610 ? 0.25f : 0.3f, false, false, false, false, modelKey);
     }
 
     public TorpedoItem(Properties properties, int caliber, boolean magnetic, @Nullable String modelKey) {
@@ -88,7 +88,7 @@ public class TorpedoItem extends Item {
     public TorpedoItem(Properties properties, int caliber, boolean magnetic, boolean wireGuided,
                        boolean acoustic, @Nullable String modelKey) {
         this(properties, caliber, caliber >= 610 ? 28f : 18f,
-                60, 0.3f, magnetic, wireGuided, acoustic, false, modelKey);
+                60, acoustic ? 0.25f : 0.3f, magnetic, wireGuided, acoustic, false, modelKey);
     }
 
     public TorpedoItem(Properties properties, int caliber, float damage, int range, float speed,
@@ -154,8 +154,10 @@ public class TorpedoItem extends Item {
      * 由服务端同步给客户端，这里按需查表。
      */
     public float getSpeed() {
-        return modelKey == null ? speed : (float) com.piranport.terminal.TerminalParameters.getDouble(
+        float configured = modelKey == null ? speed : (float) com.piranport.terminal.TerminalParameters.getDouble(
                 "torpedo." + modelKey + ".speed", speed);
+        return oxygen ? configured * com.piranport.config.ModEquipmentConfig.TORPEDO_OXYGEN_SPEED_MULTIPLIER.get().floatValue()
+                : configured;
     }
 
     /** 鱼雷型号 ID（= 注册名，如 {@code torpedo_533mm_mk14}），供调试终端做型号级覆盖。 */

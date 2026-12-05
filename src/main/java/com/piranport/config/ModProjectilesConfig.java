@@ -63,25 +63,25 @@ public final class ModProjectilesConfig {
     public static final TerminalConfigValue<Integer> MISSILE_SEARCH_INTERVAL =
             TerminalConfigValue.integer("projectiles", "missile", "search_interval", 5, 1, 1200);
 
-    // 反舰导弹 ANTI_SHIP：初速 0.04、每 tick 加速 0.04、极速 2.4。
+    // 反舰导弹 ANTI_SHIP：初速 0.4、每 tick 加速 0.04、极速 2.4。
     public static final TerminalConfigValue<Double> MISSILE_ANTI_SHIP_SPEED_INITIAL =
-            TerminalConfigValue.number("projectiles", "missile_anti_ship", "speed_initial", 0.04, 0.0, 100.0);
+            TerminalConfigValue.number("projectiles", "missile_anti_ship", "speed_initial", 0.4, 0.0, 100.0);
     public static final TerminalConfigValue<Double> MISSILE_ANTI_SHIP_SPEED_INCREMENT =
             TerminalConfigValue.number("projectiles", "missile_anti_ship", "speed_increment", 0.04, 0.0, 100.0);
     public static final TerminalConfigValue<Double> MISSILE_ANTI_SHIP_SPEED_MAX =
             TerminalConfigValue.number("projectiles", "missile_anti_ship", "speed_max", 2.4, 0.0, 100.0);
 
-    // 防空导弹 ANTI_AIR：初速 0.05、每 tick 加速 0.05、极速 3.0。
+    // 防空导弹 ANTI_AIR：初速 0.7、每 tick 加速 0.05、极速 3.0。
     public static final TerminalConfigValue<Double> MISSILE_ANTI_AIR_SPEED_INITIAL =
-            TerminalConfigValue.number("projectiles", "missile_anti_air", "speed_initial", 0.05, 0.0, 100.0);
+            TerminalConfigValue.number("projectiles", "missile_anti_air", "speed_initial", 0.7, 0.0, 100.0);
     public static final TerminalConfigValue<Double> MISSILE_ANTI_AIR_SPEED_INCREMENT =
             TerminalConfigValue.number("projectiles", "missile_anti_air", "speed_increment", 0.05, 0.0, 100.0);
     public static final TerminalConfigValue<Double> MISSILE_ANTI_AIR_SPEED_MAX =
             TerminalConfigValue.number("projectiles", "missile_anti_air", "speed_max", 3.0, 0.0, 100.0);
 
-    // 火箭弹 ROCKET：初速 0.04、每 tick 加速 0.04、极速 2.0。
+    // 火箭弹 ROCKET：初速 0.2、每 tick 加速 0.04、极速 2.0。
     public static final TerminalConfigValue<Double> MISSILE_ROCKET_SPEED_INITIAL =
-            TerminalConfigValue.number("projectiles", "missile_rocket", "speed_initial", 0.04, 0.0, 100.0);
+            TerminalConfigValue.number("projectiles", "missile_rocket", "speed_initial", 0.2, 0.0, 100.0);
     public static final TerminalConfigValue<Double> MISSILE_ROCKET_SPEED_INCREMENT =
             TerminalConfigValue.number("projectiles", "missile_rocket", "speed_increment", 0.04, 0.0, 100.0);
     public static final TerminalConfigValue<Double> MISSILE_ROCKET_SPEED_MAX =

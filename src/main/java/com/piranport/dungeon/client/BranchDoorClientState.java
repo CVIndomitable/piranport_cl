@@ -19,6 +19,10 @@ public final class BranchDoorClientState {
 
     private static final Map<String, Map<String, BranchDoors.Door>> DOORS = new HashMap<>();
 
+    static void clear() {
+        DOORS.clear();
+    }
+
     public static void put(UUID instanceId, String fromNode, List<BranchDoors.Door> doors) {
         Map<String, BranchDoors.Door> byTarget = new HashMap<>();
         for (BranchDoors.Door door : doors) byTarget.put(door.target(), door);

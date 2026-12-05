@@ -120,6 +120,13 @@ public class DungeonInstance {
         branchDoors.computeIfAbsent(player, k -> new HashMap<>()).put(fromNode, List.copyOf(doors));
     }
 
+    /** 未通关重进后，由玩家下次走近门群时按当时编成重新判定。返回是否有持久化选择需要同步。 */
+    public boolean resetPlayerBranchesForReentry(UUID player) {
+        if (state != State.ACTIVE && state != State.SUSPENDED) return false;
+        branchDoors.remove(player);
+        return branchChoices.remove(player) != null;
+    }
+
     // ===== 首通参与者：Boss 击杀瞬间位于 Boss 节点范围内的玩家 =====
     public Set<UUID> getBossParticipants() { return java.util.Collections.unmodifiableSet(bossParticipants); }
     public boolean hasBossParticipantSnapshot() { return bossParticipantSnapshot; }

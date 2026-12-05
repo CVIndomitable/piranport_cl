@@ -186,6 +186,7 @@ public final class DungeonNodeRouter {
         // 游标保存到传送前，显式补平台可避免玩家在海水里生成后直接下沉。
         ensureSpawnPlatform(dungeonLevel, spawn);
         boolean entering = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance;
+        if (entering) DungeonBranchRouter.onReentry(player, instance);
         // 回城卷轴是「副本内逃生」道具，只在玩家首次进入时发一次；
         // 重返节点（已在实例里）不再发，避免反复进出刷卷轴。
         if (entering && !hasTownScroll(player)) {

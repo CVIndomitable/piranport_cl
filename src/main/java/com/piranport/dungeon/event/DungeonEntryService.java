@@ -90,8 +90,11 @@ public final class DungeonEntryService {
     /** 分歧点的选择只来自玩家走入的门（branchChoices），讲台不替玩家自动判定。 */
     private static boolean canEnterWithBranches(ServerPlayer player, DungeonInstance instance,
                                                 StageData stage, String nodeId) {
+        // 从外面续关时，旧选择不能在本次分歧判定前解锁尚未进入的节点。
+        boolean alreadyInside = instance != null
+                && DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) == instance;
         return DungeonEntryRules.canEnter(instance, stage, nodeId, from ->
-                instance.getBranchChoice(player.getUUID(), from));
+                alreadyInside ? instance.getBranchChoice(player.getUUID(), from) : null);
     }
 
     public static void enter(ServerPlayer player, BlockPos lecternPos, boolean fromCheckpoint, String requestedNode,

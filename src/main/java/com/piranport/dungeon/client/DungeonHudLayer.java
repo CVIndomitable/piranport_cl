@@ -70,6 +70,7 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
      * 整合版 P3 修复：仅当服务端明确通知（DungeonStatePayload / DungeonResultPayload 等）时才清；不在 render 里调用，避免每帧清除的隐性 bug。
      */
     public static void clearDungeonState() {
+        BranchDoorClientState.clear();
         inDungeon = false;
         currentStageName = "";
         currentNodeName = "";

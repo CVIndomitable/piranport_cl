@@ -250,11 +250,14 @@ public class DungeonEventHandler {
         mgr.handlePlayerDisconnect(player.server, player.getUUID());
     }
 
-    /** 重连后按当前区域恢复，保留已保存的脚本阶段。 */
+    /** 重连后按当前区域恢复；仍在副本里的玩家下次走近门群时重新判定。 */
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        DungeonInstanceManager.get(player.serverLevel()).refreshPlayerPresence(player.server);
+        DungeonInstanceManager manager = DungeonInstanceManager.get(player.serverLevel());
+        DungeonInstance instance = manager.getInstanceForPlayer(player);
+        if (instance != null) DungeonBranchRouter.onReentry(player, instance);
+        manager.refreshPlayerPresence(player.server);
     }
 
     /** 包含其他模组或指令发起的跨维度退出，统一交由实例管理器判断是否全员离开。 */
@@ -325,15 +328,13 @@ public class DungeonEventHandler {
         onPortalEntered(player, instance, nodeId, "");
     }
 
-    /** 玩家走近已清分歧节点的门群：定格本群亮灭（首次抵达时掷概率，之后复用快照）。 */
-    public static void onPortalApproached(ServerPlayer player, DungeonInstance instance, String nodeId) {
-        if (!instance.getClearedNodes().contains(nodeId)
+    /** 玩家走近已清分歧节点的门群时，定格并发送本次进本的亮灭结果。 */
+    public static void onPortalApproached(ServerPlayer player, DungeonInstance instance, NodeData node) {
+        if (!instance.getClearedNodes().contains(node.nodeId())
                 || DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance) {
             return;
         }
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
-        NodeData node = stage == null ? null : stage.nodes().get(nodeId);
-        if (node != null) DungeonBranchRouter.reachGroup(player, instance, node);
+        DungeonBranchRouter.reachGroup(player, instance, node);
     }
 
     /**

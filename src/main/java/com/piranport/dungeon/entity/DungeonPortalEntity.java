@@ -199,10 +199,13 @@ public class DungeonPortalEntity extends Entity {
     }
 
     /**
-     * 玩家走近门群只触发一次（离开再进才重触发），用于分歧门的定格与下发。
+     * 玩家走近门群时下发快照；若在门旁断线重连，也要识别已清掉的个人快照。
      * 半径需小于相邻门的间距（14）。
      */
     private void scanApproach(DungeonInstance instance) {
+        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        NodeData source = stage == null ? null : stage.nodes().get(nodeId);
+        if (source == null || !source.hasBranches()) return;
         ServerLevel serverLevel = (ServerLevel) level();
         Set<UUID> members = instance.getPlayerUuids();
         AABB approachArea = getBoundingBox().inflate(APPROACH_RADIUS, 3.0, APPROACH_RADIUS);
@@ -211,9 +214,10 @@ public class DungeonPortalEntity extends Entity {
             UUID playerId = player.getUUID();
             if (!members.contains(playerId)) continue;
             approaching.add(playerId);
-            if (approachedPlayers.add(playerId)) {
+            if (approachedPlayers.add(playerId) || (instance.getState() != DungeonInstance.State.COMPLETED
+                    && instance.getBranchDoors(playerId, nodeId) == null)) {
                 com.piranport.dungeon.event.DungeonEventHandler.onPortalApproached(
-                        player, instance, nodeId);
+                        player, instance, source);
             }
         }
         approachedPlayers.retainAll(approaching);

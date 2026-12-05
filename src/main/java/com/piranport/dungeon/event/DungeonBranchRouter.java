@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 /**
  * 《副本/22》分歧门的服务端接线：玩家抵达门群时定格本群亮灭快照，走入亮门才写入选择并个人传送。
@@ -76,12 +77,23 @@ public final class DungeonBranchRouter {
         return false;
     }
 
-    /**
-     * 玩家首次抵达分歧门群时定格本群亮灭；之后同群门只读这份快照，走近别的门不会重掷概率。
-     */
+    /** 重新进本时解除个人路线锁定。门群等玩家再次走近后才读取新编成。 */
+    static void onReentry(ServerPlayer player, DungeonInstance instance) {
+        LAST_ROUTE_TICK.remove(player.getUUID());
+        if (!instance.resetPlayerBranchesForReentry(player.getUUID())) return;
+
+        DungeonInstanceManager manager = DungeonInstanceManager.get(player.serverLevel());
+        manager.setDirty();
+        ItemStack key = DungeonEventHandler.readKeyFromLectern(instance, player.server);
+        manager.syncKey(instance, key);
+        if (!key.isEmpty()) DungeonEventHandler.markLecternChanged(instance, player.server);
+    }
+
+    /** 本次进本首次走近门群时定格亮灭；走近同组其他门时继续读取这份快照。 */
     public static void reachGroup(ServerPlayer player, DungeonInstance instance, NodeData fromNode) {
         if (fromNode == null || !fromNode.hasBranches()) return;
-        sendDoors(player, instance, fromNode, doorsFor(player, instance, fromNode));
+        sendDoors(player, instance, fromNode,
+                doorsFor(instance, player.getUUID(), fromNode, () -> contextFor(player, instance)));
     }
 
     private static void sendDoors(ServerPlayer player, DungeonInstance instance, NodeData fromNode,
@@ -90,19 +102,20 @@ public final class DungeonBranchRouter {
                 instance.getInstanceId(), fromNode.nodeId(), doors));
     }
 
-    private static List<Door> doorsFor(ServerPlayer player, DungeonInstance instance, NodeData fromNode) {
+    static List<Door> doorsFor(DungeonInstance instance, UUID player, NodeData fromNode,
+                               Supplier<BranchEvaluator.Context> context) {
         if (instance.getState() == DungeonInstance.State.COMPLETED) {
-            return BranchDoors.compute(fromNode, contextFor(player, instance), ignored -> true, null).stream()
+            return BranchDoors.compute(fromNode, context.get(), ignored -> true, null).stream()
                     .map(door -> new Door(door.target(), instance.getClearedNodes().contains(door.target())
                             ? BranchDoors.State.PASSED : BranchDoors.State.HIDDEN, 0, -1))
                     .toList();
         }
-        List<Door> doors = instance.getBranchDoors(player.getUUID(), fromNode.nodeId());
+        List<Door> doors = instance.getBranchDoors(player, fromNode.nodeId());
         if (doors == null) {
-            String chosen = instance.getBranchChoice(player.getUUID(), fromNode.nodeId());
-            doors = BranchDoors.compute(fromNode, contextFor(player, instance),
+            String chosen = instance.getBranchChoice(player, fromNode.nodeId());
+            doors = BranchDoors.compute(fromNode, context.get(),
                     instance.getClearedNodes()::contains, chosen);
-            instance.setBranchDoors(player.getUUID(), fromNode.nodeId(), doors);
+            instance.setBranchDoors(player, fromNode.nodeId(), doors);
         }
         return doors;
     }
@@ -125,7 +138,7 @@ public final class DungeonBranchRouter {
 
         String target = targetNodeId == null || targetNodeId.isBlank() ? fromNode.branchDefault() : targetNodeId;
         if (target == null) return false;
-        Door door = findDoor(doorsFor(player, instance, fromNode), target);
+        Door door = findDoor(doorsFor(instance, player.getUUID(), fromNode, () -> contextFor(player, instance)), target);
         if (door == null) return false;
 
         switch (door.state()) {

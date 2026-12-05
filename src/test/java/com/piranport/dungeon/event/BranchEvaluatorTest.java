@@ -124,6 +124,72 @@ class BranchEvaluatorTest {
     }
 
     @Test
+    void reentryUnlocksPreviouslyChosenRouteOnlyForReturningPlayer() {
+        NodeData node = branchNode(List.of(new BranchRule("small", null, null, null, null, "B")), "C");
+        DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "t", 0);
+        instance.setState(DungeonInstance.State.ACTIVE);
+        instance.beginNode("A");
+        instance.clearNode("A");
+        UUID returning = UUID.randomUUID();
+        UUID teammate = UUID.randomUUID();
+        for (UUID player : List.of(returning, teammate)) {
+            instance.setBranchChoice(player, "A", "B");
+            instance.markCheckpointReached(player, "checkpoint_a");
+        }
+        assertEquals(State.PASSED, doorOf(DungeonBranchRouter.doorsFor(
+                instance, returning, node, () -> ctx("small", null, 0.5)), "B").state());
+        var teammateDoors = DungeonBranchRouter.doorsFor(instance, teammate, node, () -> ctx("small", null, 0.5));
+
+        assertTrue(instance.resetPlayerBranchesForReentry(returning));
+        assertNull(instance.getBranchChoice(returning, "A"));
+        assertNull(instance.getBranchDoors(returning, "A"));
+        var newDoors = DungeonBranchRouter.doorsFor(instance, returning, node, () -> ctx("large", null, 0.5));
+        assertEquals(State.DARK, doorOf(newDoors, "B").state());
+        assertEquals(State.LIT, doorOf(newDoors, "C").state());
+        assertEquals("B", instance.getBranchChoice(teammate, "A"));
+        assertSame(teammateDoors, instance.getBranchDoors(teammate, "A"));
+        assertEquals(Set.of("A"), instance.getClearedNodes());
+        assertEquals("checkpoint_a", instance.getLatestCheckpointFor(returning));
+
+        DungeonInstance loaded = DungeonInstance.load(instance.save());
+        assertNull(loaded.getBranchChoice(returning, "A"));
+        assertEquals("B", loaded.getBranchChoice(teammate, "A"));
+    }
+
+    @Test
+    void reentryRerollsAnUnchosenDoorOnlyOnNextApproach() {
+        NodeData node = branchNode(List.of(new BranchRule(null, null, null, null, 0.3, "B")), "C");
+        DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "t", 0);
+        instance.setState(DungeonInstance.State.SUSPENDED);
+        UUID player = UUID.randomUUID();
+        var firstDoors = DungeonBranchRouter.doorsFor(instance, player, node, () -> ctx(null, null, 0.8));
+        assertEquals(State.HIDDEN, doorOf(firstDoors, "B").state());
+        assertSame(firstDoors, DungeonBranchRouter.doorsFor(instance, player, node, () -> ctx(null, null, 0.1)));
+
+        assertFalse(instance.resetPlayerBranchesForReentry(player), "仅清除快照时没有持久化选择需要同步");
+        assertNull(instance.getBranchDoors(player, "A"));
+        var newDoors = DungeonBranchRouter.doorsFor(instance, player, node, () -> ctx(null, null, 0.1));
+        assertEquals(State.LIT, doorOf(newDoors, "B").state());
+        assertSame(newDoors, DungeonBranchRouter.doorsFor(instance, player, node, () -> ctx(null, null, 0.8)));
+    }
+
+    @Test
+    void completedRevisitRetainsChoicesAndOpensOnlyClearedTargets() {
+        NodeData node = branchNode(List.of(new BranchRule("small", null, null, null, null, "B")), "C");
+        DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "t", 0);
+        instance.addClearedNode("B");
+        instance.setState(DungeonInstance.State.COMPLETED);
+        UUID player = UUID.randomUUID();
+        instance.setBranchChoice(player, "A", "B");
+
+        assertFalse(instance.resetPlayerBranchesForReentry(player));
+        assertEquals("B", instance.getBranchChoice(player, "A"));
+        var doors = DungeonBranchRouter.doorsFor(instance, player, node, () -> ctx("large", null, 0.5));
+        assertEquals(State.PASSED, doorOf(doors, "B").state());
+        assertEquals(State.HIDDEN, doorOf(doors, "C").state());
+    }
+
+    @Test
     void comparisonParsing() {
         assertTrue(BranchEvaluator.compare(2, ">=2"));
         assertFalse(BranchEvaluator.compare(1, ">=2"));

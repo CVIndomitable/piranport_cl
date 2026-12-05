@@ -3,6 +3,7 @@ package com.piranport.handler;
 import java.util.UUID;
 
 import com.piranport.PiranPort;
+import com.piranport.advancement.ModAdvancements;
 import com.piranport.aviation.AircraftIndex;
 import com.piranport.aviation.FireControlManager;
 import com.piranport.aviation.ReconManager;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -118,6 +120,12 @@ public class PlayerConnectionHandler {
                     joiner.drop(guidebook, false);
                 }
             }
+        }
+
+        // 玩家身上有航行手册，且装了帕秋莉（手册才能打开）时授予提醒成就；成就只授予一次。
+        if (ModList.get().isLoaded("patchouli")
+                && joiner.getInventory().hasAnyMatching(s -> s.is(ModItems.GUIDEBOOK.get()))) {
+            ModAdvancements.award(joiner, "story/read_guidebook");
         }
 
         // 舰娘形态的护甲/速度是 transient 属性修饰符，进程重启或重新登录后会丢，

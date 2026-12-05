@@ -1,0 +1,18 @@
+{
+  "parent": "piranport:root",
+  "display": {
+    "icon": { "id": "piranport:guidebook" },
+    "title": { "translate": "advancements.piranport.read_guidebook.title" },
+    "description": { "translate": "advancements.piranport.read_guidebook.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [["done"]],
+  "sends_telemetry_event": false
+}

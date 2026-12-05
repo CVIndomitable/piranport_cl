@@ -1,4 +1,46 @@
 {
+  "shipgirl_oath_4": {
+    "sounds": ["piranport:shipgirl/oath_4"]
+  },
+  "shipgirl_oath_5": {
+    "sounds": ["piranport:shipgirl/oath_5"]
+  },
+  "shipgirl_oath_6": {
+    "sounds": ["piranport:shipgirl/oath_6"]
+  },
+  "shipgirl_oath_8": {
+    "sounds": ["piranport:shipgirl/oath_8"]
+  },
+  "shipgirl_oath_12": {
+    "sounds": ["piranport:shipgirl/oath_12"]
+  },
+  "shipgirl_oath_13": {
+    "sounds": ["piranport:shipgirl/oath_13"]
+  },
+  "shipgirl_oath_14": {
+    "sounds": ["piranport:shipgirl/oath_14"]
+  },
+  "shipgirl_oath_17": {
+    "sounds": ["piranport:shipgirl/oath_17"]
+  },
+  "shipgirl_oath_18": {
+    "sounds": ["piranport:shipgirl/oath_18"]
+  },
+  "shipgirl_oath_20": {
+    "sounds": ["piranport:shipgirl/oath_20"]
+  },
+  "shipgirl_oath_21": {
+    "sounds": ["piranport:shipgirl/oath_21"]
+  },
+  "shipgirl_oath_22": {
+    "sounds": ["piranport:shipgirl/oath_22"]
+  },
+  "shipgirl_oath_23": {
+    "sounds": ["piranport:shipgirl/oath_23"]
+  },
+  "shipgirl_oath_24": {
+    "sounds": ["piranport:shipgirl/oath_24"]
+  },
   "cannon_fire_small": {
     "sounds": [
       {

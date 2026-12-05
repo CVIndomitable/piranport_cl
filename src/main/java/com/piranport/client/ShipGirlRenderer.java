@@ -40,7 +40,7 @@ public class ShipGirlRenderer extends MobRenderer<ShipGirlEntity, PlayerModel<Sh
             this.model = this.unicornModel;
         } else if (skinId == KitchenGoddessModel.SKIN_ID) {
             this.model = this.kitchenGoddessModel;
-        } else if (FubukiShipGirlRiggingLayer.supports(skinId)) {
+        } else if (hasOathSkin(entity) || FubukiShipGirlRiggingLayer.supports(skinId)) {
             this.model = this.slimModel;
         } else {
             this.model = this.defaultModel;
@@ -55,6 +55,9 @@ public class ShipGirlRenderer extends MobRenderer<ShipGirlEntity, PlayerModel<Sh
     @Override
     public ResourceLocation getTextureLocation(ShipGirlEntity entity) {
         int skin = entity.getSkinVariant();
+        if (hasOathSkin(entity)) {
+            return ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/skin/oath/skin_" + skin + ".png");
+        }
         if (skin == UnicornModel.SKIN_ID) {
             return UnicornModel.TEXTURE_LOCATION;
         }
@@ -65,5 +68,12 @@ public class ShipGirlRenderer extends MobRenderer<ShipGirlEntity, PlayerModel<Sh
             skin = 4;
         }
         return ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/skin/skin_" + skin + ".png");
+    }
+
+    private static boolean hasOathSkin(ShipGirlEntity entity) {
+        return entity.isSworn() && switch (entity.getSkinVariant()) {
+            case 4, 5, 8, 17, 21 -> true;
+            default -> false;
+        };
     }
 }

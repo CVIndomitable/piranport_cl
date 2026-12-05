@@ -61,6 +61,8 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             SynchedEntityData.defineId(ShipGirlEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_RAPPORT =
             SynchedEntityData.defineId(ShipGirlEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_OATH =
+            SynchedEntityData.defineId(ShipGirlEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int FIRST_SHIPGIRL_SKIN = 4;
     private static final int LAST_SHIPGIRL_SKIN = 24;
     public static final int KITCHEN_GODDESS_VARIANT = 9857;
@@ -273,6 +275,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         super.defineSynchedData(builder);
         builder.define(DATA_SKIN_VARIANT, 0);
         builder.define(DATA_RAPPORT, 0);
+        builder.define(DATA_OATH, false);
     }
 
     @Override
@@ -399,6 +402,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         character = ShipGirlRoster.byId(data.getString("Character"));
         if (character == null) return;
         growth = data.copy();
+        entityData.set(DATA_OATH, growth.getBoolean("Oath"));
         growthEnchantments = enchantments;
         setUUID(data.getUUID("Identity"));
         followerOwner = data.getUUID("Owner");
@@ -582,7 +586,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     }
 
     public boolean isSworn() {
-        return growth != null && growth.getBoolean("Oath");
+        return entityData.get(DATA_OATH);
     }
 
     private boolean lowGrowthFuel() {
@@ -709,6 +713,8 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         if (held.is(ModItems.OATH_RING.get())) {
             if (growth.getBoolean("Oath") || growth.getDouble("Affection") < 100) return InteractionResult.FAIL;
             growth.putBoolean("Oath", true);
+            entityData.set(DATA_OATH, true);
+            com.piranport.registry.ModSounds.playOathVoice(player, character.skin());
         } else if (held.is(Items.IRON_INGOT) || held.is(ModItems.ALUMINUM_INGOT.get())) {
             if (getHealth() >= getMaxHealth()) return InteractionResult.FAIL;
             heal(10);
@@ -1662,6 +1668,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         if (tag.contains("ShipGirlGrowth")) {
             growth = tag.getCompound("ShipGirlGrowth");
             character = ShipGirlRoster.byId(growth.getString("Character"));
+            entityData.set(DATA_OATH, character != null && growth.getBoolean("Oath"));
             if (tag.contains("ShipGirlEnchantments")) {
                 growthEnchantments = ItemEnchantments.CODEC.parse(
                         registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),

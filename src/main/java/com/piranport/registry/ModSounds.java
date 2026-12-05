@@ -6,6 +6,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import java.util.Map;
 
 public class ModSounds {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
@@ -34,6 +35,29 @@ public class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMMO_SWITCH = register("ammo_switch");
     // 炮口火焰燃烧音效
     public static final DeferredHolder<SoundEvent, SoundEvent> MUZZLE_BURN = register("muzzle_burn");
+
+    private static final Map<Integer, DeferredHolder<SoundEvent, SoundEvent>> OATH_VOICES = Map.ofEntries(
+            Map.entry(4, register("shipgirl_oath_4")),
+            Map.entry(5, register("shipgirl_oath_5")),
+            Map.entry(6, register("shipgirl_oath_6")),
+            Map.entry(8, register("shipgirl_oath_8")),
+            Map.entry(12, register("shipgirl_oath_12")),
+            Map.entry(13, register("shipgirl_oath_13")),
+            Map.entry(14, register("shipgirl_oath_14")),
+            Map.entry(17, register("shipgirl_oath_17")),
+            Map.entry(18, register("shipgirl_oath_18")),
+            Map.entry(20, register("shipgirl_oath_20")),
+            Map.entry(21, register("shipgirl_oath_21")),
+            Map.entry(22, register("shipgirl_oath_22")),
+            Map.entry(23, register("shipgirl_oath_23")),
+            Map.entry(24, register("shipgirl_oath_24")));
+
+    public static void playOathVoice(net.minecraft.world.entity.player.Player player, int skin) {
+        var voice = OATH_VOICES.get(skin);
+        if (voice != null) {
+            player.playNotifySound(voice.get(), net.minecraft.sounds.SoundSource.VOICE, 1.0f, 1.0f);
+        }
+    }
 
     private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
         return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(

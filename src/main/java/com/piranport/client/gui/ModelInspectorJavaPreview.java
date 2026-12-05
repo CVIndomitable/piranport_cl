@@ -38,7 +38,7 @@ record ModelInspectorJavaPreview(ModelLayerLocation layer, Function<ModelPart, E
 
     static final ModelInspectorJavaPreview TORPEDO = new ModelInspectorJavaPreview(
             TorpedoModel.LAYER_LOCATION, TorpedoModel::new, PiranPort.modId("textures/entity/torpedo.png"),
-            1.5F, 0.32F);
+            0F, 0.32F);
 
     static ModelInspectorJavaPreview forShip(String id) {
         return SHIPS.get(id.substring("deep_ocean_".length()).replaceFirst("^high_", ""));
@@ -47,7 +47,7 @@ record ModelInspectorJavaPreview(ModelLayerLocation layer, Function<ModelPart, E
     private static ModelInspectorJavaPreview ship(ModelLayerLocation layer, Function<ModelPart, EntityModel<?>> create,
                                                   String texture) {
         return new ModelInspectorJavaPreview(layer, create,
-                PiranPort.modId("textures/entity/deep_ocean/" + texture + "_model.png"), 0.7F, 0.28F);
+                PiranPort.modId("textures/entity/deep_ocean/" + texture + "_model.png"), -0.7F, 0.28F);
     }
 
     EntityModel<?> bake(Minecraft minecraft) {

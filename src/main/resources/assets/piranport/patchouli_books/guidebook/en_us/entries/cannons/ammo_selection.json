@@ -10,6 +10,10 @@
     },
     {
       "type": "patchouli:text",
+      "text": "piranport.book.cannons.ammo_selection.reload"
+    },
+    {
+      "type": "patchouli:text",
       "text": "$(bold)Ammo Types:$()$(br)• $(item)HE Shell$() — Explosive area damage$(br)• $(item)AP Shell$() — Armor piercing, higher single-target damage$(br)• $(item)VT Shell$() — Proximity fuze, anti-air$(br)• $(item)Type 3 Shell$() — Pellet spread, crowd control$(br2)$(bold)Tip:$() The required ammo type must be in your inventory or offhand before switching!"
     }
   ]

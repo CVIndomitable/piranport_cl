@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(bold)Sonar System$()$(br2)Store a sonar in your transformed ship core's enhancement slots and it works automatically — it applies a brief glow to nearby non-player living targets every 40 ticks so you can spot them by eye.$(br2)Three tiers with spherical radius: Standard 24 blocks, Improved 32, Advanced 40. Range is capped by server simulation distance."
+      "text": "$(bold)When to craft$()$(br2)The $(item)Standard Sonar$() can be crafted after clearing 4-2. No blueprint is needed, and the workbench did not offer it before then. Store it in the enhancement slots of a transformed ship core; it does not take a hotbar slot."
     },
     {
       "type": "patchouli:text",
@@ -18,7 +18,15 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Notes$()$(br2)The sonar marks all aquatic and living non-player creatures — it does not distinguish friend from foe, and does not mark players.$(br2)Best paired with torpedoes and depth charges: confirm the underwater contact first, then fire or close in to drop charges."
+      "text": "$(bold)What it marks$()$(br2)It marks underwater targets by making them glow, not by placing markers on the map. The scan radius is 24 blocks for Standard, 32 for Improved and 40 for Advanced. Surface radar and air radar are separate items with ranges of 32, 48 and 64 blocks for Standard, Improved and Advanced; radar does not replace sonar."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Chapter 5 onward$()$(br2)Mainline submarines first appear in chapter 5; chapters 1 to 4 have none. Depth charges can be crafted earlier, so you do not have to wait for sonar."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Pair it with $(l:piranport:torpedoes/basics)torpedoes$(/l) and $(l:piranport:arsenal/depth_charges)depth charges$(/l). Confirm the underwater target first, then lock on or fire."
     }
   ]
 }

@@ -2195,7 +2195,7 @@
   "piranport.book.arsenal.missiles.p2": "$(bold)防空导弹：$()$(item)小猎犬发射器$()、$(item)箭型防空导弹发射器$()、$(item)海猫防空导弹发射器$()。开启$(bold)[H]$()自动升空后，32格内有空中敌人时自动发射拦截，优先攻击火控锁定目标。$(br)$(br)$(bold)火箭弹：$()$(item)舰载火箭弹发射器$()，直射无制导。$(br)$(br)未装填的发射器会显示空耐久条提示。",
   "piranport.book.arsenal.special": "特殊装备",
   "piranport.book.arsenal.special.gungnir": "冈格尼尔是一把强力的投掷武器，可以对敌人造成高额伤害。",
-  "piranport.book.arsenal.special.p1": "$(bold)战斗道具：$(br)$(item)损害管制$() — 清除所有负面效果并灭火$(br)$(item)维修台$() — 对准生物持续右键恢复生命$(br)$(item)发烟筒$() — 生成烟幕方块遮挡视线$(br)$(item)照明弹发射器$() — 发射照明弹，命中方块产生光源，命中生物使其发光",
+  "piranport.book.arsenal.special.p1": "$(bold)战斗道具：$(br)$(item)损害管制$() — 清除有害效果（超载负面除外）并灭火$(br)$(item)维修台$() — 对准生物持续右键恢复生命$(br)$(item)发烟筒$() — 生成烟幕方块遮挡视线$(br)$(item)照明弹发射器$() — 发射照明弹，命中方块产生光源，命中生物使其发光",
   "piranport.book.arsenal.special.p2": "$(bold)特殊武器：$(br)$(item)神秘武器$()（电磁炮） — 无视重力高速弹丸$(br)$(item)冈格尼尔$() — 投掷武器$(br)$(item)欧根的舰盾$() — 格挡前方150°伤害$(br)$(item)初雪的主炮$() — 斧类武器$(br)$(br)$(bold)装备：$(br)$(item)基林级发带$() — 恒定隐身$(br)$(item)足球巨星套装$()（4件套） — 经验提升Buff",
   "piranport.book.aviation.aircraft": "舰载机",
   "piranport.book.aviation.aircraft.p1": "六种机型：$(item)战斗机$()（悬停射击子弹，只攻击空中目标）、$(item)俯冲轰炸机$()（俯冲近距投弹）、$(item)鱼雷轰炸机$()（贴水面平飞，提前解算提前量后投放航空鱼雷，鱼雷入水直航）、$(item)水平轰炸机$()（飞至目标上空水平投弹）、$(item)反潜机$()（投深弹，仅攻潜艇/水生生物）、$(item)侦察机$()（详见侦察机条目）。",

@@ -21,6 +21,10 @@
     {
       "type": "patchouli:text",
       "text": "piranport.book.intro.fuel.p2"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "piranport.book.intro.fuel.p3"
     }
   ]
 }

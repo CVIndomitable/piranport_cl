@@ -2307,7 +2307,7 @@
   "piranport.book.intro.fuel.craft_smelting": "舰装燃料也可通过熔炉烧炼木炭获得。",
   "piranport.book.intro.fuel.p1": "只有$(item)燃料桶$()。舰装航行和舰载机加油都用它。放进核心后变成存量，不能取回。1 桶 +10。煤炭、木炭 +8，烈焰棒 +12，岩浆桶 +100。上限：小 100，中 200，大 300，潜艇 100。耗尽自动解除变身。",
   "piranport.book.intro.fuel.p2": "舰载机和舰装共用$(item)燃料桶$()。给未加满的舰载机按 R 整备时，消耗 1 桶补满该机油量。",
-  "piranport.book.intro.fuel.p3": "$(bold)负重 (Weight) 与油耗：$()每件武备都有 Weight——对质量、占用空间与功率的综合值。已占用 Weight 占总容量的比例决定航速：装得越重，航速越低，超载还会吃惩罚。燃料消耗只看航行距离，与 Weight 无关。$(br2)$(item)消耗品$()（损管、饭团等）不计入 Weight。配装时在火力与机动之间取舍。$(br2)$(bold)飞机整备：$()放飞前飞机会自动从背包消耗对应弹药与燃料；关闭自动补给则需手动把燃料拖到飞机物品上。",
+  "piranport.book.intro.fuel.p3": "$(bold)负重 (Weight) 与油耗：$()每件武备都有 Weight——对质量、占用空间与功率的综合值。已占用 Weight 占总容量的比例决定航速：装得越重，航速越低，超载还会吃惩罚。燃料消耗只看航行距离，与 Weight 无关。$(br2)$(item)消耗品$()（损管、饭团等）不计入 Weight。配装时在火力与机动之间取舍。$(br2)$(bold)飞机整备：$()放飞和返航后补油时，飞机会从背包或副手取一桶燃料，把油量补满。",
   "piranport.book.intro.getting_started": "按阶段出海",
   "piranport.book.intro.getting_started.p1": "$(bold)准备$()$(br2)挖$(item)矾土矿$()，烧成$(item)铝锭$()。做$(l:piranport:intro/transformation)小型舰装核心$(/l)，放进副手变身。做$(item)武器制造台$()和$(item)弹药合成台$()。初期火炮和炮弹不用蓝图。燃料只有$(item)燃料桶$()，没有航空燃料。见$(l:piranport:intro/fuel)燃料$(/l)。",
   "piranport.book.intro.getting_started.p2": "$(bold)第一章$()$(br2)三个铝锭加讲台，合成$(item)海域出击书台$()。两块铜锭加七块铝锭，合成 1-1 钥匙。插进书台，纹路变绿后右键进本。没有教程关。1-1 到 1-4 不发武器蓝图，通关给材料和下一关钥匙；1-4 给本章勋章。见$(l:piranport:dungeon/basics)出击$(/l)。",

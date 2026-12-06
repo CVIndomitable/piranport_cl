@@ -59,7 +59,7 @@ Minecraft mod based on Warship Girls R (战舰少女R).
 [[dependencies.${mod_id}]]
     modId="patchouli"
     type="optional"
-    versionRange="[1.21.1-93,)"
+    versionRange="[1.21.1-92,)"
     ordering="AFTER"
     side="BOTH"
 

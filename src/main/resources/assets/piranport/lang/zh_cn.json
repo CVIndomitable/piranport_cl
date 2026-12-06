@@ -2166,6 +2166,7 @@
   "piranport.book.advanced.scoping.p1": "$(bold)炮术视角$()$(br2)变身后手持火炮，按$(bold)右键$()进入或退出炮术视角。炮术视角会根据火炮配置放大视野，并显示当前准星命中的距离和高度差。$(br2)未命中方块或实体时，会按远端方向开火。",
   "piranport.book.advanced.scoping.p2": "$(bold)操作方法$()$(br2)• $(bold)右键$()：进入或退出炮术视角$(br)• $(bold)鼠标移动$()：调整瞄准方向$(br)• $(bold)点按左键$()：优先发射手持炮，否则发射已装填的同型炮$(br)• $(bold)按住左键$()：多门同型炮按间隔轮射，只有一门时装好即续射$(br)• 松键或切走火炮停止射击$(br2)弹药轮盘打开时无法开炮。",
   "piranport.book.advanced.sonar": "声呐系统",
+  "piranport.book.equipment.special.overview": "$(bold)特殊道具$()$(br2)有特殊效果的独立物品：$(br2)• $(item)皮肤核心$()：更换舰娘外观$(br)• $(item)鱼雷再装填$()：允许手动装填鱼雷发射器$(br)• $(item)紧急维修$()：瞬间恢复生命$(br)• $(item)损害管制$()：清除有害效果（超载负面除外）并灭火$(br2)其余角色专属装备、足球套装与麒麟发带见后续页面。",
   "piranport.book.advanced.special_equipment.p1": "$(bold)角色专属装备$()$(br2)某些角色有专属装备，具有独特效果：$(br2)• $(item)欧根的舰盾$()：150度格挡范围$(br)• $(item)黎塞留的指挥刀$()：近战武器$(br)• $(item)初雪的主炮$()：斧类武器$(br)• $(item)大凤的伞$()：盾牌型格挡",
   "piranport.book.advanced.special_equipment.p2": "$(bold)足球巨星套装$()$(br2)$(item)足球巨星套装$()是一套特殊护甲，穿戴后获得$(bold)经验提升增益$()。$(br2)$(bold)效果：$()$(br)击杀怪物和完成任务时获得更多经验。$(br2)$(bold)穿戴方式：$()$(br)任意件即可激活效果，多件不叠加。",
   "piranport.book.advanced.special_equipment.p3": "$(bold)基林级发带$()$(br2)$(item)基林级发带$()是头部装备，提供$(bold)恒定隐身$()效果。$(br2)$(bold)战术用途：$()$(br)• 潜行接近敌人$(br)• 避免被发现$(br)• 突袭战术",

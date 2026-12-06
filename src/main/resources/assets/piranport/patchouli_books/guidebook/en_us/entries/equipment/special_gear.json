@@ -9,6 +9,18 @@
       "text": "$(bold)Special Equipment$()$(br2)Unique items with special effects:$(br2)• $(item)Skin Cores$(): Change your shipgirl appearance$(br)• $(item)Torpedo Reload Parts$(): Enable torpedo reloading$(br)• $(item)Quick Repair$(): Instant health recovery$(br)• $(item)Damage Control$(): Clear harmful effects except overload penalties, and extinguish fire"
     },
     {
+      "type": "patchouli:text",
+      "text": "piranport.book.equipment.special.role"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "piranport.book.equipment.special.football"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "piranport.book.equipment.special.kirin"
+    },
+    {
       "type": "patchouli:crafting",
       "recipe": "piranport:unicorn_harp",
       "recipe2": "piranport:kirin_headband"

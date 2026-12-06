@@ -10,6 +10,10 @@
     },
     {
       "type": "patchouli:text",
+      "text": "piranport.book.arsenal.missiles.reload"
+    },
+    {
+      "type": "patchouli:text",
       "text": "piranport.book.arsenal.missiles.p2"
     }
   ]

@@ -14,7 +14,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "$(bold)Engines$()$(br2)Engine upgrades improve your movement speed and agility.$(br2)$(bold)Effects:$()$(br)• Increased movement speed$(br)• Better evasion capability$(br)• Reduced weight penalty$(br2)$(bold)Tip:$() Combine armor and engines for balanced performance!"
+      "text": "$(bold)Engines$()$(br2)Standard, improved and advanced power systems all raise ship speed. Diesel engines add 8%% speed for only 2 weight; high-pressure boilers add 12%% speed for 20 weight."
     },
     {
       "type": "patchouli:text",

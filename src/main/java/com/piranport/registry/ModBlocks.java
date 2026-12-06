@@ -203,18 +203,12 @@ public class ModBlocks {
     public static final DeferredBlock<SaplingBlock> MAPPLE_SAPLING =
             registerTreeSapling("mapple_sapling", "mapple", MAPPLE_TREE_FEATURE_KEY);
 
-
-
-
-    // Phase 30: Apple tree (策划要求注册苹果树)
-    public static final ResourceKey<ConfiguredFeature<?, ?>> APPLE_TREE_FEATURE_KEY =
-            treeFeatureKey("apple_tree");
-    public static final DeferredBlock<RotatedPillarBlock> APPLE_LOG =
-            registerTreeLog("apple_log");
-    public static final DeferredBlock<LeavesBlock> APPLE_LEAVES =
-            registerTreeLeaves("apple_leaves");
-    public static final DeferredBlock<SaplingBlock> APPLE_SAPLING =
-            registerTreeSapling("apple_sapling", "apple", APPLE_TREE_FEATURE_KEY);
+    static {
+        // 旧存档中的苹果树沿用对应的原版橡树方块及其方块状态。
+        BLOCKS.addAlias(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "apple_log"), ResourceLocation.withDefaultNamespace("oak_log"));
+        BLOCKS.addAlias(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "apple_leaves"), ResourceLocation.withDefaultNamespace("oak_leaves"));
+        BLOCKS.addAlias(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "apple_sapling"), ResourceLocation.withDefaultNamespace("oak_sapling"));
+    }
 
     // ===== Functional Blocks (Phase 12) =====
     public static final DeferredBlock<StoneMillBlock> STONE_MILL =

@@ -48,6 +48,12 @@ public class LowTierDestroyerEntity extends Monster {
     /** Current orbit angle around target (radians). */
     private double orbitAngle;
 
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        // 鱼尾可摆到实体中心外约三格，转向时仍需让尾鳍保持可见。
+        return super.getBoundingBoxForCulling().inflate(2.8D, 0.15D, 2.8D);
+    }
+
     public LowTierDestroyerEntity(EntityType<? extends LowTierDestroyerEntity> type, Level level) {
         super(type, level);
         this.nextTrackingShotAt = rollTrackingShotThreshold(); // first tracking at shot 2-5

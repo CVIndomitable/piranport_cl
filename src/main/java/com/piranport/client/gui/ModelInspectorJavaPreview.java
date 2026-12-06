@@ -3,6 +3,7 @@ package com.piranport.client.gui;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.piranport.PiranPort;
+import com.piranport.client.model.AirDefenseDestroyerModel;
 import com.piranport.client.model.DeepOceanBattleCruiserModel;
 import com.piranport.client.model.DeepOceanBattleshipModel;
 import com.piranport.client.model.DeepOceanDestroyerModel;
@@ -41,8 +42,13 @@ record ModelInspectorJavaPreview(ModelLayerLocation layer, Function<ModelPart, E
             0F, 0.32F);
 
     static ModelInspectorJavaPreview forShip(String id) {
+        if (id.equals("deep_ocean_air_defense_destroyer")) return AIR_DEFENSE;
         return SHIPS.get(id.substring("deep_ocean_".length()).replaceFirst("^high_", ""));
     }
+
+    private static final ModelInspectorJavaPreview AIR_DEFENSE = new ModelInspectorJavaPreview(
+            AirDefenseDestroyerModel.LAYER_LOCATION, AirDefenseDestroyerModel::new,
+            AirDefenseDestroyerModel.TEXTURE, -1.92F, .11F);
 
     private static ModelInspectorJavaPreview ship(ModelLayerLocation layer, Function<ModelPart, EntityModel<?>> create,
                                                   String texture) {

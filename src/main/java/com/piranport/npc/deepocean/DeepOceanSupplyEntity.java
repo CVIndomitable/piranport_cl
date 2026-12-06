@@ -1,11 +1,15 @@
 package com.piranport.npc.deepocean;
 
 import com.piranport.config.ModEquipmentConfig;
+import com.piranport.dungeon.instance.NodeBattleField;
 import com.piranport.npc.ai.goal.FleetAlertGoal;
 import com.piranport.npc.ai.goal.IdleWanderGoal;
 import com.piranport.registry.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -26,6 +30,8 @@ import net.minecraft.world.level.Level;
  * HP:20 Armor:0 Speed:1.2 Detection:16
  */
 public class DeepOceanSupplyEntity extends AbstractDeepOceanEntity {
+    private static final EntityDataAccessor<Boolean> LOST_TRANSPORT = SynchedEntityData.defineId(
+            DeepOceanSupplyEntity.class, EntityDataSerializers.BOOLEAN);
     // 支援手感数值走调试终端（global.deep_ocean_supply.*，见 ModEquipmentConfig）。
 
     public DeepOceanSupplyEntity(EntityType<? extends DeepOceanSupplyEntity> type, Level level) {
@@ -43,6 +49,16 @@ public class DeepOceanSupplyEntity extends AbstractDeepOceanEntity {
     }
 
     @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(LOST_TRANSPORT, false);
+    }
+
+    public boolean isLostTransport() {
+        return entityData.get(LOST_TRANSPORT);
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new IdleWanderGoal(this, 0.8, 32));
         this.goalSelector.addGoal(5, new FleetAlertGoal(this));
@@ -51,6 +67,10 @@ public class DeepOceanSupplyEntity extends AbstractDeepOceanEntity {
 
     @Override
     public void aiStep() {
+        // 副本、指令和旧存档都以实体标签为准，由服务端同步外观。
+        if (!level().isClientSide()) {
+            entityData.set(LOST_TRANSPORT, getTags().contains(NodeBattleField.LOST_TRANSPORT_TAG));
+        }
         super.aiStep();
         if (!level().isClientSide()
                 // 间隔配成 0/负会让 % 抛 ArithmeticException 或每 tick 触发，钳到至少 1。

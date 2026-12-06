@@ -210,6 +210,8 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     private void initParameterDetail(int x, int y) {
         addRenderableWidget(Button.builder(label("back_to_targets"), b -> closeDetail())
                 .bounds(x + 8, y + 40, 94, 18).build());
+        addRenderableWidget(Button.builder(label("reset_entry"), b -> resetSelected())
+                .bounds(x + imageWidth - 82, y + 40, 74, 18).build());
 
         int draftWidth = Math.max(76, imageWidth / 4);
         int draftX = x + imageWidth - draftWidth - 25;
@@ -869,8 +871,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
 
     private void saveAll() {
         List<TerminalParameterSpec> changed = TerminalParameters.clientSpecs().stream()
-                .filter(spec -> drafts.containsKey(spec.key())
-                && !drafts.get(spec.key()).equals(currentValue(spec))).toList();
+                .filter(this::hasPendingDraft).toList();
         for (TerminalParameterSpec spec : changed) {
             if (!valid(spec, drafts.get(spec.key()))) return;
         }
@@ -883,6 +884,19 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
         }
         localStatus = changed.isEmpty() ? label("status.no_changes").getString()
                 : label("status.pending").getString();
+    }
+
+    private void resetSelected() {
+        if (selectedKey == null) {
+            localStatus = label("status.select").getString();
+            return;
+        }
+        drafts.remove(selectedKey);
+        resetConfirmation = false;
+        resetTargetConfirmation = false;
+        PacketDistributor.sendToServer(new TerminalParameterActionPayload("reset", selectedKey));
+        localStatus = label("status.pending").getString();
+        rebuildWidgets();
     }
 
     private void refresh() {
@@ -953,7 +967,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
             // 服务端确认后清理已一致的草稿；其余草稿继续保留供玩家决定。
             drafts.entrySet().removeIf(entry -> TerminalParameters.clientSpecs().stream()
                     .filter(spec -> spec.key().equals(entry.getKey()))
-                    .anyMatch(spec -> canonicalMatches(spec, entry.getValue())));
+                    .anyMatch(spec -> !hasPendingDraft(spec)));
             localStatus = TerminalParameters.clientMessage().isBlank()
                     ? (drafts.isEmpty() ? "" : label("status.unsaved").getString())
                     : TerminalParameters.clientMessage();
@@ -998,7 +1012,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
             int currentX = defaultX - 68;
             String targetName = targetDisplayName(selectedGroup, selectedTarget);
             graphics.drawString(font, label("detail_prefix"), x + 110, y + 46, 0xFFD6D6D6, false);
-            graphics.drawString(font, font.plainSubstrByWidth(targetName, imageWidth - 178),
+            graphics.drawString(font, font.plainSubstrByWidth(targetName, Math.max(0, imageWidth - 258)),
                     x + 170, y + 46, 0xFFFFFFFF, false);
             graphics.drawString(font, label("header.parameter"), x + 10, y + LIST_TOP, 0xFFD6D6D6, false);
             graphics.drawString(font, label("header.current"), currentX, y + LIST_TOP, 0xFFD6D6D6, false);
@@ -1007,9 +1021,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
             for (int i = 0; i < Math.min(visibleRows, visible.size() - scrollOffset); i++) {
                 TerminalParameterSpec spec = visible.get(scrollOffset + i);
                 int rowY = y + LIST_TOP + 16 + i * ROW_HEIGHT;
-                int color = drafts.containsKey(spec.key())
-                        && !drafts.get(spec.key()).equals(currentValue(spec))
-                        ? 0xFFFFD779 : 0xFFFFFFFF;
+                int color = hasPendingDraft(spec) ? 0xFFFFD779 : 0xFFFFFFFF;
                 String name = displayName(spec);
                 graphics.drawString(font, font.plainSubstrByWidth(name, currentX - x - 18),
                         x + 10, rowY, color, false);
@@ -1027,6 +1039,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
                             + label("header.current").getString() + ": " + currentValue(spec) + " · "
                             + label("header.default").getString() + ": " + defaultValue(spec) + " · "
                             + label("header.draft").getString() + ": " + draftValue(spec)));
+                    if (TerminalParameters.overrides().containsKey(spec.key())) tooltip.add(label("overridden"));
                     String currentSpeed = computedSpeed(spec, false);
                     String defaultSpeed = computedSpeed(spec, true);
                     if (!currentSpeed.isEmpty() || !defaultSpeed.isEmpty()) {
@@ -1075,11 +1088,14 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
         }
     }
 
-    private boolean canonicalMatches(TerminalParameterSpec spec, String value) {
+    private boolean hasPendingDraft(TerminalParameterSpec spec) {
+        String value = drafts.get(spec.key());
+        if (value == null) return false;
+        if (spec.isEntityAttribute() && !TerminalParameters.overrides().containsKey(spec.key())) return true;
         try {
-            return spec.canonicalDisplay(value).equals(rawCurrentValue(spec));
+            return !spec.canonicalDisplay(value).equals(spec.canonical(rawCurrentValue(spec)));
         } catch (RuntimeException exception) {
-            return false;
+            return true;
         }
     }
 

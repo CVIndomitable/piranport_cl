@@ -75,7 +75,7 @@ public final class TerminalParametersSavedData extends SavedData {
             if (spec == null) continue;
             try {
                 String value = spec.canonical(entry.getValue());
-                if (!value.equals(spec.canonical(spec.baseValue()))) valid.put(entry.getKey(), value);
+                if (spec.keepsOverride(value, true)) valid.put(entry.getKey(), value);
             } catch (RuntimeException e) {
                 PiranPort.LOGGER.warn("Skipping invalid reloaded terminal override {}: {}", entry.getKey(), e.getMessage());
             }
@@ -117,7 +117,7 @@ public final class TerminalParametersSavedData extends SavedData {
                 if (spec != null) {
                     try {
                         String value = spec.canonical(values.getString(key));
-                        if (!value.equals(spec.canonical(spec.baseValue()))) candidates.put(key, value);
+                        candidates.put(key, value);
                     } catch (RuntimeException e) {
                         PiranPort.LOGGER.warn("Skipping invalid terminal parameter {}: {}", key, e.getMessage());
                     }

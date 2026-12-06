@@ -31,6 +31,27 @@ class TerminalParameterValidationTest {
     }
 
     @Test
+    void explicitDefaultSurvivesValidationAndCsvRoundTripOnlyForEntityAttributes() throws IOException {
+        var health = new TerminalParameterSpec("vanilla_mob.other:mob.max_health", "vanilla_mob", "other:mob",
+                "max_health", TerminalParameterSpec.ValueType.DOUBLE, "20", 1, 1000);
+        var speed = new TerminalParameterSpec("vanilla_mob.other:mob.movement_speed", "vanilla_mob", "other:mob",
+                "movement_speed", TerminalParameterSpec.ValueType.DOUBLE, Double.toString((double) 0.23f), 0, 100);
+        var count = SPECS.get(1);
+        var specs = List.of(health, speed, count);
+        var expected = Map.of(health.key(), "20.0");
+        assertEquals(expected, TerminalParameterValidation.checked(Map.of(health.key(), "20", count.key(), "2"), specs));
+        String header = "key,base,value,override\n";
+        String rows = health.key() + ",20,20,true\n" + speed.key() + ",4.6,4.6,false\n"
+                + count.key() + ",2,2,true";
+        assertEquals(expected, TerminalParameterCsv.parse(header + rows, Map.of(speed.key(), "1.0"), specs));
+        assertEquals(Map.of(), TerminalParameterCsv.parse("key,value\n" + health.key() + ",20", expected, specs));
+        assertEquals(Map.of(health.key(), "80.0"), TerminalParameterCsv.parse(
+                header + health.key() + ",20,80,false", Map.of(), specs));
+        assertThrows(IOException.class, () -> TerminalParameterCsv.parse(
+                header + health.key() + ",20,20,typo", expected, specs));
+    }
+
+    @Test
     void csvImportIsPureAndRejectsAnyBadRow() throws IOException {
         Map<String, String> previous = Map.of("global.test.count", "3");
         String header = "\uFEFFkey,value\r\n";

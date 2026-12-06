@@ -19,7 +19,7 @@ public final class TerminalParameterValidation {
             TerminalParameterSpec spec = specs.get(entry.getKey());
             if (spec == null) throw new IllegalArgumentException("未知参数");
             String value = spec.canonical(entry.getValue());
-            if (!value.equals(spec.canonical(spec.baseValue()))) checked.put(spec.key(), value);
+            if (spec.keepsOverride(value, true)) checked.put(spec.key(), value);
         }
         return checked;
     }

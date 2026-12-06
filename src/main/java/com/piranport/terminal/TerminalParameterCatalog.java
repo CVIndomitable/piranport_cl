@@ -215,11 +215,7 @@ public final class TerminalParameterCatalog {
             if (type.getCategory() == MobCategory.MISC) continue;
             var id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (id == null) continue;
-            String path = id.getPath();
-            String group = id.getNamespace().equals("minecraft") ? "vanilla_mob"
-                    : path.equals("ship_girl") ? "ship_girl"
-                    : path.startsWith("deep_ocean_") || path.equals("low_tier_destroyer")
-                    || path.equals("goldencatcat") ? "deep_ocean" : "vanilla_mob";
+            String group = TerminalEntityAttributeOverrides.group(id);
             AttributeSupplier defaults = null;
             try {
                 @SuppressWarnings("unchecked")

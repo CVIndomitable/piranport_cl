@@ -1189,6 +1189,8 @@
   "gui.piranport.debug_terminal.refresh": "刷新",
   "gui.piranport.debug_terminal.reset_all": "重置全部",
   "gui.piranport.debug_terminal.reset_target": "重置本对象",
+  "gui.piranport.debug_terminal.reset_entry": "撤销本项",
+  "gui.piranport.debug_terminal.overridden": "终端已覆盖此项",
   "gui.piranport.debug_terminal.save": "保存草稿",
   "gui.piranport.debug_terminal.search_target": "搜索对象",
   "gui.piranport.debug_terminal.ship_type.LARGE": "大型舰",

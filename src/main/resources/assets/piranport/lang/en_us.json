@@ -1189,6 +1189,8 @@
   "gui.piranport.debug_terminal.refresh": "Refresh",
   "gui.piranport.debug_terminal.reset_all": "Reset All",
   "gui.piranport.debug_terminal.reset_target": "Reset Object",
+  "gui.piranport.debug_terminal.reset_entry": "Reset Entry",
+  "gui.piranport.debug_terminal.overridden": "Terminal override active",
   "gui.piranport.debug_terminal.save": "Save drafts",
   "gui.piranport.debug_terminal.search_target": "Search objects",
   "gui.piranport.debug_terminal.ship_type.LARGE": "Large vessel",

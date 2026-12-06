@@ -97,6 +97,7 @@ public final class TerminalParameterCsv {
             List<String> headers = parseRow(line.replaceFirst("^\\uFEFF", ""));
             int keyColumn = headers.indexOf("key");
             int valueColumn = headers.indexOf("value");
+            int overrideColumn = headers.indexOf("override");
             if (keyColumn < 0 || valueColumn < 0 || keyColumn == valueColumn) {
                 throw new IOException("CSV 缺少 key/value 列");
             }
@@ -116,8 +117,16 @@ public final class TerminalParameterCsv {
                 } catch (RuntimeException e) {
                     throw new IOException("第 " + (count + 1) + " 行参数非法: " + key, e);
                 }
-                if (value.equals(spec.canonical(spec.baseValue()))) proposed.remove(key);
-                else proposed.put(key, value);
+                boolean explicit = false;
+                if (overrideColumn >= 0) {
+                    String flag = cells.get(overrideColumn).trim();
+                    if (!flag.equalsIgnoreCase("true") && !flag.equalsIgnoreCase("false")) {
+                        throw new IOException("第 " + (count + 1) + " 行 override 应为 true 或 false");
+                    }
+                    explicit = Boolean.parseBoolean(flag);
+                }
+                if (spec.keepsOverride(value, explicit)) proposed.put(key, value);
+                else proposed.remove(key);
             }
         }
         TerminalParameterValidation.checked(proposed, metadata);

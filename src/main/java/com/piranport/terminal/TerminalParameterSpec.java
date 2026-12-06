@@ -39,6 +39,19 @@ public record TerminalParameterSpec(String key, String group, String target, Str
         return parse(type, raw, min, max, key);
     }
 
+    public boolean isEntityAttribute() {
+        if (!group.equals("vanilla_mob") && !group.equals("deep_ocean") && !group.equals("ship_girl")) return false;
+        return switch (property) {
+            case "max_health", "movement_speed", "attack_damage", "follow_range", "armor" -> true;
+            default -> false;
+        };
+    }
+
+    /** 实体属性可显式锁定在目录默认值，例如阻止其他模组提高该生物的最大生命。 */
+    boolean keepsOverride(String value, boolean explicit) {
+        return (explicit && isEntityAttribute()) || !value.equals(canonical(baseValue));
+    }
+
     /**
      * The simulation stores movement speeds per game tick, while the terminal
      * deliberately exposes every linear speed in blocks per second.
@@ -118,6 +131,10 @@ public record TerminalParameterSpec(String key, String group, String target, Str
 
     /** Convert a terminal value back to the canonical stored value. */
     public String canonicalDisplay(String raw) {
+        // 目录默认值可能是由 float 加宽的 double。显示值经过整理，原样确认或导入时保留精确基准。
+        if (isEntityAttribute() && raw != null && raw.trim().equals(displayValue(baseValue))) {
+            return canonical(baseValue);
+        }
         if (isTickDuration() && type == ValueType.INTEGER) {
             try {
                 double seconds = Double.parseDouble(raw.trim());

@@ -2133,7 +2133,7 @@
   "message.piranport.weather_no_landing": "Aircraft cannot land at night and were lost",
   "message.piranport.weather_no_launch": "Aircraft cannot be launched in a storm",
   "message.piranport.workbench_in_use": "Workbench is in use by another player",
-  "piranport.book.advanced.aircraft_types.p6": "$(bold)Torpedo bomber profile:$() torpedo bombers drop to sea-skimming level flight, pre-solve lead 20-30 blocks out, and release the aerial torpedo at the drop point; the torpedo runs straight just under the surface, unguided.$(br2)That level run is the main AA window; dive bombers instead attack in a shallow dive at close range.",
+  "piranport.book.advanced.aircraft_types.p6": "$(bold)Torpedo bomber profile:$() torpedo bombers drop to sea-skimming level flight, pre-solve lead as they approach, and release the aerial torpedo at the drop point; the torpedo runs straight just under the surface, unguided.",
   "piranport.book.arsenal.crafting": "Weapon Crafting",
   "piranport.book.arsenal.crafting.blueprint": "Initial and standard equipment can be crafted without a blueprint. Improved and advanced equipment uses its own blueprint, which stays in the workbench after crafting.",
   "piranport.book.arsenal.crafting.p1": "$(bold)Weapon Workbench:$() Right-click to open GUI. 5 tabs (Cannons/Torpedo Launchers/Missile Launchers/Depth Charges/Aircraft). Select a recipe, insert materials, and click Craft. Some advanced weapons require $(item)Blueprints$(). Crafting takes time; collect the result when done.",

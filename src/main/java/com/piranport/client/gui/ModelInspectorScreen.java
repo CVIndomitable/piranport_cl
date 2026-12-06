@@ -251,7 +251,8 @@ public final class ModelInspectorScreen extends Screen {
         PoseStack pose = new PoseStack();
         pose.last().pose().set(graphics.pose().last().pose());
         pose.translate(previewLeft + viewWidth * 0.5, previewTop + viewHeight * 0.5, 250);
-        pose.scale(1, -1, -1);
+        // 界面 Y 轴向下，正 Z 朝向观察者。翻转 Z 会让面裁剪和深度顺序相反。
+        pose.scale(1, -1, 1);
         pose.mulPose(Axis.XP.rotationDegrees(pitch));
         pose.mulPose(Axis.YP.rotationDegrees(yaw));
         Lighting.setupForEntityInInventory();

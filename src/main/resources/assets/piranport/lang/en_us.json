@@ -2142,6 +2142,8 @@
   "piranport.book.arsenal.crafting.p4": "Weapon Workbench crafting recipe",
   "piranport.book.arsenal.depth_charges": "Depth Charges",
   "piranport.book.arsenal.depth_charges.advanced_craft": "Crafting recipe for the Advanced Depth Charge Launcher.",
+  "piranport.book.arsenal.depth_charges.fuze": "$(bold)Proximity Fuze$()$(br2)After a depth charge sinks for a short time, it detonates when a living creature in the water comes into range. Friendly units do not trigger it. You do not need a direct hit.",
+  "piranport.book.arsenal.depth_charges.damage": "$(bold)Area Magic Damage$()$(br2)A detonation deals $(bold)magic$() damage that ignores armor, to everything in its blast. Damage is highest at the center and falls toward the edge, down to a minimum. Useful against groups of underwater targets.",
   "piranport.book.arsenal.depth_charges.charge_craft": "Depth Charge crafting recipe.",
   "piranport.book.arsenal.depth_charges.improved_craft": "Crafting recipe for the Improved Depth Charge Launcher.",
   "piranport.book.arsenal.depth_charges.launcher_craft": "Depth Charge Launcher crafting recipe.",

@@ -2146,7 +2146,7 @@
   "piranport.book.advanced.client_config": "客户端配置",
   "piranport.book.advanced.debug_tools": "调试工具",
   "piranport.book.advanced.depth_charges.p1": "$(bold)深水炸弹系统$()$(br2)深水炸弹是专门对付水下目标的武器。发射器会消耗背包中的$(item)深水炸弹$()并向前投射。$(br2)$(bold)三种发射器：$()$(br)• 基础型：单枚直投$(br)• 改良型：两枚前后散布$(br)• 先进型：三连发扇形散布",
-  "piranport.book.advanced.depth_charges.p2": "$(bold)近炸引信$()$(br2)深水炸弹入水下沉一段时间后，若附近有水中的敌方生物，引信就会引爆。水面的船只与舰娘不会触发引信。不需要直接命中目标，只要进入引爆范围即可。",
+  "piranport.book.advanced.depth_charges.p2": "$(bold)近炸引信$()$(br2)深水炸弹入水下沉一段时间后，若附近有水中的活体生物，引信就会引爆。友方单位不会触发引信。不需要直接命中目标，只要进入引爆范围即可。",
   "piranport.book.advanced.depth_charges.p3": "$(bold)区域魔法伤害$()$(br2)深水炸弹引爆时造成$(bold)区域魔法伤害$()，无视护甲。伤害以爆炸点为中心，越靠近中心伤害越高，边缘按比例递减到一个下限。$(br2)适合对付集群水下目标。",
   "piranport.book.advanced.depth_charges.p4": "$(bold)使用技巧$()$(br2)1. 确认水下目标$(br)2. 靠近航线投射$(br)3. 按散布模式调距离$(br2)标准声呐从 4-2 起可合成，见$(l:piranport:support/sonar)声呐$(/l)。",
   "piranport.book.advanced.equipment.p1": "$(bold)强化装备系统$()$(br2)舰装核心可以存入强化件，提升变身后的战斗能力：$(br2)• $(item)装甲板$()：提升护甲，增加负重$(br)• $(item)引擎$()：提升速度，也会占用负重$(br)• $(item)标准型声呐$()：周期性让附近非玩家生物发光$(br)• $(item)鱼雷再装填$()：允许背包内手动装填鱼雷发射器",

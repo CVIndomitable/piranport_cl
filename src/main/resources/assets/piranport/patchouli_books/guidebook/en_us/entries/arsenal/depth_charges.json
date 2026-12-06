@@ -9,6 +9,14 @@
       "text": "piranport.book.arsenal.depth_charges.p1"
     },
     {
+      "type": "patchouli:text",
+      "text": "piranport.book.arsenal.depth_charges.fuze"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "piranport.book.arsenal.depth_charges.damage"
+    },
+    {
       "type": "patchouli:crafting",
       "recipe": "piranport:depth_charge",
       "text": "piranport.book.arsenal.depth_charges.charge_craft"

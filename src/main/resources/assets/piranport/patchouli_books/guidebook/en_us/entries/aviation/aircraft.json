@@ -14,7 +14,19 @@
     },
     {
       "type": "patchouli:text",
-      "text": "piranport.book.aviation.aircraft.recon_craft"
+      "text": "piranport.book.aviation.aircraft.fighter"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "piranport.book.aviation.aircraft.bomber_terms"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "piranport.book.aviation.aircraft.recon"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "piranport.book.aviation.aircraft.asw"
     },
     {
       "type": "patchouli:text",

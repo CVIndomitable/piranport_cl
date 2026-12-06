@@ -6,7 +6,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "$(bold)Armor Plates$()$(br2)Armor plates increase your damage resistance when equipped in the ship core equipment slots.$(br2)$(bold)Effects:$()$(br)• Reduces incoming damage$(br)• Multiple plates stack$(br)• Different tiers available"
+      "text": "piranport.book.equipment.armor_engine.overview"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(bold)Armor Plates$()$(br2)Armor plates come in small, medium and large tiers. Each protection level reduces incoming damage by 4%%, and the levels from all equipped plates add together. Higher tiers give more protection and weigh more.$(br2)Armor plates suit fights where you take frontal damage."
     },
     {
       "type": "patchouli:text",

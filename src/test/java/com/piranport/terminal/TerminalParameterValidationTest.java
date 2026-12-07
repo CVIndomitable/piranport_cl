@@ -41,7 +41,7 @@ class TerminalParameterValidationTest {
         var expected = Map.of(health.key(), "20.0");
         assertEquals(expected, TerminalParameterValidation.checked(Map.of(health.key(), "20", count.key(), "2"), specs));
         String header = "key,base,value,override\n";
-        String rows = health.key() + ",20,20,true\n" + speed.key() + ",4.6,4.6,false\n"
+        String rows = health.key() + ",20,20,true\n" + speed.key() + ",4.6,4.60,false\n"
                 + count.key() + ",2,2,true";
         assertEquals(expected, TerminalParameterCsv.parse(header + rows, Map.of(speed.key(), "1.0"), specs));
         assertEquals(Map.of(), TerminalParameterCsv.parse("key,value\n" + health.key() + ",20", expected, specs));

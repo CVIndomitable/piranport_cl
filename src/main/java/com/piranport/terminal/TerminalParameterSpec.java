@@ -90,8 +90,9 @@ public record TerminalParameterSpec(String key, String group, String target, Str
             // 目录中的不少数值来自 float 字段（例如鱼雷航速 0.3f），先还原
             // float 的最短十进制表示，再做单位换算，避免 0.3f * 20 变成
             // 6.000000238418579 这种二进制尾数泄漏到终端。
-            if ((double) (float) parsed == parsed) {
-                parsed = Double.parseDouble(Float.toString((float) parsed));
+            if ((double) (float) parsed == parsed && !"drag_coeff".equals(property)) {
+                return new BigDecimal(Float.toString((float) parsed))
+                        .multiply(BigDecimal.valueOf(displayScale())).stripTrailingZeros().toPlainString();
             }
             double value = parsed * displayScale();
             // drag_coeff 保留科学计数法；其余全部走 tidyDecimal 去二进制尾数。
@@ -132,8 +133,14 @@ public record TerminalParameterSpec(String key, String group, String target, Str
     /** Convert a terminal value back to the canonical stored value. */
     public String canonicalDisplay(String raw) {
         // 目录默认值可能是由 float 加宽的 double。显示值经过整理，原样确认或导入时保留精确基准。
-        if (isEntityAttribute() && raw != null && raw.trim().equals(displayValue(baseValue))) {
-            return canonical(baseValue);
+        if (isEntityAttribute() && raw != null && raw.length() <= 64) {
+            try {
+                if (new BigDecimal(raw.trim()).compareTo(new BigDecimal(displayValue(baseValue))) == 0) {
+                    return canonical(baseValue);
+                }
+            } catch (NumberFormatException ignored) {
+                // 后续的常规解析会给出无效输入错误。
+            }
         }
         if (isTickDuration() && type == ValueType.INTEGER) {
             try {

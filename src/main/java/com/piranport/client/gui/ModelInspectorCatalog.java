@@ -4,12 +4,16 @@ import com.piranport.PiranPort;
 import com.piranport.artillery.ArtilleryItem;
 import com.piranport.aviation.AircraftDefinition;
 import com.piranport.aviation.AircraftDefinitionService;
+import com.piranport.block.TeaBushBlock;
 import com.piranport.combat.cannon.CannonAmmoRules;
+import com.piranport.component.PlaceableInfo;
 import com.piranport.item.AircraftItem;
 import com.piranport.item.AutoCIWSItem;
 import com.piranport.item.DepthChargeLauncherItem;
 import com.piranport.item.MissileLauncherItem;
+import com.piranport.item.ModFoodItem;
 import com.piranport.item.TorpedoLauncherItem;
+import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModItems;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -21,6 +25,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -62,9 +68,27 @@ final class ModelInspectorCatalog {
                 entries.add(hand(Category.OTHER_WEAPONS, group("missile"), chinese, id, icon, true));
             } else if (item instanceof DepthChargeLauncherItem) {
                 entries.add(hand(Category.OTHER_WEAPONS, group("depth_charge"), chinese, id, icon, true));
+            } else if (item instanceof ModFoodItem || icon.is(ModItems.HOTDOG.get()) || icon.is(ModItems.PINEAPPLE_JUICE.get())) {
+                PlaceableInfo food = icon.get(ModDataComponents.PLACEABLE_INFO.get());
+                if (food == null) {
+                    entries.add(hand(Category.DISHES, group("food_items"), chinese, id, icon, false));
+                } else {
+                    BlockState state = ModFoodItem.resolvePlacedBlock(id, food).defaultBlockState();
+                    entries.add(new Entry(Category.DISHES, group("placed_food"), id, name(chinese, item.getDescriptionId()),
+                            icon, null, null, state, false, null, null));
+                }
             } else if (item instanceof BlockItem blockItem) {
-                BlockState state = blockItem.getBlock().defaultBlockState();
-                if (state.getRenderShape() == RenderShape.MODEL) {
+                Block block = blockItem.getBlock();
+                BlockState state = block.defaultBlockState();
+                if (block instanceof CropBlock crop) {
+                    for (int age = 0; age <= crop.getMaxAge(); age++) {
+                        entries.add(cropStage(chinese, icon, crop.getStateForAge(age), age));
+                    }
+                } else if (block instanceof TeaBushBlock) {
+                    for (int age : TeaBushBlock.AGE.getPossibleValues()) {
+                        entries.add(cropStage(chinese, icon, state.setValue(TeaBushBlock.AGE, age), age));
+                    }
+                } else if (state.getRenderShape() == RenderShape.MODEL) {
                     entries.add(new Entry(Category.BLOCKS, group(state.hasBlockEntity() ? "facilities" : "blocks"),
                             id, name(chinese, item.getDescriptionId()), icon, null, null, state, false, null, null));
                 }
@@ -101,6 +125,15 @@ final class ModelInspectorCatalog {
         return List.copyOf(entries);
     }
 
+    private static Entry cropStage(ClientLanguage chinese, ItemStack icon, BlockState state, int age) {
+        Block crop = state.getBlock();
+        String cropName = crop.getDescriptionId();
+        Component label = Component.translatable("gui.piranport.model_inspector.crop_stage",
+                name(chinese, cropName), age + 1);
+        return new Entry(Category.CROPS, cropName, BuiltInRegistries.BLOCK.getKey(crop), label,
+                icon, null, null, state, false, null, null);
+    }
+
     private static Entry hand(Category category, String group, ClientLanguage chinese, ResourceLocation id,
                               ItemStack icon, boolean mounted) {
         return new Entry(category, group, id, name(chinese, icon.getItem().getDescriptionId()),
@@ -124,7 +157,7 @@ final class ModelInspectorCatalog {
 
     enum Category {
         AIRCRAFT("aircraft"), CANNON("cannon"), DEEP_OCEAN("deep_ocean"), OTHER_WEAPONS("other_weapons"),
-        BLOCKS("blocks"), ITEMS("items");
+        BLOCKS("blocks"), CROPS("crops"), DISHES("dishes"), ITEMS("items");
 
         private final String key;
 

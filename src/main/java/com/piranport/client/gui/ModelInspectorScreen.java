@@ -4,8 +4,12 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.piranport.PiranPort;
+import com.piranport.block.PlaceableFoodBlock;
+import com.piranport.block.entity.PlaceableFoodBlockEntity;
 import com.piranport.client.AircraftRiggingModelRenderer;
 import com.piranport.client.gecko.RiggingRenderContext;
+import com.piranport.component.PlaceableInfo;
+import com.piranport.registry.ModDataComponents;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -16,6 +20,7 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.language.ClientLanguage;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -49,6 +54,7 @@ public final class ModelInspectorScreen extends Screen {
     private String query = "";
     private Entity previewEntity;
     private EntityModel<?> previewJavaModel;
+    private PlaceableFoodBlockEntity previewFood;
     private boolean previewFailed;
     private boolean mounted;
     private boolean javaModel;
@@ -162,11 +168,20 @@ public final class ModelInspectorScreen extends Screen {
         previewFailed = false;
         previewEntity = null;
         previewJavaModel = null;
+        previewFood = null;
         mounted = false;
         javaModel = selected != null && selected.javaPreview() != null && selected.entity() == null;
         if (selected != null && selected.entity() != null && minecraft.level != null) {
             // 只创建预览对象。实体不加入世界，也不执行游戏 tick。
             previewEntity = selected.entity().create(minecraft.level);
+        }
+        if (selected != null && selected.block() != null && selected.block().getBlock() instanceof PlaceableFoodBlock) {
+            PlaceableInfo info = selected.icon().get(ModDataComponents.PLACEABLE_INFO.get());
+            if (info != null) {
+                // 通用餐具需要方块实体数据来渲染内容物，预览只在界面里初始化。
+                previewFood = new PlaceableFoodBlockEntity(BlockPos.ZERO, selected.block());
+                previewFood.initialize(selected.id(), info.servings(), info.bonusMultiplier());
+            }
         }
         resetView();
     }
@@ -288,11 +303,15 @@ public final class ModelInspectorScreen extends Screen {
             minecraft.getEntityRenderDispatcher().getRenderer(previewEntity)
                     .render(previewEntity, 0, 1, pose, buffers, light);
         } else if (selected.block() != null) {
-            float scale = size * 0.48F;
+            float scale = size * (previewFood == null ? 0.48F : 0.78F);
             pose.scale(scale, scale, scale);
-            pose.translate(-0.5, -0.5, -0.5);
+            pose.translate(-0.5, previewFood == null ? -0.5 : -0.25, -0.5);
             minecraft.getBlockRenderer().renderSingleBlock(selected.block(), pose, buffers, light,
                     OverlayTexture.NO_OVERLAY, ModelData.EMPTY, null);
+            if (previewFood != null) {
+                minecraft.getBlockEntityRenderDispatcher().renderItem(previewFood, pose, buffers, light,
+                        OverlayTexture.NO_OVERLAY);
+            }
         } else if (selected.projectile() != null) {
             float scale = size * 0.58F;
             pose.scale(scale, scale, scale);

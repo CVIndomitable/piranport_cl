@@ -14,13 +14,24 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.entity.player.Player;
 
 public class ModFoodItem extends Item {
     public ModFoodItem(Properties props) {
         super(props);
+    }
+
+    public static PlaceableFoodBlock resolvePlacedBlock(ResourceLocation foodId, PlaceableInfo info) {
+        // 专属食物方块优先，其余菜品按容器类型摆放。
+        if (BuiltInRegistries.BLOCK.get(foodId) instanceof PlaceableFoodBlock dedicated) {
+            return dedicated;
+        }
+        return switch (info.containerType()) {
+            case "bowl" -> ModBlocks.BOWL_FOOD.get();
+            case "cake" -> ModBlocks.CAKE_FOOD.get();
+            default -> ModBlocks.PLATE_FOOD.get();
+        };
     }
 
     @Override
@@ -35,15 +46,7 @@ public class ModFoodItem extends Item {
                 if (level.getBlockState(target).canBeReplaced()) {
                     if (!level.isClientSide) {
                         ResourceLocation id = BuiltInRegistries.ITEM.getKey(held.getItem());
-                        // 同名专属方块优先（吐司面包等自带模型的展示方块），
-                        // 否则按容器类型落到通用盘/碗/蛋糕台 — 依据：策划决策/食物/08-可放置食物方块.md
-                        Block block = BuiltInRegistries.BLOCK.getOptional(id)
-                                .filter(b -> b instanceof PlaceableFoodBlock)
-                                .orElseGet(() -> switch (info.containerType()) {
-                                    case "bowl" -> ModBlocks.BOWL_FOOD.get();
-                                    case "cake" -> ModBlocks.CAKE_FOOD.get();
-                                    default -> ModBlocks.PLATE_FOOD.get();
-                                });
+                        PlaceableFoodBlock block = resolvePlacedBlock(id, info);
                         level.setBlockAndUpdate(target, block.defaultBlockState());
                         BlockEntity be = level.getBlockEntity(target);
                         if (be instanceof PlaceableFoodBlockEntity foodBE) {

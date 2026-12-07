@@ -351,17 +351,11 @@ public final class WeaponItems {
             24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
     public static final DeferredItem<TorpedoLauncherItem> TRIPLE_61CM_TORPEDO = catalogLauncher("triple_61cm_torpedo", 610, 3, EquipmentTier.STANDARD,
             48, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> TRIPLE_61CM_OXYGEN_TORPEDO = catalogLauncher("triple_61cm_oxygen_torpedo", 610, 3, EquipmentTier.STANDARD,
-            48, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
     public static final DeferredItem<TorpedoLauncherItem> QUAD_61CM_TORPEDO = catalogLauncher("quad_61cm_torpedo", 610, 4, EquipmentTier.IMPROVED,
-            32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUAD_61CM_OXYGEN_TORPEDO = catalogLauncher("quad_61cm_oxygen_torpedo", 610, 4, EquipmentTier.IMPROVED,
             32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
     public static final DeferredItem<TorpedoLauncherItem> TORPEDO_LAUNCHER_61CM_TYPE9 = catalogLauncher("torpedo_launcher_61cm_type9", 610, 4, EquipmentTier.IMPROVED,
             32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
     public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_61CM_TORPEDO = catalogLauncher("quintuple_61cm_torpedo", 610, 5, EquipmentTier.IMPROVED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_61CM_OXYGEN_TORPEDO = catalogLauncher("quintuple_61cm_oxygen_torpedo", 610, 5, EquipmentTier.IMPROVED,
             24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
     public static final DeferredItem<TorpedoLauncherItem> JAPANESE_SEXTUPLE_61CM_TORPEDO = catalogLauncher("japanese_sextuple_61cm_torpedo", 610, 6, EquipmentTier.ADVANCED,
             24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
@@ -389,12 +383,9 @@ public final class WeaponItems {
             QUINTUPLE_TORPEDO_LAUNCHER_53_56,
             QUINTUPLE_TORPEDO_LAUNCHER_53_65,
             TRIPLE_61CM_TORPEDO,
-            TRIPLE_61CM_OXYGEN_TORPEDO,
             QUAD_61CM_TORPEDO,
-            QUAD_61CM_OXYGEN_TORPEDO,
             TORPEDO_LAUNCHER_61CM_TYPE9,
             QUINTUPLE_61CM_TORPEDO,
-            QUINTUPLE_61CM_OXYGEN_TORPEDO,
             JAPANESE_SEXTUPLE_61CM_TORPEDO,
             SEXTUPLE_61CM_TORPEDO_LAUNCHER_93M3,
             SEPTUPLE_TORPEDO_LAUNCHER,
@@ -514,10 +505,8 @@ public final class WeaponItems {
         registerLauncherBlueprint(map, "quintuple_torpedo_launcher_53_56", EquipmentTier.IMPROVED);
         registerLauncherBlueprint(map, "quintuple_torpedo_launcher_53_65", EquipmentTier.IMPROVED);
         registerLauncherBlueprint(map, "quad_61cm_torpedo", EquipmentTier.IMPROVED);
-        registerLauncherBlueprint(map, "quad_61cm_oxygen_torpedo", EquipmentTier.IMPROVED);
         registerLauncherBlueprint(map, "torpedo_launcher_61cm_type9", EquipmentTier.IMPROVED);
         registerLauncherBlueprint(map, "quintuple_61cm_torpedo", EquipmentTier.IMPROVED);
-        registerLauncherBlueprint(map, "quintuple_61cm_oxygen_torpedo", EquipmentTier.IMPROVED);
         registerLauncherBlueprint(map, "japanese_sextuple_61cm_torpedo", EquipmentTier.ADVANCED);
         // 自动近防炮（舰装/06）：初期/标准不查蓝图；改良 5 座、先进 6 座各要自己的蓝图。
         registerBlueprint(map, "french_quad_37mm_aa", EquipmentTier.IMPROVED);

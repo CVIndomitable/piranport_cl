@@ -38,6 +38,7 @@ Mod ID `piranport`，包名 `com.piranport`；Java 21 / NeoForge 21.1.265 / MC 1
 - **装填到期结算必须保留**：R 键只启动读条，到期由服务端结算（火炮 `CannonReloading.tickCannonAutoReload`、舰载机 `AircraftFireStrategy.tickAircraftReload`）。自动*启动*关闭，自动*结算*不能删（`a48acb7f` 曾误删，2026-10-02 已恢复）
 - **蓝图校验**：`WeaponWorkbenchRecipeRegistry.blueprintSatisfied` 中 `requiredBlueprint == null` 表示无需蓝图，不是不可合成。07 表炮不得有原版工作台配方（会绕过蓝图门槛）
 - **负重**：鱼雷发射器走 `TorpedoLauncherItem#computeWeight`，07 表炮走 `ArtilleryItem.getFormulaWeight()`，不要往 `TransformationManager.getWeaponLoadMap` 加条目
+- **鱼雷发射器不区分弹种**：610 毫米三、四、五联氧气版已并入同管数普通版，旧物品和蓝图不迁移。九三式一型、三型氧气鱼雷仍作为弹药保留，按口径装填，实战特性取自膛内弹药
 - **鱼雷散布**：`CombatFireUtils.getSpreadAngles(n)` 返回长度必须等于管数（火控扇形也依赖它）
 - **火控瞄准点 = 目标眼睛高度**，统一走 `CombatTargeting.aimPoint`（`getEyeY`）。例外保持原样：炮弹 VT 近炸取几何中心；鱼雷拦截点 y 取发射高度
 - **鱼雷在水面之下贴水面潜航**，不是浮在水面上；捕获窗口外不强行把深雷拉回水面（`TorpedoEntity.solveSurfaceVy`）

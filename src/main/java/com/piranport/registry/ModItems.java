@@ -523,12 +523,9 @@ public class ModItems {
     public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_TORPEDO_LAUNCHER_53_56 = WeaponItems.QUINTUPLE_TORPEDO_LAUNCHER_53_56;
     public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_TORPEDO_LAUNCHER_53_65 = WeaponItems.QUINTUPLE_TORPEDO_LAUNCHER_53_65;
     public static final DeferredItem<TorpedoLauncherItem> TRIPLE_61CM_TORPEDO = WeaponItems.TRIPLE_61CM_TORPEDO;
-    public static final DeferredItem<TorpedoLauncherItem> TRIPLE_61CM_OXYGEN_TORPEDO = WeaponItems.TRIPLE_61CM_OXYGEN_TORPEDO;
     public static final DeferredItem<TorpedoLauncherItem> QUAD_61CM_TORPEDO = WeaponItems.QUAD_61CM_TORPEDO;
-    public static final DeferredItem<TorpedoLauncherItem> QUAD_61CM_OXYGEN_TORPEDO = WeaponItems.QUAD_61CM_OXYGEN_TORPEDO;
     public static final DeferredItem<TorpedoLauncherItem> TORPEDO_LAUNCHER_61CM_TYPE9 = WeaponItems.TORPEDO_LAUNCHER_61CM_TYPE9;
     public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_61CM_TORPEDO = WeaponItems.QUINTUPLE_61CM_TORPEDO;
-    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_61CM_OXYGEN_TORPEDO = WeaponItems.QUINTUPLE_61CM_OXYGEN_TORPEDO;
     public static final DeferredItem<TorpedoLauncherItem> JAPANESE_SEXTUPLE_61CM_TORPEDO = WeaponItems.JAPANESE_SEXTUPLE_61CM_TORPEDO;
     public static final DeferredItem<TorpedoLauncherItem> SEXTUPLE_61CM_TORPEDO_LAUNCHER_93M3 = WeaponItems.SEXTUPLE_61CM_TORPEDO_LAUNCHER_93M3;
     public static final DeferredItem<TorpedoLauncherItem> SEPTUPLE_TORPEDO_LAUNCHER = WeaponItems.SEPTUPLE_TORPEDO_LAUNCHER;

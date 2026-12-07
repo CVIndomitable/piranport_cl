@@ -136,7 +136,7 @@ public final class MainlineRewardService {
             Map.entry("4-3", Map.of(
                     Category.GUN, List.of("british_quad_14inch_gun", "british_twin_15inch_gun_kai",
                             "italian_triple_381mm_gun"),
-                    Category.TORPEDO_610, List.of("quad_61cm_torpedo", "quad_61cm_oxygen_torpedo", "torpedo_launcher_61cm_type9"),
+                    Category.TORPEDO_610, List.of("quad_61cm_torpedo", "torpedo_launcher_61cm_type9"),
                     Category.CIWS, List.of("japanese_28_tube_aa_rocket"))),
             Map.entry("4-4", Map.of(
                     Category.GUN, List.of("us_twin_16inch_gun_kai", "us_triple_16inch_gun_mk6",
@@ -146,7 +146,7 @@ public final class MainlineRewardService {
             Map.entry("5-1", Map.of(
                     Category.GUN, List.of("british_twin_3inch_rapid_gun", "type79b_twin_100mm_gun",
                             "twin_5inch_l54_dp_gun"),
-                    Category.TORPEDO_610, List.of("quintuple_61cm_torpedo", "quintuple_61cm_oxygen_torpedo"),
+                    Category.TORPEDO_610, List.of("quintuple_61cm_torpedo"),
                     Category.ASW, List.of("depth_charge_launcher_advanced"),
                     Category.AMMO, List.of("small_vt_shell"),
                     Category.RADAR, List.of("advanced_surface_radar", "advanced_aa_radar"),

@@ -1,6 +1,7 @@
 package com.piranport.dungeon.block;
 
 import com.mojang.serialization.MapCodec;
+import com.piranport.PiranPort;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -26,6 +27,10 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import org.jetbrains.annotations.Nullable;
 
 
@@ -37,14 +42,14 @@ import org.jetbrains.annotations.Nullable;
  * <ul>
  *   <li>右键（空手或手持物品）：书台空且手持钥匙 → 插入并立即创建实例；否则按纹路分流——
  *       白提示要钥匙、红提示建造中/满员、绿打开"最新记录点 / 从头开始"进本界面。</li>
- *   <li>空手潜行右键：撤下钥匙；建造中锁定，提示"建造中，钥匙已锁定"。</li>
- *   <li>手持物品潜行右键：对手中物品使用，不触发书台（原版语义）。</li>
+ *   <li>潜行右键：撤下钥匙；建造中锁定，提示"建造中，钥匙已锁定"。</li>
  *   <li>任何方式破坏书台：钥匙掉落，绑定不清（{@link #onRemove}）。</li>
  * </ul>
  *
  * <p>外观：{@link #HAS_KEY} 切模型（空台面 / 插钥匙），{@link #PATTERN} 驱动纹路面
  * BlockColor 染色（白/红/绿）。两者都由 {@link DungeonLecternBlockEntity} 服务端回写。
  */
+@EventBusSubscriber(modid = PiranPort.MOD_ID)
 public class DungeonLecternBlock extends BaseEntityBlock {
     public static final MapCodec<DungeonLecternBlock> CODEC = simpleCodec(DungeonLecternBlock::new);
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
@@ -137,22 +142,26 @@ public class DungeonLecternBlock extends BaseEntityBlock {
         };
     }
 
-    /**
-     * 手持物品右键（副本/17 §3.2，与铁砧/工作台同级）：先走书台，不先用手中物品。
-     *
-     * <ul>
-     *   <li>非潜行：手持钥匙且书台空 → 插入；否则按书台状态提示或打开进本界面。</li>
-     *   <li>潜行：交还给物品本身（原版语义：潜行右键对着方块使用手中物品）。</li>
-     * </ul>
-     *
-     * <p>引擎在「潜行且至少一只手非空」时会整块跳过 useItemOn/useWithoutItem，潜行持物天然
-     * 落到物品使用，这里的潜行分支只是兜底。
-     */
+    /** 潜行持物时也交给书台，避免副手舰装核心使撤钥匙操作被原版拦截。 */
+    @SubscribeEvent
+    public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getHand() == InteractionHand.MAIN_HAND && event.getEntity().isSecondaryUseActive()
+                && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DungeonLecternBlock) {
+            event.setUseBlock(TriState.TRUE);
+            event.setUseItem(TriState.FALSE);
+        }
+    }
+
+    /** 非潜行时插入钥匙或打开书台；潜行时撤回钥匙。 */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hitResult) {
         if (player.isSecondaryUseActive()) {
-            return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+            if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer
+                    && level.getBlockEntity(pos) instanceof DungeonLecternBlockEntity lecternBE) {
+                withdrawKey(serverPlayer, lecternBE);
+            }
+            return ItemInteractionResult.SUCCESS;
         }
         // 副手触发时不重复开界面：主手那次已经处理过书台。
         if (stack.isEmpty()) {
@@ -173,7 +182,7 @@ public class DungeonLecternBlock extends BaseEntityBlock {
         return ItemInteractionResult.SUCCESS;
     }
 
-    /** 空手撤下钥匙，建造中锁定。持物进本由 useItemOn 处理。 */
+    /** 空手普通右键进入，潜行右键撤下钥匙；建造中锁定。 */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                 Player player, BlockHitResult hitResult) {
@@ -182,18 +191,27 @@ public class DungeonLecternBlock extends BaseEntityBlock {
                 || !(level.getBlockEntity(pos) instanceof DungeonLecternBlockEntity lecternBE)) {
             return InteractionResult.PASS;
         }
+        if (player.isSecondaryUseActive()) {
+            withdrawKey(serverPlayer, lecternBE);
+        } else {
+            openLectern(serverPlayer, pos, lecternBE);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    private static void withdrawKey(ServerPlayer serverPlayer, DungeonLecternBlockEntity lecternBE) {
         if (lecternBE.hasKey()) {
             lecternBE.refreshStatus();
             if (!LecternPattern.canWithdraw(lecternBE.getStatus())) {
                 serverPlayer.displayClientMessage(
                         Component.translatable("block.piranport.dungeon_lectern.key_locked"), true);
-                return InteractionResult.CONSUME;
+                return;
             }
             lecternBE.extractKey(serverPlayer);
-            return InteractionResult.CONSUME;
+        } else {
+            serverPlayer.displayClientMessage(
+                    Component.translatable("block.piranport.dungeon_lectern.no_key_to_take"), true);
         }
-        openLectern(serverPlayer, pos, lecternBE);
-        return InteractionResult.CONSUME;
     }
 
     /** 按纹路三态分流：白=提示要钥匙，红=提示建造中/满员/钥匙无效，绿=打开继续界面。 */

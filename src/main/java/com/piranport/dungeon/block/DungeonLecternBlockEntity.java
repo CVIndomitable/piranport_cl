@@ -228,7 +228,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
     }
 
     /**
-     * 空手右键撤下钥匙。建造中锁定，调用方需先判 {@link LecternPattern#canWithdraw}。
+     * 潜行右键撤下钥匙。建造中锁定，调用方需先判 {@link LecternPattern#canWithdraw}。
      * 整合版 §3.4：副本永不删除，dungeonInstanceUuid 仍保留，让其他玩家能继续该副本。
      *
      * @return true 表示成功取出

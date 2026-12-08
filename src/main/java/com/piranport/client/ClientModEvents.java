@@ -224,13 +224,9 @@ public class ClientModEvents {
             CatalogGunRenderer.specWithHeldModel("triple_61cm_torpedo",
                     ModItems.TRIPLE_61CM_TORPEDO);
 
-    private static final CatalogGunRenderer.Spec TRIPLE_61CM_OXY =
-            CatalogGunRenderer.specWithHeldModel("triple_61cm_oxygen_torpedo",
-                    ModItems.TRIPLE_61CM_OXYGEN_TORPEDO);
-
     private static final CatalogGunRenderer.Spec QUAD_61CM =
             CatalogGunRenderer.specWithHeldModel("quad_61cm_torpedo",
-                    ModItems.QUAD_61CM_TORPEDO, ModItems.QUAD_61CM_OXYGEN_TORPEDO);
+                    ModItems.QUAD_61CM_TORPEDO);
 
     private static final CatalogGunRenderer.Spec LAUNCHER_61CM_TYPE9 =
             CatalogGunRenderer.specWithHeldModel("torpedo_launcher_61cm_type9",
@@ -238,9 +234,6 @@ public class ClientModEvents {
     private static final CatalogGunRenderer.Spec QUINT_61CM =
             CatalogGunRenderer.specWithHeldModel("quintuple_61cm_torpedo",
                     ModItems.QUINTUPLE_61CM_TORPEDO);
-    private static final CatalogGunRenderer.Spec QUINT_61CM_OXY =
-            CatalogGunRenderer.specWithHeldModel("quintuple_61cm_oxygen_torpedo",
-                    ModItems.QUINTUPLE_61CM_OXYGEN_TORPEDO);
     private static final CatalogGunRenderer.Spec JP_SEXTUPLE_61CM =
             CatalogGunRenderer.specWithHeldModel("japanese_sextuple_61cm_torpedo",
                     ModItems.JAPANESE_SEXTUPLE_61CM_TORPEDO);

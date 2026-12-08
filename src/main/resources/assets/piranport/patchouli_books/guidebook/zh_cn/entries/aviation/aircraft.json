@@ -10,6 +10,10 @@
     },
     {
       "type": "patchouli:text",
+      "text": "piranport.book.aviation.aircraft.p2"
+    },
+    {
+      "type": "patchouli:text",
       "text": "piranport.book.advanced.aircraft_types.p2"
     },
     {

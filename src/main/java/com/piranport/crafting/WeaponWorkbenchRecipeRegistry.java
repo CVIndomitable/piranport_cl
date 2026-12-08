@@ -304,12 +304,12 @@ public final class WeaponWorkbenchRecipeRegistry {
                 new ItemStack(Items.NETHER_STAR, 1)
         ), blueprintFor("sy1_launcher", EquipmentTier.ADVANCED), 500);
 
-        add(r, 2, ModItems.MK14_HARPOON_LAUNCHER.get(), List.of(
+        add(r, 2, ModItems.MK13_HARPOON_LAUNCHER.get(), List.of(
                 new ItemStack(Items.IRON_INGOT, 8),
                 new ItemStack(ModItems.ALUMINUM_INGOT.get(), 4),
                 new ItemStack(Items.NETHERITE_SCRAP, 2),
                 new ItemStack(Items.CONDUIT, 1)
-        ), blueprintFor("mk14_harpoon_launcher", EquipmentTier.ADVANCED), 500);
+        ), blueprintFor("mk13_harpoon_launcher", EquipmentTier.ADVANCED), 500);
 
         add(r, 2, ModItems.SHIP_ROCKET_LAUNCHER.get(), List.of(
                 new ItemStack(Items.IRON_INGOT, 6),

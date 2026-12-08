@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/clt_quad_torpedo_launcher_type0_mounted.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": false,
+  "gui_light": "front",
+  "textures": {
+    "particle": "piranport:item/clt_quad_torpedo_launcher_type0_atlas",
+    "atlas": "piranport:item/clt_quad_torpedo_launcher_type0_atlas"
+  }
+}

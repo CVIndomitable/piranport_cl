@@ -1,0 +1,25 @@
+{
+  "name": "MK13 Harpoon Launcher",
+  "category": "piranport:catalog_launchers",
+  "icon": "piranport:mk13_harpoon_launcher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:mk13_harpoon_launcher",
+      "title": "MK13 Harpoon Launcher",
+      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 16"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Weapon workbench makes 1× in 500 ticks.$(br)8× Iron Ingot, 4× Aluminum Ingot, 2× Netherite Scrap, 1× Conduit$(br)Required blueprint $(l:piranport:catalog/mk13_harpoon_launcher_blueprint)MK13 Harpoon Launcher Blueprint$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Compatible ammunition$(br2)$(l:piranport:catalog/harpoon_missile)Harpoon Missile$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/missiles)Read the usage guide$(/l)"
+    }
+  ]
+}

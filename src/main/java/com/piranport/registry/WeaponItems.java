@@ -1,5 +1,6 @@
 package com.piranport.registry;
 
+import com.piranport.PiranPort;
 import com.piranport.combat.AutoModeState;
 import com.piranport.crafting.CraftableAircraft;
 import com.piranport.item.ShipType;
@@ -17,6 +18,7 @@ import com.piranport.item.ShipCoreItem;
 import com.piranport.item.TorpedoLauncherItem;
 import com.piranport.component.EquipmentTier;
 import java.util.List;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -441,9 +443,9 @@ public final class WeaponItems {
                             com.piranport.entity.MissileEntity.MissileType.ANTI_SHIP,
                             30f, 6f, 0f, 2, 0,
                             () -> ModItems.SY1_MISSILE.get()));
-    // MK14鱼叉（反舰导弹）: 伤害24, 连装4, 负重22
-    public static final DeferredItem<MissileLauncherItem> MK14_HARPOON_LAUNCHER =
-            ITEMS.register("mk14_harpoon_launcher",
+    // MK13鱼叉（反舰导弹）: 伤害24, 连装4, 负重22
+    public static final DeferredItem<MissileLauncherItem> MK13_HARPOON_LAUNCHER =
+            ITEMS.register("mk13_harpoon_launcher",
                     () -> new MissileLauncherItem(
                             new Item.Properties().stacksTo(1)
                                     .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.MISSILE),
@@ -543,7 +545,7 @@ public final class WeaponItems {
         registerBlueprint(map, "seacat_launcher", EquipmentTier.ADVANCED);
         registerBlueprint(map, "sea_dart_launcher", EquipmentTier.ADVANCED);
         registerBlueprint(map, "terrier_launcher", EquipmentTier.ADVANCED);
-        registerBlueprint(map, "mk14_harpoon_launcher", EquipmentTier.ADVANCED);
+        registerBlueprint(map, "mk13_harpoon_launcher", EquipmentTier.ADVANCED);
         registerBlueprint(map, "sy1_launcher", EquipmentTier.ADVANCED);
         registerBlueprint(map, "depth_charge_launcher_advanced", EquipmentTier.IMPROVED);
         for (var aircraft : CraftableAircraft.ALL) {
@@ -571,6 +573,14 @@ public final class WeaponItems {
                 : net.minecraft.world.item.Rarity.UNCOMMON;
         map.put(equipmentId, ITEMS.register(equipmentId + "_blueprint",
                 () -> new Item(new Item.Properties().stacksTo(1).rarity(rarity))));
+    }
+
+    static {
+        // 旧存档中的发射器和配套蓝图使用 MK14 注册名。
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "mk14_harpoon_launcher"),
+                MK13_HARPOON_LAUNCHER.getId());
+        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "mk14_harpoon_launcher_blueprint"),
+                EQUIPMENT_BLUEPRINTS.get("mk13_harpoon_launcher").getId());
     }
 
     private WeaponItems() {}

@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/terrier_launcher_mounted.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "textures": {
+    "surface": "piranport:item/terrier_launcher_atlas",
+    "particle": "piranport:item/terrier_launcher_atlas"
+  }
+}

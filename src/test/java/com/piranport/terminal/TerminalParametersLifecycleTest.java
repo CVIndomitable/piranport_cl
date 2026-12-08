@@ -63,7 +63,7 @@ class TerminalParametersLifecycleTest {
             // 客户端 values 含未设置的基准值，但 overrides 为空。
             TerminalParameters.applyClient(
                     Map.of("global.missile_launcher.damage", "24",
-                            "missile_launcher.mk14_harpoon_launcher.damage", "24"),
+                            "missile_launcher.mk13_harpoon_launcher.damage", "24"),
                     Map.of(), List.of(), 2, "");
             assertEquals(24.0, TerminalParameters.getDouble("global.missile_launcher.damage", -1), 1.0e-9);
             assertFalse(TerminalParameters.isOverridden("global.missile_launcher.damage"),

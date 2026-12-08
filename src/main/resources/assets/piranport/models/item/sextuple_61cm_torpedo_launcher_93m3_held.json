@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/sextuple_61cm_torpedo_launcher_93m3_held_empty.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": false,
+  "gui_light": "front",
+  "textures": {
+    "particle": "piranport:item/sextuple_61cm_torpedo_launcher_93m3_atlas",
+    "atlas": "piranport:item/sextuple_61cm_torpedo_launcher_93m3_atlas"
+  }
+}

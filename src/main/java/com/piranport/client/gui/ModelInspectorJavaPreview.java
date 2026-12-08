@@ -4,10 +4,13 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.piranport.PiranPort;
 import com.piranport.client.model.AirDefenseDestroyerModel;
+import com.piranport.client.model.BattleCruiser910Model;
+import com.piranport.client.model.LightCruiserModel;
 import com.piranport.client.model.DeepOceanBattleCruiserModel;
 import com.piranport.client.model.DeepOceanBattleshipModel;
 import com.piranport.client.model.DeepOceanDestroyerModel;
 import com.piranport.client.model.DeepOceanHeavyCruiserModel;
+import com.piranport.client.model.HeavyCruiser907Model;
 import com.piranport.client.model.DeepOceanLightCarrierModel;
 import com.piranport.client.model.DeepOceanSubmarineModel;
 import com.piranport.client.model.DeepOceanSupplyModel;
@@ -42,6 +45,9 @@ record ModelInspectorJavaPreview(ModelLayerLocation layer, Function<ModelPart, E
             0F, 0.32F);
 
     static ModelInspectorJavaPreview forShip(String id) {
+        if (id.equals("deep_ocean_battle_cruiser")) return BATTLE_CRUISER;
+        if (id.equals("deep_ocean_heavy_cruiser")) return HEAVY_CRUISER;
+        if (id.equals("deep_ocean_light_cruiser")) return LIGHT_CRUISER;
         if (id.equals("deep_ocean_air_defense_destroyer")) return AIR_DEFENSE;
         return SHIPS.get(id.substring("deep_ocean_".length()).replaceFirst("^high_", ""));
     }
@@ -49,6 +55,15 @@ record ModelInspectorJavaPreview(ModelLayerLocation layer, Function<ModelPart, E
     private static final ModelInspectorJavaPreview AIR_DEFENSE = new ModelInspectorJavaPreview(
             AirDefenseDestroyerModel.LAYER_LOCATION, AirDefenseDestroyerModel::new,
             AirDefenseDestroyerModel.TEXTURE, -1.92F, .11F);
+
+    private static final ModelInspectorJavaPreview LIGHT_CRUISER = new ModelInspectorJavaPreview(
+            LightCruiserModel.LAYER, LightCruiserModel::new, LightCruiserModel.TEXTURE, .35F, .31F);
+
+    private static final ModelInspectorJavaPreview HEAVY_CRUISER = new ModelInspectorJavaPreview(
+            HeavyCruiser907Model.LAYER, HeavyCruiser907Model::new, HeavyCruiser907Model.TEXTURE, .25F, .30F);
+
+    private static final ModelInspectorJavaPreview BATTLE_CRUISER = new ModelInspectorJavaPreview(
+            BattleCruiser910Model.LAYER, BattleCruiser910Model::new, BattleCruiser910Model.TEXTURE, 0F, .28F);
 
     private static ModelInspectorJavaPreview ship(ModelLayerLocation layer, Function<ModelPart, EntityModel<?>> create,
                                                   String texture) {

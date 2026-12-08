@@ -1,0 +1,29 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/depth_charge_launcher_mounted_loaded.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "textures": {
+    "surface": "piranport:item/depth_charge_launcher_85_atlas",
+    "particle": "piranport:item/depth_charge_launcher_85_atlas"
+  },
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

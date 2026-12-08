@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/sea_dart_launcher_mounted.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "textures": {
+    "surface": "piranport:item/sea_dart_launcher_atlas",
+    "particle": "piranport:item/sea_dart_launcher_atlas"
+  }
+}

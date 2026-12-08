@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/sy1_launcher_mounted.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "textures": {
+    "particle": "piranport:item/sy1_launcher_atlas",
+    "surface": "piranport:item/sy1_launcher_atlas"
+  }
+}

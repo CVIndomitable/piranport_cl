@@ -180,8 +180,22 @@ public class ClientModEvents {
                     WeaponItems.CATALOG_GUNS.get("us_triple_8inch_gun"));
     private static final CatalogGunRenderer.Spec US_TRIPLE_12 =
             CatalogGunRenderer.specWithHeldModel("us_triple_12inch_gun", ModItems.US_TRIPLE_12INCH_GUN);
+    private static final CatalogGunRenderer.Spec DEPTH_CHARGE =
+            CatalogGunRenderer.specWithHeldModel("depth_charge_launcher",
+                    ModItems.DEPTH_CHARGE_LAUNCHER);
+
+    private static final CatalogGunRenderer.Spec DEPTH_CHARGE_IMPROVED =
+            CatalogGunRenderer.specWithHeldModel("depth_charge_launcher_improved",
+                    ModItems.DEPTH_CHARGE_LAUNCHER_IMPROVED);
+
+    private static final CatalogGunRenderer.Spec DEPTH_CHARGE_ADVANCED =
+            CatalogGunRenderer.specWithHeldModel("depth_charge_launcher_advanced",
+                    ModItems.DEPTH_CHARGE_LAUNCHER_ADVANCED);
+
     private static final CatalogGunRenderer.Spec TRIPLE_TORPEDO_LAUNCHER =
             CatalogGunRenderer.specWithHeldModel("triple_torpedo_launcher", ModItems.TRIPLE_TORPEDO_LAUNCHER);
+    private static final CatalogGunRenderer.Spec QUINTUPLE_TORPEDO_LAUNCHER =
+            CatalogGunRenderer.specWithHeldModel("quintuple_torpedo_launcher", ModItems.QUINTUPLE_TORPEDO_LAUNCHER);
     private static final CatalogGunRenderer.Spec TRIPLE_533MM_TORPEDO =
             CatalogGunRenderer.specWithHeldModel("triple_533mm_torpedo", "triple_torpedo_launcher",
                     ModItems.TRIPLE_533MM_TORPEDO);
@@ -221,29 +235,32 @@ public class ClientModEvents {
     private static final CatalogGunRenderer.Spec LAUNCHER_61CM_TYPE9 =
             CatalogGunRenderer.specWithHeldModel("torpedo_launcher_61cm_type9",
                     ModItems.TORPEDO_LAUNCHER_61CM_TYPE9);
-    private static final CatalogTorpedoLauncherRenderer.Spec QUINT_61CM =
-            CatalogTorpedoLauncherRenderer.spec("quintuple_61cm_torpedo",
+    private static final CatalogGunRenderer.Spec QUINT_61CM =
+            CatalogGunRenderer.specWithHeldModel("quintuple_61cm_torpedo",
                     ModItems.QUINTUPLE_61CM_TORPEDO);
-    private static final CatalogTorpedoLauncherRenderer.Spec QUINT_61CM_OXY =
-            CatalogTorpedoLauncherRenderer.spec("quintuple_61cm_oxygen_torpedo",
+    private static final CatalogGunRenderer.Spec QUINT_61CM_OXY =
+            CatalogGunRenderer.specWithHeldModel("quintuple_61cm_oxygen_torpedo",
                     ModItems.QUINTUPLE_61CM_OXYGEN_TORPEDO);
-    private static final CatalogTorpedoLauncherRenderer.Spec JP_SEXTUPLE_61CM =
-            CatalogTorpedoLauncherRenderer.spec("japanese_sextuple_61cm_torpedo",
+    private static final CatalogGunRenderer.Spec JP_SEXTUPLE_61CM =
+            CatalogGunRenderer.specWithHeldModel("japanese_sextuple_61cm_torpedo",
                     ModItems.JAPANESE_SEXTUPLE_61CM_TORPEDO);
-    private static final CatalogTorpedoLauncherRenderer.Spec SEXTUPLE_93M3 =
-            CatalogTorpedoLauncherRenderer.spec("sextuple_61cm_torpedo_launcher_93m3",
+    private static final CatalogGunRenderer.Spec SEXTUPLE_93M3 =
+            CatalogGunRenderer.specWithHeldModel("sextuple_61cm_torpedo_launcher_93m3",
                     ModItems.SEXTUPLE_61CM_TORPEDO_LAUNCHER_93M3);
-    private static final CatalogTorpedoLauncherRenderer.Spec SEPTUPLE =
-            CatalogTorpedoLauncherRenderer.spec("septuple_torpedo_launcher",
+    private static final CatalogGunRenderer.Spec SEPTUPLE =
+            CatalogGunRenderer.specWithHeldModel("septuple_torpedo_launcher",
                     ModItems.SEPTUPLE_TORPEDO_LAUNCHER);
-    private static final CatalogTorpedoLauncherRenderer.Spec SEPTUPLE_93M3 =
-            CatalogTorpedoLauncherRenderer.spec("septuple_torpedo_launcher_93m3",
+    private static final CatalogGunRenderer.Spec SEPTUPLE_93M3 =
+            CatalogGunRenderer.specWithHeldModel("septuple_torpedo_launcher_93m3",
                     ModItems.SEPTUPLE_TORPEDO_LAUNCHER_93M3);
-    private static final CatalogTorpedoLauncherRenderer.Spec JP_TRIPLE_72CM =
-            CatalogTorpedoLauncherRenderer.spec("japanese_triple_72cm_torpedo",
+    private static final CatalogGunRenderer.Spec JP_TRIPLE_72CM =
+            CatalogGunRenderer.specWithHeldModel("japanese_triple_72cm_torpedo",
                     ModItems.JAPANESE_TRIPLE_72CM_TORPEDO);
-    private static final CatalogTorpedoLauncherRenderer.Spec CLT_QUAD_TYPE0 =
-            CatalogTorpedoLauncherRenderer.spec("clt_quad_torpedo_launcher_type0",
+    private static final CatalogGunRenderer.Spec QUAD_TYPE0_72CM =
+            CatalogGunRenderer.specWithHeldModel("quad_type0_72cm_torpedo", "quad_torpedo_launcher",
+                    ModItems.QUAD_TYPE0_72CM_TORPEDO);
+    private static final CatalogGunRenderer.Spec CLT_QUAD_TYPE0 =
+            CatalogGunRenderer.specWithHeldModel("clt_quad_torpedo_launcher_type0",
                     ModItems.CLT_QUAD_TORPEDO_LAUNCHER_TYPE0);
 
     /** 注册使用 BEWLR 的武器的独立 3D 模型。 */
@@ -274,6 +291,7 @@ public class ClientModEvents {
     /** 给仍使用 BEWLR 的武器注册物品渲染器。 */
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(HarpoonHandRenderer.EXTENSIONS, ModItems.MK13_HARPOON_LAUNCHER.get());
         event.registerItem(Japanese12cmSingleGunRenderer.CLIENT_EXTENSIONS,
                 ModItems.SINGLE_SMALL_GUN.get());
         event.registerItem(Japanese127mmTwinGunRenderer.CLIENT_EXTENSIONS,
@@ -361,7 +379,9 @@ public class ClientModEvents {
                 // 没有继承关系，两者都要覆盖，否则导弹发射器贴图不会切换。
                 if (entry.get() instanceof com.piranport.artillery.ArtilleryItem
                         || entry.get() instanceof com.piranport.item.TorpedoLauncherItem
-                        || entry.get() instanceof com.piranport.item.MissileLauncherItem) {
+                        || entry.get() instanceof com.piranport.item.MissileLauncherItem
+                        || entry.get() == ModItems.DEPTH_CHARGE_LAUNCHER.get()
+                        || entry.get() == ModItems.DEPTH_CHARGE_LAUNCHER_IMPROVED.get()) {
                     ItemProperties.register(entry.get(), loaded, (stack, level, entity, seed) -> {
                         var ammo = stack.get(ModDataComponents.LOADED_AMMO.get());
                         return (ammo != null && ammo.hasAmmo()) ? 1.0f : 0.0f;
@@ -385,6 +405,27 @@ public class ClientModEvents {
                     ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
                     (stack, level, entity, seed) -> com.piranport.client.gecko.RiggingRenderContext.isRiggingPass()
                             ? 1.0f : 0.0f);
+            ItemProperties.register(ModItems.TERRIER_LAUNCHER.get(),
+                    ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
+                    (stack, level, entity, seed) -> RiggingRenderContext.isRiggingPass() ? 1.0f : 0.0f);
+            ItemProperties.register(ModItems.SHIP_ROCKET_LAUNCHER.get(),
+                    ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
+                    (stack, level, entity, seed) -> RiggingRenderContext.isRiggingPass() ? 1.0f : 0.0f);
+            ItemProperties.register(ModItems.SEA_DART_LAUNCHER.get(),
+                    ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
+                    (stack, level, entity, seed) -> RiggingRenderContext.isRiggingPass() ? 1.0f : 0.0f);
+            ItemProperties.register(ModItems.DEPTH_CHARGE_LAUNCHER.get(),
+                    ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
+                    (stack, level, entity, seed) -> RiggingRenderContext.isRiggingPass() ? 1.0f : 0.0f);
+            ItemProperties.register(ModItems.DEPTH_CHARGE_LAUNCHER_IMPROVED.get(),
+                    ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
+                    (stack, level, entity, seed) -> RiggingRenderContext.isRiggingPass() ? 1.0f : 0.0f);
+            ItemProperties.register(ModItems.SEACAT_LAUNCHER.get(),
+                    ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
+                    (stack, level, entity, seed) -> RiggingRenderContext.isRiggingPass() ? 1.0f : 0.0f);
+            ItemProperties.register(ModItems.SY1_LAUNCHER.get(),
+                    ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
+                    (stack, level, entity, seed) -> RiggingRenderContext.isRiggingPass() ? 1.0f : 0.0f);
             ItemProperties.register(ModItems.BOFORS_TWIN_120MM_GUN.get(),
                     ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "rigging_mount"),
                     (stack, level, entity, seed) -> com.piranport.client.gecko.RiggingRenderContext.isRiggingPass()
@@ -454,7 +495,7 @@ public class ClientModEvents {
         event.register(ModItems.SEA_DART_LAUNCHER.get(), weaponDecorator);
         event.register(ModItems.SEACAT_LAUNCHER.get(), weaponDecorator);
         event.register(ModItems.SY1_LAUNCHER.get(), weaponDecorator);
-        event.register(ModItems.MK14_HARPOON_LAUNCHER.get(), weaponDecorator);
+        event.register(ModItems.MK13_HARPOON_LAUNCHER.get(), weaponDecorator);
         event.register(ModItems.SHIP_ROCKET_LAUNCHER.get(), weaponDecorator);
         // 不在 07 表里的两门试验火炮（allCatalogGuns 覆盖不到），同样要画装填小条
         event.register(ModItems.FRENCH_QUAD_380MM_GUN.get(), weaponDecorator);
@@ -489,6 +530,10 @@ public class ClientModEvents {
 
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(com.piranport.client.model.HeavyCruiser907Model.LAYER,
+                com.piranport.client.model.HeavyCruiser907Model::createBodyLayer);
+        event.registerLayerDefinition(com.piranport.client.model.LightCruiserModel.LAYER,
+                com.piranport.client.model.LightCruiserModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.AirDefenseDestroyerModel.LAYER_LOCATION,
                 com.piranport.client.model.AirDefenseDestroyerModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.HighDestroyerModel.LAYER_LOCATION,
@@ -523,6 +568,8 @@ public class ClientModEvents {
                 com.piranport.client.model.DeepOceanSubmarineModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanBattleCruiserModel.LAYER_LOCATION,
                 com.piranport.client.model.DeepOceanBattleCruiserModel::createBodyLayer);
+        event.registerLayerDefinition(com.piranport.client.model.BattleCruiser910Model.LAYER,
+                com.piranport.client.model.BattleCruiser910Model::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanBattleshipModel.LAYER_LOCATION,
                 com.piranport.client.model.DeepOceanBattleshipModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanLightCarrierModel.LAYER_LOCATION,
@@ -619,11 +666,11 @@ public class ClientModEvents {
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_DESTROYER.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_LIGHT_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                LightCruiserRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HEAVY_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                DeepOceanHeavyCruiserRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BATTLE_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                DeepOceanBattleCruiserRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BATTLESHIP.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_YAMATO.get(), YamatoRenderer::new);

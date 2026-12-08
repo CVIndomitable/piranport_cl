@@ -1,0 +1,25 @@
+{
+  "name": "MK13鱼叉发射器",
+  "category": "piranport:catalog_launchers",
+  "icon": "piranport:mk13_harpoon_launcher",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "piranport:mk13_harpoon_launcher",
+      "title": "MK13鱼叉发射器",
+      "text": "舰装武器槽或手持使用。$(br2)负重 16"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "武器制造台制造 ×1，耗时 500 tick。$(br)铁锭 ×8、铝锭 ×4、下界合金碎片 ×2、潮涌核心 ×1$(br)所需蓝图 $(l:piranport:catalog/mk13_harpoon_launcher_blueprint)MK13鱼叉发射器蓝图$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "配套弹药$(br2)$(l:piranport:catalog/harpoon_missile)鱼叉导弹$(/l)"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "$(l:piranport:arsenal/missiles)查看使用说明$(/l)"
+    }
+  ]
+}

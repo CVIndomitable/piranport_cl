@@ -1,0 +1,80 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/terrier_launcher_held.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "textures": {
+    "surface": "piranport:item/terrier_launcher_atlas",
+    "particle": "piranport:item/terrier_launcher_atlas"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        26,
+        0
+      ],
+      "translation": [
+        -2.9,
+        2.4,
+        -2.4
+      ],
+      "scale": [
+        0.465,
+        0.465,
+        0.465
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        26,
+        0
+      ],
+      "translation": [
+        -2.9,
+        2.4,
+        -2.4
+      ],
+      "scale": [
+        0.465,
+        0.465,
+        0.465
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        -1
+      ],
+      "scale": [
+        0.525,
+        0.525,
+        0.525
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        -1
+      ],
+      "scale": [
+        0.525,
+        0.525,
+        0.525
+      ]
+    }
+  }
+}

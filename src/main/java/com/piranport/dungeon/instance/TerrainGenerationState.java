@@ -4,6 +4,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.saveddata.SavedData;
 
+import java.util.BitSet;
+
 /**
  * 共享海面或单个节点的生成游标；节点特征不会复用其他节点的完成标记。
  */
@@ -19,6 +21,8 @@ public final class TerrainGenerationState extends SavedData {
     private boolean initialized;
     private boolean nodeSpecific;
     private boolean nodeBasePlanned;
+    private int startViewDistance;
+    private final BitSet preparedStartChunks = new BitSet();
 
     public TerrainGenerationState() {}
 
@@ -59,6 +63,34 @@ public final class TerrainGenerationState extends SavedData {
         }
     }
 
+    int startViewDistance() { return startViewDistance; }
+
+    void setStartViewDistance(int distance) {
+        startViewDistance = distance;
+        setDirty();
+    }
+
+    boolean startChunkPrepared(int index) { return preparedStartChunks.get(index); }
+
+    void prepareStartChunk(int index) {
+        preparedStartChunks.set(index);
+        setDirty();
+    }
+
+    void removePreparedChunks(BitSet required) {
+        if (phase != Phase.BASE) {
+            required.clear();
+        } else {
+            required.clear(0, (int) Math.min(cursor, required.length()));
+            required.andNot(preparedStartChunks);
+        }
+    }
+
+    long remainingChunks(int total) {
+        if (phase != Phase.BASE || cursor >= total) return 0;
+        return total - cursor - preparedStartChunks.get((int) cursor, total).cardinality();
+    }
+
     public void advance(long amount) {
         cursor += amount;
         setDirty();
@@ -66,6 +98,7 @@ public final class TerrainGenerationState extends SavedData {
 
     public void nextPhase() {
         cursor = 0;
+        if (phase == Phase.BASE) preparedStartChunks.clear();
         phase = switch (phase) {
             case BASE -> Phase.FEATURES;
             case FEATURES -> Phase.POI;
@@ -79,6 +112,7 @@ public final class TerrainGenerationState extends SavedData {
     public void markReady() {
         phase = Phase.READY;
         cursor = 0;
+        preparedStartChunks.clear();
         setDirty();
     }
 
@@ -94,6 +128,8 @@ public final class TerrainGenerationState extends SavedData {
         tag.putInt("Version", 4);
         tag.putBoolean("NodeSpecific", nodeSpecific);
         tag.putBoolean("NodeBasePlanned", nodeBasePlanned);
+        if (startViewDistance > 0) tag.putInt("StartViewDistance", startViewDistance);
+        if (!preparedStartChunks.isEmpty()) tag.putLongArray("PreparedStartChunks", preparedStartChunks.toLongArray());
         return tag;
     }
 
@@ -112,6 +148,8 @@ public final class TerrainGenerationState extends SavedData {
         state.initialized = tag.getBoolean("Initialized");
         state.nodeSpecific = tag.getBoolean("NodeSpecific");
         state.nodeBasePlanned = tag.getBoolean("NodeBasePlanned");
+        state.startViewDistance = tag.getInt("StartViewDistance");
+        state.preparedStartChunks.or(BitSet.valueOf(tag.getLongArray("PreparedStartChunks")));
         // 旧版本把首节点特征写入共享游标。保留海面进度，独立节点游标负责补齐各节点。
         if (tag.getInt("Version") < 2 && (state.phase == Phase.FEATURES || state.phase == Phase.POI)) {
             state.phase = Phase.BOUNDARY;

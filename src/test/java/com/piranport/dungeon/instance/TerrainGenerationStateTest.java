@@ -1,5 +1,6 @@
 package com.piranport.dungeon.instance;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
@@ -98,6 +99,53 @@ class TerrainGenerationStateTest {
         var restored = TerrainGenerationState.load(legacy, null);
         restored.initializeNode(256, 256, 42L, 0, true, true);
         assertEquals(TerrainGenerationState.Phase.READY, restored.phase());
+    }
+
+    @Test
+    void entryViewIncludesBothSpawnsAndIsClippedToTheNode() {
+        // 节点位于负坐标，地区边界仍与区块编号正确对齐。
+        BlockPos center = new BlockPos(-256, 64, -256);
+        BlockPos player = center.offset(-128, 0, -128);
+        BlockPos enemies = center.offset(128, 0, 128);
+        var normalView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 8);
+        assertEquals(564, normalView.cardinality());
+        assertTrue(normalView.get(8 * 32 + 8));
+        assertTrue(normalView.get(24 * 32 + 24));
+        assertFalse(normalView.get(31));
+        assertFalse(normalView.get(31 * 32));
+
+        var maximumView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 32);
+        assertEquals(1024, maximumView.cardinality());
+        assertEquals(1024, maximumView.length());
+    }
+
+    @Test
+    void persistedEntryPreparationReusesOldProgressAndFillsOnlyTheLargerView() {
+        BlockPos center = new BlockPos(256, 64, 256);
+        BlockPos player = center.offset(-128, 0, -128);
+        BlockPos enemies = center.offset(128, 0, 128);
+        var state = new TerrainGenerationState();
+        state.initializeNode(center.getX(), center.getZ(), 42L, 0, false, false);
+        state.setStartViewDistance(8);
+        state.advance(64);
+
+        var originalView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 8);
+        state.removePreparedChunks(originalView);
+        originalView.stream().forEach(state::prepareStartChunk);
+        var restored = TerrainGenerationState.load(state.save(new CompoundTag(), null), null);
+        assertEquals(8, restored.startViewDistance());
+        assertEquals(TerrainGenerationState.Phase.BASE, restored.phase());
+        assertEquals(1024 - 64 - originalView.cardinality(), restored.remainingChunks(1024));
+
+        var sameView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 8);
+        restored.removePreparedChunks(sameView);
+        assertTrue(sameView.isEmpty());
+
+        var largerView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 10);
+        int fullLargerView = largerView.cardinality();
+        restored.removePreparedChunks(largerView);
+        assertFalse(largerView.isEmpty());
+        assertTrue(largerView.cardinality() < fullLargerView);
     }
 
     @Test

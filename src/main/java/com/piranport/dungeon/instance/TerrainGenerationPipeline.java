@@ -11,13 +11,16 @@ import com.piranport.dungeon.data.TerrainType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
 import java.nio.charset.StandardCharsets;
+import java.util.BitSet;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,6 +36,7 @@ import java.util.function.BiConsumer;
 public final class TerrainGenerationPipeline {
     public static final int MAX_DEPTH = 16;
     private static final int SEA = DungeonConstants.SEA_LEVEL;
+    private static final int CHUNKS_PER_SIDE = DungeonConstants.NODE_AREA_SIZE / 16;
     public static final int PREVIEW_COLUMNS = 24;
     public static final int PREVIEW_ROWS = 12;
 
@@ -89,6 +93,52 @@ public final class TerrainGenerationPipeline {
         return tick(level, instance, node, blocksPerTick());
     }
 
+    /** 记下插钥匙时的视距，书台移走和重启后仍可按同一范围准备。 */
+    public static void setStartViewDistance(ServerLevel level, DungeonInstance instance, NodeData node, ServerPlayer player) {
+        nodeState(level, instance, node).setStartViewDistance(playerViewDistance(level, player));
+    }
+
+    private static int serverViewDistance(ServerLevel level) {
+        return Math.clamp(level.getServer().getPlayerList().getViewDistance(), 2, 32);
+    }
+
+    private static int playerViewDistance(ServerLevel level, ServerPlayer player) {
+        return Math.clamp(player.requestedViewDistance(), 2, serverViewDistance(level));
+    }
+
+    private static int startViewDistance(ServerLevel level, TerrainGenerationState state) {
+        int serverDistance = serverViewDistance(level);
+        int configured = state.startViewDistance();
+        return configured > 0 ? Math.clamp(configured, 2, serverDistance) : serverDistance;
+    }
+
+    public static boolean isStartReady(ServerLevel level, DungeonInstance instance, NodeData node) {
+        TerrainGenerationState state = nodeState(level, instance, node);
+        return startRemaining(instance, node, state, startViewDistance(level, state)).isEmpty();
+    }
+
+    public static double startBuildFraction(ServerLevel level, DungeonInstance instance, NodeData node) {
+        TerrainGenerationState state = nodeState(level, instance, node);
+        if (state.phase() != TerrainGenerationState.Phase.BASE) return 1;
+        BitSet required = startChunks(instance, node, startViewDistance(level, state));
+        int total = required.cardinality();
+        state.removePreparedChunks(required);
+        return (double) (total - required.cardinality()) / total;
+    }
+
+    /** 后续节点仍按完整战场就绪判断；起点按这次进场玩家的有效视距判断。 */
+    public static boolean isEntryReady(ServerLevel level, DungeonInstance instance, StageData stage, NodeData node,
+                                       ServerPlayer player) {
+        if (!node.nodeId().equals(stage.startNode())) return isReady(level, instance, node);
+        return startRemaining(instance, node, nodeState(level, instance, node), playerViewDistance(level, player)).isEmpty();
+    }
+
+    public static boolean tickEntry(ServerLevel level, DungeonInstance instance, StageData stage, NodeData node,
+                                    ServerPlayer player) {
+        if (!node.nodeId().equals(stage.startNode())) return tick(level, instance, node);
+        return prepareStart(level, instance, node, playerViewDistance(level, player), blocksPerTick());
+    }
+
     /** 由书台调度器在 Post 事件内推进起点，有空余时间时才提高共享上限。 */
     public static boolean tickStart(ServerLevel level, DungeonInstance instance, NodeData node, boolean hasTime) {
         int limit = blocksPerTick();
@@ -97,7 +147,96 @@ public final class TerrainGenerationPipeline {
             limit = TerrainWorkBudget.startLimit(limit, server.getTickTimesNanos(), server.getTickCount(),
                     server.tickRateManager().nanosecondsPerTick());
         }
-        return tick(level, instance, node, limit);
+        return prepareStart(level, instance, node, startViewDistance(level, nodeState(level, instance, node)), limit);
+    }
+
+    private static boolean prepareStart(ServerLevel level, DungeonInstance instance, NodeData node, int distance, int limit) {
+        TerrainGenerationState state = nodeState(level, instance, node);
+        BitSet pending = startRemaining(instance, node, state, distance);
+        if (pending.isEmpty()) return true;
+
+        registerPlans(level, instance);
+        var chunks = level.getChunkSource();
+        TerrainWorkBudget budget = TerrainWorkBudget.get(level);
+        int granted = budget.reserve(level.getGameTime(), limit);
+        int used = 0;
+        int minX = minChunk(state.startX());
+        int minZ = minChunk(state.startZ());
+        int checked = 0;
+        for (int index = pending.nextSetBit(0); index >= 0 && checked < TerrainWorkBudget.WINDOW;
+             index = pending.nextSetBit(index + 1), checked++) {
+            ChunkPos pos = new ChunkPos(minX + index % CHUNKS_PER_SIDE, minZ + index / CHUNKS_PER_SIDE);
+            if (chunks.getChunkNow(pos.x, pos.z) != null) {
+                budget.complete(chunks, pos);
+                state.prepareStartChunk(index);
+                pending.clear(index);
+            } else if (budget.hasRequest(pos)) {
+                budget.request(chunks, pos);
+            } else if (used < granted) {
+                budget.request(chunks, pos);
+                if (budget.hasRequest(pos)) used += Math.min(TerrainWorkBudget.CHUNK_COST, granted - used);
+            }
+        }
+        budget.release(granted - used);
+        if (pending.isEmpty()) {
+            PiranPort.LOGGER.info("[副本生成] 实例 {} 关卡 {} 节点 {} | 起点进场范围就绪（视距 {} 区块）",
+                    instance.getInstanceId(), instance.getStageId(), node.nodeId(), distance);
+        }
+        return pending.isEmpty();
+    }
+
+    private static BitSet startRemaining(DungeonInstance instance, NodeData node, TerrainGenerationState state, int distance) {
+        if (state.phase() != TerrainGenerationState.Phase.BASE) return new BitSet();
+        BitSet required = startChunks(instance, node, distance);
+        state.removePreparedChunks(required);
+        return required;
+    }
+
+    private static BitSet startChunks(DungeonInstance instance, NodeData node, int distance) {
+        String id = node.nodeId();
+        BlockPos center = instance.getNodeSpawnPos(id);
+        BlockPos player = instance.getPlayerSpawnPos(id);
+        BlockPos enemies = instance.getEnemySpawnPos(id);
+        BitSet result = initialViewChunks(center, player, enemies, distance);
+        // 出口和活动实体可能在低视距之外，进场时会直接访问这些区块。
+        includeArea(result, center, center, 8);
+        if ("goldencatcat_activity".equals(node.script())) {
+            includeArea(result, center, enemies, 41);
+        }
+        if (node.escort() != null) {
+            NodeBattleField.forEachInitialEscortSpawnArea(instance, node,
+                    (pos, radius) -> includeArea(result, center, pos, radius));
+        }
+        return result;
+    }
+
+    static BitSet initialViewChunks(BlockPos center, BlockPos player, BlockPos enemies, int distance) {
+        BitSet result = new BitSet(CHUNKS_PER_SIDE * CHUNKS_PER_SIDE);
+        int minX = minChunk(center.getX());
+        int minZ = minChunk(center.getZ());
+        long tile = DungeonNodeBoundary.tile(center);
+        for (BlockPos origin : new BlockPos[]{player, enemies}) {
+            var view = new NodeChunkTrackingView(new ChunkTrackingView.Positioned(new ChunkPos(origin), distance), tile);
+            view.forEach(pos -> result.set((pos.z - minZ) * CHUNKS_PER_SIDE + pos.x - minX));
+        }
+        return result;
+    }
+
+    private static void includeArea(BitSet result, BlockPos center, BlockPos origin, int radius) {
+        int minX = minChunk(center.getX());
+        int minZ = minChunk(center.getZ());
+        int fromX = Math.max(0, ((origin.getX() - radius) >> 4) - minX);
+        int toX = Math.min(CHUNKS_PER_SIDE - 1, ((origin.getX() + radius) >> 4) - minX);
+        int fromZ = Math.max(0, ((origin.getZ() - radius) >> 4) - minZ);
+        int toZ = Math.min(CHUNKS_PER_SIDE - 1, ((origin.getZ() + radius) >> 4) - minZ);
+        if (fromX > toX) return;
+        for (int z = fromZ; z <= toZ; z++) {
+            result.set(z * CHUNKS_PER_SIDE + fromX, z * CHUNKS_PER_SIDE + toX + 1);
+        }
+    }
+
+    private static int minChunk(int center) {
+        return (center - DungeonConstants.NODE_AREA_SIZE / 2) >> 4;
     }
 
     private static boolean tick(ServerLevel level, DungeonInstance instance, NodeData node, int limit) {
@@ -160,8 +299,7 @@ public final class TerrainGenerationPipeline {
     /** 返回节点尚需准备的区块数。 */
     public static long queuedChunks(ServerLevel level, DungeonInstance instance, NodeData node) {
         TerrainGenerationState local = nodeState(level, instance, node);
-        return local.phase() == TerrainGenerationState.Phase.BASE
-                ? Math.max(0, nodeChunkCount() - local.cursor()) : 0;
+        return local.remainingChunks((int) nodeChunkCount());
     }
 
     /** 节点区块准备比例（0~1）。 */
@@ -178,22 +316,24 @@ public final class TerrainGenerationPipeline {
     }
 
     static long nodeChunkCount() {
-        long side = DungeonConstants.NODE_AREA_SIZE / 16;
-        return side * side;
+        return (long) CHUNKS_PER_SIDE * CHUNKS_PER_SIDE;
     }
 
     private static int processBase(ServerLevel level, TerrainGenerationState state, int budget) {
         long total = nodeChunkCount();
         int used = 0;
         long cursor = state.cursor();
-        int chunksPerSide = DungeonConstants.NODE_AREA_SIZE / 16;
-        int minChunkX = (state.startX() - DungeonConstants.NODE_AREA_SIZE / 2) >> 4;
-        int minChunkZ = (state.startZ() - DungeonConstants.NODE_AREA_SIZE / 2) >> 4;
+        int minChunkX = minChunk(state.startX());
+        int minChunkZ = minChunk(state.startZ());
         var chunks = level.getChunkSource();
         TerrainWorkBudget requests = TerrainWorkBudget.get(level);
         int end = (int) Math.min(total, cursor + TerrainWorkBudget.WINDOW);
         for (int index = (int) cursor; index < end; index++) {
-            ChunkPos pos = new ChunkPos(minChunkX + index % chunksPerSide, minChunkZ + index / chunksPerSide);
+            if (state.startChunkPrepared(index)) {
+                if (index == cursor) cursor++;
+                continue;
+            }
+            ChunkPos pos = new ChunkPos(minChunkX + index % CHUNKS_PER_SIDE, minChunkZ + index / CHUNKS_PER_SIDE);
             boolean pending = requests.hasRequest(pos);
             if (!pending && used >= budget) break;
             if (chunks.getChunkNow(pos.x, pos.z) == null) {

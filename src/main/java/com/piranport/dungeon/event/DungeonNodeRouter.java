@@ -9,6 +9,7 @@ import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.NodeBattleField;
+import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import com.piranport.dungeon.network.DungeonStatePayload;
 import com.piranport.dungeon.weather.WeatherRuntime;
 import com.piranport.registry.ModItems;
@@ -53,7 +54,8 @@ public final class DungeonNodeRouter {
                           ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (dungeonLevel == null || (!instance.hasEnteredNode(node.nodeId())
-                && !NodeBattleField.isTerrainReady(dungeonLevel, instance, node))) return;
+                && !TerrainGenerationPipeline.isEntryReady(
+                        dungeonLevel, instance, stage, node, player))) return;
         if (instance.hasEnteredNode(node.nodeId())) {
             teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
             return;
@@ -134,9 +136,6 @@ public final class DungeonNodeRouter {
             return null;
         }
         DungeonInstanceManager mgr = DungeonInstanceManager.get(level);
-        if (!NodeBattleField.isTerrainReady(dungeonLevel, instance, node)) {
-            return null;
-        }
         if (!mgr.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) return null;
 
         // 副本/22 §五：节点首次激活时锁定在线人数；后续进出不回溯本节点难度。
@@ -168,7 +167,6 @@ public final class DungeonNodeRouter {
     private static void prepareNonBattleTerrain(DungeonInstance instance, NodeData node, ServerPlayer player, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (dungeonLevel == null) return;
-        if (!NodeBattleField.isTerrainReady(dungeonLevel, instance, node)) return;
         teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
     }
 

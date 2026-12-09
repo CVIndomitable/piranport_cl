@@ -29,7 +29,7 @@ public final class LecternBuildScheduler {
         ServerLevel dungeon = DungeonEventHandler.getDungeonLevel(server);
         NodeData start = stage.nodes().get(stage.startNode());
         if (dungeon == null || start == null) return false;
-        return TerrainGenerationPipeline.isReady(dungeon, instance, start);
+        return TerrainGenerationPipeline.isStartReady(dungeon, instance, start);
     }
 
     /** 起点地形建造进度，按 5% 取整（粗略即可，减少书台同步次数）。 */
@@ -37,7 +37,7 @@ public final class LecternBuildScheduler {
         ServerLevel dungeon = DungeonEventHandler.getDungeonLevel(server);
         NodeData start = stage.nodes().get(stage.startNode());
         if (dungeon == null || start == null) return 0;
-        return (int) Math.floor(TerrainGenerationPipeline.buildFraction(dungeon, instance, start) * 20) * 5;
+        return (int) Math.floor(TerrainGenerationPipeline.startBuildFraction(dungeon, instance, start) * 20) * 5;
     }
 
     /** ServerTickEvent.Post 调用。 */
@@ -51,7 +51,7 @@ public final class LecternBuildScheduler {
             StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
             if (stage == null || instance.hasEnteredNode(stage.startNode())) continue;
             NodeData start = stage.nodes().get(stage.startNode());
-            if (start == null || TerrainGenerationPipeline.isReady(dungeon, instance, start)) continue;
+            if (start == null) continue;
             TerrainGenerationPipeline.tickStart(dungeon, instance, start, hasTime.getAsBoolean());
         }
     }

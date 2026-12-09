@@ -84,8 +84,7 @@ public final class TerrainEntryQueue extends SavedData {
             StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
             NodeData node = stage == null ? null : stage.nodes().get(request.node());
             if (node == null) { it.remove(); changed = true; continue; }
-            TerrainGenerationPipeline.tick(dungeon, instance, node);
-            if (TerrainGenerationPipeline.isReady(dungeon, instance, node)) {
+            if (TerrainGenerationPipeline.tickEntry(dungeon, instance, stage, node, player)) {
                 it.remove(); ready.add(request); changed = true;
             }
         }

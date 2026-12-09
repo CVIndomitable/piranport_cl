@@ -62,6 +62,10 @@ public final class TerrainPrebuildScheduler {
      * 起点节点未进本时交给 {@link com.piranport.dungeon.block.LecternBuildScheduler}。
      */
     private static NodeData firstNotReady(ServerLevel dungeon, DungeonInstance instance, StageData stage) {
+        // 护航航线依赖完整地形，玩家进场后优先补齐当前起点。
+        NodeData start = stage.nodes().get(stage.startNode());
+        if (start != null && start.escort() != null && stage.startNode().equals(instance.getCurrentNode())
+                && !TerrainGenerationPipeline.isReady(dungeon, instance, start)) return start;
         for (String id : priorityOrder(instance, stage)) {
             if (id.equals(stage.startNode()) && !instance.hasEnteredNode(id)) {
                 continue;

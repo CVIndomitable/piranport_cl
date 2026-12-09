@@ -184,7 +184,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         this.keyStack.setCount(1);
         key.shrink(1);
         // 副本/17 §3.1：插入瞬间即创建实例并写入唯一 instanceId（已绑定的钥匙不新建）。
-        bindOrCreateInstance();
+        bindOrCreateInstance(player);
         setChanged();
         refreshStatus();
         syncHasKeyState();
@@ -197,7 +197,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
      * 钥匙上没有 instanceId → 分配新实例并写回钥匙；已有 → 只同步讲台记录，绝不新建。
      * 实例被删除/关卡不存在时保持未绑定，纹路为红（INVALID），允许撤下钥匙。
      */
-    private void bindOrCreateInstance() {
+    private void bindOrCreateInstance(Player player) {
         if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel) || !hasKey()) return;
         var manager = com.piranport.dungeon.instance.DungeonInstanceManager.get(serverLevel);
         UUID existing = DungeonKeyItem.getInstanceId(keyStack);
@@ -220,6 +220,11 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         if (instance == null) return;
         var dungeon = com.piranport.dungeon.event.DungeonEventHandler.getDungeonLevel(serverLevel.getServer());
         if (dungeon != null) {
+            var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(stageId);
+            var start = stage.nodes().get(stage.startNode());
+            if (start != null && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+                com.piranport.dungeon.instance.TerrainGenerationPipeline.setStartViewDistance(dungeon, instance, start, serverPlayer);
+            }
             com.piranport.dungeon.instance.TerrainGenerationPipeline.registerPlans(dungeon, instance);
         }
         DungeonKeyItem.setInstanceId(keyStack, instance.getInstanceId());

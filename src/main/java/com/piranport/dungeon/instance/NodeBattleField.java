@@ -257,7 +257,6 @@ public final class NodeBattleField {
             return spawned;
         }
 
-        BlockPos center = instance.getEnemySpawnPos(node.nodeId());
         // 编队生成：收集实体 -> 排序（大前小后） -> 分配队形 -> 生成
         List<SpawnEntry> allEntries = new ArrayList<>();
         for (EnemySetData.SpawnEntry entry : enemySet.spawnList()) {
@@ -351,33 +350,51 @@ public final class NodeBattleField {
             if (onFlank > 0) flankEntries.add(new SpawnEntry(e.entityId, onFlank, false));
         }
 
-        BlockPos start = instance.getEnemySpawnPos(node.nodeId());
-        Vec3 target = EscortRuntime.targetPoint(instance, node);
-        EscortRoute route = escortRoute != null ? escortRoute
-                : EscortRoute.straight(new Vec3(start.getX() + 0.5, start.getY(), start.getZ() + 0.5), target);
         double sideSign = dungeonLevel.getRandom().nextBoolean() ? 1.0 : -1.0;
-        EscortWaveGeometry.Anchors anchors = EscortWaveGeometry.anchors(
-                route, progress,
-                ModCommonConfig.ESCORT_WAVE_AHEAD_DISTANCE.get(),
-                ModCommonConfig.ESCORT_WAVE_FLANK_OFFSET.get(), sideSign);
-        BlockPos pathCenter = clampAnchor(instance, anchors.pathX(), anchors.pathZ());
-        BlockPos flankCenter = clampAnchor(instance, anchors.flankX(), anchors.flankZ());
+        EscortSpawnCenters centers = escortSpawnCenters(instance, node, escortRoute, progress, sideSign);
 
         // 迷路运输舰只替换非空那一侧的末位，避免两侧各替换一次导致概率翻倍
         boolean onPath = !pathEntries.isEmpty();
         List<Entity> spawned = new ArrayList<>(spawnGroups(dungeonLevel, instance, node, enemySet,
-                pathEntries, pathCenter, FLEET_SPAWN_RADIUS, lostTransport && onPath));
+                pathEntries, centers.path(), FLEET_SPAWN_RADIUS, lostTransport && onPath));
         spawned.addAll(spawnGroups(dungeonLevel, instance, node, enemySet,
-                flankEntries, flankCenter, FLEET_SPAWN_RADIUS, lostTransport && !onPath));
+                flankEntries, centers.flank(), FLEET_SPAWN_RADIUS, lostTransport && !onPath));
         return spawned;
     }
 
-    /** 锚点取整并收进可用区域，保证编队半径内的船不会整体刷到副本边界之外。 */
-    private static BlockPos clampAnchor(DungeonInstance instance, double x, double z) {
-        int minX = instance.getUsableMinX() + FLEET_SPAWN_RADIUS;
-        int maxX = instance.getUsableMaxX() - FLEET_SPAWN_RADIUS;
-        int minZ = instance.getUsableMinZ() + FLEET_SPAWN_RADIUS;
-        int maxZ = instance.getUsableMaxZ() - FLEET_SPAWN_RADIUS;
+    private record EscortSpawnCenters(BlockPos path, BlockPos flank) {}
+
+    private static EscortSpawnCenters escortSpawnCenters(DungeonInstance instance, NodeData node,
+                                                          @Nullable EscortRoute route, double progress, double sideSign) {
+        BlockPos start = instance.getEnemySpawnPos(node.nodeId());
+        if (route == null) {
+            route = EscortRoute.straight(new Vec3(start.getX() + 0.5, start.getY(), start.getZ() + 0.5),
+                    EscortRuntime.targetPoint(instance, node));
+        }
+        var anchors = EscortWaveGeometry.anchors(route, progress, ModCommonConfig.ESCORT_WAVE_AHEAD_DISTANCE.get(),
+                ModCommonConfig.ESCORT_WAVE_FLANK_OFFSET.get(), sideSign);
+        BlockPos center = instance.getNodeSpawnPos(node.nodeId());
+        return new EscortSpawnCenters(clampAnchor(center, anchors.pathX(), anchors.pathZ()),
+                clampAnchor(center, anchors.flankX(), anchors.flankZ()));
+    }
+
+    /** 左右侧翼随机选择，放行前准备两边首波都可能用到的出生区块。 */
+    static void forEachInitialEscortSpawnArea(DungeonInstance instance, NodeData node,
+                                               java.util.function.ObjIntConsumer<BlockPos> visit) {
+        var left = escortSpawnCenters(instance, node, null, 0, -1);
+        var right = escortSpawnCenters(instance, node, null, 0, 1);
+        visit.accept(left.path(), FLEET_SPAWN_RADIUS);
+        visit.accept(left.flank(), FLEET_SPAWN_RADIUS);
+        visit.accept(right.flank(), FLEET_SPAWN_RADIUS);
+    }
+
+    /** 将刷怪锚点约束在本节点内，给整个编队和边界墙留出余量。 */
+    private static BlockPos clampAnchor(BlockPos center, double x, double z) {
+        int margin = DungeonConstants.NODE_AREA_SIZE / 2 - FLEET_SPAWN_RADIUS;
+        int minX = center.getX() - margin + 1;
+        int maxX = center.getX() + margin - 2;
+        int minZ = center.getZ() - margin + 1;
+        int maxZ = center.getZ() + margin - 2;
         int cx = Math.max(minX, Math.min(maxX, (int) Math.round(x)));
         int cz = Math.max(minZ, Math.min(maxZ, (int) Math.round(z)));
         return new BlockPos(cx, DungeonConstants.SPAWN_Y, cz);

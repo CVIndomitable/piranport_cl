@@ -219,10 +219,12 @@ public final class DungeonEntryService {
             return;
         }
         boolean reset = mode == Mode.RESTART && instance.getState() != DungeonInstance.State.COMPLETED;
-        if ((reset || !instance.hasEnteredNode(nodeId))
-                && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, requested)) {
+        if ((reset || !instance.hasEnteredNode(nodeId) || nodeId.equals(stage.startNode()))
+                && !TerrainGenerationPipeline.isEntryReady(dungeonLevel, instance, stage, requested, player)) {
             TerrainEntryQueue.get(player.server).enqueue(player, lecternPos, nodeId, fromCheckpoint,
                     mode, selected, recruits);
+            player.displayClientMessage(Component.translatable(
+                    "dungeon.piranport.advance_building", stage.nodeLabel(nodeId)), true);
             return;
         }
         // 等起点就绪后再重置，避免队列重试重复清理同一实例。

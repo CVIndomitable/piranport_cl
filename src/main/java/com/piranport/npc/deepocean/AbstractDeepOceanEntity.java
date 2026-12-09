@@ -24,6 +24,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -336,7 +337,18 @@ public abstract class AbstractDeepOceanEntity extends Monster {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (isSinking) return false;
-        return super.hurt(source, amount);
+        boolean hurt = super.hurt(source, amount);
+        if (!hurt || level().isClientSide()
+                || this instanceof DeepOceanSupplyEntity
+                || this instanceof DeepOceanTransportEntity
+                || !(source.getEntity() instanceof Player attacker)
+                || !attacker.isAlive() || !canAttack(attacker)) {
+            return hurt;
+        }
+
+        // 炮火命中后立即锁定攻击玩家，让移动 Goal 下一 tick 接敌，并通过 setTarget 通知编队。
+        setTarget(attacker);
+        return true;
     }
 
     @Override

@@ -165,24 +165,16 @@ public class FleetGroup {
      * @param slot      队形槽位（0 = 领舰）
      * @param hulls     各槽位船体尺寸，下标即槽位
      * @param leaderPos 领舰当前世界位置
-     * @param targetPos 当前攻击目标位置（用于确定领舰朝向）
+     * @param leaderYaw 领舰当前航向（角度，0 朝南，90 朝西）
      * @return 相对于 leaderPos 的偏移向量（Y 分量通常为 0）
      */
-    public Vec3 getFormationOffset(int slot, List<FleetHull> hulls, Vec3 leaderPos, Vec3 targetPos) {
+    public Vec3 getFormationOffset(int slot, List<FleetHull> hulls, Vec3 leaderPos, float leaderYaw) {
         if (slot == 0) {
             return Vec3.ZERO; // 领舰无偏移
         }
 
-        Vec3 toTarget = targetPos.subtract(leaderPos);
-        toTarget = new Vec3(toTarget.x, 0, toTarget.z);
-        double hDist = toTarget.horizontalDistance();
-        Vec3 forward;
-        if (hDist < 0.01) {
-            // 领舰与目标重合，使用默认朝北
-            forward = new Vec3(0, 0, 1);
-        } else {
-            forward = toTarget.normalize();
-        }
+        double radians = Math.toRadians(leaderYaw);
+        Vec3 forward = new Vec3(-Math.sin(radians), 0, Math.cos(radians));
         Vec3 backward = forward.scale(-1);
         Vec3 right = new Vec3(-forward.z, 0, forward.x);
 
@@ -229,6 +221,17 @@ public class FleetGroup {
                 yield backward.scale(back);
             }
         };
+    }
+
+    /**
+     * Compatibility overload for formation planning, where the forward vector is known before an entity exists.
+     */
+    public Vec3 getFormationOffset(int slot, List<FleetHull> hulls, Vec3 leaderPos, Vec3 forward) {
+        if (forward.horizontalDistanceSqr() < 1.0E-6) {
+            return getFormationOffset(slot, hulls, leaderPos, 0.0F);
+        }
+        float leaderYaw = (float) Math.toDegrees(Math.atan2(-forward.x, forward.z));
+        return getFormationOffset(slot, hulls, leaderPos, leaderYaw);
     }
 
     private static FleetHull hullAt(List<FleetHull> hulls, int slot) {

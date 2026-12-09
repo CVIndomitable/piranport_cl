@@ -40,7 +40,7 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
                        AbstractClientPlayer player, float limbSwing, float limbSwingAmount,
                        float partialTick, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (player.isInvisible()) return;
+        if (PlayerRenderVisibility.isHiddenFromSelfRender(player)) return;
         if (!RiggingClientState.isRenderedAsTransformed(player)) return;
 
         RiggingLoadout loadout = RiggingClientState.resolveLoadout(player);

@@ -54,7 +54,7 @@ public class EntityCorePlayerRenderHandler {
         // 已有渲染替换者接管（YSM 兼容渲染路径等），替身让位，避免两套模型叠画
         if (event.isCanceled()) return;
         if (!(event.getEntity() instanceof AbstractClientPlayer player)) return;
-        if (player.isInvisible()) return;
+        if (PlayerRenderVisibility.isHiddenFromSelfRender(player)) return;
 
         int coreId = ClientEntityCoreData.getActiveEntityCore(player.getUUID());
         if (coreId <= 0) {

@@ -35,7 +35,7 @@ public class SkinOverlayLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             // 这里必须静默早退，警告只在 ClientSkinData.setActiveSkin（每次同步一次）里打。
             return;
         }
-        if (player.isInvisible()) return;
+        if (PlayerRenderVisibility.isHiddenFromSelfRender(player)) return;
 
         ResourceLocation skinTexture = ResourceLocation.fromNamespaceAndPath(
                 PiranPort.MOD_ID, "textures/skin/skin_" + skinId + ".png");

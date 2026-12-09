@@ -6,6 +6,7 @@ import com.piranport.client.AircraftLaunchPoseClientState;
 import com.piranport.client.RiggingDeckClientState;
 import com.piranport.client.RiggingClientState;
 import com.piranport.client.RiggingSocketTransforms;
+import com.piranport.client.PlayerRenderVisibility;
 import com.piranport.rigging.RiggingLoadout;
 import com.piranport.rigging.RiggingMount;
 import net.minecraft.client.model.PlayerModel;
@@ -61,7 +62,7 @@ public class RiggingAttachedLayer extends AttachedAnimatableRenderLayer<
 
     @Override
     protected boolean shouldRender(AbstractClientPlayer player) {
-        if (player.isInvisible()) return false;
+        if (PlayerRenderVisibility.isHiddenFromSelfRender(player)) return false;
         if (!RiggingClientState.isRenderedAsTransformed(player)) return false;
         return hasMountOfThisModel(RiggingClientState.resolveLoadout(player));
     }

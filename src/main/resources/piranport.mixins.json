@@ -6,7 +6,8 @@
   "client": [
     "ItemInHandLayerMixin",
     "HarpPlayerModelMixin",
-    "HarpFirstPersonMixin"
+    "HarpFirstPersonMixin",
+    "SubmarineSelfVisibilityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -6,6 +6,7 @@ import com.piranport.PiranPort;
 import com.piranport.client.AircraftLaunchPoseClientState;
 import com.piranport.client.RiggingDeckClientState;
 import com.piranport.client.RiggingClientState;
+import com.piranport.client.PlayerRenderVisibility;
 import com.piranport.client.RiggingSocketTransforms;
 import com.piranport.rigging.RiggingCategory;
 import com.piranport.rigging.RiggingLoadout;
@@ -77,7 +78,7 @@ public class RiggingHullLayer extends AttachedAnimatableRenderLayer<
 
     @Override
     protected boolean shouldRender(AbstractClientPlayer player) {
-        if (player.isInvisible()) return false;
+        if (PlayerRenderVisibility.isHiddenFromSelfRender(player)) return false;
         if (!RiggingClientState.isRenderedAsTransformed(player)) return false;
         // EMPTY 是「未变身 / 还没有快照」的哨兵；已变身但快捷栏没武器仍然要画空船体。
         return !RiggingClientState.resolveLoadout(player).isEmpty();

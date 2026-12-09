@@ -12,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +27,7 @@ import java.util.function.BiConsumer;
 /**
  * 副本战场的可恢复分帧生成器。
  *
- * <p>每 tick 使用 {@link #blocksPerTick()} 额度（默认 8192）；每次请求区块计 1024。
+ * <p>每 tick 的基础额度由 {@link #blocksPerTick()} 提供，起点可按服务器负载提高额度。
  * 海洋、屏障、固定节点特征和 POI 都由区块生成器写入。</p>
  */
 public final class TerrainGenerationPipeline {
@@ -85,11 +86,25 @@ public final class TerrainGenerationPipeline {
 
     /** 开始或继续生成；返回 true 仅表示本节点全部方块已准备好。 */
     public static boolean tick(ServerLevel level, DungeonInstance instance, NodeData node) {
+        return tick(level, instance, node, blocksPerTick());
+    }
+
+    /** 由书台调度器在 Post 事件内推进起点，有空余时间时才提高共享上限。 */
+    public static boolean tickStart(ServerLevel level, DungeonInstance instance, NodeData node, boolean hasTime) {
+        int limit = blocksPerTick();
+        if (hasTime) {
+            var server = level.getServer();
+            limit = TerrainWorkBudget.startLimit(limit, server.getTickTimesNanos(), server.getTickCount(),
+                    server.tickRateManager().nanosecondsPerTick());
+        }
+        return tick(level, instance, node, limit);
+    }
+
+    private static boolean tick(ServerLevel level, DungeonInstance instance, NodeData node, int limit) {
         registerPlans(level, instance);
-        // 从首次加载区块之前开始计墙钟，不能漏掉第一帧的同步生成开销。
         TerrainGenerationProgress.report(level, instance, node);
         TerrainWorkBudget budget = TerrainWorkBudget.get(level);
-        int granted = budget.reserve(level.getServer().getTickCount(), blocksPerTick());
+        int granted = budget.reserve(level.getGameTime(), limit);
         int used = advance(level, instance, node, granted);
         budget.release(granted - used);
         // 阶段切换和完成仍在本 tick 内播报。
@@ -119,6 +134,8 @@ public final class TerrainGenerationPipeline {
                 case READY -> 0;
             };
             remaining -= used;
+            // 在途请求交给原版区块调度器，下一个 tick 再看；本次不能原地重试。
+            if (local.phase() == TerrainGenerationState.Phase.BASE) break;
         }
         return budget - remaining;
     }
@@ -172,14 +189,26 @@ public final class TerrainGenerationPipeline {
         int chunksPerSide = DungeonConstants.NODE_AREA_SIZE / 16;
         int minChunkX = (state.startX() - DungeonConstants.NODE_AREA_SIZE / 2) >> 4;
         int minChunkZ = (state.startZ() - DungeonConstants.NODE_AREA_SIZE / 2) >> 4;
-        while (cursor < total && used < budget) {
-            int chunk = (int) cursor;
-            int cost = Math.min(1024, budget - used);
-            level.getChunk(minChunkX + chunk % chunksPerSide, minChunkZ + chunk / chunksPerSide);
-            cursor++;
-            used += cost;
+        var chunks = level.getChunkSource();
+        TerrainWorkBudget requests = TerrainWorkBudget.get(level);
+        int end = (int) Math.min(total, cursor + TerrainWorkBudget.WINDOW);
+        for (int index = (int) cursor; index < end; index++) {
+            ChunkPos pos = new ChunkPos(minChunkX + index % chunksPerSide, minChunkZ + index / chunksPerSide);
+            boolean pending = requests.hasRequest(pos);
+            if (!pending && used >= budget) break;
+            if (chunks.getChunkNow(pos.x, pos.z) == null) {
+                requests.request(chunks, pos);
+                if (!pending && !requests.hasRequest(pos)) break;
+            } else if (index == cursor) {
+                // 只保存连续完成的前缀；停服后从第一个未确认的区块重新投票。
+                requests.complete(chunks, pos);
+                cursor++;
+            } else if (!pending) {
+                continue;
+            }
+            if (!pending) used += Math.min(TerrainWorkBudget.CHUNK_COST, budget - used);
         }
-        state.advance(cursor - state.cursor());
+        if (cursor > state.cursor()) state.advance(cursor - state.cursor());
         if (state.cursor() >= total) state.nextPhase();
         return used;
     }

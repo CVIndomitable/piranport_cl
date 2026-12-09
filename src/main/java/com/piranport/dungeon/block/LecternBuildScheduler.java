@@ -10,12 +10,14 @@ import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
+import java.util.function.BooleanSupplier;
+
 /**
  * 插钥匙后的异步建造（策划决策/副本/17 §3.1、§3.2）。
  *
  * <p>建造挂在实例上，不挂在书台方块上：每个服务端 tick 为所有「起点节点尚未建好」的实例推进
  * 起点地形，书台被破坏、钥匙被撤走都不影响。预算与 {@code TerrainEntryQueue} 共用
- * {@code TerrainWorkBudget}，不会叠加卡服。
+ * {@code TerrainWorkBudget}。服务器有余量时起点可提高当帧上限。
  */
 public final class LecternBuildScheduler {
     private LecternBuildScheduler() {}
@@ -39,7 +41,7 @@ public final class LecternBuildScheduler {
     }
 
     /** ServerTickEvent.Post 调用。 */
-    public static void tick(MinecraftServer server) {
+    public static void tick(MinecraftServer server, BooleanSupplier hasTime) {
         ServerLevel dungeon = DungeonEventHandler.getDungeonLevel(server);
         if (dungeon == null) return;
         DungeonInstanceManager manager = DungeonInstanceManager.get(server.overworld());
@@ -50,7 +52,7 @@ public final class LecternBuildScheduler {
             if (stage == null || instance.hasEnteredNode(stage.startNode())) continue;
             NodeData start = stage.nodes().get(stage.startNode());
             if (start == null || TerrainGenerationPipeline.isReady(dungeon, instance, start)) continue;
-            TerrainGenerationPipeline.tick(dungeon, instance, start);
+            TerrainGenerationPipeline.tickStart(dungeon, instance, start, hasTime.getAsBoolean());
         }
     }
 }

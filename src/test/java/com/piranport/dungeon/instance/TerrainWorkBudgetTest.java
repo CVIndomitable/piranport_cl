@@ -1,0 +1,54 @@
+package com.piranport.dungeon.instance;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+class TerrainWorkBudgetTest {
+    private static final int BASE = 8192;
+    private static final long TARGET_NANOS = 50_000_000L;
+
+    @Test
+    void boostsOnlyAfterEnoughRecentFastTicks() {
+        long[] tickTimes = new long[100];
+        Arrays.fill(tickTimes, 20_000_000L);
+
+        assertEquals(BASE, TerrainWorkBudget.startLimit(BASE, tickTimes, 9, TARGET_NANOS));
+        assertEquals(2 * BASE, TerrainWorkBudget.startLimit(BASE, tickTimes, 10, TARGET_NANOS));
+
+        // 当前 tick 已写入索引 0，九个 tick 之前的样本在索引 91。
+        tickTimes[91] = 32_000_000L;
+        assertEquals(3 * BASE / 2, TerrainWorkBudget.startLimit(BASE, tickTimes, 100, TARGET_NANOS));
+        assertEquals(2 * BASE, TerrainWorkBudget.startLimit(BASE, tickTimes, 101, TARGET_NANOS));
+
+        tickTimes[1] = 50_000_000L;
+        assertEquals(BASE, TerrainWorkBudget.startLimit(BASE, tickTimes, 101, TARGET_NANOS));
+    }
+
+    @Test
+    void boundsBonusByWindowAndHonorsConfiguredBase() {
+        long[] tickTimes = new long[100];
+        Arrays.fill(tickTimes, 20_000_000L);
+        int windowBudget = TerrainWorkBudget.WINDOW * TerrainWorkBudget.CHUNK_COST;
+
+        assertEquals(windowBudget, TerrainWorkBudget.startLimit(24_576, tickTimes, 15, TARGET_NANOS));
+        assertEquals(65_536, TerrainWorkBudget.startLimit(65_536, tickTimes, 15, TARGET_NANOS));
+        assertEquals(BASE, TerrainWorkBudget.startLimit(BASE, tickTimes, 15, TARGET_NANOS / 2));
+    }
+
+    @Test
+    void sharesSpendingWithoutGivingExtraBudgetToBackgroundWork() {
+        var budget = new TerrainWorkBudget();
+
+        assertEquals(BASE, budget.reserve(100, BASE));
+        budget.release(BASE / 2);
+        assertEquals(3 * BASE / 2, budget.reserve(100, 2 * BASE));
+        budget.release(BASE / 2);
+        assertEquals(0, budget.reserve(100, BASE));
+        assertEquals(BASE / 2, budget.reserve(100, 2 * BASE));
+        assertEquals(0, budget.reserve(100, 2 * BASE));
+        assertEquals(BASE, budget.reserve(101, BASE));
+    }
+}

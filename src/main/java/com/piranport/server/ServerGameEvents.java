@@ -82,7 +82,7 @@ public class ServerGameEvents {
         if (dungeonLevel != null) {
             com.piranport.dungeon.instance.TerrainEntryQueue.get(event.getServer()).tick(event.getServer());
             // 副本/17 §3.1：插钥匙即开始建造起点，建造挂在实例上推进。
-            com.piranport.dungeon.block.LecternBuildScheduler.tick(event.getServer());
+            com.piranport.dungeon.block.LecternBuildScheduler.tick(event.getServer(), event::hasTime);
             // 玩家进入第一个节点后，在剩余预算里后台预生成后续节点，减少出口等待。
             com.piranport.dungeon.instance.TerrainPrebuildScheduler.tick(event.getServer());
             DungeonScriptManager.get(event.getServer()).tickAll(dungeonLevel);

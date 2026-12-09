@@ -4,6 +4,7 @@ import com.piranport.combat.CombatTargeting;
 import com.piranport.entity.TorpedoEntity;
 import com.piranport.npc.ai.NpcCombatTuning;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
+import com.piranport.npc.deepocean.DeepOceanSubmarineEntity;
 import com.piranport.registry.ModEntityTypes;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -166,6 +167,7 @@ public class TorpedoAttackGoal extends Goal {
             torpedo.setOwner(mob);
             // 鱼雷伤害走按舰种 JSON 配置的 getTorpedoDamage()；ATTACK_DAMAGE 是近战属性（3.0），不是鱼雷伤害
             torpedo.setDamage(mob.getTorpedoDamage());
+            if (mob instanceof DeepOceanSubmarineEntity) torpedo.setSurfaceSeeking(true);
 
             double dx = Math.cos(angle);
             double dz = Math.sin(angle);

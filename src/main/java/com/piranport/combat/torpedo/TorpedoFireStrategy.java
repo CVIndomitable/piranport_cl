@@ -8,6 +8,8 @@ import com.piranport.component.SlotCooldowns;
 import com.piranport.component.WeaponCooldown;
 import com.piranport.entity.TorpedoEntity;
 import com.piranport.item.ExperienceShellItem;
+import com.piranport.item.ShipCoreItem;
+import com.piranport.item.ShipType;
 import com.piranport.item.TorpedoItem;
 import com.piranport.item.TorpedoLauncherItem;
 import com.piranport.item.WeaponDurabilityBar;
@@ -78,6 +80,8 @@ public class TorpedoFireStrategy {
         boolean magnetic = CombatFireUtils.isMagneticTorpedo(loaded.ammoItemId());
         boolean wireGuided = CombatFireUtils.isWireGuidedTorpedo(loaded.ammoItemId());
         boolean acousticHoming = CombatFireUtils.isAcousticTorpedo(loaded.ammoItemId());
+        boolean submarineLaunch = coreStack.getItem() instanceof ShipCoreItem shipCore
+                && shipCore.getShipType() == ShipType.SUBMARINE;
         // Resolve torpedo item to read per-item stats
         Item loadedItem = BuiltInRegistries.ITEM.get(ResourceLocation.parse(loaded.ammoItemId()));
         TorpedoItem loadedTorpedo = loadedItem instanceof TorpedoItem ti ? ti : null;
@@ -98,6 +102,7 @@ public class TorpedoFireStrategy {
             if (magnetic) torpedo.setMagnetic(true);
             if (wireGuided) torpedo.setWireGuided(true);
             if (acousticHoming) torpedo.setAcoustic(true);
+            if (submarineLaunch) torpedo.setSurfaceSeeking(true);
             torpedo.setPos(player.getX() + dir.x * 0.5, player.getEyeY() - 0.3, player.getZ() + dir.z * 0.5);
             torpedo.setDeltaMovement(dir.x * torpedoSpeed, 0, dir.z * torpedoSpeed);
             level.addFreshEntity(torpedo);

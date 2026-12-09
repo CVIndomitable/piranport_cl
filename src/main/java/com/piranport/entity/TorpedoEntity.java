@@ -30,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -66,6 +67,9 @@ public class TorpedoEntity extends ThrowableItemProjectile {
             SynchedEntityData.defineId(TorpedoEntity.class, EntityDataSerializers.FLOAT);
     /** 航空鱼雷标记：只由鱼雷机投放，玩家任何发射器都装不进去。 */
     private static final EntityDataAccessor<Boolean> DATA_AERIAL =
+            SynchedEntityData.defineId(TorpedoEntity.class, EntityDataSerializers.BOOLEAN);
+    /** 潜艇鱼雷发射后上浮至水面附近巡航。 */
+    private static final EntityDataAccessor<Boolean> DATA_SURFACE_SEEKING =
             SynchedEntityData.defineId(TorpedoEntity.class, EntityDataSerializers.BOOLEAN);
 
     // ===== 方案1：客户端位置插值（照抄 CannonProjectileEntity 的成熟写法）=====
@@ -127,6 +131,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
     // 航空鱼雷：技术性雷种，只由鱼雷机投放。用于把默认物品/显示名解析为「航空鱼雷」，
     // 而不是落到 caliber 对应的 533mm 标准鱼雷。
     private boolean aerialTorpedo = false;
+    private boolean surfaceSeeking = false;
 
     // 磁性近炸（读终端 global.torpedo.magnetic_*）
     private static double magneticDetonateDist() { return ModEquipmentConfig.TORPEDO_MAGNETIC_DETONATE_DIST.get(); }
@@ -168,6 +173,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         builder.define(DATA_AIR_DROP_DIR_X, 0.0f);
         builder.define(DATA_AIR_DROP_DIR_Z, 0.0f);
         builder.define(DATA_AERIAL, false);
+        builder.define(DATA_SURFACE_SEEKING, false);
     }
 
     public float getTorpedoSpeed() { return torpedoSpeed; }
@@ -228,6 +234,12 @@ public class TorpedoEntity extends ThrowableItemProjectile {
     }
 
     public boolean isAerialTorpedo() { return aerialTorpedo; }
+
+    /** 让潜艇发射的鱼雷自行升至水面附近巡航。 */
+    public void setSurfaceSeeking(boolean surfaceSeeking) {
+        this.surfaceSeeking = surfaceSeeking;
+        entityData.set(DATA_SURFACE_SEEKING, surfaceSeeking);
+    }
 
     public void setAcoustic(boolean acoustic) {
         this.acoustic = acoustic;
@@ -434,6 +446,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         this.oxygen = entityData.get(DATA_OXYGEN);
         this.airDrop = entityData.get(DATA_AIR_DROP);
         this.aerialTorpedo = entityData.get(DATA_AERIAL);
+        this.surfaceSeeking = entityData.get(DATA_SURFACE_SEEKING);
         if (this.airDrop) {
             this.airDropDirection = new Vec3(
                     entityData.get(DATA_AIR_DROP_DIR_X), 0, entityData.get(DATA_AIR_DROP_DIR_Z));
@@ -620,9 +633,9 @@ public class TorpedoEntity extends ThrowableItemProjectile {
      * 目标脚部 Y = 水面顶面 − 中心目标深度 − 半高，使雷体中心稳定停在水面之下
      * {@code TORPEDO_SURFACE_DEPTH} 格处。
      *
-     * <p>水深超过 {@code TORPEDO_SURFACE_CAPTURE_RANGE} 时保持既有垂直运动（深水巡航），
-     * 不强行把潜艇/水中发射的深雷拽上水面。水面搜索只在实体所在区块读取方块状态，
-     * 客户端与服务端跑的是同一段代码。
+     * <p>普通鱼雷在深水中保持既有垂直运动。潜艇发射的鱼雷带有上浮标志，会搜索同列水面并
+     * 自行上浮至配置深度。水面搜索只读取实体所在区块的高度图和水方块状态，客户端与服务端
+     * 跑的是同一段代码。
      */
     private void tickSurfaceAI() {
         Vec3 motion = getDeltaMovement();
@@ -670,17 +683,34 @@ public class TorpedoEntity extends ThrowableItemProjectile {
             // 水面之上但还没进入捕获窗口：交由调用方按原空中手感下坠
             return Double.NaN;
         }
-        // 水下且离目标深度超出捕获窗口：保持既有垂直运动（深水巡航）
+        if (surfaceSeeking) {
+            // 潜艇鱼雷从深处发射时主动上浮；到达捕获窗口后沿用贴水深度修正。
+            return Mth.clamp(err * surfaceVerticalAdjust(), -surfaceVerticalMaxSpeed(),
+                    surfaceVerticalMaxSpeed());
+        }
+        // 普通鱼雷水下且离目标深度超出捕获窗口：保持既有垂直运动（深水巡航）
         return getDeltaMovement().y;
     }
 
     /**
-     * 在鱼雷所在列内向上/向下搜索水柱顶面（最高水方块的 Y）。
-     * 向上搜的格数取 {@code ceil(captureRange) + 1}：保证深水时"最近水面"落在搜索窗顶端、
-     * 其与目标的误差必然大于捕获窗口，从而进入"保持深水"分支，不会把深雷拽上来。
+     * 搜索鱼雷所在列的水柱顶面（最高水方块的 Y）。
+     * 普通鱼雷只检查捕获窗口附近，避免把深水鱼雷拉上水面。潜艇鱼雷通过高度图定位表面，
+     * 从深处上浮至配置深度后再贴水巡航。
      */
     private int findTopWaterY() {
         BlockPos base = blockPosition();
+        if (surfaceSeeking) {
+            // 海水表面通常就是该列的运动阻挡高度，避免深水鱼雷只在捕获范围内搜水，
+            // 同时保持每 tick 查询为常数开销。若表面有海草或冰，向下找到水面水方块。
+            int topY = level().getHeight(Heightmap.Types.MOTION_BLOCKING, base.getX(), base.getZ()) - 1;
+            for (int y = topY; y >= base.getY(); y--) {
+                if (level().getBlockState(new BlockPos(base.getX(), y, base.getZ()))
+                        .getFluidState().is(Fluids.WATER)) {
+                    return y;
+                }
+            }
+            return NO_WATER;
+        }
         int up = Mth.ceil(surfaceCaptureRange()) + 1;
         int down = up + 1;
         for (int dy = up; dy >= -down; dy--) {
@@ -1038,6 +1068,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         tag.putBoolean("Oxygen", oxygen);
         tag.putBoolean("AirDrop", airDrop);
         tag.putBoolean("AerialTorpedo", aerialTorpedo);
+        tag.putBoolean("SurfaceSeeking", surfaceSeeking);
         if (airDrop) {
             tag.putDouble("AirDropDirX", airDropDirection.x);
             tag.putDouble("AirDropDirZ", airDropDirection.z);
@@ -1076,6 +1107,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         oxygen = tag.getBoolean("Oxygen");
         airDrop = tag.getBoolean("AirDrop");
         aerialTorpedo = tag.getBoolean("AerialTorpedo");
+        surfaceSeeking = tag.getBoolean("SurfaceSeeking");
         if (airDrop && tag.contains("AirDropDirX")) {
             airDropDirection = new Vec3(tag.getDouble("AirDropDirX"), 0, tag.getDouble("AirDropDirZ"));
         }
@@ -1107,5 +1139,6 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         entityData.set(DATA_AIR_DROP_DIR_X, (float) airDropDirection.x);
         entityData.set(DATA_AIR_DROP_DIR_Z, (float) airDropDirection.z);
         entityData.set(DATA_AERIAL, aerialTorpedo);
+        entityData.set(DATA_SURFACE_SEEKING, surfaceSeeking);
     }
 }

@@ -294,6 +294,9 @@ public class ShipGirlCombatGoal extends Goal {
     private void fireTorpedoSalvo(LivingEntity target, int count, float damage, TorpedoItem ammo) {
         if (shipGirl.level().isClientSide()) return;
 
+        ShipGirlRoster character = ShipGirlRoster.bySkin(shipGirl.getSkinVariant());
+        boolean submarineLaunch = character != null
+                && character.hull() == ShipGirlRoster.Hull.SUBMARINE;
         Vec3 aim = target.position().subtract(shipGirl.position()).normalize();
         double baseAngle = Math.atan2(aim.z, aim.x);
         float speed = NpcCombatTuning.torpedoSalvoSpeed();
@@ -313,6 +316,7 @@ public class ShipGirlCombatGoal extends Goal {
             }
             torpedo.setPos(shipGirl.getX(), shipGirl.getY() + 0.2, shipGirl.getZ());
             torpedo.setOwner(shipGirl);
+            if (submarineLaunch) torpedo.setSurfaceSeeking(true);
             // 舰娘鱼雷刻意走玩家侧 ATTACK_DAMAGE 属性（跟随舰娘配装加成）；深海鱼雷则用按舰种 JSON 配置的 getTorpedoDamage()，两边口径不同是有意的
             torpedo.setDamage(shipGirl.growthDamage(damage));
 

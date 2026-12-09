@@ -46,6 +46,13 @@ public enum ShipGirlRoster {
         return null;
     }
 
+    public static ShipGirlRoster bySkin(int skin) {
+        for (ShipGirlRoster character : values()) {
+            if (character.skin == skin) return character;
+        }
+        return null;
+    }
+
     public static ShipGirlRoster roll(RandomSource random) {
         return COMMON.get(random.nextInt(COMMON.size()));
     }

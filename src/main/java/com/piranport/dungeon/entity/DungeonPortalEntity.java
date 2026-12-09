@@ -234,8 +234,9 @@ public class DungeonPortalEntity extends Entity {
     private Set<UUID> tickTransit(DungeonInstance instance) {
         ServerLevel serverLevel = (ServerLevel) level();
         Set<UUID> members = instance.getPlayerUuids();
-        List<ServerPlayer> nearby = serverLevel.getEntitiesOfClass(ServerPlayer.class,
-                getBoundingBox().inflate(2.0, 1.0, 2.0));
+        // 传送判定应与渲染出的 2×3 门面一致。额外膨胀会把横向触发区从 2 格扩大到 6 格，
+        // 玩家尚未走进门面就会收到传送演出包，表现为靠近时提前出现紫色遮罩。
+        List<ServerPlayer> nearby = serverLevel.getEntitiesOfClass(ServerPlayer.class, getBoundingBox());
 
         Set<UUID> touching = new HashSet<>();
         for (ServerPlayer player : nearby) {

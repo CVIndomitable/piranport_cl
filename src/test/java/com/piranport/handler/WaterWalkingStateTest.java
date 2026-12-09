@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-/** 水面锁定与方向缓存的行为回归，不需要启动 Minecraft 世界。 */
+/** 水面锁定、水下悬停与方向缓存的行为回归，不需要启动 Minecraft 世界。 */
 class WaterWalkingStateTest {
     @Test
     void separatePlayerInstancesNeverShareSurfaceOrDirection() {
@@ -28,16 +28,17 @@ class WaterWalkingStateTest {
     }
 
     @Test
-    void changingLevelRebasesSurfaceAndDirectionEvenWithSmallYawChange() {
+    void changingLevelRebasesSurfaceHoverAndDirection() {
         WaterWalkingState state = new WaterWalkingState();
         state.bindToLevel(new Object());
         state.resolveSurfaceY(100.0);
+        state.resolveHoverY(92.0);
         WaterWalkingState.Direction oldDirection = state.forwardDirection(0.0f);
 
         state.bindToLevel(new Object());
 
         assertEquals(40.0, state.resolveSurfaceY(40.0));
-        assertEquals(40.0, state.resolveSurfaceY(39.0));
+        assertEquals(39.0, state.resolveHoverY(39.0));
         WaterWalkingState.Direction newDirection = state.forwardDirection(3.0f);
         assertNotSame(oldDirection, newDirection);
         assertEquals(-Math.sin(Math.toRadians(3.0)), newDirection.x(), 1e-6);
@@ -67,6 +68,18 @@ class WaterWalkingStateTest {
 
         assertEquals(40.0, state.resolveSurfaceY(40.0));
         assertEquals(40.0, state.resolveSurfaceY(39.0));
+    }
+
+    @Test
+    void hoverDepthStaysFixedUntilCleared() {
+        WaterWalkingState state = new WaterWalkingState();
+
+        assertEquals(42.5, state.resolveHoverY(42.5));
+        assertEquals(42.5, state.resolveHoverY(41.9));
+
+        state.clearHover();
+
+        assertEquals(41.9, state.resolveHoverY(41.9));
     }
 
     @Test

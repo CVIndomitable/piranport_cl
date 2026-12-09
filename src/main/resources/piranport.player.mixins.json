@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.piranport.mixin.player",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LivingEntityJumpingAccessor",
+    "ServerGamePacketJumpInputMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

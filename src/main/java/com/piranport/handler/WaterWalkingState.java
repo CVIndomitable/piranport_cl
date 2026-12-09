@@ -9,6 +9,8 @@ package com.piranport.handler;
 public final class WaterWalkingState {
     private Object levelIdentity;
     private double surfaceY = Double.NaN;
+    private double hoverY = Double.NaN;
+    private boolean jumpingInput;
     private float lastYaw;
     private Direction direction;
 
@@ -20,6 +22,8 @@ public final class WaterWalkingState {
         if (levelIdentity != level) {
             levelIdentity = level;
             clearSurface();
+            clearHover();
+            jumpingInput = false;
             direction = null;
         }
     }
@@ -32,9 +36,37 @@ public final class WaterWalkingState {
         return currentY < surfaceY - 0.1 ? surfaceY : currentY;
     }
 
+    boolean hasSurface() {
+        return !Double.isNaN(surfaceY);
+    }
+
+    double surfaceY() {
+        return surfaceY;
+    }
+
     /** 离开水面或完全潜入水下后，下次浮起需要重新采样高度。 */
     void clearSurface() {
         surfaceY = Double.NaN;
+    }
+
+    /** 水下无垂直输入时保持进入悬停状态时的深度。 */
+    double resolveHoverY(double currentY) {
+        if (Double.isNaN(hoverY)) {
+            hoverY = currentY;
+        }
+        return hoverY;
+    }
+
+    void clearHover() {
+        hoverY = Double.NaN;
+    }
+
+    public void setJumpingInput(boolean jumpingInput) {
+        this.jumpingInput = jumpingInput;
+    }
+
+    boolean isJumpingInput() {
+        return jumpingInput;
     }
 
     /** 保留原有超过 5 度才重算的方向缓存阈值。 */

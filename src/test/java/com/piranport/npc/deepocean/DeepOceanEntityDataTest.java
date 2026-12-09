@@ -17,6 +17,7 @@ class DeepOceanEntityDataTest {
         DeepOceanEntityData data = DeepOceanEntityData.fromJson(new JsonObject());
         assertNull(data.followRange(), "缺失 follow_range 时应保留 null，交给实体硬编码兜底");
         assertNull(data.torpedoRange(), "缺失 torpedo_range 时应保留 null，交给常规索敌兜底");
+        org.junit.jupiter.api.Assertions.assertFalse(data.advancedAi());
     }
 
     @Test
@@ -31,5 +32,13 @@ class DeepOceanEntityDataTest {
         assertEquals("piranport:deep_ocean_destroyer", data.entityType());
         assertEquals(48.0, data.followRange().doubleValue());
         assertEquals(18.0, data.torpedoRange().doubleValue());
+    }
+
+    @Test
+    void advancedAiIsReadFromJson() {
+        JsonObject obj = new JsonObject();
+        obj.addProperty("advanced_ai", true);
+
+        assertEquals(true, DeepOceanEntityData.fromJson(obj).advancedAi());
     }
 }

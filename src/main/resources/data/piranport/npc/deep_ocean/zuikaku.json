@@ -1,5 +1,6 @@
 {
   "entity_type": "piranport:deep_ocean_zuikaku",
+  "advanced_ai": true,
   "max_health": 180.0,
   "movement_speed": 0.19,
   "follow_range": 128.0,

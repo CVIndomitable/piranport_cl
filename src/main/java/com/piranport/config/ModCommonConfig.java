@@ -21,6 +21,24 @@ public class ModCommonConfig {
     public static final TerminalConfigValue<Double> WATER_SURFACE_BUOYANCY =
             TerminalConfigValue.number("movement", "movement", "water_surface_buoyancy", 0.5, 0.3, 1.0);
 
+    /** 深海舰船水平加速度，按船体尺寸区分，终端可调。 */
+    public static final TerminalConfigValue<Double> DEEP_OCEAN_SMALL_ACCELERATION =
+            TerminalConfigValue.number("movement", "movement", "deep_ocean_small_acceleration", 0.03, 0.001, 0.1);
+    public static final TerminalConfigValue<Double> DEEP_OCEAN_SMALL_DECELERATION =
+            TerminalConfigValue.number("movement", "movement", "deep_ocean_small_deceleration", 0.03, 0.001, 0.1);
+    public static final TerminalConfigValue<Double> DEEP_OCEAN_MEDIUM_ACCELERATION =
+            TerminalConfigValue.number("movement", "movement", "deep_ocean_medium_acceleration", 0.02, 0.001, 0.1);
+    public static final TerminalConfigValue<Double> DEEP_OCEAN_MEDIUM_DECELERATION =
+            TerminalConfigValue.number("movement", "movement", "deep_ocean_medium_deceleration", 0.02, 0.001, 0.1);
+    public static final TerminalConfigValue<Double> DEEP_OCEAN_LARGE_ACCELERATION =
+            TerminalConfigValue.number("movement", "movement", "deep_ocean_large_acceleration", 0.01, 0.001, 0.1);
+    public static final TerminalConfigValue<Double> DEEP_OCEAN_LARGE_DECELERATION =
+            TerminalConfigValue.number("movement", "movement", "deep_ocean_large_deceleration", 0.01, 0.001, 0.1);
+    public static final TerminalConfigValue<Double> DEEP_OCEAN_SUBMARINE_ACCELERATION =
+            TerminalConfigValue.number("movement", "movement", "deep_ocean_submarine_acceleration", 0.02, 0.001, 0.1);
+    public static final TerminalConfigValue<Double> DEEP_OCEAN_SUBMARINE_DECELERATION =
+            TerminalConfigValue.number("movement", "movement", "deep_ocean_submarine_deceleration", 0.02, 0.001, 0.1);
+
     // ===== Combat (战斗) =====
 
     /** 护航节点：深海敌人在此距离（格）内有玩家时仇恨转给玩家。默认 12 为待策划确认的临时值。 */

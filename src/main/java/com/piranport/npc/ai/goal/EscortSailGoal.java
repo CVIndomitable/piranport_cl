@@ -1,5 +1,6 @@
 package com.piranport.npc.ai.goal;
 
+import com.piranport.npc.ai.DeepOceanMovementPhysics;
 import com.piranport.npc.deepocean.DeepOceanTransportEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.phys.AABB;
@@ -43,6 +44,11 @@ public class EscortSailGoal extends Goal {
     }
 
     @Override
+    public void stop() {
+        DeepOceanMovementPhysics.steer(transport, Vec3.ZERO);
+    }
+
+    @Override
     public void tick() {
         Vec3 target = transport.getEscortTarget();
         if (target == null) return;
@@ -60,7 +66,9 @@ public class EscortSailGoal extends Goal {
             }
         }
         double vy = Math.clamp((target.y - transport.getY()) * VERTICAL_GAIN, -MAX_VERTICAL_SPEED, MAX_VERTICAL_SPEED);
-        transport.setDeltaMovement(vx, vy, vz);
+        DeepOceanMovementPhysics.steer(transport, new Vec3(vx, 0, vz));
+        Vec3 movement = transport.getDeltaMovement();
+        transport.setDeltaMovement(movement.x, vy, movement.z);
     }
 
     /** 点是否落在箱体的 X/Z 投影内；只看水平面，高度差由垂直速度逐步消除。 */

@@ -1,5 +1,6 @@
 {
   "entity_type": "piranport:deep_ocean_high_air_defense_destroyer",
+  "advanced_ai": true,
   "max_health": 90.0,
   "movement_speed": 0.3,
   "follow_range": 48.0,

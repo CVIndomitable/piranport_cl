@@ -38,6 +38,12 @@ public class OrbitTargetGoal extends Goal {
     }
 
     @Override
+    public void stop() {
+        sailing.brake();
+        sailing.reset();
+    }
+
+    @Override
     public void tick() {
         LivingEntity target = mob.getTarget();
         if (target == null || !target.isAlive()) return;

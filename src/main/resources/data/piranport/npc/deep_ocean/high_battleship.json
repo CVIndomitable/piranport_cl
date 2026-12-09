@@ -1,5 +1,6 @@
 {
   "entity_type": "piranport:deep_ocean_high_battleship",
+  "advanced_ai": true,
   "max_health": 180.0,
   "movement_speed": 0.2,
   "follow_range": 96.0,

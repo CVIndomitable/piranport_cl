@@ -31,6 +31,11 @@ public final class DeepOceanYamatoEntity extends DeepOceanBattleshipEntity {
     }
 
     @Override
+    protected boolean hasAdvancedAI() {
+        return true;
+    }
+
+    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SHIELDS, 0);

@@ -73,6 +73,12 @@ public class FollowLeaderGoal extends Goal {
     }
 
     @Override
+    public void stop() {
+        sailing.brake();
+        sailing.reset();
+    }
+
+    @Override
     public void tick() {
         FleetGroup group = mob.getFleetGroup();
         if (group == null) return;

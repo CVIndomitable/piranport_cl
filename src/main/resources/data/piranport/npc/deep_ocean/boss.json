@@ -1,5 +1,6 @@
 {
   "entity_type": "piranport:deep_ocean_boss",
+  "advanced_ai": true,
   "max_health": 233.0,
   "movement_speed": 0.15,
   "follow_range": 128.0,

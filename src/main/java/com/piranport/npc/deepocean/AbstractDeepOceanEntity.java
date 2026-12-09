@@ -1,10 +1,15 @@
 package com.piranport.npc.deepocean;
 
 import com.piranport.aviation.AircraftLaunchService;
+import com.piranport.combat.FriendlyFireHelper;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.entity.AircraftEntity;
+import com.piranport.entity.CannonProjectileEntity;
+import com.piranport.entity.DeepOceanProjectileEntity;
+import com.piranport.entity.TorpedoEntity;
 import com.piranport.npc.ai.FleetGroup;
 import com.piranport.npc.ai.FleetGroupManager;
+import com.piranport.npc.ai.ProjectileThreatPredictor;
 import com.piranport.npc.ai.goal.AntiAircraftAttackGoal;
 import com.piranport.npc.ai.goal.EscortTransportTargetGoal;
 import com.piranport.registry.ModItems;
@@ -17,6 +22,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
@@ -25,11 +31,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForgeMod;
 
@@ -63,6 +71,9 @@ public abstract class AbstractDeepOceanEntity extends Monster {
     private int sinkingTicks = 0;
     private static final int SINKING_DURATION = 40; // 2 seconds
     private boolean isSinking = false;
+    private static final int EVASION_HORIZON_TICKS = 8;
+    private static final double EVASION_SCAN_RANGE = 24.0;
+    private int jumpCooldown;
 
     // --- Aircraft launch tracking ---
     @Nullable
@@ -296,6 +307,9 @@ public abstract class AbstractDeepOceanEntity extends Monster {
                         getX(), getY() + getBbHeight() + 0.5, getZ(),
                         1, 0, 0.02, 0, 0);
             }
+
+            if (jumpCooldown > 0) jumpCooldown--;
+            if (jumpCooldown == 0) tryEvasiveJump();
         }
 
         // Client splash particles (ship wake)
@@ -313,6 +327,47 @@ public abstract class AbstractDeepOceanEntity extends Monster {
      */
     protected boolean canSubmerge() {
         return false;
+    }
+
+    /** Advanced variants are marked in their data JSON. Named Boss classes may override this. */
+    protected boolean hasAdvancedAI() {
+        DeepOceanEntityData data = getJsonData();
+        return data != null && data.advancedAi();
+    }
+
+    private void tryEvasiveJump() {
+        if (!hasAdvancedAI() || !isAlive() || isSinking || !isInWater()) return;
+
+        AABB scanBox = getBoundingBox().inflate(EVASION_SCAN_RANGE);
+        for (Projectile projectile : level().getEntitiesOfClass(Projectile.class, scanBox)) {
+            if (!isEvasionProjectile(projectile)) continue;
+            Entity owner = projectile.getOwner();
+            if (owner == this || FriendlyFireHelper.shouldBlockHit(this, owner)) continue;
+            if (!ProjectileThreatPredictor.willIntersect(
+                    position(), getDeltaMovement(), getBbWidth(), getBbHeight(),
+                    projectile.position(), projectile.getDeltaMovement(), projectile.getBbWidth(),
+                    EVASION_HORIZON_TICKS)) continue;
+
+            jumpToEvade();
+            return;
+        }
+    }
+
+    private static boolean isEvasionProjectile(Projectile projectile) {
+        return projectile instanceof TorpedoEntity
+                || projectile instanceof CannonProjectileEntity
+                || projectile instanceof DeepOceanProjectileEntity;
+    }
+
+    private void jumpToEvade() {
+        double width = getBbWidth();
+        double jumpHeight = width <= 1.5 ? 2.0 : width <= 1.8 ? 1.0 : 0.5;
+        if (!level().noCollision(this, getBoundingBox().expandTowards(0.0, jumpHeight, 0.0))) return;
+        jumpCooldown = width <= 1.5 ? 20 : width <= 1.8 ? 60 : 140;
+        double jumpVelocity = Math.sqrt(2.0 * 0.08 * jumpHeight);
+
+        Vec3 movement = getDeltaMovement();
+        setDeltaMovement(movement.x, Math.max(movement.y, jumpVelocity), movement.z);
     }
 
     private void syncFleetState() {
@@ -727,6 +782,7 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         }
         tag.putBoolean("Sinking", isSinking);
         tag.putInt("SinkingTicks", sinkingTicks);
+        tag.putInt("JumpCooldown", jumpCooldown);
     }
 
     @Override
@@ -737,6 +793,7 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         }
         isSinking = tag.getBoolean("Sinking");
         sinkingTicks = tag.getInt("SinkingTicks");
+        jumpCooldown = Math.max(0, tag.getInt("JumpCooldown"));
     }
 
     /**

@@ -37,7 +37,8 @@ import java.util.Map;
  *   "tracking_interval_min": 3,
  *   "tracking_interval_max": 6,
  *   "can_launch_aircraft": false,
- *   "max_aircraft": 0
+ *   "max_aircraft": 0,
+ *   "advanced_ai": false
  * }
  * </pre>
  *

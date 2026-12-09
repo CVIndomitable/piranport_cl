@@ -1,5 +1,6 @@
 package com.piranport.npc.ai.goal;
 
+import com.piranport.npc.ai.DeepOceanMovementPhysics;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -28,6 +29,10 @@ final class CombatSailingController {
         currentTarget = null;
         correctionTicks = 0;
         courseCorrection = 0.0F;
+    }
+
+    void brake() {
+        DeepOceanMovementPhysics.steer(ship, Vec3.ZERO);
     }
 
     void sailInCombat(LivingEntity target) {
@@ -59,7 +64,10 @@ final class CombatSailingController {
     void sailToward(Vec3 destination) {
         Vec3 toDestination = destination.subtract(ship.position());
         double horizontalDistance = toDestination.horizontalDistance();
-        if (horizontalDistance < 0.5) return;
+        if (horizontalDistance < 0.5) {
+            brake();
+            return;
+        }
 
         float desiredYaw = yawToward(toDestination.x, toDestination.z);
         sailOnHeading(avoidSolidBlocks(desiredYaw), surfaceSpeed);
@@ -68,9 +76,8 @@ final class CombatSailingController {
     void matchLeader(AbstractDeepOceanEntity leader) {
         ship.setYRot(leader.getYRot());
         ship.setYBodyRot(leader.getYRot());
-        Vec3 current = ship.getDeltaMovement();
         Vec3 leaderMovement = leader.getDeltaMovement();
-        ship.setDeltaMovement(leaderMovement.x, current.y, leaderMovement.z);
+        DeepOceanMovementPhysics.steer(ship, leaderMovement);
     }
 
     static Vec3 formationDestination(AbstractDeepOceanEntity leader, Vec3 offset) {
@@ -149,8 +156,8 @@ final class CombatSailingController {
         ship.setYBodyRot(yaw);
 
         float radians = yaw * Mth.DEG_TO_RAD;
-        Vec3 current = ship.getDeltaMovement();
-        ship.setDeltaMovement(-Mth.sin(radians) * speed, current.y, Mth.cos(radians) * speed);
+        DeepOceanMovementPhysics.steer(ship,
+                new Vec3(-Mth.sin(radians) * speed, 0, Mth.cos(radians) * speed));
     }
 
     private static float yawToward(double x, double z) {

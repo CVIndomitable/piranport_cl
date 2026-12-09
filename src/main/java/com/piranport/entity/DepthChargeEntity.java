@@ -172,8 +172,16 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
             notifyOwner(target);
         }
 
-        // 视觉爆炸（不破坏方块）
-        level().explode(this, cx, cy, cz, explosionPower, Level.ExplosionInteraction.NONE);
+        // 视觉爆炸（不破坏方块）。原版 Explosion 仍会自行扫描实体，
+        // 手动伤害列表排除 owner 还不够，必须在这段调用期间给投弹者保留免伤帧。
+        LivingEntity owner = getOwner() instanceof LivingEntity living ? living : null;
+        int previousInvulnerableTime = owner == null ? 0 : owner.invulnerableTime;
+        if (owner != null) owner.invulnerableTime = Math.max(owner.invulnerableTime, 20);
+        try {
+            level().explode(this, cx, cy, cz, explosionPower, Level.ExplosionInteraction.NONE);
+        } finally {
+            if (owner != null) owner.invulnerableTime = previousInvulnerableTime;
+        }
         discard();
     }
 

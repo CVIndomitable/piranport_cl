@@ -38,6 +38,8 @@ import java.util.Set;
 public final class ModelInspectorScreen extends Screen {
     private static final int PANEL = 0xFF24282D;
     private static final int INSET = 0xFF14191E;
+    private static final int PREVIEW_BACKGROUND = 0xFFDCEBD8;
+    private static final int PREVIEW_TEXT = 0xFF59675E;
     private static final int BORDER = 0xFF505A62;
     private static final int TEXT = 0xFFF0EEE5;
     private static final int MUTED = 0xFFABB7BC;
@@ -220,11 +222,11 @@ public final class ModelInspectorScreen extends Screen {
         graphics.vLine(previewLeft - 5, top + 24, bottom - 2, BORDER);
         graphics.drawString(font, title, left + 8, top + 9, TEXT, false);
 
-        graphics.fill(previewLeft, previewTop, right - 6, previewBottom, INSET);
+        graphics.fill(previewLeft, previewTop, right - 6, previewBottom, PREVIEW_BACKGROUND);
         graphics.renderOutline(previewLeft, previewTop, right - 6 - previewLeft, previewBottom - previewTop, BORDER);
         if (selected == null) {
             graphics.drawCenteredString(font, label("select"), (previewLeft + right - 6) / 2,
-                    (previewTop + previewBottom) / 2, MUTED);
+                    (previewTop + previewBottom) / 2, PREVIEW_TEXT);
         } else {
             drawSelection(graphics);
         }
@@ -254,7 +256,7 @@ public final class ModelInspectorScreen extends Screen {
         if (!missing && !previewFailed) renderModel(graphics);
         if (missing || previewFailed) {
             graphics.drawCenteredString(font, label(missing ? "unavailable" : "render_failed"),
-                    (previewLeft + right - 6) / 2, (previewTop + previewBottom) / 2, MUTED);
+                    (previewLeft + right - 6) / 2, (previewTop + previewBottom) / 2, PREVIEW_TEXT);
         }
     }
 

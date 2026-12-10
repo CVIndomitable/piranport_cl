@@ -19,6 +19,8 @@ public final class TerrainWorkBudget extends SavedData {
     static final int CHUNK_COST = 1024;
     private static final int LOAD_SAMPLE_TICKS = 10;
     private static final int TICKET_TICKS = 100;
+    // 空闲预建只在共享窗口的前八个位置投新票，给玩家保留余量。
+    static final int IDLE_WINDOW = 8;
     private static final TicketType<ChunkPos> PREPARE = TicketType.create("piranport_terrain_prepare",
             Comparator.comparingLong(ChunkPos::toLong), TICKET_TICKS);
     private final Map<ChunkPos, Long> tickets = new HashMap<>();
@@ -59,14 +61,15 @@ public final class TerrainWorkBudget extends SavedData {
         return tickets.containsKey(pos);
     }
 
-    void request(ServerChunkCache chunks, ChunkPos pos) {
+    boolean request(ServerChunkCache chunks, ChunkPos pos, int window) {
         Long last = tickets.get(pos);
-        if (last == null && tickets.size() >= WINDOW) return;
+        if (last == null && tickets.size() >= window) return false;
         if (last == null || tick - last >= TICKET_TICKS / 2) {
             // 距离 0 只要求 FULL，无需让区块及其邻区进入实体 ticking。
             chunks.addRegionTicket(PREPARE, pos, 0, pos);
             tickets.put(pos, tick);
         }
+        return true;
     }
 
     void complete(ServerChunkCache chunks, ChunkPos pos) {

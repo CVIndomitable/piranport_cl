@@ -90,7 +90,7 @@ public final class TerrainGenerationPipeline {
 
     /** 开始或继续生成；返回 true 仅表示本节点全部方块已准备好。 */
     public static boolean tick(ServerLevel level, DungeonInstance instance, NodeData node) {
-        return tick(level, instance, node, blocksPerTick());
+        return tick(level, instance, node, TerrainWorkBudget.WINDOW);
     }
 
     /** 记下插钥匙时的视距，书台移走和重启后仍可按同一范围准备。 */
@@ -136,7 +136,7 @@ public final class TerrainGenerationPipeline {
     public static boolean tickEntry(ServerLevel level, DungeonInstance instance, StageData stage, NodeData node,
                                     ServerPlayer player) {
         if (!node.nodeId().equals(stage.startNode())) return tick(level, instance, node);
-        return prepareStart(level, instance, node, playerViewDistance(level, player), blocksPerTick());
+        return prepareStart(level, instance, node, playerViewDistance(level, player), blocksPerTick(), TerrainWorkBudget.WINDOW);
     }
 
     /** 由书台调度器在 Post 事件内推进起点，有空余时间时才提高共享上限。 */
@@ -147,10 +147,11 @@ public final class TerrainGenerationPipeline {
             limit = TerrainWorkBudget.startLimit(limit, server.getTickTimesNanos(), server.getTickCount(),
                     server.tickRateManager().nanosecondsPerTick());
         }
-        return prepareStart(level, instance, node, startViewDistance(level, nodeState(level, instance, node)), limit);
+        return prepareStart(level, instance, node, startViewDistance(level, nodeState(level, instance, node)), limit, TerrainWorkBudget.WINDOW);
     }
 
-    private static boolean prepareStart(ServerLevel level, DungeonInstance instance, NodeData node, int distance, int limit) {
+    private static boolean prepareStart(ServerLevel level, DungeonInstance instance, NodeData node, int distance,
+                                        int limit, int window) {
         TerrainGenerationState state = nodeState(level, instance, node);
         BitSet pending = startRemaining(instance, node, state, distance);
         if (pending.isEmpty()) return true;
@@ -171,10 +172,9 @@ public final class TerrainGenerationPipeline {
                 state.prepareStartChunk(index);
                 pending.clear(index);
             } else if (budget.hasRequest(pos)) {
-                budget.request(chunks, pos);
-            } else if (used < granted) {
-                budget.request(chunks, pos);
-                if (budget.hasRequest(pos)) used += Math.min(TerrainWorkBudget.CHUNK_COST, granted - used);
+                budget.request(chunks, pos, window);
+            } else if (used < granted && budget.request(chunks, pos, window)) {
+                used += Math.min(TerrainWorkBudget.CHUNK_COST, granted - used);
             }
         }
         budget.release(granted - used);
@@ -239,15 +239,23 @@ public final class TerrainGenerationPipeline {
         return (center - DungeonConstants.NODE_AREA_SIZE / 2) >> 4;
     }
 
-    private static boolean tick(ServerLevel level, DungeonInstance instance, NodeData node, int limit) {
+    /** 低优先级服务器刻末调用，先准备入口，再补齐该实例的完整节点地形。 */
+    static boolean tickIdle(ServerLevel level, DungeonInstance instance, NodeData node, boolean entrance) {
+        if (entrance) {
+            return prepareStart(level, instance, node, serverViewDistance(level), blocksPerTick(), TerrainWorkBudget.IDLE_WINDOW);
+        }
+        return tick(level, instance, node, TerrainWorkBudget.IDLE_WINDOW);
+    }
+
+    private static boolean tick(ServerLevel level, DungeonInstance instance, NodeData node, int window) {
         registerPlans(level, instance);
-        TerrainGenerationProgress.report(level, instance, node);
+        boolean report = window == TerrainWorkBudget.WINDOW;
+        if (report) TerrainGenerationProgress.report(level, instance, node);
         TerrainWorkBudget budget = TerrainWorkBudget.get(level);
-        int granted = budget.reserve(level.getGameTime(), limit);
-        int used = advance(level, instance, node, granted);
+        int granted = budget.reserve(level.getGameTime(), blocksPerTick());
+        int used = advance(level, instance, node, granted, window);
         budget.release(granted - used);
-        // 阶段切换和完成仍在本 tick 内播报。
-        TerrainGenerationProgress.report(level, instance, node);
+        if (report) TerrainGenerationProgress.report(level, instance, node);
         return isReady(level, instance, node);
     }
 
@@ -261,13 +269,17 @@ public final class TerrainGenerationPipeline {
 
     /** 调度器提供额度；节点区块全部准备完成后才放行。 */
     public static int advance(ServerLevel level, DungeonInstance instance, NodeData node, int budget) {
+        return advance(level, instance, node, budget, TerrainWorkBudget.WINDOW);
+    }
+
+    private static int advance(ServerLevel level, DungeonInstance instance, NodeData node, int budget, int window) {
         if (budget <= 0) return 0;
         TerrainGenerationState local = nodeState(level, instance, node);
         int remaining = budget;
         while (remaining > 0) {
             if (local.phase() == TerrainGenerationState.Phase.READY) break;
             int used = switch (local.phase()) {
-                case BASE -> processBase(level, local, remaining);
+                case BASE -> processBase(level, local, remaining, window);
                 case FEATURES, POI -> { local.nextPhase(); yield 0; }
                 case BOUNDARY -> { local.markReady(); yield 0; }
                 case READY -> 0;
@@ -319,7 +331,7 @@ public final class TerrainGenerationPipeline {
         return (long) CHUNKS_PER_SIDE * CHUNKS_PER_SIDE;
     }
 
-    private static int processBase(ServerLevel level, TerrainGenerationState state, int budget) {
+    private static int processBase(ServerLevel level, TerrainGenerationState state, int budget, int window) {
         long total = nodeChunkCount();
         int used = 0;
         long cursor = state.cursor();
@@ -337,8 +349,7 @@ public final class TerrainGenerationPipeline {
             boolean pending = requests.hasRequest(pos);
             if (!pending && used >= budget) break;
             if (chunks.getChunkNow(pos.x, pos.z) == null) {
-                requests.request(chunks, pos);
-                if (!pending && !requests.hasRequest(pos)) break;
+                if (!requests.request(chunks, pos, window)) break;
             } else if (index == cursor) {
                 // 只保存连续完成的前缀；停服后从第一个未确认的区块重新投票。
                 requests.complete(chunks, pos);

@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:british_triple_16inch_gun_kai",
       "title": "British Triple 16-inch Gun (Kai)",
-      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Improved$(br)Weight 80$(br)Caliber 16.00 in"
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Improved$(br)Weight 80$(br)Caliber 16.00 in$(br)Default reload 145.6 ticks$(br)Horizontal and vertical spread (standard deviation) 0.4°"
     },
     {
       "type": "patchouli:text",

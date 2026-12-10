@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:seacat_launcher",
       "title": "海猫防空导弹发射器",
-      "text": "舰装武器槽或手持使用。$(br2)负重 6"
+      "text": "舰装武器槽或手持使用。$(br2)负重 6$(br)默认单发伤害 6$(br)默认开火冷却 55 秒"
     },
     {
       "type": "patchouli:text",

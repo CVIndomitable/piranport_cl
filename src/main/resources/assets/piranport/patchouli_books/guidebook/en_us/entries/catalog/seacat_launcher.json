@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:seacat_launcher",
       "title": "Seacat Launcher",
-      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 6"
+      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 6$(br)Default damage per missile 6$(br)Default firing cooldown 55 s"
     },
     {
       "type": "patchouli:text",

@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:japanese_triple_460mm_gun",
       "title": "Japanese 46cm Triple Gun",
-      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 96$(br)Caliber 18.00 in"
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 96$(br)Caliber 18.00 in$(br)Default reload 128 ticks$(br)Horizontal and vertical spread (standard deviation) 0.4°"
     },
     {
       "type": "patchouli:text",

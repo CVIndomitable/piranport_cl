@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:triple_152mm_dp_gun_46",
       "title": "152mm Triple Dual-Purpose Gun (46)",
-      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 21$(br)Caliber 6.00 in"
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 21$(br)Caliber 6.00 in$(br)Default reload 30 ticks$(br)Horizontal and vertical spread (standard deviation) 0.88°"
     },
     {
       "type": "patchouli:text",

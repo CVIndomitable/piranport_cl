@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:swedish_triple_152mm_gun",
       "title": "Swedish Triple 152mm Gun",
-      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 21$(br)Caliber 6.00 in"
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Advanced$(br)Weight 21$(br)Caliber 6.00 in$(br)Default reload 34 ticks$(br)Horizontal and vertical spread (standard deviation) 0.72°"
     },
     {
       "type": "patchouli:text",

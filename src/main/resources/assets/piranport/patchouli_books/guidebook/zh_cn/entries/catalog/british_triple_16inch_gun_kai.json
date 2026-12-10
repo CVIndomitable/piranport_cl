@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:british_triple_16inch_gun_kai",
       "title": "英国三联16英寸炮(改)",
-      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 改良型$(br)负重 80$(br)口径 16.00 英寸"
+      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 改良型$(br)负重 80$(br)口径 16.00 英寸$(br)默认装填 145.6 tick$(br)水平及垂直散布标准差 0.4°"
     },
     {
       "type": "patchouli:text",

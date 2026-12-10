@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:us_triple_6inch_gun",
       "title": "US Triple 6-inch Gun",
-      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Improved$(br)Weight 21$(br)Caliber 6.00 in"
+      "text": "Fit in a rigging weapon slot or use by hand. See the compatible shells below.$(br2)Equipment tier Improved$(br)Weight 21$(br)Caliber 6.00 in$(br)Default reload 41.6 ticks$(br)Horizontal and vertical spread (standard deviation) 0.8°"
     },
     {
       "type": "patchouli:text",

@@ -470,23 +470,23 @@ public final class WeaponItems {
                             com.piranport.entity.MissileEntity.MissileType.ROCKET,
                             6f, 0f, 2.0f, 6, 0,
                             () -> ModItems.ROCKET_AMMO.get()));
-    // 箭型防空导弹（Sea Dart）: 伤害6, 冷却60s, 负重7
+    // 箭型防空导弹（Sea Dart）：单发伤害高于海猫。
     public static final DeferredItem<MissileLauncherItem> SEA_DART_LAUNCHER =
             ITEMS.register("sea_dart_launcher",
                     () -> new MissileLauncherItem(
                             new Item.Properties().stacksTo(1)
                                     .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.MISSILE),
                             com.piranport.entity.MissileEntity.MissileType.ANTI_AIR,
-                            6f, 0f, 1.5f, 1, 1200,
+                            7f, 0f, 1.5f, 1, 1200,
                             () -> ModItems.SEA_DART_MISSILE.get()));
-    // 海猫防空导弹（Seacat）: 伤害6, 冷却60s, 负重6
+    // 海猫防空导弹（Seacat）：负重较低，开火冷却更短。
     public static final DeferredItem<MissileLauncherItem> SEACAT_LAUNCHER =
             ITEMS.register("seacat_launcher",
                     () -> new MissileLauncherItem(
                             new Item.Properties().stacksTo(1)
                                     .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.MISSILE),
                             com.piranport.entity.MissileEntity.MissileType.ANTI_AIR,
-                            6f, 0f, 1.5f, 1, 1200,
+                            6f, 0f, 1.5f, 1, 1100,
                             () -> ModItems.SEACAT_MISSILE.get()));
 
     // ===== 装备专属蓝图（策划决策/数值/09）=====

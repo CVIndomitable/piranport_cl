@@ -12,7 +12,7 @@ import java.util.Optional;
 /**
  * 火炮注册表目录（依据：策划决策/数值/07-火炮注册表.md，62 门）。
  *
- * <p>只存定位：英寸口径、联装、稀有度。面板/装填/负重由 {@link CannonStatFormula} 派生，
+ * <p>保存口径、联装、稀有度和少量型号调整。基线面板、装填和负重由 {@link CannonStatFormula} 派生，
  * 物理参数按口径族沿用现有同族炮。运行时以 {@code data/piranport/artillery/cannons/<id>.json}
  * 为准；{@link #fallbackData} 只是资源未加载时的注册期回退，单测保证两者一致。
  *
@@ -21,7 +21,12 @@ import java.util.Optional;
 public final class CannonCatalog {
     private CannonCatalog() {}
 
-    public record Entry(String id, float caliberInches, int barrels, EquipmentTier tier) {}
+    public record Entry(String id, float caliberInches, int barrels, EquipmentTier tier,
+                        float reloadTime, float shotSpread) {
+        public Entry(String id, float caliberInches, int barrels, EquipmentTier tier) {
+            this(id, caliberInches, barrels, tier, 0f, 0f);
+        }
+    }
 
     public static final List<Entry> ENTRIES = List.of(
             new Entry("oto_twin_76mm_rapid_gun", 3.0f, 2, EquipmentTier.IMPROVED),
@@ -44,11 +49,11 @@ public final class CannonCatalog {
             new Entry("japanese_twin_152mm_gun", 6.0f, 2, EquipmentTier.STANDARD),
             new Entry("british_triple_6inch_gun", 6.0f, 3, EquipmentTier.STANDARD),
             new Entry("us_triple_6inch_gun", 6.0f, 3, EquipmentTier.IMPROVED),
-            new Entry("mk16_triple_6inch_gun_flashless", 6.0f, 3, EquipmentTier.IMPROVED),
+            new Entry("mk16_triple_6inch_gun_flashless", 6.0f, 3, EquipmentTier.IMPROVED, 40f, 0.85f),
             new Entry("us_mk16dp_twin_6inch_gun", 6.0f, 2, EquipmentTier.IMPROVED),
             new Entry("improved_triple_6inch_gun", 6.0f, 3, EquipmentTier.ADVANCED),
-            new Entry("triple_152mm_dp_gun_46", 6.0f, 3, EquipmentTier.ADVANCED),
-            new Entry("swedish_triple_152mm_gun", 6.0f, 3, EquipmentTier.ADVANCED),
+            new Entry("triple_152mm_dp_gun_46", 6.0f, 3, EquipmentTier.ADVANCED, 30f, 0.88f),
+            new Entry("swedish_triple_152mm_gun", 6.0f, 3, EquipmentTier.ADVANCED, 34f, 0.72f),
             new Entry("soviet_triple_180mm_gun", 7.0f, 3, EquipmentTier.IMPROVED),
             new Entry("soviet_improved_triple_180mm_gun", 7.0f, 3, EquipmentTier.ADVANCED),
             new Entry("british_twin_8inch_gun", 8.0f, 2, EquipmentTier.INITIAL),
@@ -76,7 +81,7 @@ public final class CannonCatalog {
             new Entry("us_twin_16inch_gun_kai", 16.0f, 2, EquipmentTier.IMPROVED),
             new Entry("german_twin_406mm_gun", 16.0f, 2, EquipmentTier.ADVANCED),
             new Entry("british_triple_16inch_gun", 16.0f, 3, EquipmentTier.STANDARD),
-            new Entry("us_triple_16inch_gun_mk6", 16.0f, 3, EquipmentTier.IMPROVED),
+            new Entry("us_triple_16inch_gun_mk6", 16.0f, 3, EquipmentTier.IMPROVED, 140f, 0.44f),
             new Entry("british_triple_16inch_gun_kai", 16.0f, 3, EquipmentTier.IMPROVED),
             new Entry("us_triple_16inch_gun_mk7", 16.0f, 3, EquipmentTier.ADVANCED),
             new Entry("german_skc40_triple_420mm_gun", 16.5f, 3, EquipmentTier.ADVANCED),
@@ -84,7 +89,7 @@ public final class CannonCatalog {
             new Entry("british_twin_18inch_gun", 18.0f, 2, EquipmentTier.STANDARD),
             new Entry("us_twin_18inch_gun", 18.0f, 2, EquipmentTier.IMPROVED),
             new Entry("japanese_triple_460mm_gun", 18.0f, 3, EquipmentTier.ADVANCED),
-            new Entry("soviet_triple_460mm_gun", 18.0f, 3, EquipmentTier.ADVANCED),
+            new Entry("soviet_triple_460mm_gun", 18.0f, 3, EquipmentTier.ADVANCED, 124f, 0.44f),
             new Entry("british_twin_20inch_gun", 20.0f, 2, EquipmentTier.STANDARD),
             new Entry("us_twin_20inch_gun", 20.0f, 2, EquipmentTier.ADVANCED)
     );
@@ -135,14 +140,16 @@ public final class CannonCatalog {
     private static final java.util.Set<String> AUTO_LOADING_IDS =
             java.util.Set.of("british_twin_3inch_rapid_gun");
 
-    /** 注册期回退数据；damage/reloadTime 传 0，由 ArtilleryCannonData 按公式派生。 */
+    /** 注册期回退数据。型号未指定装填时间时，ArtilleryCannonData 按公式派生。 */
     public static ArtilleryCannonData fallbackData(Entry e) {
         Template t = template(e.caliberInches());
         int n = e.barrels();
-        return new ArtilleryCannonData(0, n, 0f, 0f, t.durability(), t.scopeZoom(),
+        float verticalSpread = e.shotSpread() > 0 ? e.shotSpread() : t.verticalSpread();
+        float horizontalSpread = e.shotSpread() > 0 ? e.shotSpread() : t.horizontalSpread();
+        return new ArtilleryCannonData(0, n, 0f, e.reloadTime(), t.durability(), t.scopeZoom(),
                 muzzles(n, t.muzzleDx(), t.muzzleY()), t.initialSpeed(), t.dragCoeff(), t.gravity(),
                 t.explosionPower(), t.dispersion(), 0, n, n > 1 ? 3.0f : 0.0f, t.projectileWeight(),
-                t.verticalSpread(), t.horizontalSpread(), t.maxElevation(), t.turretSpeed(),
+                verticalSpread, horizontalSpread, t.maxElevation(), t.turretSpeed(),
                 AUTO_LOADING_IDS.contains(e.id()) ? "AUTO" : "MANUAL",
                 e.caliberInches(), e.tier().id(), "standard", 0f);
     }

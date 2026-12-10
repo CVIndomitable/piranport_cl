@@ -192,8 +192,9 @@ class CannonStatFormulaTest {
             assertEquals("british_twin_3inch_rapid_gun".equals(e.id()) ? "AUTO" : "MANUAL",
                     json.loadingMode(), e.id());
             assertEquals(CannonStatFormula.panelDamage(e.caliberInches()), (int) json.damage(), e.id());
-            assertEquals(CannonStatFormula.reloadTicks(e.caliberInches(), e.barrels(), e.tier()),
-                    json.reloadTime(), 1e-3, e.id());
+            double expectedReload = e.reloadTime() > 0 ? e.reloadTime()
+                    : CannonStatFormula.reloadTicks(e.caliberInches(), e.barrels(), e.tier());
+            assertEquals(expectedReload, json.reloadTime(), 1e-3, e.id());
             String assetRoot = "assets/piranport/models/item/" + e.id();
             assertNotNull(getClass().getClassLoader().getResource(assetRoot + ".json"), "缺少模型 " + e.id());
 

@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:sea_dart_launcher",
       "title": "箭型防空导弹发射器",
-      "text": "舰装武器槽或手持使用。$(br2)负重 12"
+      "text": "舰装武器槽或手持使用。$(br2)负重 12$(br)默认单发伤害 7$(br)默认开火冷却 60 秒"
     },
     {
       "type": "patchouli:text",

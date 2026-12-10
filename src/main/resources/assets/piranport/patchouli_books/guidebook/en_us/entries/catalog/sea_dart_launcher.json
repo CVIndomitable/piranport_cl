@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:sea_dart_launcher",
       "title": "Sea Dart Launcher",
-      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 12"
+      "text": "Use by hand or fit in a rigging weapon slot.$(br2)Weight 12$(br)Default damage per missile 7$(br)Default firing cooldown 60 s"
     },
     {
       "type": "patchouli:text",

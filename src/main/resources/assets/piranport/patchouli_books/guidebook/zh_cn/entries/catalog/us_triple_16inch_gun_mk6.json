@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:us_triple_16inch_gun_mk6",
       "title": "美国三联16英寸炮(MK6)",
-      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 改良型$(br)负重 80$(br)口径 16.00 英寸"
+      "text": "舰装武器槽或手持使用，对应口径炮弹见下方。$(br2)装备档位 改良型$(br)负重 80$(br)口径 16.00 英寸$(br)默认装填 140 tick$(br)水平及垂直散布标准差 0.44°"
     },
     {
       "type": "patchouli:text",

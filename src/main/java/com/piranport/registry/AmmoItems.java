@@ -233,7 +233,7 @@ public final class AmmoItems {
     public static final DeferredItem<MissileItem> SEA_DART_MISSILE =
             ITEMS.register("sea_dart_missile",
                     () -> new MissileItem(new Item.Properties().stacksTo(16),
-                            com.piranport.entity.MissileEntity.MissileType.ANTI_AIR, 6f));
+                            com.piranport.entity.MissileEntity.MissileType.ANTI_AIR, 7f));
     // 海猫防空导弹：仅供海猫防空导弹发射器使用
     public static final DeferredItem<MissileItem> SEACAT_MISSILE =
             ITEMS.register("seacat_missile",

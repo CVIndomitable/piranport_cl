@@ -36,8 +36,33 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 final class ModelInspectorCatalog {
+    /** 被红色方块占位替代的旧 OBJ 武器不进入模型检查器。 */
+    private static final Set<String> OBJ_PLACEHOLDER_ITEM_IDS = Set.of(
+            "british_triple_6inch_gun",
+            "british_twin_20inch_gun",
+            "fourteen_barrel_gun",
+            "french_quad_380mm_gun",
+            "italian_triple_381mm_gun",
+            "japanese_triple_460mm_gun",
+            "quad_533mm_torpedo",
+            "quad_533mm_torpedo_ur_high_speed",
+            "quad_61cm_torpedo",
+            "quintuple_21in_torpedo_mk35",
+            "quintuple_533mm_torpedo",
+            "quintuple_533mm_torpedo_mk17",
+            "quintuple_torpedo_launcher_53_56",
+            "quintuple_torpedo_launcher_53_65",
+            "soviet_triple_460mm_gun",
+            "torpedo_launcher_61cm_type9",
+            "triple_533mm_torpedo",
+            "triple_61cm_torpedo",
+            "us_twin_18inch_gun",
+            "us_twin_20inch_gun"
+    );
+
     private ModelInspectorCatalog() {}
 
     static List<Entry> collect(ClientLanguage chinese) {
@@ -46,6 +71,7 @@ final class ModelInspectorCatalog {
         for (var registered : BuiltInRegistries.ITEM.entrySet()) {
             ResourceLocation id = registered.getKey().location();
             if (!id.getNamespace().equals(PiranPort.MOD_ID)) continue;
+            if (OBJ_PLACEHOLDER_ITEM_IDS.contains(id.getPath())) continue;
             Item item = registered.getValue();
             ItemStack icon = item.getDefaultInstance();
             if (item instanceof SpawnEggItem egg) {

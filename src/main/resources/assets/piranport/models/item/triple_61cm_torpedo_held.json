@@ -1,12 +1,4 @@
 {
-  "loader": "neoforge:obj",
-  "model": "piranport:models/item/triple_61cm_torpedo_held_empty.obj",
-  "automatic_culling": false,
-  "emissive_ambient": false,
-  "flip_v": false,
-  "gui_light": "front",
-  "textures": {
-    "particle": "piranport:item/triple_61cm_torpedo_atlas",
-    "atlas": "piranport:item/triple_61cm_torpedo_atlas"
-  }
+  "parent": "minecraft:block/red_concrete",
+  "gui_light": "side"
 }

@@ -39,7 +39,7 @@ final class PlayerEquipmentTick {
         }
     }
 
-    /** 潜艇效果：无限水下呼吸 + 水下隐身 + 深海夜视（仅在效果快过期时刷新，避免每tick发包） */
+    /** 潜艇效果：无限水下呼吸 + 水下隐身 + 水下夜视 */
     static void tickSubmarineEffects(Player player, boolean isSubmarine) {
         if (isSubmarine) {
             MobEffectInstance waterBreathing = player.getEffect(MobEffects.WATER_BREATHING);
@@ -51,11 +51,10 @@ final class PlayerEquipmentTick {
                 if (invis == null || invis.getDuration() <= 10) {
                     player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 40, 0, false, false, true));
                 }
-            }
-            // 深海夜视：仅在深水区（Y < 50）给予
-            if (player.isInWater() && player.getY() < 50) {
+
+                // 在原版夜视开始闪烁前刷新。
                 MobEffectInstance nightVision = player.getEffect(MobEffects.NIGHT_VISION);
-                if (nightVision == null || nightVision.getDuration() <= 60) {
+                if (nightVision == null || nightVision.endsWithin(210)) {
                     player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, false, false, true));
                 }
             }

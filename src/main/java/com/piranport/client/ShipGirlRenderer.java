@@ -36,11 +36,13 @@ public class ShipGirlRenderer extends MobRenderer<ShipGirlEntity, PlayerModel<Sh
                        PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         PlayerModel<ShipGirlEntity> previousModel = this.model;
         int skinId = entity.getSkinVariant();
-        if (skinId == UnicornModel.SKIN_ID) {
+        if (oathSkinId(entity) != 0) {
+            this.model = this.slimModel;
+        } else if (skinId == UnicornModel.SKIN_ID) {
             this.model = this.unicornModel;
         } else if (skinId == KitchenGoddessModel.SKIN_ID) {
             this.model = this.kitchenGoddessModel;
-        } else if (hasOathSkin(entity) || FubukiShipGirlRiggingLayer.supports(skinId)) {
+        } else if (FubukiShipGirlRiggingLayer.supports(skinId)) {
             this.model = this.slimModel;
         } else {
             this.model = this.defaultModel;
@@ -55,8 +57,9 @@ public class ShipGirlRenderer extends MobRenderer<ShipGirlEntity, PlayerModel<Sh
     @Override
     public ResourceLocation getTextureLocation(ShipGirlEntity entity) {
         int skin = entity.getSkinVariant();
-        if (hasOathSkin(entity)) {
-            return ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/skin/oath/skin_" + skin + ".png");
+        int oathSkin = oathSkinId(entity);
+        if (oathSkin != 0) {
+            return ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/skin/oath/skin_" + oathSkin + ".png");
         }
         if (skin == UnicornModel.SKIN_ID) {
             return UnicornModel.TEXTURE_LOCATION;
@@ -70,10 +73,19 @@ public class ShipGirlRenderer extends MobRenderer<ShipGirlEntity, PlayerModel<Sh
         return ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/skin/skin_" + skin + ".png");
     }
 
-    private static boolean hasOathSkin(ShipGirlEntity entity) {
-        return entity.isSworn() && switch (entity.getSkinVariant()) {
-            case 4, 5, 8, 17, 21 -> true;
-            default -> false;
+    private static int oathSkinId(ShipGirlEntity entity) {
+        if (!entity.isSworn()) {
+            return 0;
+        }
+        int skin = entity.getSkinVariant();
+        return switch (skin) {
+            // 旧存档可能保留同一舰娘的其他普通服装编号。
+            case 7 -> 6;
+            case 9 -> 8;
+            case 11 -> 10;
+            case 15 -> 5;
+            case 4, 5, 6, 8, 10, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24 -> skin;
+            default -> 0;
         };
     }
 }

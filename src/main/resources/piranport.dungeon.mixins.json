@@ -11,6 +11,9 @@
     "PlayerDistanceTrackerMixin",
     "TickingTrackerMixin"
   ],
+  "client": [
+    "NodeRenderSectionMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

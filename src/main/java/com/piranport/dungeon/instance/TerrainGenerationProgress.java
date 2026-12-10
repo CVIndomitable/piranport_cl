@@ -55,7 +55,7 @@ public final class TerrainGenerationProgress {
 
     /** 实例刚创建时的「阶段 0」播报：区域已经分配好，下面开始分帧铺地形。 */
     public static void onInstanceCreated(UUID instanceId, String stageId, int regionIndex) {
-        PiranPort.LOGGER.info("[副本生成] 实例 {} 关卡 {}：维度 {} 区域已分配（索引 {}），开始分帧建造起点地形",
+        PiranPort.LOGGER.info("[副本生成] 实例 {} 关卡 {}：维度 {} 区域已分配（索引 {}），准备起点入场区块",
                 shortId(instanceId), stageId,
                 com.piranport.dungeon.event.DungeonEventHandler.DUNGEON_DIMENSION.location(),
                 regionIndex);
@@ -122,7 +122,7 @@ public final class TerrainGenerationProgress {
     private static String phaseName(ServerLevel level, DungeonInstance instance, NodeData node) {
         TerrainGenerationState local = TerrainGenerationPipeline.state(level, instance, node);
         return switch (local.phase()) {
-            case BASE -> "区块准备（节点）";
+            case BASE -> "读取入场区块";
             case FEATURES -> "地形特征（节点：" + terrainName(node) + "）";
             case POI -> "POI（节点，出生平台/记录点）";
             case BOUNDARY -> "边界屏障环（节点）";

@@ -220,7 +220,7 @@ public final class DungeonEntryService {
         }
         boolean reset = mode == Mode.RESTART && instance.getState() != DungeonInstance.State.COMPLETED;
         if ((reset || !instance.hasEnteredNode(nodeId) || nodeId.equals(stage.startNode()))
-                && !TerrainGenerationPipeline.isEntryReady(dungeonLevel, instance, stage, requested, player)) {
+                && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, requested)) {
             TerrainEntryQueue.get(player.server).enqueue(player, lecternPos, nodeId, fromCheckpoint,
                     mode, selected, recruits);
             player.displayClientMessage(Component.translatable(

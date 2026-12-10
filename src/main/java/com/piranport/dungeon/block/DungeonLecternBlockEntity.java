@@ -220,11 +220,6 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         if (instance == null) return;
         var dungeon = com.piranport.dungeon.event.DungeonEventHandler.getDungeonLevel(serverLevel.getServer());
         if (dungeon != null) {
-            var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(stageId);
-            var start = stage.nodes().get(stage.startNode());
-            if (start != null && player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                com.piranport.dungeon.instance.TerrainGenerationPipeline.setStartViewDistance(dungeon, instance, start, serverPlayer);
-            }
             com.piranport.dungeon.instance.TerrainGenerationPipeline.registerPlans(dungeon, instance);
         }
         DungeonKeyItem.setInstanceId(keyStack, instance.getInstanceId());

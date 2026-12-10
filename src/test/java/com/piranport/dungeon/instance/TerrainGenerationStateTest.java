@@ -102,54 +102,31 @@ class TerrainGenerationStateTest {
     }
 
     @Test
-    void entryViewIncludesBothSpawnsAndIsClippedToTheNode() {
-        // 节点位于负坐标，地区边界仍与区块编号正确对齐。
+    void entryRequiresOnlyTheSpawnAreasWithinTheNode() {
         BlockPos center = new BlockPos(-256, 64, -256);
         BlockPos player = center.offset(-128, 0, -128);
         BlockPos enemies = center.offset(128, 0, 128);
-        var normalView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 8);
-        assertEquals(564, normalView.cardinality());
-        assertTrue(normalView.get(8 * 32 + 8));
-        assertTrue(normalView.get(24 * 32 + 24));
-        assertFalse(normalView.get(31));
-        assertFalse(normalView.get(31 * 32));
-
-        var maximumView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 32);
-        assertEquals(1024, maximumView.cardinality());
-        assertEquals(1024, maximumView.length());
+        var required = TerrainGenerationPipeline.spawnChunks(center, player, enemies);
+        assertEquals(12, required.cardinality());
+        assertTrue(required.get(8 * 32 + 8));
+        assertTrue(required.get(16 * 32 + 16));
+        assertTrue(required.get(24 * 32 + 24));
+        assertFalse(required.get(31 * 32));
     }
 
     @Test
-    void persistedEntryPreparationReusesOldProgressAndFillsOnlyTheLargerView() {
+    void newEntryAreaCreditsChunksPreparedByTheOldScheduler() {
         BlockPos center = new BlockPos(256, 64, 256);
-        BlockPos player = center.offset(-128, 0, -128);
-        BlockPos enemies = center.offset(128, 0, 128);
+        var required = TerrainGenerationPipeline.spawnChunks(center, center.offset(-128, 0, -128),
+                center.offset(128, 0, 128));
         var state = new TerrainGenerationState();
-        state.initializeNode(center.getX(), center.getZ(), 42L, 0, false, false);
-        state.setStartViewDistance(8);
-        state.advance(64);
-
-        var originalView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 8);
-        state.removePreparedChunks(originalView);
-        originalView.stream().forEach(state::prepareStartChunk);
+        state.initializeNode(256, 256, 42L, 0, false, false);
+        int first = required.nextSetBit(0);
+        state.advance(first + 1);
+        state.prepareStartChunk(required.nextSetBit(first + 1));
         var restored = TerrainGenerationState.load(state.save(new CompoundTag(), null), null);
-        assertEquals(8, restored.startViewDistance());
-        assertEquals(TerrainGenerationState.Phase.BASE, restored.phase());
-        assertEquals(1024 - 64 - originalView.cardinality(), restored.remainingChunks(1024));
-
-        var sameView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 8);
-        restored.removePreparedChunks(sameView);
-        assertTrue(sameView.isEmpty());
-
-        var largerView = TerrainGenerationPipeline.initialViewChunks(center, player, enemies, 10);
-        int fullLargerView = largerView.cardinality();
-        restored.removePreparedChunks(largerView);
-        assertFalse(largerView.isEmpty());
-        assertTrue(largerView.cardinality() < fullLargerView);
-    }
-
-    @Test
-    void nodeContains1024Chunks() {
-        assertEquals(1024, TerrainGenerationPipeline.nodeChunkCount());
+        int total = required.cardinality();
+        restored.removePreparedChunks(required);
+        assertEquals(total - 2, required.cardinality());
     }
 }

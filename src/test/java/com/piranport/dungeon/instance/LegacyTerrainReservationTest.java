@@ -10,45 +10,28 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayDeque;
+import net.minecraft.nbt.ListTag;
+
+import java.util.UUID;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class IdleTerrainSchedulerTest {
-    @Test
-    void startsBelow25AndStopsAbove40() {
-        for (boolean running : List.of(false, true)) {
-            assertTrue(IdleTerrainScheduler.shouldRun(running, 24_999_999L));
-            for (long nanos : List.of(25_000_000L, 33_000_000L, 40_000_000L)) {
-                assertEquals(running, IdleTerrainScheduler.shouldRun(running, nanos));
-            }
-            assertFalse(IdleTerrainScheduler.shouldRun(running, 40_000_001L));
-        }
-    }
-
-    @Test
-    void allEntrancesPrecedeEveryFullNodeIncludingStartNodes() {
-        var main = stage("1-1");
-        var event = stage("event");
-        var jobs = new ArrayDeque<IdleTerrainScheduler.Job>();
-        IdleTerrainScheduler.enqueue(jobs, Map.of(event.stageId(), event, main.stageId(), main));
-        var entries = jobs.stream().map(job -> job.stage().stageId() + "/" + job.node().nodeId()
-                + "/" + job.entrance()).toList();
-        assertEquals(List.of("1-1/B/true", "event/B/true", "1-1/A/false", "1-1/B/false",
-                "event/A/false", "event/B/false"), entries);
-    }
-
+class LegacyTerrainReservationTest {
     @Test
     void reservationAndClaimSurviveRestartsAndTheNextKeyGetsItsOwnRegion() {
         var stage = stage("test");
         DungeonRegistry.INSTANCE.load(Map.of(), Map.of("test", stage), Map.of());
         try {
-            var manager = new DungeonInstanceManager();
-            var reservation = manager.prebuildFor("test");
-            assertNull(manager.getInstance(reservation.getInstanceId()));
+            var reservation = new DungeonInstance(UUID.randomUUID(), "test", 0);
+            var oldSave = new CompoundTag();
+            var reservations = new ListTag();
+            reservations.add(reservation.save());
+            oldSave.put("ReservedRegions", reservations);
+            oldSave.putInt("NextIndex", 1);
+            var manager = DungeonInstanceManager.load(oldSave, null);
             manager = restore(manager);
             assertTrue(manager.getAllInstances().isEmpty());
             var claimed = manager.createInstanceForLectern("test", BlockPos.ZERO, "minecraft:overworld");
@@ -57,11 +40,9 @@ class IdleTerrainSchedulerTest {
             assertTrue(claimed.getEnteredNodes().isEmpty());
             manager = restore(manager);
             var first = manager.getInstance(claimed.getInstanceId());
-            assertSame(first, manager.prebuildFor("test"));
             var second = manager.createInstanceForLectern("test", BlockPos.ZERO.above(), "minecraft:overworld");
             assertNotEquals(first.getInstanceId(), second.getInstanceId());
             assertNotEquals(first.getNodeSpawnPos("B"), second.getNodeSpawnPos("B"));
-            assertSame(first, manager.prebuildFor("test"));
         } finally {
             DungeonRegistry.INSTANCE.load(Map.of(), Map.of(), Map.of());
         }

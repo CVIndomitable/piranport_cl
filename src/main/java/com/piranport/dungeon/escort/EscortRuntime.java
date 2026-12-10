@@ -8,6 +8,7 @@ import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.event.DungeonBossBroadcast;
 import com.piranport.dungeon.event.DungeonNodeRouter;
 import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.DungeonOceanGenerator;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.NodeBattleField;
 import com.piranport.dungeon.instance.TerrainGenerationPipeline;
@@ -143,10 +144,16 @@ public final class EscortRuntime {
     }
 
     private static boolean isWaterCell(ServerLevel level, int x0, int z0) {
+        // 单元按 4 格对齐，整格落在同一区块。读已加载的实际方块，远处按预制海面和节点结构寻路。
+        var chunk = level.getChunkSource().getChunkNow(x0 >> 4, z0 >> 4);
+        var generator = level.getChunkSource().getGenerator();
+        var pos = new BlockPos.MutableBlockPos();
         for (int dx = 0; dx < CELL_SIZE; dx++) {
             for (int dz = 0; dz < CELL_SIZE; dz++) {
-                if (!level.getFluidState(new BlockPos(x0 + dx, DungeonConstants.SEA_LEVEL, z0 + dz))
-                        .is(FluidTags.WATER)) {
+                int x = x0 + dx, z = z0 + dz;
+                boolean water = chunk != null ? chunk.getFluidState(pos.set(x, DungeonConstants.SEA_LEVEL, z)).is(FluidTags.WATER)
+                        : generator instanceof DungeonOceanGenerator ocean && ocean.isPlannedWater(x, z);
+                if (!water) {
                     return false;
                 }
             }

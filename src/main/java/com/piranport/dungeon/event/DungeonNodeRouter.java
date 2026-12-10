@@ -54,8 +54,7 @@ public final class DungeonNodeRouter {
                           ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (dungeonLevel == null || (!instance.hasEnteredNode(node.nodeId())
-                && !TerrainGenerationPipeline.isEntryReady(
-                        dungeonLevel, instance, stage, node, player))) return;
+                && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, node))) return;
         if (instance.hasEnteredNode(node.nodeId())) {
             teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
             return;

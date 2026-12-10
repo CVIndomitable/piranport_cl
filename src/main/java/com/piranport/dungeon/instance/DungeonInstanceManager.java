@@ -40,9 +40,8 @@ public class DungeonInstanceManager extends SavedData {
     private static final String DATA_NAME = "piranport_instances";
 
     private final Map<UUID, DungeonInstance> instances = new HashMap<>();
-    // 未认领区域只出现在预建表中，认领后书台和后台共用同一实例。
-    private final Map<String, DungeonInstance> prebuilds = new HashMap<>();
-    final IdleTerrainScheduler idleTerrain = new IdleTerrainScheduler();
+    // 保留 65 版已经分配但尚未插入钥匙的区域，认领后即从迁移表移除。
+    private final Map<String, DungeonInstance> legacyReservations = new HashMap<>();
     private int nextIndex = 0;
 
     public DungeonInstanceManager() {}
@@ -79,11 +78,6 @@ public class DungeonInstanceManager extends SavedData {
         return claimForKey(stageId, lecternPos, lecternDimension);
     }
 
-    /** 即使玩家先于后台到达，也把第一把钥匙的区域作为该关的补全目标。 */
-    DungeonInstance prebuildFor(String stageId) {
-        return prebuilds.computeIfAbsent(stageId, this::allocateRegion);
-    }
-
     private DungeonInstance allocateRegion(String stageId) {
         // 区块只在首次生成时应用地形计划，区域索引必须永久单调递增。
         DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), stageId, nextIndex++);
@@ -94,8 +88,8 @@ public class DungeonInstanceManager extends SavedData {
     }
 
     private DungeonInstance claimForKey(String stageId, BlockPos lecternPos, String lecternDimension) {
-        DungeonInstance instance = prebuildFor(stageId);
-        if (instances.containsKey(instance.getInstanceId())) instance = allocateRegion(stageId);
+        DungeonInstance instance = legacyReservations.remove(stageId);
+        if (instance == null) instance = allocateRegion(stageId);
         instance.setLecternPos(lecternPos);
         instance.setLecternDimension(lecternDimension);
         instances.put(instance.getInstanceId(), instance);
@@ -182,7 +176,6 @@ public class DungeonInstanceManager extends SavedData {
     public void cleanupInstance(UUID instanceId) {
         DungeonInstance inst = instances.remove(instanceId);
         if (inst != null) {
-            if (prebuilds.remove(inst.getStageId(), inst)) idleTerrain.invalidate();
             inst.setState(DungeonInstance.State.CLEANUP);
             setDirty();
             PiranPort.LOGGER.info("Cleaned up dungeon instance {}", instanceId);
@@ -240,16 +233,14 @@ public class DungeonInstanceManager extends SavedData {
         tag.putInt("NextIndex", nextIndex);
         ListTag list = new ListTag();
         for (DungeonInstance inst : instances.values()) {
-            CompoundTag entry = inst.save();
-            if (prebuilds.get(inst.getStageId()) == inst) entry.putBoolean("IdlePrebuild", true);
-            list.add(entry);
+            list.add(inst.save());
         }
         tag.put("Instances", list);
         ListTag reservations = new ListTag();
-        for (DungeonInstance inst : prebuilds.values()) {
-            if (!instances.containsKey(inst.getInstanceId())) reservations.add(inst.save());
+        for (DungeonInstance inst : legacyReservations.values()) {
+            reservations.add(inst.save());
         }
-        tag.put("ReservedRegions", reservations);
+        if (!reservations.isEmpty()) tag.put("ReservedRegions", reservations);
         return tag;
     }
 
@@ -260,12 +251,11 @@ public class DungeonInstanceManager extends SavedData {
         for (int i = 0; i < list.size(); i++) {
             DungeonInstance inst = DungeonInstance.load(list.getCompound(i));
             mgr.instances.put(inst.getInstanceId(), inst);
-            if (list.getCompound(i).getBoolean("IdlePrebuild")) mgr.prebuilds.put(inst.getStageId(), inst);
         }
         ListTag reservations = tag.getList("ReservedRegions", Tag.TAG_COMPOUND);
         for (int i = 0; i < reservations.size(); i++) {
             DungeonInstance inst = DungeonInstance.load(reservations.getCompound(i));
-            mgr.prebuilds.put(inst.getStageId(), inst);
+            if (!mgr.instances.containsKey(inst.getInstanceId())) mgr.legacyReservations.put(inst.getStageId(), inst);
         }
         return mgr;
     }

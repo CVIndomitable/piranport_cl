@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "piranport:item/stone_mill"
-  }
+  "parent": "piranport:block/stone_mill"
 }

@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quintuple_21in_torpedo_mk35",
       "title": "21寸五联装鱼雷（MK35）",
-      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 改良型$(br)负重 8$(br)533 毫米，5 管"
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 改良型$(br)负重 10$(br)耐久 32$(br)开火冷却 6.3 秒$(br)533 毫米，5 管"
     },
     {
       "type": "patchouli:text",

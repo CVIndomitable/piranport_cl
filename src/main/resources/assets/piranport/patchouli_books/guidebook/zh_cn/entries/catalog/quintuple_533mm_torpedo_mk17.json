@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quintuple_533mm_torpedo_mk17",
       "title": "五联533毫米鱼雷(MK17)",
-      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 改良型$(br)负重 8$(br)533 毫米，5 管"
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 改良型$(br)负重 9$(br)耐久 28$(br)开火冷却 6.65 秒$(br)533 毫米，5 管"
     },
     {
       "type": "patchouli:text",

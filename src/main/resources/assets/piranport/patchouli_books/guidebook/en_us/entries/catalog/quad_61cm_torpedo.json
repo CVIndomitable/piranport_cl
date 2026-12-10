@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quad_61cm_torpedo",
       "title": "61cm Quadruple Torpedo",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 8$(br)610 mm, 4 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 9$(br)Durability 36$(br)Firing cooldown 5.7 s$(br)610 mm, 4 tubes"
     },
     {
       "type": "patchouli:text",

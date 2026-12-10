@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quintuple_torpedo_launcher_53_56",
       "title": "Quintuple Torpedo Launcher (53-56)",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 8$(br)533 mm, 5 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 11$(br)Durability 36$(br)Firing cooldown 5.95 s$(br)533 mm, 5 tubes"
     },
     {
       "type": "patchouli:text",

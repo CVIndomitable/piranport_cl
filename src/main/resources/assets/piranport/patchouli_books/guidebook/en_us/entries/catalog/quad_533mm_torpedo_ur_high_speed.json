@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quad_533mm_torpedo_ur_high_speed",
       "title": "Quadruple 533mm Torpedo (UR High-Speed)",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Standard$(br)Weight 7$(br)533 mm, 4 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Standard$(br)Weight 8$(br)Durability 40$(br)Firing cooldown 5.4 s$(br)533 mm, 4 tubes"
     },
     {
       "type": "patchouli:text",

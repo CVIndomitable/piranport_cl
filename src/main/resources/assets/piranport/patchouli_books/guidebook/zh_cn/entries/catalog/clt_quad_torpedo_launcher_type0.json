@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:clt_quad_torpedo_launcher_type0",
       "title": "（CLT）四联鱼雷发射器（零式）",
-      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 先进型$(br)负重 11$(br)720 毫米，4 管"
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 先进型$(br)负重 13$(br)耐久 40$(br)开火冷却 5.4 秒$(br)720 毫米，4 管"
     },
     {
       "type": "patchouli:text",

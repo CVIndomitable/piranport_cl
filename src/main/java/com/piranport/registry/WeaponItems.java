@@ -1,5 +1,6 @@
 package com.piranport.registry;
 
+import com.piranport.PiranPort;
 import com.piranport.combat.AutoModeState;
 import com.piranport.crafting.CraftableAircraft;
 import com.piranport.item.ShipType;
@@ -17,6 +18,7 @@ import com.piranport.item.ShipCoreItem;
 import com.piranport.item.TorpedoLauncherItem;
 import com.piranport.component.EquipmentTier;
 import java.util.List;
+import java.util.function.IntSupplier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -311,66 +313,75 @@ public final class WeaponItems {
             US_TWIN_3INCH_AA);
 
     // ===== Torpedo Launchers =====
-    public static final DeferredItem<TorpedoLauncherItem> TRIPLE_TORPEDO_LAUNCHER =
-            ITEMS.register("triple_torpedo_launcher",
-                    () -> new TorpedoLauncherItem(
-                            new Item.Properties().stacksTo(1).durability(48)
-                                    .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.TORPEDO),
-                            533, 3, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get, EquipmentTier.INITIAL));
+    static {
+        // 旧存档中的通用三联转为规格相同的三联533毫米鱼雷。
+        ITEMS.addAlias(PiranPort.modId("triple_torpedo_launcher"), PiranPort.modId("triple_533mm_torpedo"));
+    }
+
+    // 数值/08：同口径、同联装的改进型号以额外负重换取耐久及开火冷却折扣。
     public static final DeferredItem<TorpedoLauncherItem> QUAD_TORPEDO_LAUNCHER =
-            ITEMS.register("quad_torpedo_launcher",
-                    () -> new TorpedoLauncherItem(
-                            new Item.Properties().stacksTo(1).durability(32)
-                                    .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.TORPEDO),
-                            610, 4, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get, EquipmentTier.IMPROVED));
-
-    // Phase 27：策划 §3.3 五联装鱼雷发射器
+            registerLauncher("quad_torpedo_launcher", 610, 4, EquipmentTier.IMPROVED,
+                    0, 32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
     public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_TORPEDO_LAUNCHER =
-            ITEMS.register("quintuple_torpedo_launcher",
-                    () -> new TorpedoLauncherItem(
-                            new Item.Properties().stacksTo(1).durability(24)
-                                    .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.TORPEDO),
-                            610, 5, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, EquipmentTier.IMPROVED));
-
-    // ===== 图鉴鱼雷发射器（策划决策/数值/08，负重按公式，见 TorpedoLauncherItem#computeWeight）=====
-    public static final DeferredItem<TorpedoLauncherItem> TRIPLE_533MM_TORPEDO = catalogLauncher("triple_533mm_torpedo", 533, 3, EquipmentTier.INITIAL,
-            48, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUAD_533MM_TORPEDO = catalogLauncher("quad_533mm_torpedo", 533, 4, EquipmentTier.STANDARD,
-            32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUAD_533MM_TORPEDO_UR_HIGH_SPEED = catalogLauncher("quad_533mm_torpedo_ur_high_speed", 533, 4, EquipmentTier.STANDARD,
-            32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_533MM_TORPEDO = catalogLauncher("quintuple_533mm_torpedo", 533, 5, EquipmentTier.IMPROVED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_533MM_TORPEDO_MK17 = catalogLauncher("quintuple_533mm_torpedo_mk17", 533, 5, EquipmentTier.IMPROVED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_21IN_TORPEDO_MK35 = catalogLauncher("quintuple_21in_torpedo_mk35", 533, 5, EquipmentTier.IMPROVED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_TORPEDO_LAUNCHER_53_56 = catalogLauncher("quintuple_torpedo_launcher_53_56", 533, 5, EquipmentTier.IMPROVED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_TORPEDO_LAUNCHER_53_65 = catalogLauncher("quintuple_torpedo_launcher_53_65", 533, 5, EquipmentTier.IMPROVED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> TRIPLE_61CM_TORPEDO = catalogLauncher("triple_61cm_torpedo", 610, 3, EquipmentTier.STANDARD,
-            48, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUAD_61CM_TORPEDO = catalogLauncher("quad_61cm_torpedo", 610, 4, EquipmentTier.IMPROVED,
-            32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> TORPEDO_LAUNCHER_61CM_TYPE9 = catalogLauncher("torpedo_launcher_61cm_type9", 610, 4, EquipmentTier.IMPROVED,
-            32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_61CM_TORPEDO = catalogLauncher("quintuple_61cm_torpedo", 610, 5, EquipmentTier.IMPROVED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> JAPANESE_SEXTUPLE_61CM_TORPEDO = catalogLauncher("japanese_sextuple_61cm_torpedo", 610, 6, EquipmentTier.ADVANCED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> SEXTUPLE_61CM_TORPEDO_LAUNCHER_93M3 = catalogLauncher("sextuple_61cm_torpedo_launcher_93m3", 610, 6, EquipmentTier.ADVANCED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> SEPTUPLE_TORPEDO_LAUNCHER = catalogLauncher("septuple_torpedo_launcher", 610, 7, EquipmentTier.ADVANCED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> SEPTUPLE_TORPEDO_LAUNCHER_93M3 = catalogLauncher("septuple_torpedo_launcher_93m3", 610, 7, EquipmentTier.ADVANCED,
-            24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> JAPANESE_TRIPLE_72CM_TORPEDO = catalogLauncher("japanese_triple_72cm_torpedo", 720, 3, EquipmentTier.ADVANCED,
-            48, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> QUAD_TYPE0_72CM_TORPEDO = catalogLauncher("quad_type0_72cm_torpedo", 720, 4, EquipmentTier.ADVANCED,
-            32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
-    public static final DeferredItem<TorpedoLauncherItem> CLT_QUAD_TORPEDO_LAUNCHER_TYPE0 = catalogLauncher("clt_quad_torpedo_launcher_type0", 720, 4, EquipmentTier.ADVANCED,
-            32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get);
+            registerLauncher("quintuple_torpedo_launcher", 610, 5, EquipmentTier.IMPROVED,
+                    0, 24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> TRIPLE_533MM_TORPEDO =
+            registerLauncher("triple_533mm_torpedo", 533, 3, EquipmentTier.INITIAL,
+                    0, 48, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> QUAD_533MM_TORPEDO =
+            registerLauncher("quad_533mm_torpedo", 533, 4, EquipmentTier.STANDARD,
+                    0, 32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> QUAD_533MM_TORPEDO_UR_HIGH_SPEED =
+            registerLauncher("quad_533mm_torpedo_ur_high_speed", 533, 4, EquipmentTier.STANDARD,
+                    1, 40, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get, 90);
+    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_533MM_TORPEDO =
+            registerLauncher("quintuple_533mm_torpedo", 533, 5, EquipmentTier.IMPROVED,
+                    0, 24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_533MM_TORPEDO_MK17 =
+            registerLauncher("quintuple_533mm_torpedo_mk17", 533, 5, EquipmentTier.IMPROVED,
+                    1, 28, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 95);
+    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_21IN_TORPEDO_MK35 =
+            registerLauncher("quintuple_21in_torpedo_mk35", 533, 5, EquipmentTier.IMPROVED,
+                    2, 32, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 90);
+    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_TORPEDO_LAUNCHER_53_56 =
+            registerLauncher("quintuple_torpedo_launcher_53_56", 533, 5, EquipmentTier.IMPROVED,
+                    3, 36, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 85);
+    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_TORPEDO_LAUNCHER_53_65 =
+            registerLauncher("quintuple_torpedo_launcher_53_65", 533, 5, EquipmentTier.IMPROVED,
+                    4, 40, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 80);
+    public static final DeferredItem<TorpedoLauncherItem> TRIPLE_61CM_TORPEDO =
+            registerLauncher("triple_61cm_torpedo", 610, 3, EquipmentTier.STANDARD,
+                    0, 48, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> QUAD_61CM_TORPEDO =
+            registerLauncher("quad_61cm_torpedo", 610, 4, EquipmentTier.IMPROVED,
+                    1, 36, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get, 95);
+    public static final DeferredItem<TorpedoLauncherItem> TORPEDO_LAUNCHER_61CM_TYPE9 =
+            registerLauncher("torpedo_launcher_61cm_type9", 610, 4, EquipmentTier.IMPROVED,
+                    2, 40, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get, 90);
+    public static final DeferredItem<TorpedoLauncherItem> QUINTUPLE_61CM_TORPEDO =
+            registerLauncher("quintuple_61cm_torpedo", 610, 5, EquipmentTier.IMPROVED,
+                    1, 30, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 90);
+    public static final DeferredItem<TorpedoLauncherItem> JAPANESE_SEXTUPLE_61CM_TORPEDO =
+            registerLauncher("japanese_sextuple_61cm_torpedo", 610, 6, EquipmentTier.ADVANCED,
+                    0, 24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> SEXTUPLE_61CM_TORPEDO_LAUNCHER_93M3 =
+            registerLauncher("sextuple_61cm_torpedo_launcher_93m3", 610, 6, EquipmentTier.ADVANCED,
+                    1, 32, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 90);
+    public static final DeferredItem<TorpedoLauncherItem> SEPTUPLE_TORPEDO_LAUNCHER =
+            registerLauncher("septuple_torpedo_launcher", 610, 7, EquipmentTier.ADVANCED,
+                    0, 24, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> SEPTUPLE_TORPEDO_LAUNCHER_93M3 =
+            registerLauncher("septuple_torpedo_launcher_93m3", 610, 7, EquipmentTier.ADVANCED,
+                    1, 32, ModProjectilesConfig.QUINTUPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 90);
+    public static final DeferredItem<TorpedoLauncherItem> JAPANESE_TRIPLE_72CM_TORPEDO =
+            registerLauncher("japanese_triple_72cm_torpedo", 720, 3, EquipmentTier.ADVANCED,
+                    0, 48, ModProjectilesConfig.TRIPLE_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> QUAD_TYPE0_72CM_TORPEDO =
+            registerLauncher("quad_type0_72cm_torpedo", 720, 4, EquipmentTier.ADVANCED,
+                    0, 32, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get, 100);
+    public static final DeferredItem<TorpedoLauncherItem> CLT_QUAD_TORPEDO_LAUNCHER_TYPE0 =
+            registerLauncher("clt_quad_torpedo_launcher_type0", 720, 4, EquipmentTier.ADVANCED,
+                    2, 40, ModProjectilesConfig.QUAD_TORPEDO_LAUNCHER_COOLDOWN::get, 90);
 
     /** 数值/08 图鉴发射器全表，供创造栏、装填条装饰器遍历。 */
     public static final java.util.List<DeferredItem<TorpedoLauncherItem>> CATALOG_TORPEDO_LAUNCHERS = java.util.List.of(
@@ -394,12 +405,12 @@ public final class WeaponItems {
             QUAD_TYPE0_72CM_TORPEDO,
             CLT_QUAD_TORPEDO_LAUNCHER_TYPE0);
 
-    private static DeferredItem<TorpedoLauncherItem> catalogLauncher(String id, int caliber, int tubes,
-            EquipmentTier tier, int durability, java.util.function.IntSupplier cooldown) {
+    private static DeferredItem<TorpedoLauncherItem> registerLauncher(String id, int caliber, int tubes,
+            EquipmentTier tier, int extraWeight, int durability, IntSupplier baseCooldown, int cooldownPercent) {
         return ITEMS.register(id, () -> new TorpedoLauncherItem(
                 new Item.Properties().stacksTo(1).durability(durability)
                         .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.TORPEDO),
-                caliber, tubes, cooldown, tier));
+                caliber, tubes, tier, extraWeight, baseCooldown, cooldownPercent));
     }
 
     // ===== Depth Charge Launchers =====

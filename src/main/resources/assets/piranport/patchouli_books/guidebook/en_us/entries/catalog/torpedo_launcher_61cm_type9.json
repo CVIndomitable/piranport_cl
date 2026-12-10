@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:torpedo_launcher_61cm_type9",
       "title": "61cm Torpedo Launcher (9)",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 8$(br)610 mm, 4 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 10$(br)Durability 40$(br)Firing cooldown 5.4 s$(br)610 mm, 4 tubes"
     },
     {
       "type": "patchouli:text",

@@ -566,7 +566,7 @@ public class TransformationManager {
         }
         Integer load = getWeaponLoadMap().get(stack.getItem());
         if (load != null) return load;
-        // 鱼雷发射器负重按公式（数值/08），不再逐个硬编码
+        // 鱼雷发射器负重包含口径、联装和型号的额外负重（数值/08）
         if (stack.getItem() instanceof com.piranport.item.TorpedoLauncherItem launcher) return launcher.getWeight();
         if (stack.getItem() instanceof ArmorPlateItem plate) return plate.getWeight();
         if (stack.getItem() instanceof SonarItem sonar) return sonar.getWeight();

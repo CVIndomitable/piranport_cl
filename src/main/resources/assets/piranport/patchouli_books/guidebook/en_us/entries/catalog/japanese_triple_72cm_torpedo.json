@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:japanese_triple_72cm_torpedo",
       "title": "Japanese 72cm Triple Torpedo",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 9$(br)720 mm, 3 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 9$(br)Durability 48$(br)Firing cooldown 5 s$(br)720 mm, 3 tubes"
     },
     {
       "type": "patchouli:text",

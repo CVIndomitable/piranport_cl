@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quad_type0_72cm_torpedo",
       "title": "四联零式72厘米鱼雷",
-      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 先进型$(br)负重 11$(br)720 毫米，4 管"
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 先进型$(br)负重 11$(br)耐久 32$(br)开火冷却 6 秒$(br)720 毫米，4 管"
     },
     {
       "type": "patchouli:text",

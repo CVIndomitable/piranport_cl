@@ -50,7 +50,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FOURTEEN_BARREL_GUN.get());
 
                         // Torpedo Launchers
-                        output.accept(ModItems.TRIPLE_TORPEDO_LAUNCHER.get());
                         output.accept(ModItems.QUAD_TORPEDO_LAUNCHER.get());
                         output.accept(ModItems.QUINTUPLE_TORPEDO_LAUNCHER.get());
                         ModItems.CATALOG_TORPEDO_LAUNCHERS.forEach(l -> output.accept(l.get()));

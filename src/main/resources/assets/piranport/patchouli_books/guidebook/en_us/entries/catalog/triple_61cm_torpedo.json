@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:triple_61cm_torpedo",
       "title": "61cm Triple Torpedo",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Standard$(br)Weight 7$(br)610 mm, 3 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Standard$(br)Weight 7$(br)Durability 48$(br)Firing cooldown 5 s$(br)610 mm, 3 tubes"
     },
     {
       "type": "patchouli:text",

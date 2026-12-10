@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:septuple_torpedo_launcher",
       "title": "Septuple Torpedo Launcher",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 13$(br)610 mm, 7 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 13$(br)Durability 24$(br)Firing cooldown 7 s$(br)610 mm, 7 tubes"
     },
     {
       "type": "patchouli:text",

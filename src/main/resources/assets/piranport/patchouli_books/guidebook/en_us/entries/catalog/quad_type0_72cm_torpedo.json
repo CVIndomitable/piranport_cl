@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quad_type0_72cm_torpedo",
       "title": "Quadruple Type 0 72cm Torpedo",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 11$(br)720 mm, 4 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 11$(br)Durability 32$(br)Firing cooldown 6 s$(br)720 mm, 4 tubes"
     },
     {
       "type": "patchouli:text",

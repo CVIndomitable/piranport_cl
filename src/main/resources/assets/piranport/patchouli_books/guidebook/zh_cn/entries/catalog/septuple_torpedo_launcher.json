@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:septuple_torpedo_launcher",
       "title": "七联鱼雷发射器",
-      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 先进型$(br)负重 13$(br)610 毫米，7 管"
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 先进型$(br)负重 13$(br)耐久 24$(br)开火冷却 7 秒$(br)610 毫米，7 管"
     },
     {
       "type": "patchouli:text",

@@ -1,7 +1,7 @@
 {
   "name": "piranport.book.torpedoes.basics",
   "category": "piranport:3_torpedoes",
-  "icon": "piranport:triple_torpedo_launcher",
+  "icon": "piranport:triple_533mm_torpedo",
   "sortnum": 0,
   "pages": [
     {
@@ -9,18 +9,18 @@
       "text": "piranport.book.torpedoes.basics.p1"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:triple_torpedo_launcher",
+      "type": "patchouli:spotlight",
+      "item": "piranport:triple_533mm_torpedo",
       "text": "piranport.book.torpedoes.basics.craft"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:quad_torpedo_launcher",
+      "type": "patchouli:spotlight",
+      "item": "piranport:quad_torpedo_launcher",
       "text": "piranport.book.torpedoes.basics.quad_craft"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:quintuple_torpedo_launcher",
+      "type": "patchouli:spotlight",
+      "item": "piranport:quintuple_torpedo_launcher",
       "text": "piranport.book.torpedoes.basics.quint_craft"
     },
     {

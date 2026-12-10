@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quintuple_61cm_torpedo",
       "title": "61cm Quintuple Torpedo",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 10$(br)610 mm, 5 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 11$(br)Durability 30$(br)Firing cooldown 6.3 s$(br)610 mm, 5 tubes"
     },
     {
       "type": "patchouli:text",

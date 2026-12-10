@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:clt_quad_torpedo_launcher_type0",
       "title": "(CLT) Quadruple Torpedo Launcher (Type 0)",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 11$(br)720 mm, 4 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 13$(br)Durability 40$(br)Firing cooldown 5.4 s$(br)720 mm, 4 tubes"
     },
     {
       "type": "patchouli:text",

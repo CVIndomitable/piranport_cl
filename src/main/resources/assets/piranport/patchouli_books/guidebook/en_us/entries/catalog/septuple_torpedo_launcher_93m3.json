@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:septuple_torpedo_launcher_93m3",
       "title": "Septuple Torpedo Launcher (Type 93 Mod 3)",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 13$(br)610 mm, 7 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Advanced$(br)Weight 14$(br)Durability 32$(br)Firing cooldown 6.3 s$(br)610 mm, 7 tubes"
     },
     {
       "type": "patchouli:text",

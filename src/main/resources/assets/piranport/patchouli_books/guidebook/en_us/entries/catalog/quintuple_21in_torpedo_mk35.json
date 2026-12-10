@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quintuple_21in_torpedo_mk35",
       "title": "21-inch Quintuple Torpedo (Mk 35)",
-      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 8$(br)533 mm, 5 tubes"
+      "text": "Use by hand or in a rigging weapon slot. Load torpedoes of the matching caliber.$(br2)Equipment tier Improved$(br)Weight 10$(br)Durability 32$(br)Firing cooldown 6.3 s$(br)533 mm, 5 tubes"
     },
     {
       "type": "patchouli:text",

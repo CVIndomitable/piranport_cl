@@ -5,6 +5,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.neoforged.fml.loading.LoadingModList;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -38,6 +39,10 @@ public final class ModRegistryFixture {
         Registry registry = BuiltInRegistries.REGISTRY.get(deferred.getRegistryKey().location());
         if (registry instanceof MappedRegistry<?> mapped) mapped.unfreeze();
         try {
+            var aliasesField = DeferredRegister.class.getDeclaredField("aliases");
+            aliasesField.setAccessible(true);
+            var aliases = (Map<ResourceLocation, ResourceLocation>) aliasesField.get(deferred);
+            aliases.forEach(registry::addAlias);
             var field = DeferredRegister.class.getDeclaredField("entries");
             field.setAccessible(true);
             var entries = (Map<DeferredHolder<?, ?>, Supplier<?>>) field.get(deferred);

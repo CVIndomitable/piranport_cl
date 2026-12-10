@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:quad_533mm_torpedo",
       "title": "四联533毫米鱼雷",
-      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 标准型$(br)负重 7$(br)533 毫米，4 管"
+      "text": "舰装武器槽或手持使用，按发射管口径装填。$(br2)装备档位 标准型$(br)负重 7$(br)耐久 32$(br)开火冷却 6 秒$(br)533 毫米，4 管"
     },
     {
       "type": "patchouli:text",

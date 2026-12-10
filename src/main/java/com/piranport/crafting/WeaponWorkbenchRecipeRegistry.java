@@ -264,7 +264,6 @@ public final class WeaponWorkbenchRecipeRegistry {
         // ===== Tab 1: 鱼雷发射器 =====
         // 通用发射器 + 数值/08 图鉴发射器；改良/先进验装备专属蓝图。
         List<com.piranport.item.TorpedoLauncherItem> launchers = new ArrayList<>();
-        launchers.add(ModItems.TRIPLE_TORPEDO_LAUNCHER.get());
         launchers.add(ModItems.QUAD_TORPEDO_LAUNCHER.get());
         launchers.add(ModItems.QUINTUPLE_TORPEDO_LAUNCHER.get());
         ModItems.CATALOG_TORPEDO_LAUNCHERS.forEach(l -> launchers.add(l.get()));

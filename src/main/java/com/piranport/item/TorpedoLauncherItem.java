@@ -1,6 +1,8 @@
 package com.piranport.item;
 
+import com.piranport.component.EquipmentTier;
 import com.piranport.component.LoadedAmmo;
+import com.piranport.component.WeaponCategory;
 import com.piranport.platform.ClientHooks;
 import com.piranport.registry.ModDataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,38 +15,35 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
-import com.piranport.component.WeaponCategory;
-
 import java.util.List;
 import java.util.function.IntSupplier;
 
 public class TorpedoLauncherItem extends Item {
     private final int caliber;
     private final int tubeCount;
-    private final IntSupplier cooldownSupplier;
-    /** 稀有度档（策划决策/数值/08）；只做分类展示，不改负重。 */
-    private final com.piranport.component.EquipmentTier tier;
+    private final EquipmentTier tier;
+    private final int extraWeight;
+    private final IntSupplier baseCooldown;
+    private final int cooldownPercent;
 
-    public TorpedoLauncherItem(Properties properties, int caliber, int tubeCount, IntSupplier cooldownSupplier) {
-        this(properties, caliber, tubeCount, cooldownSupplier, com.piranport.component.EquipmentTier.INITIAL);
-    }
-
-    public TorpedoLauncherItem(Properties properties, int caliber, int tubeCount, IntSupplier cooldownSupplier,
-                               com.piranport.component.EquipmentTier tier) {
+    public TorpedoLauncherItem(Properties properties, int caliber, int tubeCount, EquipmentTier tier,
+                               int extraWeight, IntSupplier baseCooldown, int cooldownPercent) {
         super(properties);
         this.caliber = caliber;
         this.tubeCount = tubeCount;
-        this.cooldownSupplier = cooldownSupplier;
         this.tier = tier;
+        this.extraWeight = extraWeight;
+        this.baseCooldown = baseCooldown;
+        this.cooldownPercent = cooldownPercent;
     }
 
-    public com.piranport.component.EquipmentTier getTier() {
+    public EquipmentTier getTier() {
         return tier;
     }
 
-    /** 发射器负重：ceil((1 + 联装) × 口径英寸² × 0.00275)。只算管子不算弹种（数值/08）。 */
+    /** 数值/08：负重为口径和联装的基础负重，加上型号自身的额外负重。 */
     public int getWeight() {
-        return computeWeight(caliber, tubeCount);
+        return computeWeight(caliber, tubeCount) + extraWeight;
     }
 
     /** 毫米 → 公式英寸：533→21、610→24、720→28；其他口径按 /25.4 四舍五入到整英寸。 */
@@ -83,7 +82,8 @@ public class TorpedoLauncherItem extends Item {
     }
 
     public int getCooldownTicks() {
-        return sanitizeCooldownTicks(cooldownSupplier.getAsInt());
+        int baseTicks = sanitizeCooldownTicks(baseCooldown.getAsInt());
+        return (baseTicks * cooldownPercent + 99) / 100;
     }
 
     @Override
@@ -150,7 +150,7 @@ public class TorpedoLauncherItem extends Item {
                 }
                 tooltipComponents.add(tier.tooltip());
                 tooltipComponents.add(Component.translatable("tooltip.piranport.cooldown",
-                        String.format("%.1f", getCooldownTicks() / 20.0)).withStyle(net.minecraft.ChatFormatting.YELLOW));
+                        String.format("%.2f", getCooldownTicks() / 20.0)).withStyle(net.minecraft.ChatFormatting.YELLOW));
                 if (stack.isDamageableItem()) {
                     tooltipComponents.add(Component.translatable("tooltip.piranport.durability",
                             stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage())

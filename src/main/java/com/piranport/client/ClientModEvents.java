@@ -180,8 +180,6 @@ public class ClientModEvents {
                     WeaponItems.CATALOG_GUNS.get("us_triple_8inch_gun"));
     private static final CatalogGunRenderer.Spec US_TRIPLE_12 =
             CatalogGunRenderer.specWithHeldModel("us_triple_12inch_gun", ModItems.US_TRIPLE_12INCH_GUN);
-    private static final CatalogGunRenderer.Spec TRIPLE_TORPEDO_LAUNCHER =
-            CatalogGunRenderer.specWithHeldModel("triple_torpedo_launcher", ModItems.TRIPLE_TORPEDO_LAUNCHER);
     private static final CatalogGunRenderer.Spec TRIPLE_533MM_TORPEDO =
             CatalogGunRenderer.specWithHeldModel("triple_533mm_torpedo", "triple_torpedo_launcher",
                     ModItems.TRIPLE_533MM_TORPEDO);
@@ -435,7 +433,6 @@ public class ClientModEvents {
         for (net.minecraft.world.item.Item gun : com.piranport.registry.WeaponItems.allCatalogGuns()) {
             event.register(gun, weaponDecorator);
         }
-        event.register(ModItems.TRIPLE_TORPEDO_LAUNCHER.get(), weaponDecorator);
         event.register(ModItems.QUAD_TORPEDO_LAUNCHER.get(), weaponDecorator);
         event.register(ModItems.QUINTUPLE_TORPEDO_LAUNCHER.get(), weaponDecorator);
         ModItems.CATALOG_TORPEDO_LAUNCHERS.forEach(l -> event.register(l.get(), weaponDecorator));

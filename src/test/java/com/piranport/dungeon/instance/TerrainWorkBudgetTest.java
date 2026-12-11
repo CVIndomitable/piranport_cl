@@ -39,6 +39,18 @@ class TerrainWorkBudgetTest {
     }
 
     @Test
+    void limitsNewChunkRequestsAfterARecentMainThreadSpike() {
+        long[] tickTimes = new long[100];
+        Arrays.fill(tickTimes, 20_000_000L);
+        assertEquals(4, TerrainWorkBudget.requestsPerTick(tickTimes, 20, TARGET_NANOS));
+        tickTimes[11] = 30_000_000L;
+        assertEquals(2, TerrainWorkBudget.requestsPerTick(tickTimes, 20, TARGET_NANOS));
+        tickTimes[12] = 40_000_000L;
+        assertEquals(1, TerrainWorkBudget.requestsPerTick(tickTimes, 20, TARGET_NANOS));
+        assertEquals(1, TerrainWorkBudget.requestsPerTick(tickTimes, 9, TARGET_NANOS));
+    }
+
+    @Test
     void sharesSpendingWithoutGivingExtraBudgetToBackgroundWork() {
         var budget = new TerrainWorkBudget();
 

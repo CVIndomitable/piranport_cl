@@ -106,7 +106,11 @@ public final class TerrainGenerationPipeline {
         var chunks = level.getChunkSource();
         TerrainWorkBudget budget = TerrainWorkBudget.get(level);
         int granted = budget.reserve(level.getGameTime(), limit);
+        var server = level.getServer();
+        int requestLimit = TerrainWorkBudget.requestsPerTick(
+                server.getTickTimesNanos(), server.getTickCount(), server.tickRateManager().nanosecondsPerTick());
         int used = 0;
+        int requested = 0;
         int minX = minChunk(state.startX());
         int minZ = minChunk(state.startZ());
         int checked = 0;
@@ -119,8 +123,9 @@ public final class TerrainGenerationPipeline {
                 pending.clear(index);
             } else if (budget.hasRequest(pos)) {
                 budget.request(chunks, pos);
-            } else if (used < granted && budget.request(chunks, pos)) {
+            } else if (used < granted && requested < requestLimit && budget.request(chunks, pos)) {
                 used += Math.min(TerrainWorkBudget.CHUNK_COST, granted - used);
+                requested++;
             }
         }
         budget.release(granted - used);

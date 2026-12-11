@@ -43,6 +43,22 @@ public final class TerrainWorkBudget extends SavedData {
         return Math.min(boosted, WINDOW * CHUNK_COST);
     }
 
+    /**
+     * 把区块请求数量单独限流。区块生成本身可以在线程池中准备，但完成后的区块发送和
+     * 调色板打包仍会回到服务端主线程。一次塞入过多区块会把同一 tick 的尾部工作堆在一起，
+     * 所以这里按最近的主线程峰值给请求数量设上限。
+     */
+    static int requestsPerTick(long[] tickTimes, int tickCount, long targetNanos) {
+        if (tickCount < LOAD_SAMPLE_TICKS) return 1;
+        long peak = 0;
+        for (int offset = 0; offset < LOAD_SAMPLE_TICKS; offset++) {
+            peak = Math.max(peak, tickTimes[(tickCount - offset) % tickTimes.length]);
+        }
+        if (peak > targetNanos * 7 / 10) return 1;
+        if (peak > targetNanos / 2) return 2;
+        return 4;
+    }
+
     public int reserve(long currentTick, int limit) {
         if (tick != currentTick) {
             tick = currentTick;

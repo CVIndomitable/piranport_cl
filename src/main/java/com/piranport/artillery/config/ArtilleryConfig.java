@@ -10,7 +10,9 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -74,7 +76,7 @@ public class ArtilleryConfig extends SimplePreparableReloadListener<Map<String, 
     }
 
     public static ArtilleryCannonData get(String name) {
-        ArtilleryCannonData data = serverData.get(name);
+        ArtilleryCannonData data = activeData().get(name);
         if (data != null) return data;
         if (MISSING_WARNINGS.add(name)) {
             PiranPort.LOGGER.error("Missing artillery cannon definition '{}'; using default fallback", name);
@@ -96,12 +98,19 @@ public class ArtilleryConfig extends SimplePreparableReloadListener<Map<String, 
 
     /** 获取所有已加载的火炮名称，供终端参数目录建立索引。 */
     public static Set<String> getAllCannonNames() {
-        return serverData.keySet();
+        return activeData().keySet();
     }
 
     /** 客户端只替换当前连接的快照，单人游戏的服务端仍拥有独立的数据。 */
     public static void replaceClientData(Map<String, ArtilleryCannonData> data) {
         clientData = Map.copyOf(data);
+    }
+
+    private static Map<String, ArtilleryCannonData> activeData() {
+        var server = ServerLifecycleHooks.getCurrentServer();
+        boolean serverSide = server != null && (server.isDedicatedServer() || server.isSameThread());
+        if (serverSide) return serverData;
+        return FMLEnvironment.dist == Dist.CLIENT ? clientData : serverData;
     }
 
     @SubscribeEvent

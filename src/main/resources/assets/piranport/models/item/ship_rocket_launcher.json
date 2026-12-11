@@ -1,7 +1,28 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "piranport:item/ship_rocket_launcher_empty"
+    "particle": "piranport:item/ship_rocket_launcher_empty"
+  },
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "piranport:item/ship_rocket_launcher_empty"
+    }
+  },
+  "perspectives": {
+    "firstperson_lefthand": {
+      "parent": "piranport:item/ship_rocket_launcher_held_empty"
+    },
+    "firstperson_righthand": {
+      "parent": "piranport:item/ship_rocket_launcher_held_empty"
+    },
+    "thirdperson_lefthand": {
+      "parent": "piranport:item/ship_rocket_launcher_held_empty"
+    },
+    "thirdperson_righthand": {
+      "parent": "piranport:item/ship_rocket_launcher_held_empty"
+    }
   },
   "overrides": [
     {
@@ -9,6 +30,19 @@
         "piranport:loaded": 1
       },
       "model": "piranport:item/ship_rocket_launcher_loaded"
+    },
+    {
+      "predicate": {
+        "piranport:rigging_mount": 1
+      },
+      "model": "piranport:item/ship_rocket_launcher_mounted_empty"
+    },
+    {
+      "predicate": {
+        "piranport:rigging_mount": 1,
+        "piranport:loaded": 1
+      },
+      "model": "piranport:item/ship_rocket_launcher_mounted"
     }
   ]
 }

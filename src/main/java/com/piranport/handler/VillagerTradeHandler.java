@@ -136,7 +136,7 @@ public class VillagerTradeHandler {
         addTrade(t.get(3), sellRandomItem("piranport:hentai_trophy", 24,
                 pool("ship_rocket_launcher_blueprint", "seacat_launcher_blueprint",
                         "sea_dart_launcher_blueprint", "terrier_launcher_blueprint",
-                        "mk14_harpoon_launcher_blueprint", "sy1_launcher_blueprint"),
+                        "mk13_harpoon_launcher_blueprint", "sy1_launcher_blueprint"),
                 1, TROPHY_USES, 3));
 
         // 专家：舰娘专属主炮与伞。

@@ -1,0 +1,27 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "piranport:item/mk13_harpoon_launcher_loaded"
+  },
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "piranport:item/mk13_harpoon_launcher_loaded"
+    }
+  },
+  "perspectives": {
+    "firstperson_lefthand": {
+      "parent": "piranport:item/mk13_harpoon_launcher_hand_display"
+    },
+    "firstperson_righthand": {
+      "parent": "piranport:item/mk13_harpoon_launcher_hand_display"
+    },
+    "thirdperson_lefthand": {
+      "parent": "piranport:item/mk13_harpoon_launcher_hand_display"
+    },
+    "thirdperson_righthand": {
+      "parent": "piranport:item/mk13_harpoon_launcher_hand_display"
+    }
+  }
+}

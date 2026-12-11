@@ -1,0 +1,12 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/depth_charge_launcher_advanced_held.obj",
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "flip_v": false,
+  "gui_light": "front",
+  "textures": {
+    "particle": "piranport:item/depth_charge_launcher_advanced_atlas",
+    "surface": "piranport:item/depth_charge_launcher_advanced_atlas"
+  }
+}

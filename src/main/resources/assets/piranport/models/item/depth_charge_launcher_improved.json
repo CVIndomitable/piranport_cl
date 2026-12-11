@@ -1,6 +1,48 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "piranport:item/depth_charge_launcher_improved"
-  }
+    "particle": "piranport:item/depth_charge_launcher_improved"
+  },
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "piranport:item/depth_charge_launcher_improved"
+    }
+  },
+  "perspectives": {
+    "firstperson_lefthand": {
+      "parent": "piranport:item/depth_charge_launcher_improved_held"
+    },
+    "firstperson_righthand": {
+      "parent": "piranport:item/depth_charge_launcher_improved_held"
+    },
+    "thirdperson_lefthand": {
+      "parent": "piranport:item/depth_charge_launcher_improved_held"
+    },
+    "thirdperson_righthand": {
+      "parent": "piranport:item/depth_charge_launcher_improved_held"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "piranport:loaded": 1
+      },
+      "model": "piranport:item/depth_charge_launcher_improved_loaded"
+    },
+    {
+      "predicate": {
+        "piranport:rigging_mount": 1
+      },
+      "model": "piranport:item/depth_charge_launcher_improved_mounted"
+    },
+    {
+      "predicate": {
+        "piranport:rigging_mount": 1,
+        "piranport:loaded": 1
+      },
+      "model": "piranport:item/depth_charge_launcher_improved_mounted_loaded"
+    }
+  ]
 }

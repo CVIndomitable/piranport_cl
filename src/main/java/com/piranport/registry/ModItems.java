@@ -550,7 +550,7 @@ public class ModItems {
 
     // ===== Missile Launchers (extracted to WeaponItems) =====
     public static final DeferredItem<MissileLauncherItem> SY1_LAUNCHER = WeaponItems.SY1_LAUNCHER;
-    public static final DeferredItem<MissileLauncherItem> MK14_HARPOON_LAUNCHER = WeaponItems.MK14_HARPOON_LAUNCHER;
+    public static final DeferredItem<MissileLauncherItem> MK13_HARPOON_LAUNCHER = WeaponItems.MK13_HARPOON_LAUNCHER;
     public static final DeferredItem<MissileLauncherItem> TERRIER_LAUNCHER = WeaponItems.TERRIER_LAUNCHER;
     public static final DeferredItem<MissileLauncherItem> SHIP_ROCKET_LAUNCHER = WeaponItems.SHIP_ROCKET_LAUNCHER;
     public static final DeferredItem<MissileLauncherItem> SEA_DART_LAUNCHER = WeaponItems.SEA_DART_LAUNCHER;

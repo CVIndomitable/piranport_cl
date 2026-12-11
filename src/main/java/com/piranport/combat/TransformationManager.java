@@ -546,7 +546,7 @@ public class TransformationManager {
             // 不再在此硬编码；这里只保留未进注册表的旧炮。
             temp.put(ModItems.MEDIUM_GUN.get(), 16);
             temp.put(ModItems.SY1_LAUNCHER.get(), 14);
-            temp.put(ModItems.MK14_HARPOON_LAUNCHER.get(), 16);
+            temp.put(ModItems.MK13_HARPOON_LAUNCHER.get(), 16);
             temp.put(ModItems.TERRIER_LAUNCHER.get(), 10);
             temp.put(ModItems.SHIP_ROCKET_LAUNCHER.get(), 8);
             temp.put(ModItems.SEA_DART_LAUNCHER.get(), 12);

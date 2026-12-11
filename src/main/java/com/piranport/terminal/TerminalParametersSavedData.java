@@ -111,12 +111,18 @@ public final class TerminalParametersSavedData extends SavedData {
         Map<String, String> candidates = new HashMap<>();
         if (tag.contains("values", Tag.TAG_COMPOUND)) {
             CompoundTag values = tag.getCompound("values");
-            for (String key : values.getAllKeys()) {
-                if (values.getTagType(key) != Tag.TAG_STRING) continue;
+            String oldHarpoonPrefix = "missile_launcher.mk14_harpoon_launcher.";
+            for (String savedKey : values.getAllKeys()) {
+                if (values.getTagType(savedKey) != Tag.TAG_STRING) continue;
+                String key = savedKey;
+                if (savedKey.startsWith(oldHarpoonPrefix)) {
+                    key = "missile_launcher.mk13_harpoon_launcher." + savedKey.substring(oldHarpoonPrefix.length());
+                    if (values.contains(key, Tag.TAG_STRING)) continue;
+                }
                 TerminalParameterSpec spec = TerminalParameterCatalog.find(key);
                 if (spec != null) {
                     try {
-                        String value = spec.canonical(values.getString(key));
+                        String value = spec.canonical(values.getString(savedKey));
                         candidates.put(key, value);
                     } catch (RuntimeException e) {
                         PiranPort.LOGGER.warn("Skipping invalid terminal parameter {}: {}", key, e.getMessage());

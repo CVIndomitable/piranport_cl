@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/mk13_harpoon_launcher_mounted_empty.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "textures": {
+    "particle": "piranport:item/mk13_harpoon_launcher_atlas",
+    "skin": "piranport:item/mk13_harpoon_launcher_atlas"
+  }
+}

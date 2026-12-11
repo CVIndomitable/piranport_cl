@@ -1,0 +1,30 @@
+{
+  "loader": "neoforge:obj",
+  "model": "piranport:models/item/ship_rocket_launcher_mounted.obj",
+  "automatic_culling": false,
+  "flip_v": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "piranport:item/ship_rocket_launcher_atlas",
+    "skin": "piranport:item/ship_rocket_launcher_atlas"
+  },
+  "display": {
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

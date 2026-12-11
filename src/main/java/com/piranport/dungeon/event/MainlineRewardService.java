@@ -105,7 +105,7 @@ public final class MainlineRewardService {
 
     private static final List<String> MISSILE_LAUNCHERS = List.of(
             "ship_rocket_launcher", "seacat_launcher", "sea_dart_launcher",
-            "terrier_launcher", "mk14_harpoon_launcher", "sy1_launcher");
+            "terrier_launcher", "mk13_harpoon_launcher", "sy1_launcher");
     private static final Map<Category, List<String>> MISSILE_POOL = Map.of(Category.MISSILE, MISSILE_LAUNCHERS);
     private static final List<String> CHAPTER_FIVE = List.of("5-1", "5-2", "5-3", "5-4");
     private static final List<String> ADVANCED_SOURCES =
@@ -180,7 +180,7 @@ public final class MainlineRewardService {
                     Category.AIRCRAFT, List.of("seiun_kai_bomber", "b25_bomber", "reppu", "seafang", "xf5u"),
                     Category.CIWS, List.of("us_twin_3inch_aa"))),
             Map.entry("7-1", Map.of(
-                    Category.MISSILE, List.of("terrier_launcher", "mk14_harpoon_launcher"),
+                    Category.MISSILE, List.of("terrier_launcher", "mk13_harpoon_launcher"),
                     Category.AIRCRAFT, List.of("wyvern", "f4u7", "skyraider"),
                     Category.SONAR, List.of("advanced_sonar"))),
             Map.entry("7-2", Map.of(

@@ -1,30 +1,28 @@
 package com.piranport.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.piranport.PiranPort;
-import com.piranport.client.model.DeepOceanHeavyCruiserModel;
+import com.piranport.client.model.HeavyCruiser907Model;
 import com.piranport.npc.deepocean.DeepOceanHeavyCruiserEntity;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 public class DeepOceanHeavyCruiserRenderer
-        extends MobRenderer<DeepOceanHeavyCruiserEntity, DeepOceanHeavyCruiserModel> {
-
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID,
-            "textures/entity/deep_ocean/heavy_cruiser_model.png");
+        extends MobRenderer<DeepOceanHeavyCruiserEntity, HeavyCruiser907Model> {
 
     public DeepOceanHeavyCruiserRenderer(EntityRendererProvider.Context context) {
-        super(context, new DeepOceanHeavyCruiserModel(context.bakeLayer(DeepOceanHeavyCruiserModel.LAYER_LOCATION)), 0.68F);
+        super(context, new HeavyCruiser907Model(context.bakeLayer(HeavyCruiser907Model.LAYER)), 0.68F);
     }
 
     @Override
     public ResourceLocation getTextureLocation(DeepOceanHeavyCruiserEntity entity) {
-        return TEXTURE;
+        return HeavyCruiser907Model.TEXTURE;
     }
 
     @Override
-    protected void scale(DeepOceanHeavyCruiserEntity entity, PoseStack poseStack, float partialTickTime) {
-        poseStack.scale(1.08F, 1.08F, 1.08F);
+    public boolean shouldRender(DeepOceanHeavyCruiserEntity entity, Frustum frustum, double x, double y, double z) {
+        if (super.shouldRender(entity, frustum, x, y, z)) return true;
+        return entity.shouldRender(x, y, z)
+                && frustum.isVisible(entity.getBoundingBoxForCulling().inflate(1.2F * entity.getScale()));
     }
 }

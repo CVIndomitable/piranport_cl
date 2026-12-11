@@ -1,6 +1,48 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
   "textures": {
-    "layer0": "piranport:item/depth_charge_launcher"
-  }
+    "particle": "piranport:item/depth_charge_launcher"
+  },
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "piranport:item/depth_charge_launcher"
+    }
+  },
+  "perspectives": {
+    "firstperson_lefthand": {
+      "parent": "piranport:item/depth_charge_launcher_held"
+    },
+    "firstperson_righthand": {
+      "parent": "piranport:item/depth_charge_launcher_held"
+    },
+    "thirdperson_lefthand": {
+      "parent": "piranport:item/depth_charge_launcher_held"
+    },
+    "thirdperson_righthand": {
+      "parent": "piranport:item/depth_charge_launcher_held"
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "piranport:loaded": 1
+      },
+      "model": "piranport:item/depth_charge_launcher_loaded"
+    },
+    {
+      "predicate": {
+        "piranport:rigging_mount": 1
+      },
+      "model": "piranport:item/depth_charge_launcher_mounted"
+    },
+    {
+      "predicate": {
+        "piranport:rigging_mount": 1,
+        "piranport:loaded": 1
+      },
+      "model": "piranport:item/depth_charge_launcher_mounted_loaded"
+    }
+  ]
 }

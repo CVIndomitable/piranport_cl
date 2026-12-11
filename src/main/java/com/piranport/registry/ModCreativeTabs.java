@@ -62,7 +62,7 @@ public class ModCreativeTabs {
 
                         // Missile Launchers
                         output.accept(ModItems.SY1_LAUNCHER.get());
-                        output.accept(ModItems.MK14_HARPOON_LAUNCHER.get());
+                        output.accept(ModItems.MK13_HARPOON_LAUNCHER.get());
                         output.accept(ModItems.TERRIER_LAUNCHER.get());
                         output.accept(ModItems.SHIP_ROCKET_LAUNCHER.get());
                         output.accept(ModItems.SEA_DART_LAUNCHER.get());

@@ -482,6 +482,12 @@ public class ClientModEvents {
 
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(com.piranport.client.model.AirDefenseDestroyerModel.LAYER_LOCATION,
+                com.piranport.client.model.AirDefenseDestroyerModel::createBodyLayer);
+        event.registerLayerDefinition(com.piranport.client.model.HighDestroyerModel.LAYER_LOCATION,
+                com.piranport.client.model.HighDestroyerModel::createBodyLayer);
+        event.registerLayerDefinition(com.piranport.client.model.LostTransportModel.LAYER_LOCATION,
+                com.piranport.client.model.LostTransportModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.B25Model.LAYER_LOCATION,
                 com.piranport.client.model.B25Model::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.F4FModel.LAYER_LOCATION,
@@ -498,6 +504,8 @@ public class ClientModEvents {
                 com.piranport.client.model.UnicornModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.KitchenGoddessModel.LAYER_LOCATION,
                 com.piranport.client.model.KitchenGoddessModel::createBodyLayer);
+        event.registerLayerDefinition(com.piranport.client.model.LowTierDestroyerModel.LAYER_LOCATION,
+                com.piranport.client.model.LowTierDestroyerModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanDestroyerModel.LAYER_LOCATION,
                 com.piranport.client.model.DeepOceanDestroyerModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanSupplyModel.LAYER_LOCATION,
@@ -581,9 +589,8 @@ public class ClientModEvents {
         // 副本书台：上方悬浮字幕（关卡名 / 通关情况 / 人数）
         event.registerBlockEntityRenderer(ModBlockEntityTypes.DUNGEON_LECTERN.get(),
                 com.piranport.dungeon.client.DungeonLecternRenderer::new);
-        // 副本敌人：低级驱逐舰也统一用 Alex 人形占位
         event.registerEntityRenderer(ModEntityTypes.LOW_TIER_DESTROYER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                LowTierDestroyerRenderer::new);
         // 副本运输机（炮击开场脚本）
         event.registerEntityRenderer(ModEntityTypes.DUNGEON_TRANSPORT_PLANE.get(),
                 com.piranport.client.DungeonTransportPlaneRenderer::new);
@@ -601,7 +608,7 @@ public class ClientModEvents {
         // 深海 NPC 实体：统一改为 Alex（slim）玩家模型 + 原版 Alex 皮肤占位。
         // 后续按舰种补皮肤时只改 AlexSlimMobRenderer#getTextureLocation，不再换模型。
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SUPPLY.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                LostTransportRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_DESTROYER.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_LIGHT_CRUISER.get(),
@@ -634,9 +641,9 @@ public class ClientModEvents {
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         // 高级档与旗舰暂无独立模型，沿用同舰种低级的 Alex 占位
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_DESTROYER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                HighDestroyerRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_AIR_DEFENSE_DESTROYER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                AirDefenseDestroyerRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_AIR_DEFENSE_DESTROYER.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_LIGHT_CRUISER.get(),

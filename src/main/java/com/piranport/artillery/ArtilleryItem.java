@@ -83,7 +83,7 @@ public class ArtilleryItem extends Item {
     /** 获取应用配置覆盖后的有效数据 */
     public ArtilleryCannonData getEffectiveData(net.minecraft.world.level.Level level) {
         if (cannonName != null) {
-            return com.piranport.artillery.config.override.ConfigOverrideManager.getCannonData(cannonName, level);
+            return com.piranport.artillery.config.override.ConfigOverrideManager.applyTerminalParameters(getData(), cannonName);
         }
         return getData();
     }
@@ -93,7 +93,9 @@ public class ArtilleryItem extends Item {
     @Override
     public int getMaxDamage(ItemStack stack) {
         // NeoForge 的物品钩子贯穿耐久条、损坏判定和修复；旧物品保留损伤点数而非重算百分比。
-        return Math.max(1, getEffectiveData(null).durability());
+        int base = getData().durability();
+        return Math.max(1, cannonName == null ? base : com.piranport.terminal.TerminalParameters.getInt(
+                "cannon." + cannonName + ".durability", base));
     }
     public float getInitialSpeed() { return getData().initialSpeed(); }
     public float getDragCoeff() { return getData().dragCoeff(); }

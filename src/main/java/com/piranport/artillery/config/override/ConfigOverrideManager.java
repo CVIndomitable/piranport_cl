@@ -35,7 +35,7 @@ public class ConfigOverrideManager {
     }
 
     /** 终端是唯一运行时覆盖层；目录基准仍直接读取 ArtilleryConfig。 */
-    private static ArtilleryCannonData applyTerminalParameters(ArtilleryCannonData c, String name) {
+    public static ArtilleryCannonData applyTerminalParameters(ArtilleryCannonData c, String name) {
         String key = "cannon." + name + ".";
         return new ArtilleryCannonData(
                 c.caliber(), c.barrels(),

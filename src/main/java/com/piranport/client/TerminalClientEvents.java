@@ -15,5 +15,6 @@ public final class TerminalClientEvents {
     @SubscribeEvent
     public static void disconnected(ClientPlayerNetworkEvent.LoggingOut event) {
         TerminalParameters.clearClient();
+        com.piranport.artillery.config.ArtilleryConfig.replaceClientData(java.util.Map.of());
     }
 }

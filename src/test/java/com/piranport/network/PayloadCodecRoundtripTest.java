@@ -34,6 +34,31 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PayloadCodecRoundtripTest {
 
     @Test
+    @org.junit.jupiter.api.Tag("mc-bootstrap")
+    void cannonDataUsesModelDefaultsUntilSyncAndDropsOldWorldOnLogout() {
+        com.piranport.testsupport.ModRegistryFixture.bootstrap();
+        var model = com.piranport.artillery.CannonCatalog.ENTRIES.stream()
+                .filter(e -> com.piranport.artillery.CannonCatalog.fallbackData(e).durability() != 500)
+                .findFirst().orElseThrow();
+        var base = com.piranport.artillery.CannonCatalog.fallbackData(model);
+        var cannon = (com.piranport.artillery.ArtilleryItem) net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                com.piranport.PiranPort.modId(model.id()));
+        var server = com.piranport.artillery.config.ArtilleryCannonData.DEFAULT;
+        var packet = new CannonDefinitionsPayload(java.util.Map.of(model.id(), server));
+        try {
+            assertEquals(base.durability(), cannon.getMaxDamage(net.minecraft.world.item.ItemStack.EMPTY));
+            var decoded = roundtrip(CannonDefinitionsPayload.CODEC, packet);
+            assertEquals(packet, decoded);
+            com.piranport.artillery.config.ArtilleryConfig.replaceClientData(decoded.definitions());
+            assertEquals(server, cannon.getEffectiveData(null));
+            assertEquals(server.durability(), cannon.getMaxDamage(net.minecraft.world.item.ItemStack.EMPTY));
+        } finally {
+            com.piranport.artillery.config.ArtilleryConfig.replaceClientData(java.util.Map.of());
+        }
+        assertEquals(base.durability(), cannon.getMaxDamage(net.minecraft.world.item.ItemStack.EMPTY));
+    }
+
+    @Test
     void followerFormationRoundtrip() {
         var id = UUID.randomUUID();
         var pos = new BlockPos(-512, 64, 511);

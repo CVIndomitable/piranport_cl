@@ -3,6 +3,7 @@ package com.piranport.artillery.config;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.piranport.PiranPort;
+import com.piranport.network.CannonDefinitionsPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -12,8 +13,11 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
+
 import java.io.BufferedReader;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -24,9 +28,10 @@ import java.util.HashSet;
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
 public class ArtilleryConfig extends SimplePreparableReloadListener<Map<String, ArtilleryCannonData>> {
     private static final Gson GSON = new GsonBuilder().create();
-    private static final String PATH_PREFIX = "data/piranport/artillery/cannons/";
 
-    private static final Map<String, ArtilleryCannonData> CANNON_DATA = new HashMap<>();
+
+    private static volatile Map<String, ArtilleryCannonData> serverData = Map.of();
+    private static volatile Map<String, ArtilleryCannonData> clientData = Map.of();
     private static final Map<String, CannonDefinition> DEFINITIONS = new HashMap<>();
     private static final Set<String> MISSING_WARNINGS = new HashSet<>();
 
@@ -57,8 +62,7 @@ public class ArtilleryConfig extends SimplePreparableReloadListener<Map<String, 
 
     @Override
     protected void apply(Map<String, ArtilleryCannonData> data, ResourceManager manager, ProfilerFiller profiler) {
-        CANNON_DATA.clear();
-        CANNON_DATA.putAll(data);
+        serverData = Map.copyOf(data);
         DEFINITIONS.clear();
         data.forEach((name, cannon) -> {
             // 定义 ID 与物品/覆盖使用的 cannonName 对齐；JSON 所在目录是资源路径，不是逻辑 ID 的一部分。
@@ -70,7 +74,7 @@ public class ArtilleryConfig extends SimplePreparableReloadListener<Map<String, 
     }
 
     public static ArtilleryCannonData get(String name) {
-        ArtilleryCannonData data = CANNON_DATA.get(name);
+        ArtilleryCannonData data = serverData.get(name);
         if (data != null) return data;
         if (MISSING_WARNINGS.add(name)) {
             PiranPort.LOGGER.error("Missing artillery cannon definition '{}'; using default fallback", name);
@@ -85,12 +89,26 @@ public class ArtilleryConfig extends SimplePreparableReloadListener<Map<String, 
 
     /** 缺失时返回空，供启动检查和兼容层区分“缺配置”和“合法默认值”。 */
     public static Optional<ArtilleryCannonData> find(String name) {
-        return Optional.ofNullable(CANNON_DATA.get(name));
+        var server = ServerLifecycleHooks.getCurrentServer();
+        boolean serverSide = server != null && (server.isDedicatedServer() || server.isSameThread());
+        return Optional.ofNullable((serverSide ? serverData : clientData).get(name));
     }
 
     /** 获取所有已加载的火炮名称，供终端参数目录建立索引。 */
     public static Set<String> getAllCannonNames() {
-        return Collections.unmodifiableSet(CANNON_DATA.keySet());
+        return serverData.keySet();
+    }
+
+    /** 客户端只替换当前连接的快照，单人游戏的服务端仍拥有独立的数据。 */
+    public static void replaceClientData(Map<String, ArtilleryCannonData> data) {
+        clientData = Map.copyOf(data);
+    }
+
+    @SubscribeEvent
+    public static void sync(OnDatapackSyncEvent event) {
+        var payload = new CannonDefinitionsPayload(serverData);
+        event.getRelevantPlayers().filter(player -> player.connection.hasChannel(CannonDefinitionsPayload.TYPE))
+                .forEach(player -> PacketDistributor.sendToPlayer(player, payload));
     }
 
     @SubscribeEvent

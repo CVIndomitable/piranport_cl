@@ -40,8 +40,8 @@ public final class DungeonSettlementData extends SavedData {
         return node(instanceId, nodeId).startingFollowers.contains(follower);
     }
 
-    /** 未通关实例从头开始时，重新开始该实例所有节点的统计和结算。 */
-    public void resetInstance(UUID instanceId) {
+    /** 仅在管理员删除整个实例时移除关联统计和结算。 */
+    public void removeInstanceData(UUID instanceId) {
         if (instances.remove(instanceId) != null) setDirty();
     }
 

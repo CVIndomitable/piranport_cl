@@ -96,8 +96,8 @@ public final class InstanceMaintenance {
         // 先撤销竹筏记录，避免移除实体时触发自动补生。保留玩家首通和已领取物品。
         rewards.purge(id);
         DungeonNodeSnapshotService.clearInstance(level, id);
-        DungeonObjectiveData.get(level).resetInstance(id);
-        DungeonSettlementData.get(level).resetInstance(id);
+        DungeonObjectiveData.get(level).removeInstanceData(id);
+        DungeonSettlementData.get(level).removeInstanceData(id);
         DungeonScriptManager.get(source.getServer()).remove(id);
         NodeBattleField.cleanupRegion(level, instance);
         manager.cleanupInstance(id);

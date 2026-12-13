@@ -181,7 +181,7 @@ public class DungeonPortalEntity extends Entity {
         }
         DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) level());
         DungeonInstance instance = mgr.getInstance(instanceId);
-        // 重开后原先未加载的旧门也要失效。有效出口随已清节点持久保留。
+        // 实例删除后原先未加载的旧门也要失效。有效出口随已清节点持久保留。
         if (instance == null || !instance.getClearedNodes().contains(nodeId)) {
             discard();
             return;

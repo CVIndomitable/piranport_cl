@@ -155,14 +155,6 @@ public class DungeonKeyItem extends Item {
     }
 
     /**
-     * 解绑实例。通关后调用：实例即将被清理，钥匙回到「未绑定」，
-     * 而不是继续挂着一个已不存在的 UUID 被判失效。取出再插回即可重开新实例。
-     */
-    public static void clearInstanceId(ItemStack stack) {
-        stack.remove(ModDataComponents.DUNGEON_INSTANCE_ID.get());
-    }
-
-    /**
      * 写入关卡。关卡钥匙的关卡由物品类型决定，写入会被忽略；只有通用活动钥匙会写组件。
      */
     public static void setStageId(ItemStack stack, String stageId) {

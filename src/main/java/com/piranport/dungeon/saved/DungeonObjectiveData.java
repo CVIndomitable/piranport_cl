@@ -52,7 +52,7 @@ public final class DungeonObjectiveData extends SavedData {
         if (nodes != null && nodes.remove(node) != null) setDirty();
     }
 
-    public void resetInstance(UUID instanceId) {
+    public void removeInstanceData(UUID instanceId) {
         if (instances.remove(instanceId) != null) setDirty();
     }
 

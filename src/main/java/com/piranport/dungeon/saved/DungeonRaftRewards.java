@@ -13,7 +13,7 @@ import java.util.*;
 
 /** 每个实例一份战利品。阶段依次为收集、待领取、已领取，领取标记和通关记录一起保留。 */
 public final class DungeonRaftRewards extends SavedData {
-    public record Pending(UUID instance, UUID raft, BlockPos pos) {}
+    public record Pending(UUID instance, UUID raft, BlockPos pos, double scale) {}
     private final Map<UUID, List<ItemStack>> loot = new HashMap<>();
     private final Map<UUID, Pending> ready = new HashMap<>();
     private final Set<UUID> claimed = new HashSet<>();
@@ -25,9 +25,14 @@ public final class DungeonRaftRewards extends SavedData {
         setDirty();
     }
 
-    public boolean finish(UUID id, UUID raft, BlockPos pos) {
+    public double rewardScale(UUID id) {
+        Pending target = ready.get(id);
+        return target == null ? 1.0 : target.scale();
+    }
+
+    public boolean finish(UUID id, UUID raft, BlockPos pos, double scale) {
         if (claimed.contains(id) || ready.containsKey(id)) return false;
-        ready.put(id, new Pending(id, raft, pos.immutable()));
+        ready.put(id, new Pending(id, raft, pos.immutable(), scale));
         pending.add(id);
         setDirty();
         return true;
@@ -82,6 +87,7 @@ public final class DungeonRaftRewards extends SavedData {
             entry.putBoolean("Claimed", claimed.contains(id));
             Pending target = ready.get(id);
             if (target != null) {
+                entry.putDouble("RewardScale", target.scale());
                 entry.putUUID("Raft", target.raft());
                 entry.putLong("Anchor", target.pos().asLong());
             }
@@ -110,7 +116,7 @@ public final class DungeonRaftRewards extends SavedData {
                         data.loot.computeIfAbsent(id, ignored -> new ArrayList<>()).add(stack));
             }
             if (entry.hasUUID("Raft")) {
-                data.ready.put(id, new Pending(id, entry.getUUID("Raft"), BlockPos.of(entry.getLong("Anchor"))));
+                data.ready.put(id, new Pending(id, entry.getUUID("Raft"), BlockPos.of(entry.getLong("Anchor")), entry.getDouble("RewardScale")));
                 data.pending.add(id);
             }
         }

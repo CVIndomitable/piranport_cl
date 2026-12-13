@@ -245,22 +245,22 @@ public final class MainlineRewardService {
     /**
      * 仅对首次成功拾取本实例奖励竹筏的玩家执行一次。
      */
-    public static void grant(ServerPlayer player, StageData stage, List<String> result) {
+    public static void grant(ServerPlayer player, StageData stage, double scale, List<String> result) {
         String stageId = stage.stageId();
         if ("goldencatcat".equals(stageId)) {
-            give(player, "piranport:exp_shell", 16, result);
-            give(player, "piranport:toast_bread", 16, result);
+            give(player, scale, "piranport:exp_shell", 16, result);
+            give(player, scale, "piranport:toast_bread", 16, result);
             return;
         }
         if ("ulan".equals(stageId)) {
-            give(player, "piranport:fuel", 4, result);
+            give(player, scale, "piranport:fuel", 4, result);
             return;
         }
 
         // 《副本/18》妄想舰队 / 地狱群岛：不套主线奖励，只发燃料桶并递进下一关钥匙。
         Integer eventFuel = EVENT_FUEL_REWARDS.get(stageId);
         if (eventFuel != null) {
-            give(player, "piranport:fuel", eventFuel, result);
+            give(player, scale, "piranport:fuel", eventFuel, result);
             String nextStage = EVENT_NEXT_KEYS.get(stageId);
             if (nextStage != null) {
                 ItemStack key = new ItemStack(ModItems.DUNGEON_KEY.get());
@@ -290,7 +290,7 @@ public final class MainlineRewardService {
         if (pool != null && !pool.isEmpty()) {
             for (int i = 0; i < 2; i++) {
                 Amount a = pool.get(player.getRandom().nextInt(pool.size()));
-                give(player, a.item(), roll(player.getRandom(), a), result);
+                give(player, scale, a.item(), roll(player.getRandom(), a), result);
             }
         }
 
@@ -304,20 +304,20 @@ public final class MainlineRewardService {
         }
 
         Amount extra = STAGE_EXTRAS.get(stageId);
-        if (extra != null) give(player, extra.item(), roll(player.getRandom(), extra), result);
+        if (extra != null) give(player, scale, extra.item(), roll(player.getRandom(), extra), result);
 
         // 4-3 及以后，每次通关独立 40% 给精英损害管制小队 ×1。
         if (chapter > 4 || (chapter == 4 && stageNumber(stageId) >= 3)) {
             if (player.getRandom().nextFloat() < 0.40f) {
-                give(player, "piranport:elite_damage_control", 1, result);
+                give(player, scale, "piranport:elite_damage_control", 1, result);
             }
         }
 
         List<String> aircraft = AIRCRAFT_DROPS.get(stageId);
         if (aircraft != null && player.getRandom().nextFloat() < 0.15f) {
-            give(player, aircraft.get(player.getRandom().nextInt(aircraft.size())), 1, result);
+            give(player, scale, aircraft.get(player.getRandom().nextInt(aircraft.size())), 1, result);
         }
-        giveBossDrops(player, stageId, result);
+        giveBossDrops(player, stageId, scale, result);
 
         if (!blueprintChoices(stageId).isEmpty()) {
             BlueprintRewardClaims.offer(player, stageId);
@@ -364,16 +364,16 @@ public final class MainlineRewardService {
         if (!medal.isEmpty()) giveStack(player, medal, result);
     }
 
-    private static void giveBossDrops(ServerPlayer player, String stageId, List<String> result) {
+    private static void giveBossDrops(ServerPlayer player, String stageId, double scale, List<String> result) {
         if ("2-4".equals(stageId)) {
             giveStack(player, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
         }
         for (Amount drop : BOSS_DROPS.getOrDefault(stageId, List.of())) {
-            give(player, drop.item(), roll(player.getRandom(), drop), result);
+            give(player, scale, drop.item(), roll(player.getRandom(), drop), result);
         }
     }
 
-    private static void give(ServerPlayer player, String id, int count, List<String> result) {
+    private static void give(ServerPlayer player, double scale, String id, int count, List<String> result) {
         if (count <= 0) return;
         ResourceLocation rl = parse(id);
         if (rl == null) return;
@@ -382,7 +382,13 @@ public final class MainlineRewardService {
             com.piranport.PiranPort.LOGGER.warn("主线奖励物品未注册，跳过: {}", id);
             return;
         }
-        giveStack(player, new ItemStack(item, count), result);
+        int remaining = RewardDispatcher.quantity(count, scale);
+        int limit = item.getDefaultInstance().getMaxStackSize();
+        while (remaining > 0) {
+            int batch = Math.min(remaining, limit);
+            giveStack(player, new ItemStack(item, batch), result);
+            remaining -= batch;
+        }
     }
 
     private static void giveStack(ServerPlayer player, ItemStack stack, List<String> result) {

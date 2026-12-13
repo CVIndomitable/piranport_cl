@@ -31,6 +31,17 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("mc-bootstrap")
 class DungeonRewardDistributionTest {
+    @Test void rewardUsesFrozenPlayerScale() {
+        var data = new com.piranport.dungeon.saved.DungeonRaftRewards();
+        UUID id = UUID.randomUUID();
+        assertTrue(data.finish(id, UUID.randomUUID(), BlockPos.ZERO, 2.5));
+        var loaded = com.piranport.dungeon.saved.DungeonRaftRewards.load(data.save(new net.minecraft.nbt.CompoundTag(), null), null);
+        assertEquals(2.5, loaded.rewardScale(id));
+        for (int n = 1; n <= 5; n++) {
+            assertEquals(new int[]{0, 3, 4, 6, 7, 7}[n], RewardDispatcher.quantity(3,
+                    com.piranport.dungeon.instance.DungeonScaling.healthScale(n)));
+        }
+    }
     @BeforeAll
     static void bootstrap() {
         ModRegistryFixture.bootstrap();
@@ -79,8 +90,8 @@ class DungeonRewardDistributionTest {
         assertTrue(data.pendingSpawns().isEmpty());
         data = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
         data.collect(id, List.of(new ItemStack(Items.IRON_INGOT, 4)));
-        assertTrue(data.finish(id, raft, BlockPos.ZERO));
-        assertFalse(data.finish(id, UUID.randomUUID(), BlockPos.ZERO));
+        assertTrue(data.finish(id, raft, BlockPos.ZERO, 2.5));
+        assertFalse(data.finish(id, UUID.randomUUID(), BlockPos.ZERO, 2.5));
         data.spawned(id);
         data.retry(id, raft);
         assertEquals(1, data.pendingSpawns().size());
@@ -94,15 +105,15 @@ class DungeonRewardDistributionTest {
         assertTrue(data.pendingSpawns().isEmpty());
         assertTrue(data.claim(id, raft).isEmpty());
         var restored = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
-        assertFalse(restored.finish(id, UUID.randomUUID(), BlockPos.ZERO));
+        assertFalse(restored.finish(id, UUID.randomUUID(), BlockPos.ZERO, 2.5));
     }
 
     @Test
     void copyHasIndependentRaftAndNoNodeLootStillAllowsFinalClaim() {
         var data = new DungeonRaftRewards();
         UUID id = UUID.randomUUID(), copy = UUID.randomUUID(), raft = UUID.randomUUID();
-        data.finish(id, UUID.randomUUID(), BlockPos.ZERO);
-        data.finish(copy, raft, BlockPos.ZERO);
+        data.finish(id, UUID.randomUUID(), BlockPos.ZERO, 2.5);
+        data.finish(copy, raft, BlockPos.ZERO, 2.5);
         data.purge(id);
         assertEquals(1, data.unclaimed(copy));
         assertTrue(data.claim(copy, raft).orElseThrow().isEmpty());
@@ -114,7 +125,7 @@ class DungeonRewardDistributionTest {
         var rewards = List.of(new NodeData.RewardEntry("minecraft:iron_ingot", 33),
                 new NodeData.RewardEntry("minecraft:diamond", 1, 0));
         var random = RandomSource.create(7);
-        assertEquals(33, RewardDispatcher.rollShare(rewards, 0.5, random).getFirst().getCount());
+        assertEquals(33, RewardDispatcher.rollShare(rewards, 1.0, random).getFirst().getCount());
         assertEquals(List.of(64, 18), RewardDispatcher.rollShare(rewards, 2.5, random).stream()
                 .map(ItemStack::getCount).toList());
     }

@@ -12,6 +12,10 @@ import java.util.List;
 public final class RewardDispatcher {
     private RewardDispatcher() {}
 
+    static int quantity(int base, double scale) {
+        return (int) Math.floor(base * scale);
+    }
+
     public static List<ItemStack> rollShare(List<NodeData.RewardEntry> rewards, double scale, RandomSource random) {
         List<ItemStack> stacks = new ArrayList<>();
         for (NodeData.RewardEntry reward : rewards) {
@@ -21,7 +25,7 @@ public final class RewardDispatcher {
                 PiranPort.LOGGER.warn("副本奖励物品未注册，已跳过发放: {}", reward.item());
                 continue;
             }
-            int count = Math.max(reward.count(), (int) Math.floor(reward.count() * scale));
+            int count = quantity(reward.count(), scale);
             int limit = item.getDefaultInstance().getMaxStackSize();
             while (count > 0) {
                 int batch = Math.min(count, limit);

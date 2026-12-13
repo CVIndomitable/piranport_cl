@@ -41,12 +41,12 @@ public final class DungeonRewardRaft {
                        BlockPos exit, boolean completes) {
         var data = DungeonRaftRewards.get(level);
         UUID id = instance.getInstanceId();
-        double scale = DungeonScaling.effectiveDifficulty(node.difficultyScale(), stage.difficultyScale());
+        double scale = DungeonScaling.healthScale(instance.getNodePlayerCount(node.nodeId()));
         data.collect(id, RewardDispatcher.rollShare(node.rewards(), scale, level.getRandom()));
         if (!completes) return;
         BlockPos pos = new BlockPos(exit.getX(), DungeonConstants.SPAWN_Y, exit.getZ() + 5);
         UUID raft = UUID.randomUUID();
-        if (data.finish(id, raft, pos) && !place(level, id, raft, pos)) {
+        if (data.finish(id, raft, pos, scale) && !place(level, id, raft, pos)) {
             PiranPort.LOGGER.warn("Reward raft pending retry for {}", id);
         }
     }
@@ -115,12 +115,14 @@ public final class DungeonRewardRaft {
                 || !player.isAlive() || player.isSpectator() || !DungeonNodeBoundary.sameNode(player, raft)) return;
         var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
         if (stage == null) return;
-        DungeonRaftRewards.get(level).claim(id, raft.getUUID()).ifPresent(items -> {
+        var rewards = DungeonRaftRewards.get(level);
+        double scale = rewards.rewardScale(id);
+        rewards.claim(id, raft.getUUID()).ifPresent(items -> {
             raft.discard();
             for (ItemStack stack : items) {
                 if (!player.getInventory().add(stack)) player.drop(stack, false);
             }
-            MainlineRewardService.grant(player, stage, new java.util.ArrayList<>());
+            MainlineRewardService.grant(player, stage, scale, new java.util.ArrayList<>());
             player.sendSystemMessage(Component.translatable("dungeon.piranport.raft.claimed"));
         });
     }

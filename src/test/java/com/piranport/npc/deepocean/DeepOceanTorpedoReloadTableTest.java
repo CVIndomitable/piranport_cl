@@ -31,13 +31,15 @@ class DeepOceanTorpedoReloadTableTest {
         assertEquals(2160, cooldownOf("heavy_cruiser.json"), "重巡 2160");
         assertEquals(2400, cooldownOf("submarine.json"), "潜艇低级 2400");
         assertEquals(1800, cooldownOf("torpedo_cruiser.json"), "雷巡每组 1800");
-        assertEquals(2160, cooldownOf("boss.json"), "旗舰/Boss 2160");
+        for (String file : new String[]{"nu.json", "bismarck.json", "savoy.json", "pachina.json"}) {
+            assertEquals(2160, cooldownOf(file), file);
+        }
     }
 
     @Test
     void everyTorpedoShipMeetsReloadFloor() throws IOException {
         String[] files = {"destroyer.json", "light_cruiser.json", "heavy_cruiser.json",
-                "submarine.json", "torpedo_cruiser.json", "boss.json"};
+                "submarine.json", "torpedo_cruiser.json", "nu.json", "bismarck.json", "savoy.json", "pachina.json"};
         for (String f : files) {
             assertTrue(cooldownOf(f) >= AbstractDeepOceanEntity.TORPEDO_RELOAD_FLOOR_TICKS,
                     f + " 装填低于 90 秒下限");

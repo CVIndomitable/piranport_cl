@@ -104,7 +104,7 @@ public final class FormationGenerator {
 
         // 领舰槽位固定给旗舰：BossIntroScript 在 INTRO 直接生成 enemySet.flagship()，
         // 它必须占据这个槽位并由调用方跳过，否则同一艘会再以护卫身份生成一次。
-        // 旗舰类型不是 deep_ocean_boss 时（如 boss_1_4 为战列舰）也不能退回首船。
+        // 旗舰为普通舰种时（如 boss_1_4 为战列舰）也不能退回首船。
         EntityType<?> leaderType = enemySet.flagship() == null ? null
                 : resolveEntityType(enemySet.flagship().entity());
         if (leaderType == null || !ordered.contains(leaderType)) {

@@ -40,9 +40,10 @@ public final class DungeonBossBroadcast {
      * 一直挂着最后一次收到的血条。</p>
      */
     private static final class TrackedBoss {
-        final UUID bossUuid;
+        UUID bossUuid;
+        final java.util.Map<UUID, String> partners = new java.util.LinkedHashMap<>();
         final String nodeId;
-        final String shipType;
+        String shipType;
         final java.util.Set<UUID> recipients = new java.util.HashSet<>();
         /** 实体暂时取不到（区块卸载）的连续 tick 数，超过阈值就当作已消失收起。 */
         int staleTicks;
@@ -97,11 +98,14 @@ public final class DungeonBossBroadcast {
         if (node.type() != NodeData.NodeType.BOSS) return;
         for (Entity e : spawned) {
             if (e instanceof LivingEntity && e.getTags().contains("dungeon_flagship")) {
-                int colon = flagshipEntityId == null ? -1 : flagshipEntityId.lastIndexOf(':');
-                String shipType = flagshipEntityId == null ? ""
-                        : (colon >= 0 ? flagshipEntityId.substring(colon + 1) : flagshipEntityId).replace('_', ' ');
-                BOSSES.put(instance.getInstanceId(), new TrackedBoss(e.getUUID(), node.nodeId(), shipType));
-                return;
+                String shipType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                        .getKey(e.getType()).getPath().replace('_', ' ');
+                TrackedBoss current = BOSSES.get(instance.getInstanceId());
+                if (current == null || !current.nodeId.equals(node.nodeId())) {
+                    BOSSES.put(instance.getInstanceId(), new TrackedBoss(e.getUUID(), node.nodeId(), shipType));
+                } else if (!current.bossUuid.equals(e.getUUID())) {
+                    current.partners.put(e.getUUID(), shipType);
+                }
             }
         }
     }
@@ -130,6 +134,19 @@ public final class DungeonBossBroadcast {
             }
             Entity boss = dungeonLevel.getEntity(tracked.bossUuid);
             boolean nodeCleared = instance.getClearedNodes().contains(tracked.nodeId);
+            // 现有 HUD 只有一个铭牌槽。首位阵亡后立即转到仍在场的另一位。
+            if (!nodeCleared && (boss == null || !boss.isAlive())) {
+                for (var partner : java.util.List.copyOf(tracked.partners.entrySet())) {
+                    Entity other = dungeonLevel.getEntity(partner.getKey());
+                    if (other == null || !other.isAlive()) continue;
+                    tracked.partners.put(tracked.bossUuid, tracked.shipType);
+                    tracked.bossUuid = partner.getKey();
+                    tracked.shipType = partner.getValue();
+                    tracked.partners.remove(tracked.bossUuid);
+                    boss = other;
+                    break;
+                }
+            }
             if (boss == null && !nodeCleared) {
                 // 区块卸载导致暂时取不到实体：先保持客户端现状，但超过阈值必须收起，
                 // 否则 Boss 被移除而节点又没标记清空时，旧血条会一直挂着。

@@ -260,7 +260,8 @@ public final class NodeBattleField {
         // 编队生成：收集实体 -> 排序（大前小后） -> 分配队形 -> 生成
         List<SpawnEntry> allEntries = new ArrayList<>();
         for (EnemySetData.SpawnEntry entry : enemySet.spawnList()) {
-            allEntries.add(new SpawnEntry(entry.entity(), entry.count(), false));
+            allEntries.add(new SpawnEntry(entry.entity(), entry.count(),
+                    node.type() == NodeData.NodeType.BOSS && entry.entity().equals("piranport:deep_ocean_savoy")));
         }
         if (enemySet.flagship() != null) {
             allEntries.add(new SpawnEntry(enemySet.flagship().entity(), enemySet.flagship().count(), true));
@@ -469,7 +470,6 @@ public final class NodeBattleField {
         double angleStep = (2.0 * Math.PI) / specs.size();
         double baseAngle = dungeonLevel.getRandom().nextDouble() * Math.PI * 2;
         boolean bossLeads = false;
-        int bossIndex = 0;
         int suppression = node.type() == NodeData.NodeType.BOSS && sortBySize
                 ? DungeonSupport.suppression(instance, node) : 0;
         int escortIndex = 0;
@@ -478,7 +478,7 @@ public final class NodeBattleField {
             EntitySpec spec = specs.get(i);
             boolean weakened = spec.isFlagship ? suppression >= 3 : ++escortIndex <= Math.min(2, suppression);
             String id = spec.entityId;
-            boolean halve = weakened && (spec.isFlagship || id.equals("piranport:deep_ocean_boss"));
+            boolean halve = weakened && spec.isFlagship;
             if (weakened && !spec.isFlagship && id.startsWith("piranport:deep_ocean_high_")) {
                 String basic = id.replace("deep_ocean_high_", "deep_ocean_");
                 if (BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(basic))) id = basic;
@@ -503,11 +503,6 @@ public final class NodeBattleField {
 
             if (spec.isFlagship) {
                 entity.addTag("dungeon_flagship");
-                if ("boss_7_3_pair".equals(node.enemies())) {
-                    entity.setCustomName(net.minecraft.network.chat.Component.translatable(
-                            bossIndex++ == 0 ? "dungeon.piranport.bismarck" : "dungeon.piranport.savoy"));
-                    entity.setCustomNameVisible(true);
-                }
                 if (node.type() == NodeData.NodeType.BOSS) {
                     DungeonNodeOverrides.applyBossStats(entity, instance.getStageId(), node.nodeId());
                 }

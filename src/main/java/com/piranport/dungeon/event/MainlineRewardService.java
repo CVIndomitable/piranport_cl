@@ -265,7 +265,7 @@ public final class MainlineRewardService {
             if (nextStage != null) {
                 ItemStack key = new ItemStack(ModItems.DUNGEON_KEY.get());
                 DungeonKeyItem.setStageId(key, nextStage);
-                giveStack(player, key, result);
+                giveScaled(player, scale, key, result);
             }
             return;
         }
@@ -275,14 +275,17 @@ public final class MainlineRewardService {
 
         if (chapter >= 3 && player.getRandom().nextFloat() < 0.10F) {
             ItemStack skill = com.piranport.skill.SkillEnchantments.rollBook(player.registryAccess(), player.getRandom());
-            if (!skill.isEmpty()) giveStack(player, skill, result);
+            if (!skill.isEmpty()) giveScaled(player, scale, skill, result);
         }
 
-        giveStack(player, com.piranport.item.ShipGirlCoreItem.create(
-                com.piranport.npc.shipgirl.ShipGirlRoster.roll(player.getRandom()), player.getUUID()), result);
-        if ("7-5".equals(stageId)) {
-            giveStack(player, com.piranport.item.ShipGirlCoreItem.create(
-                    com.piranport.npc.shipgirl.ShipGirlRoster.PACHINA, player.getUUID()), result);
+        var character = com.piranport.npc.shipgirl.ShipGirlRoster.roll(player.getRandom());
+        // 每枚核心必须有独立身份，复制物品组件会使两个随从共享同一个 UUID。
+        for (int i = 0; i < RewardDispatcher.quantity(1, scale); i++) {
+            giveStack(player, com.piranport.item.ShipGirlCoreItem.create(character, player.getUUID()), result);
+            if ("7-5".equals(stageId)) {
+                giveStack(player, com.piranport.item.ShipGirlCoreItem.create(
+                        com.piranport.npc.shipgirl.ShipGirlRoster.PACHINA, player.getUUID()), result);
+            }
         }
 
         // 材料包：从本章池独立抽 2 次，允许重复。
@@ -297,10 +300,10 @@ public final class MainlineRewardService {
         // 下一关钥匙和章末奖章分别发放，最后一关只发奖章。
         String nextStage = DungeonKeyItems.nextStage(stageId);
         if (nextStage != null) {
-            giveStack(player, new ItemStack(DungeonKeyItems.stageKey(nextStage)), result);
+            giveScaled(player, scale, new ItemStack(DungeonKeyItems.stageKey(nextStage)), result);
         }
         if (DungeonKeyItems.isFinalStage(stageId)) {
-            giveMedal(player, chapter, result);
+            giveMedal(player, chapter, scale, result);
         }
 
         Amount extra = STAGE_EXTRAS.get(stageId);
@@ -320,14 +323,16 @@ public final class MainlineRewardService {
         giveBossDrops(player, stageId, scale, result);
 
         if (!blueprintChoices(stageId).isEmpty()) {
-            BlueprintRewardClaims.offer(player, stageId);
+            for (int i = 0; i < RewardDispatcher.quantity(1, scale); i++) {
+                BlueprintRewardClaims.offer(player, stageId);
+            }
         }
 
         // 1-4 独立发放空白 ulan 钥匙。
         if ("1-4".equals(stageId)) {
             ItemStack key = new ItemStack(ModItems.DUNGEON_KEY.get());
             DungeonKeyItem.setStageId(key, "ulan");
-            giveStack(player, key, result);
+            giveScaled(player, scale, key, result);
         }
     }
 
@@ -350,7 +355,7 @@ public final class MainlineRewardService {
         return a.min() + (a.max() > a.min() ? random.nextInt(a.max() - a.min() + 1) : 0);
     }
 
-    private static void giveMedal(ServerPlayer player, int chapter, List<String> result) {
+    private static void giveMedal(ServerPlayer player, int chapter, double scale, List<String> result) {
         ItemStack medal = switch (chapter) {
             case 1 -> new ItemStack(ModItems.DEPLOY_MEDAL_CH1.get());
             case 2 -> new ItemStack(ModItems.DEPLOY_MEDAL_CH2.get());
@@ -361,12 +366,12 @@ public final class MainlineRewardService {
             case 7 -> new ItemStack(ModItems.DEPLOY_MEDAL_CH7.get());
             default -> ItemStack.EMPTY;
         };
-        if (!medal.isEmpty()) giveStack(player, medal, result);
+        if (!medal.isEmpty()) giveScaled(player, scale, medal, result);
     }
 
     private static void giveBossDrops(ServerPlayer player, String stageId, double scale, List<String> result) {
         if ("2-4".equals(stageId)) {
-            giveStack(player, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
+            giveScaled(player, scale, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
         }
         for (Amount drop : BOSS_DROPS.getOrDefault(stageId, List.of())) {
             give(player, scale, drop.item(), roll(player.getRandom(), drop), result);
@@ -388,6 +393,15 @@ public final class MainlineRewardService {
             int batch = Math.min(remaining, limit);
             giveStack(player, new ItemStack(item, batch), result);
             remaining -= batch;
+        }
+    }
+
+    private static void giveScaled(ServerPlayer player, double scale, ItemStack stack, List<String> result) {
+        int count = RewardDispatcher.quantity(stack.getCount(), scale);
+        while (count > 0) {
+            int batch = Math.min(count, stack.getMaxStackSize());
+            giveStack(player, stack.copyWithCount(batch), result);
+            count -= batch;
         }
     }
 

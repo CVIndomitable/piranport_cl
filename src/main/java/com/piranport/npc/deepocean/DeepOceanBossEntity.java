@@ -20,25 +20,21 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/**
- * 深海旗舰/Boss — Highest tier, can use torpedoes and launch aircraft.
- * HP:200 Armor:12 Speed:0.15 Detection:64 Orbit:48
- * Data-driven from boss.json; hardcoded fallback matches策划 values.
- */
+/** 具名深海首领共用行为，具体身份与数值由独立实体类型决定。 */
 public class DeepOceanBossEntity extends AbstractDeepOceanEntity {
 
     public DeepOceanBossEntity(EntityType<? extends DeepOceanBossEntity> type, Level level) {
         super(type, level);
     }
 
-    public static AttributeSupplier.Builder createAttributes() {
+    public static AttributeSupplier.Builder bossAttributes(double health, double armor) {
         return Monster.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 233.0)
+                .add(Attributes.MAX_HEALTH, health)
                 .add(Attributes.MOVEMENT_SPEED, 0.15)
                 .add(Attributes.FOLLOW_RANGE, 128.0)
                 .add(Attributes.ATTACK_DAMAGE, 8.0)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.8)
-                .add(Attributes.ARMOR, 30.0);
+                .add(Attributes.ARMOR, armor);
     }
 
     @Override
@@ -47,7 +43,7 @@ public class DeepOceanBossEntity extends AbstractDeepOceanEntity {
         this.goalSelector.addGoal(1, new FollowLeaderGoal(this, 0.06));
         this.goalSelector.addGoal(1, new OrbitTargetGoal(this, 0.06));
         this.goalSelector.addGoal(2, new CannonAttackGoal(this));
-        // 大型船保底防空（通用 Boss 也按大型船处理）。
+        // 大型船保底防空。
         this.addMinimalAntiAircraftGoal();
         this.goalSelector.addGoal(5, new IdleWanderGoal(this, 0.4, 32));
         this.goalSelector.addGoal(4, new FleetAlertGoal(this));

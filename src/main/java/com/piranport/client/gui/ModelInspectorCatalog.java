@@ -129,7 +129,7 @@ final class ModelInspectorCatalog {
             EntityType<?> type = registered.getValue();
             if (type.getCategory() != MobCategory.MONSTER) continue;
             String group = switch (id.getPath()) {
-                case "deep_ocean_yamato", "deep_ocean_boss", "deep_ocean_flagship", "deep_ocean_taihou",
+                case "deep_ocean_yamato", "deep_ocean_nu", "deep_ocean_bismarck", "deep_ocean_savoy", "deep_ocean_pachina", "deep_ocean_flagship", "deep_ocean_taihou",
                      "deep_ocean_shinano", "deep_ocean_zuikaku" -> group("flagships");
                 default -> group(id.getPath().startsWith("deep_ocean_high_") ? "advanced" : "standard");
             };

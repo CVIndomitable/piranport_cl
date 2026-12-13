@@ -616,7 +616,13 @@ public class ClientModEvents {
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SUBMARINE.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
-        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BOSS.get(),
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_NU.get(),
+                ctx -> new AlexSlimMobRenderer<>(ctx));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BISMARCK.get(),
+                ctx -> new AlexSlimMobRenderer<>(ctx));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SAVOY.get(),
+                ctx -> new AlexSlimMobRenderer<>(ctx));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_PACHINA.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         // 深海扩展舰种：5 艘人形舰（装甲航母/雷巡/大凤/信浓/瑞鹤）沿用 Alex 占位。
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_ARMORED_CARRIER.get(),

@@ -358,9 +358,21 @@ public final class SpecialtyItems {
                             "tooltip.piranport.exp_shell"));
 
     // ===== Deep Ocean Spawn Eggs (深海生成蛋) =====
-    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_BOSS_SPAWN_EGG =
-            ITEMS.register("deep_ocean_boss_spawn_egg",
-                    () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_BOSS,
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_NU_SPAWN_EGG =
+            ITEMS.register("deep_ocean_nu_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_NU,
+                            0x2D2D3D, 0x8888AA, new Item.Properties()));
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_BISMARCK_SPAWN_EGG =
+            ITEMS.register("deep_ocean_bismarck_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_BISMARCK,
+                            0x2D2D3D, 0x8888AA, new Item.Properties()));
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_SAVOY_SPAWN_EGG =
+            ITEMS.register("deep_ocean_savoy_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_SAVOY,
+                            0x2D2D3D, 0x8888AA, new Item.Properties()));
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_PACHINA_SPAWN_EGG =
+            ITEMS.register("deep_ocean_pachina_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_PACHINA,
                             0x2D2D3D, 0x8888AA, new Item.Properties()));
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_SUPPLY_SPAWN_EGG =
             ITEMS.register("deep_ocean_supply_spawn_egg",

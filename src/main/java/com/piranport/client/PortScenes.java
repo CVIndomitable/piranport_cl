@@ -367,7 +367,7 @@ final class PortScenes implements PonderPlugin {
         scene.overlay().showText(110).text("At a branch, enter an available lit gate to choose a route. An unlocked checkpoint can be used to return later; the beacon represents it.").pointAt(new Vec3(3.5, 2.0, 3.5)).attachKeyFrame();
         scene.idle(120);
         scene.effects().indicateSuccess(new BlockPos(3, 1, 3));
-        scene.overlay().showText(100).text("The first person to use the shared raft gets the stage loot. First clear requires taking part in the final battle.").pointAt(new Vec3(3.5, 1.5, 3.5)).attachKeyFrame();
+        scene.overlay().showText(100).text("First to use the raft takes the loot. Quantities scale with party size, rounded down, regardless of stage difficulty. Join the final battle for first clear.").pointAt(new Vec3(3.5, 1.5, 3.5)).attachKeyFrame();
         scene.idle(110);
         scene.markAsFinished();
     }

@@ -158,8 +158,14 @@ public class ModLifecycleEvents {
         event.put(ModEntityTypes.SHIP_GIRL.get(),
                 ShipGirlEntity.createAttributes().build());
         // 副本 Boss 与活动训练靶也必须注册属性，否则实体可生成但客户端会报无属性。
-        event.put(ModEntityTypes.DEEP_OCEAN_BOSS.get(),
-                DeepOceanBossEntity.createAttributes().build());
+        event.put(ModEntityTypes.DEEP_OCEAN_NU.get(),
+                DeepOceanBossEntity.bossAttributes(233, 30).build());
+        event.put(ModEntityTypes.DEEP_OCEAN_BISMARCK.get(),
+                DeepOceanBossEntity.bossAttributes(170, 30).build());
+        event.put(ModEntityTypes.DEEP_OCEAN_SAVOY.get(),
+                DeepOceanBossEntity.bossAttributes(450, 0).build());
+        event.put(ModEntityTypes.DEEP_OCEAN_PACHINA.get(),
+                DeepOceanBossEntity.bossAttributes(666, 30).build());
         event.put(ModEntityTypes.GOLDENCATCAT.get(),
                 GoldencatcatEntity.createAttributes().build());
     }

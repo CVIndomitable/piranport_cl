@@ -80,7 +80,7 @@ public class NavigationCompassItem extends CompassItem {
             "piranport:deep_ocean_light_carrier",
             "piranport:deep_ocean_carrier",
             "piranport:deep_ocean_submarine",
-            "piranport:deep_ocean_boss");
+            "piranport:deep_ocean_nu", "piranport:deep_ocean_bismarck", "piranport:deep_ocean_savoy", "piranport:deep_ocean_pachina");
 
     public NavigationCompassItem(Properties properties) {
         super(properties);

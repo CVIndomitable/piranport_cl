@@ -21,7 +21,7 @@ import java.util.UUID;
 public final class BossAntiStuckScheduler {
 
     /** instanceId → boss flagship UUID（dungeon_flagship 标记实体） */
-    private static final Map<UUID, UUID> BOSS_BY_INSTANCE = new HashMap<>();
+    private static final Map<UUID, java.util.Set<UUID>> BOSS_BY_INSTANCE = new HashMap<>();
 
     private BossAntiStuckScheduler() {}
 
@@ -37,8 +37,8 @@ public final class BossAntiStuckScheduler {
         if (node.type() != NodeData.NodeType.BOSS) return;
         for (Entity e : spawned) {
             if (e instanceof LivingEntity living && e.getTags().contains("dungeon_flagship")) {
-                BOSS_BY_INSTANCE.put(instance.getInstanceId(), living.getUUID());
-                return;
+                BOSS_BY_INSTANCE.computeIfAbsent(instance.getInstanceId(), ignored -> new java.util.HashSet<>())
+                        .add(living.getUUID());
             }
         }
     }
@@ -52,11 +52,11 @@ public final class BossAntiStuckScheduler {
     /** 由 LevelTickEvents 调用 — 找当前 level 内该 instance 的 boss 并 tick 防卡 */
     public static void tickInstances(ServerLevel level) {
         if (level == null) return;
-        for (Map.Entry<UUID, UUID> entry : BOSS_BY_INSTANCE.entrySet()) {
-            UUID bossUuid = entry.getValue();
-            Entity boss = level.getEntity(bossUuid);
-            if (!(boss instanceof LivingEntity living)) continue;
-            BossAntiStuckArea.maybeTick(level, living);
+        for (var group : BOSS_BY_INSTANCE.values()) {
+            for (UUID bossUuid : group) {
+                Entity boss = level.getEntity(bossUuid);
+                if (boss instanceof LivingEntity living) BossAntiStuckArea.maybeTick(level, living);
+            }
         }
     }
 }

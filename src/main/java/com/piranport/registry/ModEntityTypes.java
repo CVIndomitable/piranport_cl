@@ -269,11 +269,29 @@ public class ModEntityTypes {
                     .build("piranport:deep_ocean_submarine"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanBossEntity>>
-            DEEP_OCEAN_BOSS = ENTITY_TYPES.register("deep_ocean_boss",
+            DEEP_OCEAN_NU = ENTITY_TYPES.register("deep_ocean_nu",
             () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanBossEntity>of(
                             com.piranport.npc.deepocean.DeepOceanBossEntity::new, MobCategory.MONSTER)
                     .sized(2.40f, 2.98f).clientTrackingRange(16).updateInterval(3)
-                    .build("piranport:deep_ocean_boss"));
+                    .build("piranport:deep_ocean_nu"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanBossEntity>>
+            DEEP_OCEAN_BISMARCK = ENTITY_TYPES.register("deep_ocean_bismarck",
+            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanBossEntity>of(
+                            com.piranport.npc.deepocean.DeepOceanBossEntity::new, MobCategory.MONSTER)
+                    .sized(2.40f, 2.98f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_bismarck"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanBossEntity>>
+            DEEP_OCEAN_SAVOY = ENTITY_TYPES.register("deep_ocean_savoy",
+            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanBossEntity>of(
+                            com.piranport.npc.deepocean.DeepOceanBossEntity::new, MobCategory.MONSTER)
+                    .sized(2.40f, 2.98f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_savoy"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanBossEntity>>
+            DEEP_OCEAN_PACHINA = ENTITY_TYPES.register("deep_ocean_pachina",
+            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanBossEntity>of(
+                            com.piranport.npc.deepocean.DeepOceanBossEntity::new, MobCategory.MONSTER)
+                    .sized(2.40f, 2.98f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_pachina"));
 
     // --- 深海扩展舰种（《深海/01》装甲航母 / 雷巡 / 三位 Boss / 运输船）---
     public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanTransportEntity>>

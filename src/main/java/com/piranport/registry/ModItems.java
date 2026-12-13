@@ -665,7 +665,10 @@ public class ModItems {
     public static final DeferredItem<ExperienceShellItem> EXP_SHELL = SpecialtyItems.EXP_SHELL;
 
     // ===== Deep Ocean Spawn Eggs (深海生成蛋) (extracted to SpecialtyItems) =====
-    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_BOSS_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_BOSS_SPAWN_EGG;
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_NU_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_NU_SPAWN_EGG;
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_BISMARCK_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_BISMARCK_SPAWN_EGG;
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_SAVOY_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_SAVOY_SPAWN_EGG;
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_PACHINA_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_PACHINA_SPAWN_EGG;
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_SUPPLY_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_SUPPLY_SPAWN_EGG;
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_DESTROYER_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_DESTROYER_SPAWN_EGG;
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_AIR_DEFENSE_DESTROYER_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_AIR_DEFENSE_DESTROYER_SPAWN_EGG;

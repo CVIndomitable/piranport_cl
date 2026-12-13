@@ -1102,6 +1102,8 @@ public final class ModEquipmentConfig {
     /** 波数 = ceil(基础波数 × (1 + 该值 × (人数 − 1)))。默认 0.2。 */
     public static final TerminalConfigValue<Double> DUNGEON_WAVE_SCALE_PER_PLAYER =
             TerminalConfigValue.number("dungeon", "dungeon_scaling", "wave_scale_per_player", 0.2, 0.0, 100.0);
+    public static final TerminalConfigValue<Double> DUNGEON_SUPPORT_DAMAGE =
+            TerminalConfigValue.number("dungeon", "dungeon_scaling", "support_damage", 70.0, 1.0, 10000.0);
     /** 迷路的运输舰替换概率（第二章起每波）。默认 0.10。 */
     public static final TerminalConfigValue<Double> DUNGEON_LOST_TRANSPORT_CHANCE =
             TerminalConfigValue.number("dungeon", "dungeon_scaling", "lost_transport_chance", 0.10, 0.0, 1.0);

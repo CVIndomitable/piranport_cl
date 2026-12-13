@@ -30,8 +30,11 @@ public record NodeData(
         String displayName,       // 节点显示名；未填时见 label()
         EscortSpec escort,        // 《副本/12》护航：非 null 时本节点以运输船到达目标点过关
         DetourSpec detour,        // 《副本/12》迂回：非 null 时本节点以玩家到达目标点过关
-        int captureRadius         // 0 继承旧关卡配置，-1 明确歼灭，16–24 为夺旗
+        int captureRadius,        // 0 继承旧关卡配置，-1 明确歼灭，16–24 为夺旗
+        Effect effect
 ) {
+    public enum Effect { NONE, SUPPRESS, AIR, SHORE, SUBMARINE }
+
     public NodeData {
         branches = branches == null ? List.of() : List.copyOf(branches);
         waves = Math.max(1, waves);

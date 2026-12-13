@@ -273,6 +273,8 @@ public final class NodeBattleField {
                 && DungeonScaling.lostTransportEligible(stage.chapter())
                 && dungeonLevel.getRandom().nextDouble() < ModEquipmentConfig.DUNGEON_LOST_TRANSPORT_CHANCE.get();
 
+        boolean firstBoss = node.type() == NodeData.NodeType.BOSS && instance.freezeBossHistory(node.nodeId());
+        if (firstBoss) DungeonInstanceManager.get(dungeonLevel).setDirty();
         if (node.escort() != null) {
             spawned.addAll(spawnEscortWaveGroups(dungeonLevel, instance, node, enemySet, allEntries,
                     escortRoute, escortProgress, lostTransport));
@@ -286,6 +288,9 @@ public final class NodeBattleField {
             spawnCompletionPortal(dungeonLevel, instance, node.nodeId());
         }
 
+        if (firstBoss && stage != null && !spawned.isEmpty()) {
+            DungeonSupport.launch(dungeonLevel, instance, stage, node, spawned);
+        }
         // 决策/副本/07：BOSS 节点注册防卡 tick 调度器
         if (node.type() == NodeData.NodeType.BOSS && enemySet.flagship() != null) {
             com.piranport.dungeon.BossAntiStuckScheduler.register(instance, node, spawned);
@@ -464,10 +469,21 @@ public final class NodeBattleField {
         double angleStep = (2.0 * Math.PI) / specs.size();
         double baseAngle = dungeonLevel.getRandom().nextDouble() * Math.PI * 2;
         boolean bossLeads = false;
+        int suppression = node.type() == NodeData.NodeType.BOSS && sortBySize
+                ? DungeonSupport.suppression(instance, node) : 0;
+        int escortIndex = 0;
 
         for (int i = 0; i < specs.size(); i++) {
             EntitySpec spec = specs.get(i);
-            Entity entity = createEntity(dungeonLevel, spec.entityId);
+            boolean weakened = spec.isFlagship ? suppression >= 3 : ++escortIndex <= Math.min(2, suppression);
+            String id = spec.entityId;
+            boolean halve = weakened && (spec.isFlagship || id.equals("piranport:deep_ocean_boss"));
+            if (weakened && !spec.isFlagship && id.startsWith("piranport:deep_ocean_high_")) {
+                String basic = id.replace("deep_ocean_high_", "deep_ocean_");
+                if (BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(basic))) id = basic;
+                else halve = true;
+            }
+            Entity entity = createEntity(dungeonLevel, id);
             if (entity == null) continue;
 
             applyDungeonDifficulty(entity, instance, node);
@@ -491,6 +507,13 @@ public final class NodeBattleField {
                 }
             }
 
+            if (halve && entity instanceof net.minecraft.world.entity.LivingEntity living) {
+                var max = living.getAttribute(Attributes.MAX_HEALTH);
+                if (max != null) {
+                    max.setBaseValue(Math.max(1, max.getBaseValue() * 0.5));
+                    living.setHealth(living.getMaxHealth());
+                }
+            }
             if (entity instanceof AbstractDeepOceanEntity abyssal) {
                 // Dungeon ships must not be cleaned up by the vanilla mob
                 // distance/peaceful despawn rules while the node is active.

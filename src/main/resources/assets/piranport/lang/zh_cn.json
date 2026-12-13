@@ -1,4 +1,9 @@
 {
+  "gui.piranport.debug_terminal.property.support_damage": "支援基础伤害",
+  "gui.piranport.debug_terminal.description.property.support_damage": "副本支援的基准伤害，随关卡难度缩放。",
+  "dungeon.piranport.support.air": "陆航支援",
+  "dungeon.piranport.support.shore": "炮击支援",
+  "dungeon.piranport.support.submarine": "潜艇支援",
   "item.piranport.admin_terminal": "管理员终端",
   "admin.piranport.denied": "使用管理员终端需要 OP 2 级以上权限，且不能处于旁观模式。",
   "admin.piranport.instance": "海域 %s  ·  实例 #%s",
@@ -247,6 +252,7 @@
   "block.piranport.dungeon_lectern.building": "海域正在建造中，请等纹路变绿后再进入",
   "block.piranport.dungeon_lectern.invalid_key": "无法进入：钥匙未绑定有效副本，取出再插回可重新创建",
   "block.piranport.dungeon_lectern.key_locked": "建造中，钥匙已锁定",
+  "block.piranport.dungeon_lectern.label.queued": "等待海域准备，前方还有 %s 个副本",
   "block.piranport.dungeon_lectern.label.building": "建造中",
   "block.piranport.dungeon_lectern.label.cleared": "已通关",
   "block.piranport.dungeon_lectern.label.full": "已满员",

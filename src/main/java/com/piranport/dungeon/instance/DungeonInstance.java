@@ -31,7 +31,15 @@ public class DungeonInstance {
     private final int instanceIndex; // determines region offset
     private State state;
     private String currentNode;
-    private final Set<String> clearedNodes = new HashSet<>();
+    private final Set<String> clearedNodes = new java.util.LinkedHashSet<>();
+    // Freeze the ordered clear history before each boss first spawns, including an empty history.
+    private final Map<String, List<String>> bossHistory = new HashMap<>();
+
+    public boolean freezeBossHistory(String node) {
+        return bossHistory.putIfAbsent(node, List.copyOf(clearedNodes)) == null;
+    }
+
+    public List<String> bossHistory(String node) { return bossHistory.getOrDefault(node, List.of()); }
     /** 已生成节点独立于已通关节点，重返战斗不会重新生成敌人或提前解锁路线。 */
     private final Set<String> enteredNodes = new HashSet<>();
     /** Player-count snapshot captured when each node is first activated. */
@@ -154,6 +162,7 @@ public class DungeonInstance {
         state = State.SUSPENDED;
         currentNode = null;
         clearedNodes.clear();
+        bossHistory.clear();
         enteredNodes.clear();
         nodePlayerCounts.clear();
         playerCheckpoints.clear();
@@ -348,6 +357,13 @@ public class DungeonInstance {
             clearedList.add(ct);
         }
         tag.put("ClearedNodes", clearedList);
+        CompoundTag histories = new CompoundTag();
+        bossHistory.forEach((boss, nodes) -> {
+            ListTag order = new ListTag();
+            nodes.forEach(node -> order.add(net.minecraft.nbt.StringTag.valueOf(node)));
+            histories.put(boss, order);
+        });
+        tag.put("BossHistory", histories);
 
         ListTag enteredList = new ListTag();
         for (String node : enteredNodes) {
@@ -458,6 +474,10 @@ public class DungeonInstance {
             inst.clearedNodes.add(clearedList.getCompound(i).getString("Node"));
         }
         // 旧存档没有单独记录生成状态；保留已有进度，避免重新刷怪或覆盖宝箱。
+        CompoundTag histories = tag.getCompound("BossHistory");
+        for (String boss : histories.getAllKeys()) {
+            inst.bossHistory.put(boss, histories.getList(boss, Tag.TAG_STRING).stream().map(Tag::getAsString).toList());
+        }
         inst.enteredNodes.addAll(inst.clearedNodes);
         if (inst.currentNode != null) inst.enteredNodes.add(inst.currentNode);
         ListTag enteredList = tag.getList("EnteredNodes", Tag.TAG_COMPOUND);

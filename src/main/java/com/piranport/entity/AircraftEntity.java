@@ -758,6 +758,10 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         return resolveStats();
     }
 
+    public void setDungeonSupportDamage(float value) {
+        if (autonomous && value > 0 && Float.isFinite(value)) panelDamageBase = value;
+    }
+
     @Override
     public float panelDamage() {
         Player owner = getOwner();

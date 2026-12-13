@@ -309,6 +309,7 @@ public record DungeonRegistrySyncPayload(String jsonData,
         nObj.addProperty("difficultyScale", node.difficultyScale());
         nObj.addProperty("waves", node.waves());
         nObj.addProperty("captureRadius", node.captureRadius());
+        nObj.addProperty("onClear", node.effect().name());
         JsonArray branches = new JsonArray();
         for (BranchRule b : node.branches()) {
             JsonObject when = new JsonObject();
@@ -399,7 +400,8 @@ public record DungeonRegistrySyncPayload(String jsonData,
                 optString(nObj, "displayName"),
                 escort,
                 detour,
-                nObj.has("captureRadius") ? nObj.get("captureRadius").getAsInt() : 0);
+                nObj.has("captureRadius") ? nObj.get("captureRadius").getAsInt() : 0,
+                nObj.has("onClear") ? NodeData.Effect.valueOf(nObj.get("onClear").getAsString()) : NodeData.Effect.NONE);
     }
 
     private static String optString(JsonObject obj, String key) {

@@ -420,7 +420,9 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
         return new NodeData(nodeId, type, enemies, List.copyOf(rewards),
                 List.copyOf(cost), costMessage, displayX, displayY, script,
                 terrainType, Set.copyOf(restrictions), scene,
-                nodeDifficulty, waves, List.copyOf(branches), branchDefault, displayName, escort, detour, captureRadius);
+                nodeDifficulty, waves, List.copyOf(branches), branchDefault, displayName, escort, detour, captureRadius,
+                json.has("on_clear") ? NodeData.Effect.valueOf(json.get("on_clear").getAsString().toUpperCase(java.util.Locale.ROOT))
+                        : NodeData.Effect.NONE);
     }
 
     private BranchRule parseBranchRule(JsonObject obj, String nodeId) {

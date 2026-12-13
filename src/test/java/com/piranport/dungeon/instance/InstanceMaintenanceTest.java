@@ -12,6 +12,16 @@ class InstanceMaintenanceTest {
     private static final long OLD = NOW - TimeUnit.DAYS.toMillis(30);
     private final DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "1-1", 0);
 
+    @Test void bossHistoryIsOrderedAndFrozenAcrossReload() {
+        instance.addClearedNode("Z");
+        instance.addClearedNode("A");
+        assertTrue(instance.freezeBossHistory("B"));
+        instance.addClearedNode("C");
+        var restored = DungeonInstance.load(instance.save());
+        assertFalse(restored.freezeBossHistory("B"));
+        assertEquals(java.util.List.of("Z", "A"), restored.bossHistory("B"));
+    }
+
     private boolean eligible(int days) {
         return InstanceMaintenance.eligible(instance, NOW, days, OLD, false, false);
     }

@@ -38,7 +38,8 @@
           "count": 8
         }
       ],
-      "display_name": "补给点"
+      "display_name": "航空机场",
+      "on_clear": "air"
     },
     "D": {
       "type": "battle",

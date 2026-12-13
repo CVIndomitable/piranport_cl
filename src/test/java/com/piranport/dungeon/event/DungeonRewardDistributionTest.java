@@ -47,15 +47,21 @@ class DungeonRewardDistributionTest {
         manager.recordEntry(instance, first, DungeonEventHandler.DUNGEON_DIMENSION, pos);
         var entries = List.of(new NodeData.RewardEntry("minecraft:diamond", 1));
         var random = RandomSource.create(5);
-        var early = DungeonRewardRaft.rollMemberShares(instance, entries, 1, random);
+        var data = new DungeonRaftRewards();
+        UUID a = UUID.randomUUID(), b = UUID.randomUUID();
+        data.activate(instance.getInstanceId(), "A", a, instance.getPlayerUuids(),
+                () -> RewardDispatcher.rollShare(entries, 1, random));
+        var early = data.shares(instance.getInstanceId(), a);
         for (int i = 0; i < 4; i++) {
             manager.recordEntry(instance, UUID.randomUUID(), DungeonEventHandler.DUNGEON_DIMENSION, pos);
         }
         var restored = DungeonInstance.load(instance.save());
-        var later = DungeonRewardRaft.rollMemberShares(restored, entries, 1, random);
+        data.activate(restored.getInstanceId(), "B", b, restored.getPlayerUuids(),
+                () -> RewardDispatcher.rollShare(entries, 1, random));
+        var later = data.shares(restored.getInstanceId(), b);
         assertEquals(java.util.Set.of(first), early.keySet());
         assertEquals(5, later.size());
-        assertTrue(later.get(first).get(0).is(Items.DIAMOND));
+        assertTrue(later.get(first).getItem(0).is(Items.DIAMOND));
         manager.recordEntry(restored, first, DungeonEventHandler.DUNGEON_DIMENSION, pos);
         assertEquals(5, restored.getPlayerUuids().size());
     }
@@ -107,7 +113,10 @@ class DungeonRewardDistributionTest {
         assertTrue(shares.get(offline).open());
         assertFalse(shares.get(offline).open());
         assertTrue(shares.get(offline).getItem(0).is(Items.GUNPOWDER));
-        loaded.reset(instance);
+        assertFalse(loaded.restart(instance));
+        assertTrue(loaded.contains(instance, raft));
+        assertTrue(loaded.bindLegacy(instance, raft, "A"));
+        assertTrue(loaded.restart(instance));
         assertFalse(loaded.contains(instance, raft));
     }
 
@@ -124,7 +133,8 @@ class DungeonRewardDistributionTest {
         loaded.spawned(raft);
         assertTrue(loaded.pendingSpawns().isEmpty());
         assertEquals(3, loaded.shares(instance, raft).get(player).getItem(0).getCount());
-        data.reset(instance);
+        assertTrue(data.bindLegacy(instance, raft, "A"));
+        assertTrue(data.restart(instance));
         assertTrue(data.pendingSpawns().isEmpty());
     }
 
@@ -144,10 +154,46 @@ class DungeonRewardDistributionTest {
         var untouched = data.shares(instance, raft).get(second);
         assertFalse(untouched.opened());
         assertEquals(4, untouched.getItem(0).getCount());
-        data.reset(instance);
+        assertTrue(data.bindLegacy(instance, raft, "A"));
+        assertTrue(data.restart(instance));
         data.queueSpawn(instance, raft, pos);
         assertTrue(data.pendingSpawns().isEmpty());
         assertFalse(data.contains(instance, raft));
+    }
+
+    @Test
+    void restartKeepsOpenedAndUnopenedSharesAcrossSaveAndNewRaft() {
+        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        var data = new DungeonRaftRewards();
+        UUID key = UUID.randomUUID(), old = UUID.randomUUID(), next = UUID.randomUUID();
+        UUID claimed = UUID.randomUUID(), waiting = UUID.randomUUID(), newcomer = UUID.randomUUID();
+        data.activate(key, "A", old, java.util.Set.of(claimed, waiting),
+                () -> List.of(new ItemStack(Items.DIAMOND, 3)));
+        var taken = data.shares(key, old).get(claimed);
+        assertTrue(taken.open());
+        taken.removeAllItems();
+        assertTrue(data.restart(key));
+        var loaded = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
+        assertFalse(loaded.contains(key, old));
+        assertTrue(loaded.shares(key, old).isEmpty());
+        assertTrue(loaded.restart(key));
+        var rolls = new java.util.concurrent.atomic.AtomicInteger();
+        loaded.activate(key, "A", next, java.util.Set.of(claimed, waiting, newcomer), () -> {
+            rolls.incrementAndGet();
+            return List.of(new ItemStack(Items.IRON_INGOT));
+        });
+        assertEquals(1, rolls.get());
+        assertFalse(loaded.contains(key, old));
+        var shares = loaded.shares(key, next);
+        assertFalse(shares.get(claimed).open());
+        assertTrue(shares.get(claimed).isEmpty());
+        assertTrue(shares.get(waiting).open());
+        assertEquals(3, shares.get(waiting).getItem(0).getCount());
+        assertTrue(shares.get(waiting).getItem(0).is(Items.DIAMOND));
+        assertTrue(shares.get(newcomer).getItem(0).is(Items.IRON_INGOT));
+        UUID copy = UUID.randomUUID(), other = UUID.randomUUID();
+        loaded.activate(copy, "A", other, java.util.Set.of(claimed), () -> List.of(new ItemStack(Items.DIAMOND)));
+        assertTrue(loaded.shares(copy, other).get(claimed).open());
     }
 
     @Test

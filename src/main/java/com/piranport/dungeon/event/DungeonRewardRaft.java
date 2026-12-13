@@ -7,6 +7,7 @@ import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.DungeonScaling;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.saved.DungeonRaftRewards;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -35,9 +36,6 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
@@ -49,27 +47,41 @@ public final class DungeonRewardRaft {
     static void spawn(ServerLevel level, DungeonInstance instance, StageData stage, NodeData node, BlockPos exit) {
         if (node.rewards().isEmpty()) return;
         double scale = DungeonScaling.effectiveDifficulty(node.difficultyScale(), stage.difficultyScale());
-        var rewards = rollMemberShares(instance, node.rewards(), scale, level.getRandom());
 
         UUID instanceId = instance.getInstanceId();
         UUID raftId = UUID.randomUUID();
         BlockPos pos = new BlockPos(exit.getX(), DungeonConstants.SPAWN_Y, exit.getZ() + 5);
         DungeonRaftRewards data = DungeonRaftRewards.get(level);
-        data.add(instanceId, raftId, rewards);
+        data.activate(instanceId, node.nodeId(), raftId, instance.getPlayerUuids(),
+                () -> RewardDispatcher.rollShare(node.rewards(), scale, level.getRandom()));
         data.queueSpawn(instanceId, raftId, pos);
         if (!place(level, instanceId, raftId, pos)) {
             PiranPort.LOGGER.warn("Reward raft pending retry for {} / {}", instanceId, node.nodeId());
         }
     }
 
-    // 按结算时的累计成员逐人抽取，后加入者不补发已结算节点。
-    static Map<UUID, List<ItemStack>> rollMemberShares(DungeonInstance instance,
-            List<NodeData.RewardEntry> entries, double scale, net.minecraft.util.RandomSource random) {
-        Map<UUID, List<ItemStack>> rewards = new HashMap<>();
-        for (UUID player : instance.getPlayerUuids()) {
-            rewards.put(player, RewardDispatcher.rollShare(entries, scale, random));
+    // 旧存档仅保存实体 UUID，在实体加载时按节点格补记归属。
+    private static void bindLegacy(DungeonRaftRewards data, DungeonInstance instance, UUID raft, BlockPos pos) {
+        if (instance == null) return;
+        for (String node : instance.getClearedNodes()) {
+            if (DungeonNodeBoundary.tile(pos) == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node))) {
+                data.bindLegacy(instance.getInstanceId(), raft, node);
+                return;
+            }
         }
-        return rewards;
+    }
+
+    static boolean restart(ServerLevel level, DungeonInstance instance) {
+        var data = DungeonRaftRewards.get(level);
+        UUID id = instance.getInstanceId();
+        for (UUID raft : data.unassigned(id)) {
+            Entity entity = level.getEntity(raft);
+            if (entity != null) bindLegacy(data, instance, raft, entity.blockPosition());
+            else for (var task : data.pendingSpawns()) {
+                if (task.raft().equals(raft)) bindLegacy(data, instance, raft, task.pos());
+            }
+        }
+        return data.restart(id);
     }
 
     private static boolean place(ServerLevel level, UUID instance, UUID id, BlockPos pos) {
@@ -119,6 +131,11 @@ public final class DungeonRewardRaft {
             event.setCanceled(true);
             return;
         }
+        var data = DungeonRaftRewards.get(level);
+        if (data.unassigned(id).contains(event.getEntity().getUUID())) {
+            bindLegacy(data, DungeonInstanceManager.get(level).getInstance(id), event.getEntity().getUUID(),
+                    event.getEntity().blockPosition());
+        }
         // 新生成和旧存档读入走同一入口。
         event.getEntity().setInvulnerable(true);
     }
@@ -135,6 +152,7 @@ public final class DungeonRewardRaft {
         if (instance == null || !id.equals(instance.getInstanceId()) || !player.isAlive() || player.isSpectator()) return;
 
         DungeonRaftRewards data = DungeonRaftRewards.get(level);
+        if (!data.contains(id, raft.getUUID())) return;
         UUID playerId = player.getUUID();
         DungeonRaftRewards.Share share = data.shares(id, raft.getUUID()).get(playerId);
         player.openMenu(new SimpleMenuProvider((menuId, inventory, owner) -> {
@@ -174,7 +192,7 @@ public final class DungeonRewardRaft {
         Entity.RemovalReason reason = raft.getRemovalReason();
         if (id != null && reason != null && reason.shouldDestroy()
                 && event.getLevel() instanceof ServerLevel level) {
-            // 重置先清除份额，queueSpawn 对已清理记录无效。异常移除只补实体，不掉落个人库存。
+            // 重置先停用旧筏，queueSpawn 对已清理记录无效。异常移除只补实体，不掉落个人库存。
             DungeonRaftRewards.get(level).queueSpawn(id, raft.getUUID(), raft.blockPosition());
         }
     }

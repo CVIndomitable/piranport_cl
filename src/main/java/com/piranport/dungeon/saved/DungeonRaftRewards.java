@@ -11,6 +11,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.Supplier;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -18,6 +21,53 @@ import java.util.UUID;
 /** The raft entity holds only the instance ID. Member inventories stay in the settlement world. */
 public final class DungeonRaftRewards extends SavedData {
     private final Map<UUID, Map<UUID, Map<UUID, Share>>> instances = new HashMap<>();
+
+    // 保留节点的个人库存，重开只撤销旧实体 UUID 的使用权。
+    private final Map<UUID, String> nodes = new HashMap<>();
+    private final Set<UUID> inactive = new HashSet<>();
+
+    public void activate(UUID instance, String node, UUID raft, Set<UUID> members,
+                         Supplier<List<ItemStack>> roll) {
+        var rafts = instances.computeIfAbsent(instance, ignored -> new HashMap<>());
+        UUID old = rafts.keySet().stream().filter(id -> node.equals(nodes.get(id))).findFirst().orElse(null);
+        Map<UUID, Share> shares = old == null ? new HashMap<>() : rafts.get(old);
+        for (UUID player : members) {
+            shares.computeIfAbsent(player, ignored -> new Share(this, roll.get()));
+        }
+        if (old != null) {
+            rafts.remove(old);
+            inactive.remove(old);
+            pending.remove(old);
+            nodes.remove(old);
+        }
+        nodes.put(raft, node);
+        rafts.put(raft, shares);
+        setDirty();
+    }
+
+    public Set<UUID> unassigned(UUID instance) {
+        var ids = new HashSet<>(instances.getOrDefault(instance, Map.of()).keySet());
+        ids.removeIf(nodes::containsKey);
+        return ids;
+    }
+
+    public boolean bindLegacy(UUID instance, UUID raft, String node) {
+        if (!contains(instance, raft) || nodes.containsKey(raft)
+                || instances.get(instance).keySet().stream().anyMatch(id -> node.equals(nodes.get(id)))) return false;
+        nodes.put(raft, node);
+        setDirty();
+        return true;
+    }
+
+    public boolean restart(UUID instance) {
+        if (!unassigned(instance).isEmpty()) return false;
+        for (UUID raft : instances.getOrDefault(instance, Map.of()).keySet()) {
+            inactive.add(raft);
+            pending.remove(raft);
+        }
+        setDirty();
+        return true;
+    }
 
     public record Pending(UUID instance, UUID raft, BlockPos pos) {}
     private final Map<UUID, Pending> pending = new HashMap<>();
@@ -83,29 +133,12 @@ public final class DungeonRaftRewards extends SavedData {
     }
 
     public Map<UUID, Share> shares(UUID instance, UUID raft) {
+        if (inactive.contains(raft)) return Map.of();
         return instances.getOrDefault(instance, Map.of()).getOrDefault(raft, Map.of());
     }
 
     public boolean contains(UUID instance, UUID raft) {
-        return instances.getOrDefault(instance, Map.of()).containsKey(raft);
-    }
-
-    public Map<UUID, Share> remove(UUID instance, UUID raft) {
-        Map<UUID, Map<UUID, Share>> rafts = instances.get(instance);
-        if (rafts == null) return Map.of();
-        Map<UUID, Share> shares = rafts.remove(raft);
-        if (shares == null) return Map.of();
-        pending.remove(raft);
-        if (rafts.isEmpty()) instances.remove(instance);
-        setDirty();
-        return shares;
-    }
-
-    public void reset(UUID instance) {
-        if (instances.remove(instance) != null) {
-            pending.values().removeIf(task -> task.instance().equals(instance));
-            setDirty();
-        }
+        return !inactive.contains(raft) && instances.getOrDefault(instance, Map.of()).containsKey(raft);
     }
 
     @Override
@@ -115,6 +148,8 @@ public final class DungeonRaftRewards extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putUUID("Instance", instance);
             entry.putUUID("Raft", raft);
+            if (nodes.containsKey(raft)) entry.putString("Node", nodes.get(raft));
+            if (inactive.contains(raft)) entry.putBoolean("Inactive", true);
             Pending task = pending.get(raft);
             if (task != null) entry.putLong("PendingSpawn", task.pos().asLong());
             ListTag players = new ListTag();
@@ -151,6 +186,9 @@ public final class DungeonRaftRewards extends SavedData {
             }
             data.instances.computeIfAbsent(entry.getUUID("Instance"), key -> new HashMap<>())
                     .put(entry.getUUID("Raft"), shares);
+            UUID raft = entry.getUUID("Raft");
+            if (!entry.getString("Node").isEmpty()) data.nodes.put(raft, entry.getString("Node"));
+            if (entry.getBoolean("Inactive")) data.inactive.add(raft);
             if (entry.contains("PendingSpawn", Tag.TAG_LONG)) {
                 data.queueSpawn(entry.getUUID("Instance"), entry.getUUID("Raft"),
                         BlockPos.of(entry.getLong("PendingSpawn")));

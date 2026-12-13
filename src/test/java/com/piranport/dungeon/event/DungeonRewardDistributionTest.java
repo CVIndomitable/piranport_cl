@@ -101,6 +101,28 @@ class DungeonRewardDistributionTest {
     }
 
     @Test
+    void unexpectedRemovalPreservesPrivateSharesButResetNeverRespawnsRaft() {
+        var data = new DungeonRaftRewards();
+        UUID instance = UUID.randomUUID(), raft = UUID.randomUUID();
+        UUID first = UUID.randomUUID(), second = UUID.randomUUID();
+        var pos = new net.minecraft.core.BlockPos(20, 64, 30);
+        data.add(instance, raft, Map.of(first, List.of(), second, List.of(new ItemStack(Items.DIAMOND, 4))));
+        assertTrue(data.shares(instance, raft).get(first).open());
+        data.queueSpawn(instance, raft, pos);
+        data.queueSpawn(instance, raft, pos);
+        assertEquals(1, data.pendingSpawns().size());
+        data.spawned(raft);
+        assertFalse(data.shares(instance, raft).get(first).open());
+        var untouched = data.shares(instance, raft).get(second);
+        assertFalse(untouched.opened());
+        assertEquals(4, untouched.getItem(0).getCount());
+        data.reset(instance);
+        data.queueSpawn(instance, raft, pos);
+        assertTrue(data.pendingSpawns().isEmpty());
+        assertFalse(data.contains(instance, raft));
+    }
+
+    @Test
     void rewardScalingFloorsAtBaseAndSplitsLargeCounts() {
         var rewards = List.of(new NodeData.RewardEntry("minecraft:iron_ingot", 33),
                 new NodeData.RewardEntry("minecraft:diamond", 1, 0));

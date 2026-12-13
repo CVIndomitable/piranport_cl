@@ -29,6 +29,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -98,12 +99,21 @@ public final class DungeonRewardRaft {
     }
 
     @SubscribeEvent
+    public static void protectRewardRaft(EntityInvulnerabilityCheckEvent event) {
+        // 原版无敌标记可被创造玩家等绕过；仅对带奖励标记的箱子竹筏覆盖判定。
+        if (instanceId(event.getEntity()) != null) event.setInvulnerable(true);
+    }
+
+    @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         UUID id = instanceId(event.getEntity());
-        if (id != null && event.getLevel() instanceof ServerLevel level
-                && !DungeonRaftRewards.get(level).contains(id, event.getEntity().getUUID())) {
+        if (id == null || !(event.getLevel() instanceof ServerLevel level)) return;
+        if (!DungeonRaftRewards.get(level).contains(id, event.getEntity().getUUID())) {
             event.setCanceled(true);
+            return;
         }
+        // 新生成和旧存档读入走同一入口。
+        event.getEntity().setInvulnerable(true);
     }
 
     @SubscribeEvent
@@ -157,8 +167,8 @@ public final class DungeonRewardRaft {
         Entity.RemovalReason reason = raft.getRemovalReason();
         if (id != null && reason != null && reason.shouldDestroy()
                 && event.getLevel() instanceof ServerLevel level) {
-            DungeonRaftRewards.get(level).remove(id, raft.getUUID()).values()
-                    .forEach(share -> drop(raft, share));
+            // 重置先清除份额，queueSpawn 对已清理记录无效。异常移除只补实体，不掉落个人库存。
+            DungeonRaftRewards.get(level).queueSpawn(id, raft.getUUID(), raft.blockPosition());
         }
     }
 

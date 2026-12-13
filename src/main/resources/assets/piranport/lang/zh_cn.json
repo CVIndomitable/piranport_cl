@@ -1986,6 +1986,8 @@
   "message.piranport.aircraft_launched": "放飞 %s",
   "message.piranport.aircraft_loaded": "%s 已完成出击准备",
   "message.piranport.aircraft_lost": "%s 已丢失",
+  "message.piranport.recon_slow": "前方海域加载中，侦察机已减速",
+  "message.piranport.recon_wait": "等待前方海域加载，暂停耗油",
   "message.piranport.aircraft_no_fuel": "%s 燃油耗尽，正在返航",
   "message.piranport.aircraft_no_fuel_item": "缺少燃料",
   "message.piranport.aircraft_no_payload": "该机无对海挂载",

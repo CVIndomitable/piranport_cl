@@ -145,11 +145,13 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     boolean hasEverHadFireControl = false;
 
     FlightState lastKnownState = FlightState.LAUNCHING;
-    int lastForcedChunkX = Integer.MIN_VALUE;
-    int lastForcedChunkZ = Integer.MIN_VALUE;
-
-    final java.util.Set<Long> reconForcedChunks = new java.util.HashSet<>();
-    final java.util.Set<Long> reconPendingSend = new java.util.HashSet<>();
+    ReconChunks reconChunks;
+    ReconChunks reconLoading() {
+        if (reconChunks == null) reconChunks = new ReconChunks();
+        return reconChunks;
+    }
+    final java.util.LinkedHashSet<Long> reconPendingSend = new java.util.LinkedHashSet<>();
+    double reconFuelTicks = -1;
 
     /**
      * 服务端：owner 是否仍在原版实体追踪集合里。
@@ -372,6 +374,11 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         }
 
         Player owner = getOwner();
+        if (owner != null && owner.level() != level() && isReconAircraft()) {
+            releaseAllForcedChunks();
+            recallAndRemove();
+            return;
+        }
         if (owner == null && !autonomous) {
             if (ownerUUID != null && getFlightState() == FlightState.RECON_ACTIVE) {
                 ReconManager.endRecon(ownerUUID);
@@ -966,7 +973,9 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
                 girl.finishGrowthFlight(getUUID(), false);
             }
             releaseAllForcedChunks();
-            if (ownerUUID != null) ReconManager.endRecon(ownerUUID);
+            if (ownerUUID != null && getUUID().equals(ReconManager.getReconEntity(ownerUUID))) {
+                ReconManager.endRecon(ownerUUID);
+            }
         }
         super.remove(reason);
     }
@@ -984,6 +993,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     public void onRemovedFromLevel() {
         super.onRemovedFromLevel();
         if (!level().isClientSide()) {
+            if (reconChunks != null) releaseAllForcedChunks();
             if (ownerUUID != null) {
                 AircraftIndex.remove(ownerUUID, this);
                 indexRegistered = false;
@@ -1053,17 +1063,15 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         if (remainingAmmo > ammoCapacity) remainingAmmo = ammoCapacity;
         if (!tag.contains("RemainingAmmo")) remainingAmmo = ammoCapacity;
 
-        lastForcedChunkX = tag.contains("LastForcedChunkX")
-                ? tag.getInt("LastForcedChunkX") : Integer.MIN_VALUE;
-        lastForcedChunkZ = tag.contains("LastForcedChunkZ")
-                ? tag.getInt("LastForcedChunkZ") : Integer.MIN_VALUE;
+        reconFuelTicks = tag.contains("ReconFuelTicks") ? tag.getDouble("ReconFuelTicks") : -1;
+        // 仅旧存档记录了原版强加载标记，迁移后使用独立临时票。
         if (tag.contains("ReconForcedChunks") && level() instanceof ServerLevel serverLevel) {
             for (long key : tag.getLongArray("ReconForcedChunks")) {
                 serverLevel.setChunkForced(net.minecraft.world.level.ChunkPos.getX(key),
                         net.minecraft.world.level.ChunkPos.getZ(key), false);
             }
         }
-        reconForcedChunks.clear();
+
 
         FlightState state = stateById(tag.getString("FlightStateId"));
         if (state == null) state = FlightState.LAUNCHING;
@@ -1149,14 +1157,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         tag.putInt("AircraftHealth", aircraftHealth);
         tag.putInt("FlightMaxHealth", flightMaxHealth > 0 ? flightMaxHealth : Math.max(1, aircraftHealth));
         tag.putInt("FlightAttackCooldown", Math.max(1, flightAttackCooldown));
-        if (!reconForcedChunks.isEmpty()) {
-            long[] chunks = new long[reconForcedChunks.size()];
-            int index = 0;
-            for (long key : reconForcedChunks) chunks[index++] = key;
-            tag.putLongArray("ReconForcedChunks", chunks);
-        }
-        tag.putInt("LastForcedChunkX", lastForcedChunkX);
-        tag.putInt("LastForcedChunkZ", lastForcedChunkZ);
+        if (reconFuelTicks >= 0) tag.putDouble("ReconFuelTicks", reconFuelTicks);
         tag.putString("FlightStateId", stateId(getFlightState()));
         tag.putInt("AirtimeTicks", airtimeTicks);
         tag.putBoolean("HasFired", hasFired);

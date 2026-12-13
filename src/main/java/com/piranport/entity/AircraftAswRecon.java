@@ -80,16 +80,8 @@ public class AircraftAswRecon {
             ReconManager.startRecon(owner.getUUID(), craft.getUUID());
         }
 
-        int chunkX = craft.getBlockX() >> 4;
-        int chunkZ = craft.getBlockZ() >> 4;
-        // 集合为空也要重建：读档时旧票据会被解除并清空，只比较坐标会导致重启后不再强加载。
-        if (chunkX != craft.lastForcedChunkX || chunkZ != craft.lastForcedChunkZ
-                || craft.reconForcedChunks.isEmpty()) {
-            updateForcedChunks(craft, chunkX, chunkZ, reconScanRadius(craft));
-            craft.lastForcedChunkX = chunkX;
-            craft.lastForcedChunkZ = chunkZ;
-        }
         if (owner instanceof ServerPlayer serverPlayer) {
+            craft.reconLoading().update(craft, serverPlayer, false, craft.getDeltaMovement());
             sendPendingChunks(craft, serverPlayer);
             // owner 已飞出原版实体追踪范围：手工把飞机实体重新同步过去，否则客户端丢实体、镜头冻结。
             if (!craft.reconOwnerTracksEntity) {
@@ -109,7 +101,7 @@ public class AircraftAswRecon {
             target = new Vec3Target(-Math.sin(yawRadians) * minimumSpeed, 0,
                     Math.cos(yawRadians) * minimumSpeed);
         }
-        net.minecraft.world.phys.Vec3 current = craft.getDeltaMovement();
+        net.minecraft.world.phys.Vec3 current = craft.reconLoading().steeringVelocity(craft.getDeltaMovement());
         double factor = hasInput ? 0.12 : 0.25;
         craft.setDeltaMovement(current.lerp(target.toVec3(), factor));
 
@@ -160,128 +152,35 @@ public class AircraftAswRecon {
         craft.cachedMapSlots = slots;
     }
 
-    /** 返航票据的前瞻距离（格）：提前把即将进入的区块挂上，避免跨区块时掉出 tick 范围。 */
-    private static final double RECON_RETURN_LOOKAHEAD_BLOCKS = 32.0;
-
-    /**
-     * 侦察扫描环半径 = 服务器视距，设置多少就加载多少。
-     *
-     * <p>侦察镜头需要看到和玩家自己站在该处时一样远的地形，因此直接跟随游戏设置，
-     * 不再叠加固定上限。视距越大的服务器，单架侦察机的加载成本越高。
-     */
-    private static int reconScanRadius(AircraftEntity craft) {
-        if (!(craft.level() instanceof ServerLevel serverLevel)) return 3;
-        return serverLevel.getServer().getPlayerList().getViewDistance();
-    }
-
-    private static void updateForcedChunks(AircraftEntity craft, int chunkX, int chunkZ, int radius) {
-        java.util.Set<Long> desired = new java.util.HashSet<>();
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                desired.add(ChunkPos.asLong(chunkX + dx, chunkZ + dz));
-            }
-        }
-        applyForcedChunks(craft, desired, true);
-    }
-
-    /** 把强制加载集合收敛到 desired；queueForClient 只对侦察态为 true（返航不再推区块）。 */
-    private static void applyForcedChunks(AircraftEntity craft, java.util.Set<Long> desired,
-                                          boolean queueForClient) {
-        if (!(craft.level() instanceof ServerLevel serverLevel)) return;
-
-        java.util.Iterator<Long> iterator = craft.reconForcedChunks.iterator();
-        while (iterator.hasNext()) {
-            long key = iterator.next();
-            if (!desired.contains(key)) {
-                serverLevel.setChunkForced(ChunkPos.getX(key), ChunkPos.getZ(key), false);
-                iterator.remove();
-            }
-        }
-
-        for (long key : desired) {
-            if (!craft.reconForcedChunks.contains(key)) {
-                int x = ChunkPos.getX(key);
-                int z = ChunkPos.getZ(key);
-                serverLevel.setChunkForced(x, z, true);
-                craft.reconForcedChunks.add(key);
-                if (queueForClient) {
-                    craft.reconPendingSend.add(key);
-                }
-            }
-        }
-    }
-
-    /**
-     * 返航票据：当前区块 + 前进方向 32 格内的区块。
-     *
-     * <p>只保留覆盖当前与即将进入区块的最小矩形，最多 2×2=4 个区块；方向每 tick 更新，
-     * 斜向跨区块时两个方向都会提前挂上，不会掉出实体 tick 范围。
-     */
-    private static java.util.Set<Long> returnForcedChunkSet(AircraftEntity craft) {
-        int chunkX = craft.getBlockX() >> 4;
-        int chunkZ = craft.getBlockZ() >> 4;
-        int aheadX = chunkX;
-        int aheadZ = chunkZ;
-        net.minecraft.world.phys.Vec3 velocity = craft.getDeltaMovement();
-        if (velocity.lengthSqr() > 1.0e-6) {
-            net.minecraft.world.phys.Vec3 ahead = craft.position()
-                    .add(velocity.normalize().scale(RECON_RETURN_LOOKAHEAD_BLOCKS));
-            net.minecraft.core.BlockPos pos = net.minecraft.core.BlockPos.containing(ahead);
-            aheadX = pos.getX() >> 4;
-            aheadZ = pos.getZ() >> 4;
-        }
-
-        java.util.Set<Long> desired = new java.util.HashSet<>(4);
-        for (int x = Math.min(chunkX, aheadX); x <= Math.max(chunkX, aheadX); x++) {
-            for (int z = Math.min(chunkZ, aheadZ); z <= Math.max(chunkZ, aheadZ); z++) {
-                desired.add(ChunkPos.asLong(x, z));
-            }
-        }
-        return desired;
-    }
-
-    /**
-     * 退出侦察、转入返航：把侦察扫描环收缩成返航票据，而不是全部释放。
-     *
-     * <p>侦察机允许飞到 200 格，可能已经超出玩家的实体 tick 范围；若此时释放全部强加载，
-     * 区块卸载后实体不再 tick，返航会永久冻结。3×3 票据保证返航途中始终能推进。
-     */
     public static void beginReconReturnLoading(AircraftEntity craft) {
-        applyForcedChunks(craft, returnForcedChunkSet(craft), false);
-        craft.lastForcedChunkX = craft.getBlockX() >> 4;
-        craft.lastForcedChunkZ = craft.getBlockZ() >> 4;
+        tickReturnLoading(craft);
     }
 
-    /** 返航每 tick：票据跟随前进方向移动；读档后集合为空时也会重建。 */
     public static void tickReturnLoading(AircraftEntity craft) {
-        // 只有侦察机需要返航票据；普通飞机受距离上限约束，始终在 tick 范围内。
-        if (!craft.isReconAircraft()) return;
-        java.util.Set<Long> desired = returnForcedChunkSet(craft);
-        if (!desired.equals(craft.reconForcedChunks)) {
-            applyForcedChunks(craft, desired, false);
+        if (craft.isReconAircraft() && craft.getOwner() instanceof ServerPlayer owner) {
+            craft.reconLoading().update(craft, owner, true, owner.position().subtract(craft.position()));
         }
-        craft.lastForcedChunkX = craft.getBlockX() >> 4;
-        craft.lastForcedChunkZ = craft.getBlockZ() >> 4;
     }
 
     private static void sendPendingChunks(AircraftEntity craft, ServerPlayer player) {
         if (craft.reconPendingSend.isEmpty()) return;
         if (!(craft.level() instanceof ServerLevel serverLevel)) return;
 
-        java.util.Iterator<Long> iterator = craft.reconPendingSend.iterator();
+        int limit = Math.min(16, ModEquipmentConfig.RECON_CHUNK_SEND_RATE.get());
+        int checks = Math.min(32, craft.reconPendingSend.size());
         int sent = 0;
-        while (iterator.hasNext() && sent < ModEquipmentConfig.RECON_CHUNK_SEND_RATE.get()) {
-            long key = iterator.next();
-            int x = ChunkPos.getX(key);
-            int z = ChunkPos.getZ(key);
-            net.minecraft.world.level.chunk.LevelChunk chunk = serverLevel.getChunkSource()
-                    .getChunkNow(x, z);
-            if (chunk != null) {
-                player.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(
-                        chunk, serverLevel.getLightEngine(), null, null));
-                iterator.remove();
-                sent++;
+        while (checks-- > 0 && sent < limit) {
+            long key = craft.reconPendingSend.removeFirst();
+            int x = ChunkPos.getX(key), z = ChunkPos.getZ(key);
+            if (player.getChunkTrackingView().contains(x, z)) continue;
+            var chunk = serverLevel.getChunkSource().getChunkNow(x, z);
+            if (chunk == null) {
+                craft.reconPendingSend.add(key);
+                continue;
             }
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(
+                    chunk, serverLevel.getLightEngine(), null, null));
+            sent++;
         }
     }
 
@@ -332,19 +231,9 @@ public class AircraftAswRecon {
     }
 
     public static void releaseAllForcedChunks(AircraftEntity craft) {
-        if (!(craft.level() instanceof ServerLevel serverLevel)) {
-            craft.reconForcedChunks.clear();
-            craft.reconPendingSend.clear();
-            craft.lastForcedChunkX = Integer.MIN_VALUE;
-            craft.lastForcedChunkZ = Integer.MIN_VALUE;
-            return;
+        if (craft.reconChunks != null && !craft.level().isClientSide()) {
+            craft.reconChunks.release(craft);
+            craft.reconChunks = null;
         }
-        for (long key : craft.reconForcedChunks) {
-            serverLevel.setChunkForced(ChunkPos.getX(key), ChunkPos.getZ(key), false);
-        }
-        craft.reconForcedChunks.clear();
-        craft.reconPendingSend.clear();
-        craft.lastForcedChunkX = Integer.MIN_VALUE;
-        craft.lastForcedChunkZ = Integer.MIN_VALUE;
     }
 }

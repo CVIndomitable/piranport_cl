@@ -86,7 +86,6 @@ public class ServerGameEvents {
             DungeonScriptManager.get(event.getServer()).tickAll(dungeonLevel);
             // 死亡快照补刷：等节点区块实体加载完成后再判断原实体是否还在。
             com.piranport.dungeon.instance.DungeonNodeSnapshotService.tick(dungeonLevel);
-            com.piranport.dungeon.instance.TerrainWorkBudget.get(dungeonLevel).dispatch(dungeonLevel, event.hasTime());
             for (DungeonInstance instance : DungeonInstanceManager.get(dungeonLevel).getAllInstances()) {
                 // 关卡总用时与服务端 tick 同源：暂停（无 tick）或玩家离开副本（SUSPENDED）都不推进，
                 // 与节点计时/脚本计时器同一口径。客户端不再自行读墙钟，只显示服务端同步下来的值。
@@ -106,6 +105,12 @@ public class ServerGameEvents {
                 com.piranport.dungeon.event.DungeonNodeMarkers.tick(event.getServer(), dungeonLevel);
             }
         }
+
+        // 持续建造时每四刻为侦察留一个名额，防止单额度服务器上的返航长期停滞。
+        int reserved = com.piranport.entity.ReconChunks.hasPending() && event.getServer().getTickCount() % 4 == 0 ? 1 : 0;
+        int allowance = dungeonLevel == null ? 1
+                : com.piranport.dungeon.instance.TerrainWorkBudget.get(dungeonLevel).dispatch(dungeonLevel, event.hasTime(), reserved);
+        com.piranport.entity.ReconChunks.dispatch(allowance);
 
         // 舰队编队清理（每10分钟）
         if (event.getServer().getTickCount() % 12000 == 0) {
@@ -292,6 +297,7 @@ public class ServerGameEvents {
         // 4. 最后清理玩家Tick缓存（独立数据，无依赖）
         PiranPortDebug.closeAll(PiranPortDebug.CloseReason.SERVER_STOP);
         FireControlManager.clearAll();
+        com.piranport.entity.ReconChunks.clear();
         ReconManager.clearAll();
         TorpedoGuidanceManager.clearAll();
         CannonHoldFireManager.clearAll();

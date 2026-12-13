@@ -54,7 +54,7 @@ final class AircraftFlight {
         if (state == AircraftEntity.FlightState.CRUISING
                 || state == AircraftEntity.FlightState.ATTACKING
                 || state == AircraftEntity.FlightState.RECON_ACTIVE) {
-            if (craft.getFuelCapacity() > 0 && craft.hasFuel()
+            if (state != AircraftEntity.FlightState.RECON_ACTIVE && craft.getFuelCapacity() > 0 && craft.hasFuel()
                     && craft.airtimeTicks % Math.max(1, Math.round(ModEquipmentConfig.AIRCRAFT_FUEL_BURN_INTERVAL.get()
                     * (craft.hasShuttleBombing() ? 1.5F : 1.0F))) == 0) {
                 craft.consumeFuel();
@@ -142,7 +142,23 @@ final class AircraftFlight {
             AircraftAswRecon.tickAswSonar(craft, owner);
         }
 
+        if (craft.isRemoved()) return;
         applyTurnRadiusConstraint(craft, state);
+        if (state == AircraftEntity.FlightState.RECON_ACTIVE && owner instanceof net.minecraft.server.level.ServerPlayer player) {
+            double factor = craft.reconLoading().limit(craft, craft.getDeltaMovement());
+            craft.reconChunks.notifyOwner(player, factor, craft.tickCount);
+            // 保留进入侦察前的扣油相位。只抵扣因加载损失的飞行时间，实际留空计时照常推进。
+            int interval = Math.max(1, Math.round(ModEquipmentConfig.AIRCRAFT_FUEL_BURN_INTERVAL.get()
+                    * (craft.hasShuttleBombing() ? 1.5F : 1.0F)));
+            if (craft.reconFuelTicks < 0) craft.reconFuelTicks = (craft.airtimeTicks - 1) % interval;
+            craft.reconFuelTicks = craft.reconFuelTicks % interval + factor;
+            if (craft.reconFuelTicks >= interval) {
+                craft.reconFuelTicks -= interval;
+                craft.consumeFuel();
+            }
+        } else if (state == AircraftEntity.FlightState.RETURNING && craft.isReconAircraft() && owner != null) {
+            craft.reconLoading().limit(craft, craft.getDeltaMovement());
+        }
 
         Vec3 velocity = craft.getDeltaMovement();
         double horizontalDistance = velocity.horizontalDistance();

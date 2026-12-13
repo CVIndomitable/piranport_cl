@@ -1986,6 +1986,8 @@
   "message.piranport.aircraft_launched": "Launched %s",
   "message.piranport.aircraft_loaded": "%s is ready for sortie",
   "message.piranport.aircraft_lost": "%s Lost",
+  "message.piranport.recon_slow": "Slowing down while terrain loads",
+  "message.piranport.recon_wait": "Waiting for terrain · Fuel use paused",
   "message.piranport.aircraft_no_fuel": "%s Out of Fuel — Returning",
   "message.piranport.aircraft_no_fuel_item": "No fuel",
   "message.piranport.aircraft_no_payload": "This aircraft has no anti-ship payload",

@@ -142,21 +142,22 @@ public final class TerrainWorkBudget extends SavedData {
         tickets.put(pos, now);
     }
 
-    public void dispatch(ServerLevel level, boolean hasTime) {
+    public int dispatch(ServerLevel level, boolean hasTime, int reservedForRecon) {
         var server = level.getServer();
         int current = server.getTickCount();
-        if (lastDispatch == current) return;
+        if (lastDispatch == current) return 0;
         lastDispatch = current;
         long now = level.getGameTime();
         tickets.values().removeIf(last -> now - last >= TICKET_TICKS);
         starts.expire(1);
         urgent.expire(10);
-        if (starts.isEmpty() && urgent.isEmpty()) return;
+        int allowance = concurrency(level);
+        if (starts.isEmpty() && urgent.isEmpty()) return allowance;
         int base = TerrainGenerationPipeline.blocksPerTick();
         int boosted = hasTime ? startLimit(base, server.getTickTimesNanos(), current,
                 server.tickRateManager().nanosecondsPerTick()) : base;
         beginTick(current);
-        int remaining = Math.min(concurrency(level), WINDOW - tickets.size());
+        int remaining = Math.min(allowance - reservedForRecon, WINDOW - tickets.size());
         while (remaining > 0) {
             // 连续三个紧急请求后给新书台一次机会。空闲额度立即借给另一队。
             boolean start = urgent.isEmpty() || spent >= base || (urgentStreak >= 3 && !starts.isEmpty());
@@ -171,7 +172,9 @@ public final class TerrainWorkBudget extends SavedData {
             release(Math.max(0, granted - CHUNK_COST));
             urgentStreak = start ? 0 : Math.min(3, urgentStreak + 1);
             remaining--;
+            allowance--;
         }
+        return allowance;
     }
 
     void complete(ServerChunkCache chunks, ChunkPos pos) {

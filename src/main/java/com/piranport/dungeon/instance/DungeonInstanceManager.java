@@ -114,13 +114,17 @@ public class DungeonInstanceManager extends SavedData {
 
     /** 当前位于该实例区域内的在线参与者（全实例通报 / Boss 铭牌 / 首通判定用）。 */
     public java.util.List<ServerPlayer> getPresentPlayers(DungeonInstance instance, MinecraftServer server) {
-        java.util.List<ServerPlayer> list = new java.util.ArrayList<>();
-        if (instance == null || server == null) return list;
+        if (instance == null || server == null) return java.util.List.of();
+        return presentMembers(instance, server.getPlayerList()::getPlayer,
+                player -> isInsideInstance(instance, player.level().dimension(), player.blockPosition()));
+    }
+
+    static <T> java.util.List<T> presentMembers(DungeonInstance instance,
+            java.util.function.Function<UUID, T> online, java.util.function.Predicate<T> inside) {
+        java.util.List<T> list = new java.util.ArrayList<>();
         for (UUID uuid : instance.getPlayerUuids()) {
-            ServerPlayer player = server.getPlayerList().getPlayer(uuid);
-            if (player != null && isInsideInstance(instance, player.level().dimension(), player.blockPosition())) {
-                list.add(player);
-            }
+            T player = online.apply(uuid);
+            if (player != null && inside.test(player)) list.add(player);
         }
         return list;
     }

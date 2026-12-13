@@ -45,8 +45,6 @@ public class DungeonInstance {
     private final Map<String, Integer> nodeWaves = new HashMap<>();
     private final Map<UUID, Map<String, String>> branchChoices = new HashMap<>();
     private final Map<UUID, Map<String, List<BranchDoors.Door>>> branchDoors = new HashMap<>();
-    private final Set<UUID> bossParticipants = new HashSet<>();
-    private boolean bossParticipantSnapshot;
     /** 《副本/18》活动关形态（目前只有 ulan：supply / aviation）。首次进本锁定，存档保留。 */
     private String activityVariant;
     private BlockPos lecternPos; // the lectern block that opened this instance
@@ -128,16 +126,6 @@ public class DungeonInstance {
         return branchChoices.remove(player) != null;
     }
 
-    // ===== 首通参与者：Boss 击杀瞬间位于 Boss 节点范围内的玩家 =====
-    public Set<UUID> getBossParticipants() { return java.util.Collections.unmodifiableSet(bossParticipants); }
-    public boolean hasBossParticipantSnapshot() { return bossParticipantSnapshot; }
-    /** 以最后一次 Boss 击杀为准（多 Boss 关卡最后一个 Boss 倒下即通关）。 */
-    public void snapshotBossParticipants(java.util.Collection<UUID> uuids) {
-        bossParticipants.clear();
-        bossParticipants.addAll(uuids);
-        bossParticipantSnapshot = true;
-    }
-
     public boolean beginNode(String node) {
         if (state == State.COMPLETED || state == State.CLEANUP || !enteredNodes.add(node)) return false;
         currentNode = node;
@@ -145,7 +133,7 @@ public class DungeonInstance {
     }
 
     /**
-     * 「从头开始」重置：清空节点进度（已进入/已通关/当前节点/波次/分歧/记录点/首通快照），
+     * 「从头开始」重置：清空节点进度（已进入/已通关/当前节点/波次/分歧/记录点），
      * 让玩家下一次 enterNode 走完整的生成与推进流程。
      *
      * <p>刻意保留：玩家列表、讲台位置、区域索引、实例 ID——这些属于实例身份而非进度。
@@ -167,8 +155,6 @@ public class DungeonInstance {
         nodeWaves.clear();
         branchChoices.clear();
         branchDoors.clear();
-        bossParticipants.clear();
-        bossParticipantSnapshot = false;
         startTimeMillis = 0;
         endTimeMillis = 0;
         elapsedTicks = 0;
@@ -427,12 +413,6 @@ public class DungeonInstance {
         }
         tag.put("BranchChoices", branchList);
 
-        if (bossParticipantSnapshot) {
-            ListTag bossList = new ListTag();
-            for (UUID u : bossParticipants) bossList.add(NbtUtils.createUUID(u));
-            tag.put("BossParticipants", bossList);
-        }
-
         // 整合版 §3.1：FlagshipUuid 字段不再写出（已删除玩家旗舰权限概念）
         if (lecternPos != null) {
             tag.put("LecternPos", NbtUtils.writeBlockPos(lecternPos));
@@ -521,14 +501,6 @@ public class DungeonInstance {
             CompoundTag item = branchList.getCompound(i);
             inst.setBranchChoice(item.getUUID("Player"), item.getString("From"), item.getString("To"));
         }
-        if (tag.contains("BossParticipants", Tag.TAG_LIST)) {
-            ListTag bossList = tag.getList("BossParticipants", Tag.TAG_INT_ARRAY);
-            for (int i = 0; i < bossList.size(); i++) {
-                inst.bossParticipants.add(NbtUtils.loadUUID(bossList.get(i)));
-            }
-            inst.bossParticipantSnapshot = true;
-        }
-
         // 整合版 §3.1：旧存档的 FlagshipUuid 字段读时忽略（不再需要），保证向前兼容
         if (tag.contains("LecternPos")) {
             NbtUtils.readBlockPos(tag, "LecternPos").ifPresent(inst::setLecternPos);

@@ -31,7 +31,6 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -319,9 +318,6 @@ public class DungeonEventHandler {
             completes = node.type() == NodeData.NodeType.BOSS
                     && stage.bossNodes().stream().allMatch(instance.getClearedNodes()::contains);
         }
-        if (completes) {
-            snapshotFinalBattleParticipants(dungeonLevel.getServer(), instance, nodeId);
-        }
         DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes, exitAnchor);
         if (completes && manager.completeInstance(instance.getInstanceId())) {
             // 脚本调度器会收尾。钥匙、节点出口和战利品保留，供参与者自行离开和回访。
@@ -360,25 +356,6 @@ public class DungeonEventHandler {
             return;
         }
         teleportToLectern(player, instance);
-    }
-
-    /**
-     * 《副本/18》《副本/22》：最终战胜利时记录节点内的玩家，普通战斗终点也使用同一规则。
-     */
-    private static void snapshotFinalBattleParticipants(MinecraftServer server, DungeonInstance instance,
-                                                        String nodeId) {
-        BlockPos center = instance.getNodeSpawnPos(nodeId);
-        List<UUID> inside = new ArrayList<>();
-        for (UUID uuid : instance.getPlayerUuids()) {
-            ServerPlayer p = server.getPlayerList().getPlayer(uuid);
-            if (p == null || !p.isAlive() || p.isSpectator() || !isInDungeon(p)) continue;
-            if (com.piranport.dungeon.instance.DungeonScaling.isInsideNodeTile(p.getX(), p.getZ(),
-                    center.getX() + 0.5, center.getZ() + 0.5, com.piranport.dungeon.DungeonConstants.NODE_AREA_SIZE)) {
-                inside.add(uuid);
-            }
-        }
-        instance.snapshotBossParticipants(inside);
-        DungeonInstanceManager.get(server.overworld()).setDirty();
     }
 
     /** 结算后立即同步书台的已通关字幕和钥匙进度。 */

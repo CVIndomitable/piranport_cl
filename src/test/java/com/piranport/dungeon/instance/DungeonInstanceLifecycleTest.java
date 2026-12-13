@@ -14,6 +14,37 @@ import static org.junit.jupiter.api.Assertions.*;
 /** 验证在线参与者位置才是暂停/恢复的依据，通关不会丢失实例存档。 */
 class DungeonInstanceLifecycleTest {
     @Test
+    void clearIncludesMembersAcrossNodesAndExcludesOfflineAndDepartedPlayers() {
+        UUID first = UUID.randomUUID(), second = UUID.randomUUID(), away = UUID.randomUUID();
+        var instance = instance(0, first, second, away, UUID.randomUUID());
+        var a = new BlockPos(instance.getRegionOriginX() + 512, 64, instance.getRegionOriginZ() + 512);
+        var b = a.offset(1024, 0, 0);
+        var online = java.util.Map.of(first, a, second, b, away, a.offset(4096, 0, 0), UUID.randomUUID(), a);
+        var present = DungeonInstanceManager.presentMembers(instance, online::get,
+                pos -> DungeonInstanceManager.isInsideInstance(instance, DungeonEventHandler.DUNGEON_DIMENSION, pos));
+        assertEquals(2, present.size());
+        assertTrue(present.containsAll(java.util.List.of(a, b)));
+    }
+
+    @Test
+    void staleBossSnapshotCannotExcludeCurrentMembers() {
+        UUID member = UUID.randomUUID();
+        var tag = instance(0, member).save();
+        tag.put("BossParticipants", new ListTag());
+        var loaded = DungeonInstance.load(tag);
+        assertEquals(java.util.List.of(member), DungeonInstanceManager.presentMembers(loaded, id -> id, id -> true));
+        assertFalse(loaded.save().contains("BossParticipants"));
+    }
+
+    @Test
+    void reconnectReservationAloneDoesNotGrantStageRewards() {
+        UUID member = UUID.randomUUID();
+        var instance = instance(0, member);
+        instance.reserveReconnect(member, 1000, 300);
+        assertTrue(DungeonInstanceManager.presentMembers(instance, id -> null, id -> true).isEmpty());
+    }
+
+    @Test
     void onlyAnotherPlayerInTheSameUnfinishedRegionBlocksReset() {
         UUID requester = UUID.randomUUID(), other = UUID.randomUUID();
         var instance = instance(0, requester);

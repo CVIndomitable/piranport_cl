@@ -243,7 +243,7 @@ public final class MainlineRewardService {
     }
 
     /**
-     * 在 Boss 节点结算瞬间调用。调用方已按《副本/22》筛过「通关瞬间在 Boss 节点内」的玩家。
+     * 主线和活动关卡通关时，按《副本/22》对同一实例内每位在线成员调用一次。
      */
     public static void grant(ServerPlayer player, StageData stage, List<String> result) {
         String stageId = stage.stageId();

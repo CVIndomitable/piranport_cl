@@ -80,22 +80,16 @@ public final class DungeonSettlementService {
             }
             if (completes) girl.addGrowthRapport(0.1);
         }
-        for (UUID id : i.getPlayerUuids()) {
-            ServerPlayer p = l.getServer().getPlayerList().getPlayer(id);
-            if (p == null || !p.isAlive() || p.isSpectator()
-                    || m.getInstanceForPlayer(p) != i) {
-                continue;
-            }
-
+        // 《副本/22》按结算时本实例全体在线成员发放，主线和活动共用名单。
+        for (ServerPlayer p : m.getPresentPlayers(i, l.getServer())) {
+            if (!completes && (!p.isAlive() || p.isSpectator())) continue;
+            UUID id = p.getUUID();
             boolean firstClear = false;
             if (completes) {
-                // 关卡奖励只给通关瞬间位于最终战节点内的成员。
-                if (FirstClearRules.eligible(i, id)) {
-                    firstClear = !first.hasFirstCleared(s.stageId(), id);
-                    if (firstClear) first.markFirstCleared(s.stageId(), id);
-                    ModAdvancements.award(p, "dungeon/first_clear");
-                    MainlineRewardService.grant(p, s, new ArrayList<>());
-                }
+                firstClear = !first.hasFirstCleared(s.stageId(), id);
+                if (firstClear) first.markFirstCleared(s.stageId(), id);
+                ModAdvancements.award(p, "dungeon/first_clear");
+                MainlineRewardService.grant(p, s, new ArrayList<>());
             }
 
             PacketDistributor.sendToPlayer(p, new NodeClearedToastPayload(

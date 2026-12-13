@@ -261,7 +261,7 @@ public final class NodeBattleField {
         List<SpawnEntry> allEntries = new ArrayList<>();
         for (EnemySetData.SpawnEntry entry : enemySet.spawnList()) {
             allEntries.add(new SpawnEntry(entry.entity(), entry.count(),
-                    node.type() == NodeData.NodeType.BOSS && entry.entity().equals("piranport:deep_ocean_savoy")));
+                    node.type() == NodeData.NodeType.BOSS && entry.additionalFlagship()));
         }
         if (enemySet.flagship() != null) {
             allEntries.add(new SpawnEntry(enemySet.flagship().entity(), enemySet.flagship().count(), true));

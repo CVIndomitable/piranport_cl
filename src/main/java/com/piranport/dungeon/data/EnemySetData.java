@@ -11,7 +11,9 @@ public record EnemySetData(
         SpawnEntry flagship,
         String formation
 ) {
-    public record SpawnEntry(String entity, int count) {}
+    public record SpawnEntry(String entity, int count, boolean additionalFlagship) {
+        public SpawnEntry(String entity, int count) { this(entity, count, false); }
+    }
 
     public boolean hasFormation() {
         return formation != null && !formation.isEmpty();

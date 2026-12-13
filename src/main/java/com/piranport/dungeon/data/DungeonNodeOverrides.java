@@ -61,7 +61,7 @@ public final class DungeonNodeOverrides {
         Map<String, Integer> counts = new LinkedHashMap<>();
         if (enemySet == null) return counts;
         for (EnemySetData.SpawnEntry entry : enemySet.spawnList()) {
-            counts.merge(entry.entity(), entry.count(), Integer::sum);
+            if (!entry.additionalFlagship()) counts.merge(entry.entity(), entry.count(), Integer::sum);
         }
         return counts;
     }
@@ -71,7 +71,7 @@ public final class DungeonNodeOverrides {
         LinkedHashSet<String> types = new LinkedHashSet<>();
         if (enemySet != null) {
             for (EnemySetData.SpawnEntry entry : enemySet.spawnList()) {
-                types.add(entry.entity());
+                if (!entry.additionalFlagship()) types.add(entry.entity());
             }
         }
         types.addAll(STANDARD_TYPES);
@@ -102,6 +102,7 @@ public final class DungeonNodeOverrides {
             if (count > 0) spawnList.add(new EnemySetData.SpawnEntry(entity, count));
         }
         if (!changed) return base;
+        base.spawnList().stream().filter(EnemySetData.SpawnEntry::additionalFlagship).forEach(spawnList::add);
         return new EnemySetData(base.enemySetId(), List.copyOf(spawnList),
                 base.flagship(), base.formation());
     }

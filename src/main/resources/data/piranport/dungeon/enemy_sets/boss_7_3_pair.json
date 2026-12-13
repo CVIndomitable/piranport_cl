@@ -3,6 +3,7 @@
   "spawn_list": [
     {
       "entity": "piranport:deep_ocean_savoy",
+      "additional_flagship": true,
       "count": 1
     }
   ],

@@ -48,6 +48,15 @@ class DungeonDataLoaderTest {
             }
         }
         assertEquals(28, branching);
+        StageData finale = DungeonRegistry.INSTANCE.getStage("7-3");
+        assertEquals(java.util.List.of("D"), java.util.List.copyOf(finale.bossNodes()));
+        NodeData battle = finale.nodes().get("D");
+        assertEquals(NodeData.NodeType.BOSS, battle.type());
+        assertTrue(battle.script() == null || battle.script().isEmpty());
+        EnemySetData pair = DungeonRegistry.INSTANCE.getEnemySet(battle.enemies());
+        assertEquals(new EnemySetData.SpawnEntry("piranport:deep_ocean_bismarck", 1), pair.flagship());
+        assertEquals(java.util.List.of(new EnemySetData.SpawnEntry("piranport:deep_ocean_savoy", 1, true)), pair.spawnList());
+        assertTrue(DungeonNodeOverrides.aggregateSpawnCounts(pair).isEmpty());
         StageData crossroads = DungeonRegistry.INSTANCE.getStage("4-1");
         assertEquals(20, crossroads.nodes().get("A").flagRadius(crossroads));
         assertEquals(20, crossroads.nodes().get("B").flagRadius(crossroads));

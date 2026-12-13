@@ -507,7 +507,8 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
             }
             spawnList.add(new EnemySetData.SpawnEntry(
                     obj.get("entity").getAsString(),
-                    obj.get("count").getAsInt()));
+                    obj.get("count").getAsInt(),
+                    obj.has("additional_flagship") && obj.get("additional_flagship").getAsBoolean()));
         }
         EnemySetData.SpawnEntry flagship = null;
         if (json.has("flagship") && !json.get("flagship").isJsonNull()) {

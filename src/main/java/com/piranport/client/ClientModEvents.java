@@ -495,6 +495,8 @@ public class ClientModEvents {
                 com.piranport.client.model.UnicornModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.KitchenGoddessModel.LAYER_LOCATION,
                 com.piranport.client.model.KitchenGoddessModel::createBodyLayer);
+        event.registerLayerDefinition(PachinaFortressModel.LAYER_LOCATION,
+                PachinaFortressModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanDestroyerModel.LAYER_LOCATION,
                 com.piranport.client.model.DeepOceanDestroyerModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanSupplyModel.LAYER_LOCATION,
@@ -622,8 +624,9 @@ public class ClientModEvents {
                 ctx -> new AlexSlimMobRenderer<>(ctx));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SAVOY.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));
+        // PACHINA's fortress sculpture keeps its in-portrait reclining pilot and rear turret.
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_PACHINA.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                PachinaFortressRenderer::new);
         // 深海扩展舰种：5 艘人形舰（装甲航母/雷巡/大凤/信浓/瑞鹤）沿用 Alex 占位。
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_ARMORED_CARRIER.get(),
                 ctx -> new AlexSlimMobRenderer<>(ctx));

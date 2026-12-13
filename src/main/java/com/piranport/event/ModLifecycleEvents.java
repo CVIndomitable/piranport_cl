@@ -163,9 +163,9 @@ public class ModLifecycleEvents {
         event.put(ModEntityTypes.DEEP_OCEAN_BISMARCK.get(),
                 DeepOceanBossEntity.bossAttributes(170, 30).build());
         event.put(ModEntityTypes.DEEP_OCEAN_SAVOY.get(),
-                DeepOceanBossEntity.bossAttributes(450, 0).build());
+                DeepOceanBossEntity.fortressAttributes(450, 0).build());
         event.put(ModEntityTypes.DEEP_OCEAN_PACHINA.get(),
-                DeepOceanBossEntity.bossAttributes(666, 30).build());
+                DeepOceanBossEntity.fortressAttributes(666, 30).build());
         event.put(ModEntityTypes.GOLDENCATCAT.get(),
                 GoldencatcatEntity.createAttributes().build());
     }

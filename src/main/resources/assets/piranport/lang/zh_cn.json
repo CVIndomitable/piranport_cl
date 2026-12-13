@@ -2041,6 +2041,7 @@
   "message.piranport.no_fuel_enhanced": "§c燃料不足！§r\n§7请使用熔岩桶、燃料或烈焰粉补充燃料。§r",
   "message.piranport.no_weapon": "未装备武器！",
   "message.piranport.out_of_range": "目标超出射程！",
+  "message.piranport.patchouli_recommended": "[皮兰港] 强烈推荐安装 Patchouli（帕秋莉）！安装后可打开《航行手册》，查看入门教程、装备来源和副本规则。未安装也能继续游玩。",
   "message.piranport.patchouli_required": "需要安装 Patchouli 模组才能打开此手册。",
   "message.piranport.projectile_imported": "弹药配置导入完成: 成功 %s 项，失败 %s 项",
   "message.piranport.recon_enter": "进入侦察视角 [V 退出]",

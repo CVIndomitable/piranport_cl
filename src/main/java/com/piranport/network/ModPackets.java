@@ -74,6 +74,8 @@ public class ModPackets {
                 DebugTogglePayload.STREAM_CODEC,
                 DebugTogglePayload::handle
         );
+        registrar.optional().playToClient(GuidebookNoticePayload.TYPE, GuidebookNoticePayload.CODEC,
+                GuidebookNoticePayload::handle);
         registrar.optional().playToClient(CannonDefinitionsPayload.TYPE, CannonDefinitionsPayload.CODEC,
                 CannonDefinitionsPayload::handle);
         // S2C: 服务端确认调试开关结果

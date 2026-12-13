@@ -2041,6 +2041,7 @@
   "message.piranport.no_fuel_enhanced": "§cNo fuel!§r\n§7Use lava bucket, fuel, or blaze powder to refuel.§r",
   "message.piranport.no_weapon": "No weapon equipped!",
   "message.piranport.out_of_range": "Target out of range!",
+  "message.piranport.patchouli_recommended": "[Piran Port] We strongly recommend installing Patchouli to read the guidebook, find equipment and learn dungeon rules. You can keep playing without it.",
   "message.piranport.patchouli_required": "Patchouli mod is required to open this book.",
   "message.piranport.projectile_imported": "Projectile config imported: %s success, %s failed",
   "message.piranport.recon_enter": "Recon View Active [V to Exit]",

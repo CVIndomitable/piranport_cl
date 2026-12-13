@@ -1,7 +1,7 @@
 # 皮兰港 (Piran Port) Mod
 
 > 基于战舰少女R世界观的 Minecraft 综合性模组（同人项目，All Rights Reserved）
-> NeoForge 21.1.265 for Minecraft 1.21.1 | 版本 **v1.1.61-dev**
+> NeoForge 21.1.265 for Minecraft 1.21.1 | 版本 **v1.1.67-dev**
 > 由 Claude Code (AI) 协助开发
 
 ---
@@ -37,8 +37,8 @@
 ## 安装
 
 1. 安装 **NeoForge 21.1.x**（对应 Minecraft 1.21.1）
-2. 将 `piranport-1.1.61-dev.jar` 放入 `mods/` 文件夹
-3. （可选）JEI 查看厨房/弹药配方；Patchouli 阅读航行手册（未安装时手册物品会提示）
+2. 将 `piranport-1.1.67-dev.jar` 放入 `mods/` 文件夹
+3. **强烈推荐安装 Patchouli（帕秋莉，可选）**。选择 Minecraft 1.21.1 的 NeoForge 版 92 或更高版本，用于阅读《航行手册》中的新手教程、装备获取方式与副本规则。未安装也可正常游玩。另可选装 JEI 查看配方。
 4. 启动游戏
 
 **附属模组**（独立仓库、统一策划；可独立运行，可选联动）：
@@ -211,7 +211,7 @@
 ## 构建
 
 ```bash
-./gradlew build        # → build/libs/piranport-1.1.61-dev.jar
+./gradlew build        # → build/libs/piranport-1.1.67-dev.jar
 ./gradlew runClient    # 开发环境启动
 ./gradlew runData      # 数据生成
 ```

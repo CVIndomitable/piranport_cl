@@ -11,6 +11,8 @@ authors="PiranPort Dev Team"
 description='''
 Minecraft mod based on Warship Girls R (战舰少女R).
 基于战舰少女R世界观的Minecraft综合性模组。
+强烈推荐安装 Patchouli（可选），用于阅读《航行手册》。
+Patchouli is optional and strongly recommended for the in-game guidebook.
 '''
 
 [[dependencies.${mod_id}]]

@@ -12,6 +12,7 @@ import com.piranport.combat.TorpedoGuidanceManager;
 import com.piranport.config.ModCommonConfig;
 import com.piranport.dungeon.network.DungeonRegistrySyncPayload;
 import com.piranport.entitycore.EntityCoreState;
+import com.piranport.network.GuidebookNoticePayload;
 import com.piranport.network.RecallAllAircraftPayload;
 import com.piranport.registry.ModItems;
 import com.piranport.skin.SkinManager;
@@ -108,6 +109,11 @@ public class PlayerConnectionHandler {
         var slowness = joiner.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
         if (slowness != null && slowness.getAmplifier() >= 9) {
             joiner.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+        }
+
+        if (joiner.connection.hasChannel(GuidebookNoticePayload.TYPE)
+                && PlayerDataHelper.firstGuidebookNotice(joiner.getPersistentData())) {
+            PacketDistributor.sendToPlayer(joiner, new GuidebookNoticePayload());
         }
 
         if (ModCommonConfig.GIVE_GUIDEBOOK_ON_FIRST_JOIN.get()) {

@@ -6,9 +6,9 @@ import com.piranport.npc.deepocean.DeepOceanYamatoEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-public final class YamatoRenderer extends AlexSlimMobRenderer<DeepOceanYamatoEntity> {
+public final class YamatoRenderer extends AbyssFleetRenderer<DeepOceanYamatoEntity> {
     public YamatoRenderer(EntityRendererProvider.Context context) {
-        super(context);
+        super(context, 990);
     }
 
     @Override

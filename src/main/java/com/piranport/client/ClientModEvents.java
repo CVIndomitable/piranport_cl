@@ -495,8 +495,6 @@ public class ClientModEvents {
                 com.piranport.client.model.UnicornModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.KitchenGoddessModel.LAYER_LOCATION,
                 com.piranport.client.model.KitchenGoddessModel::createBodyLayer);
-        event.registerLayerDefinition(PachinaFortressModel.LAYER_LOCATION,
-                PachinaFortressModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanDestroyerModel.LAYER_LOCATION,
                 com.piranport.client.model.DeepOceanDestroyerModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.DeepOceanSupplyModel.LAYER_LOCATION,
@@ -582,7 +580,7 @@ public class ClientModEvents {
                 com.piranport.dungeon.client.DungeonLecternRenderer::new);
         // 副本敌人：低级驱逐舰也统一用 Alex 人形占位
         event.registerEntityRenderer(ModEntityTypes.LOW_TIER_DESTROYER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 901));
         // 副本运输机（炮击开场脚本）
         event.registerEntityRenderer(ModEntityTypes.DUNGEON_TRANSPORT_PLANE.get(),
                 com.piranport.client.DungeonTransportPlaneRenderer::new);
@@ -597,72 +595,70 @@ public class ClientModEvents {
         // 深海投射物
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_PROJECTILE.get(),
                 ThrownItemRenderer::new);
-        // 深海 NPC 实体：统一改为 Alex（slim）玩家模型 + 原版 Alex 皮肤占位。
-        // 后续按舰种补皮肤时只改 AlexSlimMobRenderer#getTextureLocation，不再换模型。
+        // Deep-ocean entry-tier wiki models; higher tiers reuse the matching base silhouette.
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SUPPLY.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 931));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_DESTROYER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 901));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_LIGHT_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 904));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HEAVY_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 907));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BATTLE_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 910));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BATTLESHIP.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 913));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_YAMATO.get(), YamatoRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_LIGHT_CARRIER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 919));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_CARRIER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 922));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SUBMARINE.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 925));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_NU.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 916));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BISMARCK.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 9811));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SAVOY.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
-        // PACHINA's fortress sculpture keeps its in-portrait reclining pilot and rear turret.
+                ctx -> new AbyssFleetRenderer<>(ctx, 9833));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_PACHINA.get(),
-                PachinaFortressRenderer::new);
+                ctx -> new AbyssFleetRenderer<>(ctx, 994));
         // 深海扩展舰种：5 艘人形舰（装甲航母/雷巡/大凤/信浓/瑞鹤）沿用 Alex 占位。
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_ARMORED_CARRIER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 9831));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_TORPEDO_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 928));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_TAIHOU.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 9831));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SHINANO.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 9859));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_ZUIKAKU.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 9877));
         // 高级档与旗舰暂无独立模型，沿用同舰种低级的 Alex 占位
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_DESTROYER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 901));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_AIR_DEFENSE_DESTROYER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 954));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_AIR_DEFENSE_DESTROYER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 954));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_LIGHT_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 904));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_HEAVY_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 907));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_BATTLE_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 910));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_BATTLESHIP.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 913));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_LIGHT_CARRIER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 919));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_CARRIER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 922));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_TORPEDO_CRUISER.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 928));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_SUBMARINE.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 925));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_FLAGSHIP.get(),
-                ctx -> new AlexSlimMobRenderer<>(ctx));
+                ctx -> new AbyssFleetRenderer<>(ctx, 916));
         // 运输船是箱船，不使用人形模型，单独用方块船体渲染器。
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_TRANSPORT.get(),
                 DeepOceanTransportRenderer::new);

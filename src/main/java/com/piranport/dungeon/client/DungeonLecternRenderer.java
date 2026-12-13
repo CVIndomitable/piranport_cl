@@ -58,6 +58,10 @@ public class DungeonLecternRenderer implements BlockEntityRenderer<DungeonLecter
         }
         switch (status) {
             case BUILDING -> {
+                if (be.getQueueAhead() > 0) {
+                    lines.add(Component.translatable("block.piranport.dungeon_lectern.label.queued", be.getQueueAhead()));
+                    break;
+                }
                 lines.add(buildBar(be.getBuildPercent()));
                 lines.add(Component.translatable("block.piranport.dungeon_lectern.label.building"));
             }

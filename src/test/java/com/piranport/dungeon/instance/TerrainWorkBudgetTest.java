@@ -3,6 +3,8 @@ package com.piranport.dungeon.instance;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -62,5 +64,36 @@ class TerrainWorkBudgetTest {
         assertEquals(BASE / 2, budget.reserve(100, 2 * BASE));
         assertEquals(0, budget.reserve(100, 2 * BASE));
         assertEquals(BASE, budget.reserve(101, BASE));
+    }
+
+    @Test
+    void rotatesInstancesAndDeduplicatesRepeatedRequests() {
+        var queue = new TerrainRequestQueue<String, Integer>();
+        queue.add("a", 1);
+        queue.add("a", 1);
+        queue.add("a", 2);
+        queue.add("b", 3);
+        assertEquals(1, queue.poll());
+        queue.finishTick(2);
+        queue.add("a", 2);
+        queue.add("b", 3);
+        assertEquals(3, queue.poll());
+        assertEquals(2, queue.poll());
+        org.junit.jupiter.api.Assertions.assertTrue(queue.isEmpty());
+    }
+
+    @Test
+    void queuedStartsKeepOrderAcrossLoadChangesAndSlowStartsYield() {
+        var budget = new TerrainWorkBudget();
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        UUID c = UUID.randomUUID();
+        assertEquals(List.of(a, b), budget.admitStarts(List.of(a, b, c), 2, 0));
+        assertEquals(2, budget.queueAhead(c));
+        assertEquals(List.of(a), budget.admitStarts(List.of(c, b, a), 1, 1));
+        assertEquals(1, budget.queueAhead(b));
+        assertEquals(List.of(b), budget.admitStarts(List.of(a, b, c), 1, 100));
+        assertEquals(List.of(c, a), budget.admitStarts(List.of(a, c), 2, 101));
+        assertEquals(0, budget.queueAhead(a));
     }
 }

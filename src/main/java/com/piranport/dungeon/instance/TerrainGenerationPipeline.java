@@ -82,21 +82,14 @@ public final class TerrainGenerationPipeline {
     private static final Map<StateKey, String> KEY_CACHE = new ConcurrentHashMap<>();
 
     public static boolean tick(ServerLevel level, DungeonInstance instance, NodeData node) {
-        return prepareEntry(level, instance, node, blocksPerTick());
+        return prepareEntry(level, instance, node, false);
     }
 
-    /** 书台有余量时提高起点的区块请求额度。 */
-    public static boolean tickStart(ServerLevel level, DungeonInstance instance, NodeData node, boolean hasTime) {
-        int limit = blocksPerTick();
-        if (hasTime) {
-            var server = level.getServer();
-            limit = TerrainWorkBudget.startLimit(limit, server.getTickTimesNanos(), server.getTickCount(),
-                    server.tickRateManager().nanosecondsPerTick());
-        }
-        return prepareEntry(level, instance, node, limit);
+    public static boolean tickStart(ServerLevel level, DungeonInstance instance, NodeData node) {
+        return prepareEntry(level, instance, node, true);
     }
 
-    private static boolean prepareEntry(ServerLevel level, DungeonInstance instance, NodeData node, int limit) {
+    private static boolean prepareEntry(ServerLevel level, DungeonInstance instance, NodeData node, boolean start) {
         TerrainGenerationState state = nodeState(level, instance, node);
         if (state.phase() == TerrainGenerationState.Phase.READY) return true;
         registerPlans(level, instance);
@@ -105,12 +98,6 @@ public final class TerrainGenerationPipeline {
         state.removePreparedChunks(pending);
         var chunks = level.getChunkSource();
         TerrainWorkBudget budget = TerrainWorkBudget.get(level);
-        int granted = budget.reserve(level.getGameTime(), limit);
-        var server = level.getServer();
-        int requestLimit = TerrainWorkBudget.requestsPerTick(
-                server.getTickTimesNanos(), server.getTickCount(), server.tickRateManager().nanosecondsPerTick());
-        int used = 0;
-        int requested = 0;
         int minX = minChunk(state.startX());
         int minZ = minChunk(state.startZ());
         int checked = 0;
@@ -121,14 +108,10 @@ public final class TerrainGenerationPipeline {
                 budget.complete(chunks, pos);
                 state.prepareStartChunk(index);
                 pending.clear(index);
-            } else if (budget.hasRequest(pos)) {
-                budget.request(chunks, pos);
-            } else if (used < granted && requested < requestLimit && budget.request(chunks, pos)) {
-                used += Math.min(TerrainWorkBudget.CHUNK_COST, granted - used);
-                requested++;
+            } else {
+                budget.enqueue(level, instance.getInstanceId(), pos, start);
             }
         }
-        budget.release(granted - used);
         if (pending.isEmpty()) {
             state.markReady();
             TerrainGenerationProgress.report(level, instance, node);

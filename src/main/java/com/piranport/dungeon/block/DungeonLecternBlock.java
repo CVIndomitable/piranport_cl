@@ -217,6 +217,11 @@ public class DungeonLecternBlock extends BaseEntityBlock {
     /** 按纹路三态分流：白=提示要钥匙，红=提示建造中/满员/钥匙无效，绿=打开继续界面。 */
     private static void openLectern(ServerPlayer player, BlockPos pos, DungeonLecternBlockEntity lecternBE) {
         lecternBE.refreshStatus();
+        if (lecternBE.getQueueAhead() > 0) {
+            player.displayClientMessage(Component.translatable("block.piranport.dungeon_lectern.label.queued",
+                    lecternBE.getQueueAhead()), true);
+            return;
+        }
         String blocked = switch (lecternBE.getStatus()) {
             case EMPTY -> "block.piranport.dungeon_lectern.no_key";
             case BUILDING -> "block.piranport.dungeon_lectern.building";

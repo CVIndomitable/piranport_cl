@@ -50,6 +50,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
     private int labelPresent = 0;
     /** 建造进度 0-100（5% 一档），仅建造中有效；随 update tag 下发。 */
     private int buildPercent = 0;
+    private int queueAhead;
     /** 上次推送给客户端的钥匙 component 哈希；用于捕获不进字幕字段的进度变化。 */
     private int lastKeyHash = 0;
 
@@ -99,12 +100,14 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         int prevCleared = labelCleared, prevPresent = labelPresent;
         boolean prevCompleted = labelCompleted;
         int prevPercent = buildPercent;
+        int prevAhead = queueAhead;
 
         labelStage = "";
         labelCleared = 0;
         labelCompleted = false;
         labelPresent = 0;
         buildPercent = 0;
+        queueAhead = 0;
         if (!hasKey()) {
             status = LecternPattern.Status.EMPTY;
         } else {
@@ -121,7 +124,10 @@ public class DungeonLecternBlockEntity extends BlockEntity {
                 labelCompleted = instance.getState() == com.piranport.dungeon.instance.DungeonInstance.State.COMPLETED;
                 labelPresent = manager.countPresentPlayers(instance, serverLevel.getServer());
                 built = LecternBuildScheduler.isBuilt(serverLevel.getServer(), instance, stage);
-                if (!built) buildPercent = LecternBuildScheduler.buildPercent(serverLevel.getServer(), instance, stage);
+                if (!built) {
+                    buildPercent = LecternBuildScheduler.buildPercent(serverLevel.getServer(), instance, stage);
+                    queueAhead = LecternBuildScheduler.queueAhead(serverLevel.getServer(), id);
+                }
             }
             status = LecternPattern.status(true, instance != null && stage != null, built, labelPresent);
         }
@@ -133,7 +139,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         int keyHash = hasKey() ? keyStack.getComponents().hashCode() : 0;
         if (status != prev || !labelStage.equals(prevStage) || labelCleared != prevCleared
                 || labelPresent != prevPresent || labelCompleted != prevCompleted
-                || buildPercent != prevPercent || keyHash != lastKeyHash) {
+                || buildPercent != prevPercent || queueAhead != prevAhead || keyHash != lastKeyHash) {
             lastKeyHash = keyHash;
             setChanged();
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
@@ -145,6 +151,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
     public int getLabelCleared() { return labelCleared; }
     public boolean isLabelCompleted() { return labelCompleted; }
     public int getLabelPresent() { return labelPresent; }
+    public int getQueueAhead() { return queueAhead; }
     public int getBuildPercent() { return buildPercent; }
 
     // ===== Getters =====
@@ -347,6 +354,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         tag.putBoolean("LabelCompleted", labelCompleted);
         tag.putInt("LabelPresent", labelPresent);
         tag.putInt("BuildPercent", buildPercent);
+        tag.putInt("QueueAhead", queueAhead);
         tag.putString("LabelStatus", getStatus().name());
         return tag;
     }
@@ -369,6 +377,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         labelCompleted = tag.getBoolean("LabelCompleted");
         labelPresent = tag.getInt("LabelPresent");
         buildPercent = tag.getInt("BuildPercent");
+        queueAhead = tag.getInt("QueueAhead");
         try {
             status = LecternPattern.Status.valueOf(tag.getString("LabelStatus"));
         } catch (IllegalArgumentException e) {

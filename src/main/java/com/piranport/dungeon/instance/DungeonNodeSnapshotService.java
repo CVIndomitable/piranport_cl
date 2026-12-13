@@ -28,6 +28,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -62,7 +63,7 @@ public final class DungeonNodeSnapshotService {
         final UUID instanceId;
         final String nodeId;
         int age;
-        boolean chunksRequested;
+        int stalledTicks;
 
         Pending(UUID instanceId, String nodeId) {
             this.instanceId = instanceId;
@@ -173,24 +174,34 @@ public final class DungeonNodeSnapshotService {
             pending.age++;
             if (pending.age < MIN_WAIT_TICKS) continue;
 
-            if (!pending.chunksRequested) {
-                requestSnapshotChunks(level, entries);
-                pending.chunksRequested = true;
-                continue;
+            // 分批恢复已加载实体的区块，避免超过共享窗口的快照永远等不到全部区块。
+            var ready = new LinkedHashMap<UUID, CompoundTag>();
+            var budget = TerrainWorkBudget.get(level);
+            for (var entry : entries.entrySet()) {
+                BlockPos pos = readPos(entry.getValue());
+                if (pos == null) continue;
+                ChunkPos chunk = new ChunkPos(pos);
+                if (level.getChunkSource().getChunkNow(chunk.x, chunk.z) != null
+                        && level.areEntitiesLoaded(chunk.toLong())) {
+                    budget.complete(level.getChunkSource(), chunk);
+                    ready.put(entry.getKey(), entry.getValue());
+                } else {
+                    budget.enqueue(level, pending.instanceId, chunk, false);
+                }
             }
-            if (!entitiesReady(level, entries)) {
-                if (pending.age < MAX_READY_WAIT_TICKS) continue;
-                // 超时仍取不到实体数据：放弃这次恢复，保留快照等下次入节点。
-                // 此时强行补刷有和原实体重复 UUID 的风险，宁可留到下次。
-                PiranPort.LOGGER.warn("[副本] 实例 {} 节点 {} 死亡快照恢复超时（区块实体未就绪），保留快照等待下次进入",
+            if (ready.isEmpty()) {
+                if (++pending.stalledTicks < MAX_READY_WAIT_TICKS) continue;
+                PiranPort.LOGGER.warn("[副本] 实例 {} 节点 {} 死亡快照恢复超时，保留未恢复条目",
                         pending.instanceId, pending.nodeId);
                 it.remove();
                 continue;
             }
-
-            int restored = restoreEntries(level, instance, pending.nodeId, entries, snapshots, objectives);
-            snapshots.clearNode(pending.instanceId, pending.nodeId);
-            it.remove();
+            pending.stalledTicks = 0;
+            int restored = restoreEntries(level, instance, pending.nodeId, ready, snapshots, objectives);
+            if (entries.isEmpty()) {
+                snapshots.clearNode(pending.instanceId, pending.nodeId);
+                it.remove();
+            }
             if (restored > 0) {
                 PiranPort.LOGGER.info("[副本] 实例 {} 节点 {} 按死亡快照补刷 {} 个敌人",
                         pending.instanceId, pending.nodeId, restored);
@@ -291,28 +302,6 @@ public final class DungeonNodeSnapshotService {
             }
         }
         return null;
-    }
-
-    /** 先把快照坐标所在区块拉起来，否则 getEntity 会把「区块未加载」误判成实体不存在。 */
-    private static void requestSnapshotChunks(ServerLevel level, Map<UUID, CompoundTag> entries) {
-        java.util.Set<Long> requested = new java.util.HashSet<>();
-        for (CompoundTag nbt : entries.values()) {
-            BlockPos pos = readPos(nbt);
-            if (pos == null) continue;
-            long chunk = ChunkPos.asLong(pos);
-            if (requested.add(chunk)) {
-                level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
-            }
-        }
-    }
-
-    private static boolean entitiesReady(ServerLevel level, Map<UUID, CompoundTag> entries) {
-        for (CompoundTag nbt : entries.values()) {
-            BlockPos pos = readPos(nbt);
-            if (pos == null) continue;
-            if (!level.areEntitiesLoaded(ChunkPos.asLong(pos))) return false;
-        }
-        return true;
     }
 
     private static BlockPos readPos(CompoundTag nbt) {

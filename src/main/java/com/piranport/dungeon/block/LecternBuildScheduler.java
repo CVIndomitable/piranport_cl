@@ -7,10 +7,13 @@ import com.piranport.dungeon.event.DungeonEventHandler;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.TerrainGenerationPipeline;
+import com.piranport.dungeon.instance.TerrainWorkBudget;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 
-import java.util.function.BooleanSupplier;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.UUID;
 
 /**
  * 插钥匙后的异步建造（策划决策/副本/17 §3.1、§3.2）。
@@ -40,19 +43,34 @@ public final class LecternBuildScheduler {
         return (int) Math.floor(TerrainGenerationPipeline.buildFraction(dungeon, instance, start) * 20) * 5;
     }
 
+    public static int queueAhead(MinecraftServer server, UUID id) {
+        ServerLevel dungeon = DungeonEventHandler.getDungeonLevel(server);
+        return dungeon == null ? 0 : TerrainWorkBudget.get(dungeon).queueAhead(id);
+    }
+
     /** ServerTickEvent.Post 调用。 */
-    public static void tick(MinecraftServer server, BooleanSupplier hasTime) {
+    public static void tick(MinecraftServer server) {
         ServerLevel dungeon = DungeonEventHandler.getDungeonLevel(server);
         if (dungeon == null) return;
         DungeonInstanceManager manager = DungeonInstanceManager.get(server.overworld());
+        var candidates = new ArrayList<UUID>();
         for (DungeonInstance instance : manager.getAllInstances()) {
             if (instance.getState() == DungeonInstance.State.COMPLETED
                     || instance.getState() == DungeonInstance.State.CLEANUP) continue;
             StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
             if (stage == null || instance.hasEnteredNode(stage.startNode())) continue;
             NodeData start = stage.nodes().get(stage.startNode());
-            if (start == null) continue;
-            TerrainGenerationPipeline.tickStart(dungeon, instance, start, hasTime.getAsBoolean());
+            if (start != null && !TerrainGenerationPipeline.isReady(dungeon, instance, start)) {
+                candidates.add(instance.getInstanceId());
+            }
+        }
+        // 同刻插入及重启后按实例分配顺序入队，换书台仍沿用原实例。
+        candidates.sort(Comparator.comparingInt(id -> manager.getInstance(id).getInstanceIndex()));
+        var budget = TerrainWorkBudget.get(dungeon);
+        for (UUID id : budget.admitStarts(candidates, TerrainWorkBudget.concurrency(dungeon), dungeon.getGameTime())) {
+            DungeonInstance instance = manager.getInstance(id);
+            StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+            TerrainGenerationPipeline.tickStart(dungeon, instance, stage.nodes().get(stage.startNode()));
         }
     }
 }

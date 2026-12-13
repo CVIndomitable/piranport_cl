@@ -82,10 +82,11 @@ public class ServerGameEvents {
         if (dungeonLevel != null) {
             com.piranport.dungeon.instance.TerrainEntryQueue.get(event.getServer()).tick(event.getServer());
             // 副本/17 §3.1：插钥匙即开始建造起点，建造挂在实例上推进。
-            com.piranport.dungeon.block.LecternBuildScheduler.tick(event.getServer(), event::hasTime);
+            com.piranport.dungeon.block.LecternBuildScheduler.tick(event.getServer());
             DungeonScriptManager.get(event.getServer()).tickAll(dungeonLevel);
             // 死亡快照补刷：等节点区块实体加载完成后再判断原实体是否还在。
             com.piranport.dungeon.instance.DungeonNodeSnapshotService.tick(dungeonLevel);
+            com.piranport.dungeon.instance.TerrainWorkBudget.get(dungeonLevel).dispatch(dungeonLevel, event.hasTime());
             for (DungeonInstance instance : DungeonInstanceManager.get(dungeonLevel).getAllInstances()) {
                 // 关卡总用时与服务端 tick 同源：暂停（无 tick）或玩家离开副本（SUSPENDED）都不推进，
                 // 与节点计时/脚本计时器同一口径。客户端不再自行读墙钟，只显示服务端同步下来的值。

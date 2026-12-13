@@ -1,0 +1,15 @@
+{
+  "name": "C国皮肤包",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_pack_c",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "piranport:skin_pack_c"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "切石机任选一款$(br2)$(l:piranport:catalog/skin_core_14)皮肤核心·逸仙 夏$(/l)$(br)$(l:piranport:catalog/skin_core_15)皮肤核心·长春 R$(/l)$(br)$(l:piranport:catalog/skin_core_5)皮肤核心·长春$(/l)$(br)$(l:piranport:catalog/skin_core_6)皮肤核心·丹阳 R$(/l)$(br)$(l:piranport:catalog/skin_core_7)皮肤核心·丹阳 R 贝雷帽$(/l)"
+    }
+  ]
+}

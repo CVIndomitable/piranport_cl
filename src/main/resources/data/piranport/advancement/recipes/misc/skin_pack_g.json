@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_flag_g": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "piranport:flag_g"}]}
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "piranport:skin_pack_g"}
+    }
+  },
+  "requirements": [["has_flag_g", "has_the_recipe"]],
+  "rewards": {"recipes": ["piranport:skin_pack_g"]}
+}

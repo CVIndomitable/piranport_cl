@@ -1,21 +1,10 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "piranport:flag_i"
-    },
-    {
-      "item": "minecraft:book"
-    },
-    {
-      "item": "minecraft:paper"
-    },
-    {
-      "item": "minecraft:glow_ink_sac"
-    }
-  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "piranport:skin_pack_i"
+  },
   "result": {
-    "id": "piranport:skin_core_10"
+    "id": "piranport:skin_core_10",
+    "count": 1
   }
 }

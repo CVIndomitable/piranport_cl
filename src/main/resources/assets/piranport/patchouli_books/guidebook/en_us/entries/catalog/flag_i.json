@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:flag_i",
       "title": "Flag I",
-      "text": "Cosmetic flag used to craft its associated skin cores."
+      "text": "Combine with paper to make $(l:piranport:catalog/skin_pack_i)Skin Pack I$(/l). Choose a core at a stonecutter."
     },
     {
       "type": "patchouli:text",

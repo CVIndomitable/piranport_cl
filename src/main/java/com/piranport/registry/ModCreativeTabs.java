@@ -174,6 +174,13 @@ public class ModCreativeTabs {
                         // Torpedo Reload
                         output.accept(ModItems.TORPEDO_RELOAD.get());
                         // Skin Cores
+                        output.accept(SpecialtyItems.SKIN_PACK_C.get());
+                        output.accept(SpecialtyItems.SKIN_PACK_E.get());
+                        output.accept(SpecialtyItems.SKIN_PACK_F.get());
+                        output.accept(SpecialtyItems.SKIN_PACK_G.get());
+                        output.accept(SpecialtyItems.SKIN_PACK_I.get());
+                        output.accept(SpecialtyItems.SKIN_PACK_J.get());
+                        output.accept(SpecialtyItems.SKIN_PACK_U.get());
                         output.accept(ModItems.SKIN_CORE_4.get());
                         output.accept(ModItems.SKIN_CORE_5.get());
                         output.accept(ModItems.SKIN_CORE_6.get());

@@ -11,7 +11,7 @@
     },
     {
       "type": "patchouli:text",
-      "text": "Crafting table makes 1×$(br)Flag G ×1, Book ×1, Paper ×1, Glow Ink Sac ×1"
+      "text": "Flag G ×1 + Paper ×1 → $(l:piranport:catalog/skin_pack_g)Skin Pack G$(/l) ×1. Select this core at a stonecutter."
     },
     {
       "type": "patchouli:text",

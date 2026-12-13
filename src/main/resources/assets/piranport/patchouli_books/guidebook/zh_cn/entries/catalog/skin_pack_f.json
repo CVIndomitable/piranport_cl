@@ -1,0 +1,15 @@
+{
+  "name": "F国皮肤包",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_pack_f",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "piranport:skin_pack_f"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "切石机任选一款$(br2)$(l:piranport:catalog/skin_core_19)皮肤核心·德鲁伊特·校服$(/l)"
+    }
+  ]
+}

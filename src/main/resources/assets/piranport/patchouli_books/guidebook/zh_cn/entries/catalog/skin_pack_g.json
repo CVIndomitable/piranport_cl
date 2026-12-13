@@ -1,0 +1,15 @@
+{
+  "name": "G国皮肤包",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_pack_g",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "piranport:skin_pack_g"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "切石机任选一款$(br2)$(l:piranport:catalog/skin_core_12)皮肤核心·纽伦堡 R$(/l)$(br)$(l:piranport:catalog/skin_core_17)皮肤核心·U-1405$(/l)"
+    }
+  ]
+}

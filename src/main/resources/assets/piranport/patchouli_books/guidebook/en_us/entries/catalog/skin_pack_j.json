@@ -1,0 +1,15 @@
+{
+  "name": "Skin Pack J",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_pack_j",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "piranport:skin_pack_j"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Choose one at a stonecutter$(br2)$(l:piranport:catalog/skin_core_11)Skin Core: Kumano Outing Beret$(/l)$(br)$(l:piranport:catalog/skin_core_13)Skin Core: Shirayuki Valentine$(/l)$(br)$(l:piranport:catalog/skin_core_4)Skin Core: Taihou$(/l)$(br)$(l:piranport:catalog/skin_core_8)Skin Core: Fubuki Winter$(/l)$(br)$(l:piranport:catalog/skin_core_9)Skin Core: Fubuki Winter g$(/l)"
+    }
+  ]
+}

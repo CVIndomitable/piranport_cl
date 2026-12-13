@@ -1,0 +1,15 @@
+{
+  "name": "Skin Pack F",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_pack_f",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "piranport:skin_pack_f"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Choose one at a stonecutter$(br2)$(l:piranport:catalog/skin_core_19)Skin Core: Druide School Uniform$(/l)"
+    }
+  ]
+}

@@ -7,7 +7,7 @@
       "type": "patchouli:spotlight",
       "item": "piranport:flag_u",
       "title": "U国旗",
-      "text": "外观旗帜，可制作对应皮肤核心。"
+      "text": "与纸合成$(l:piranport:catalog/skin_pack_u)U国皮肤包$(/l)，在切石机选择款式。"
     },
     {
       "type": "patchouli:text",

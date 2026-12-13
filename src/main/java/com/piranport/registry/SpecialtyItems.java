@@ -104,6 +104,14 @@ public final class SpecialtyItems {
                                     NavigationCompassItem.MODE_DEFAULT)));
 
     // ===== Skin Cores =====
+    public static final DeferredItem<Item> SKIN_PACK_C = ITEMS.registerSimpleItem("skin_pack_c");
+    public static final DeferredItem<Item> SKIN_PACK_E = ITEMS.registerSimpleItem("skin_pack_e");
+    public static final DeferredItem<Item> SKIN_PACK_F = ITEMS.registerSimpleItem("skin_pack_f");
+    public static final DeferredItem<Item> SKIN_PACK_G = ITEMS.registerSimpleItem("skin_pack_g");
+    public static final DeferredItem<Item> SKIN_PACK_I = ITEMS.registerSimpleItem("skin_pack_i");
+    public static final DeferredItem<Item> SKIN_PACK_J = ITEMS.registerSimpleItem("skin_pack_j");
+    public static final DeferredItem<Item> SKIN_PACK_U = ITEMS.registerSimpleItem("skin_pack_u");
+
     public static final DeferredItem<SkinCoreItem> SKIN_CORE_4 =
             ITEMS.register("skin_core_4",
                     () -> new SkinCoreItem(new Item.Properties().stacksTo(1), 4));

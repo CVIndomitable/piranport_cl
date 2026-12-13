@@ -1,0 +1,15 @@
+{
+  "name": "U国皮肤包",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_pack_u",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "piranport:skin_pack_u"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "切石机任选一款$(br2)$(l:piranport:catalog/skin_core_20)皮肤核心·汉考克$(/l)$(br)$(l:piranport:catalog/skin_core_21)皮肤核心·基林改$(/l)$(br)$(l:piranport:catalog/skin_core_24)皮肤核心·大黄蜂$(/l)"
+    }
+  ]
+}

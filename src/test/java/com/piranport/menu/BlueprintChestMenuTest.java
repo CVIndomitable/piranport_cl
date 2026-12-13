@@ -54,6 +54,31 @@ class BlueprintChestMenuTest {
     }
 
     @Test
+    void dedicatedAmmoBlueprintsCanBeStoredAndCopiedButGenericOnesStayBlocked() {
+        var chest = newChest();
+        var inventory = chest.getItemHandler();
+        var menu = new BlueprintChestMenu(1, new Inventory(null), chest);
+        inventory.insertItem(BlueprintChestBlockEntity.PAPER_SLOT, new ItemStack(Items.PAPER, 4), false);
+        int slot = 0;
+        for (var item : List.of(ModItems.SMALL_TYPE3_SHELL_BLUEPRINT, ModItems.MEDIUM_TYPE3_SHELL_BLUEPRINT,
+                ModItems.LARGE_TYPE3_SHELL_BLUEPRINT, ModItems.SMALL_VT_SHELL_BLUEPRINT)) {
+            assertTrue(menu.slots.get(slot).mayPlace(item.toStack()));
+            assertTrue(inventory.insertItem(slot, item.toStack(), false).isEmpty());
+            assertFalse(inventory.insertItem(8, item.toStack(), false).isEmpty());
+            assertTrue(chest.previewCopy(slot).is(item.get()));
+            assertTrue(chest.consumePaperForCopy());
+            assertTrue(chest.getBlueprint(slot++).is(item.get()));
+        }
+        assertTrue(inventory.getStackInSlot(BlueprintChestBlockEntity.PAPER_SLOT).isEmpty());
+        assertTrue(chest.previewCopy(0).isEmpty());
+        for (var legacy : List.of(ModItems.STANDARD_WEAPON_BLUEPRINT, ModItems.IMPROVED_WEAPON_BLUEPRINT,
+                ModItems.ADVANCED_WEAPON_BLUEPRINT)) {
+            assertFalse(menu.slots.get(8).mayPlace(legacy.toStack()));
+            assertFalse(inventory.insertItem(8, legacy.toStack(), false).isEmpty());
+        }
+    }
+
+    @Test
     void normalClickInsertDoesNotThrow() {
         BlueprintChestBlockEntity chest = newChest();
         BlueprintChestMenu menu = new BlueprintChestMenu(1, new Inventory(null), chest);

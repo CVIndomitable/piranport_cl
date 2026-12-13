@@ -1,0 +1,15 @@
+{
+  "name": "Skin Pack U",
+  "category": "piranport:catalog_appearance",
+  "icon": "piranport:skin_pack_u",
+  "pages": [
+    {
+      "type": "patchouli:crafting",
+      "recipe": "piranport:skin_pack_u"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Choose one at a stonecutter$(br2)$(l:piranport:catalog/skin_core_20)Skin Core: Hancock$(/l)$(br)$(l:piranport:catalog/skin_core_21)Skin Core: Gearing Modified$(/l)$(br)$(l:piranport:catalog/skin_core_24)Skin Core: Hornet$(/l)"
+    }
+  ]
+}

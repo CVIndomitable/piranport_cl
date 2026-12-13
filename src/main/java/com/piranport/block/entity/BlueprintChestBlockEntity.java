@@ -62,7 +62,8 @@ public class BlueprintChestBlockEntity extends BlockEntity implements MenuProvid
     public ItemStackHandler getItemHandler() { return itemHandler; }
 
     public static boolean isBlueprint(ItemStack stack) {
-        return com.piranport.crafting.WeaponWorkbenchRecipeRegistry.isWorkbenchBlueprint(stack);
+        return !stack.isEmpty() && (com.piranport.crafting.WeaponWorkbenchRecipeRegistry.isWorkbenchBlueprint(stack)
+                || com.piranport.ammo.AmmoRecipeRegistry.isAmmoBlueprint(stack));
     }
 
     public boolean hasBlueprint(ItemStack stack) {

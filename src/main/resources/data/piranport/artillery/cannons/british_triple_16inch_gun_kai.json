@@ -1,4 +1,5 @@
 {
+  "reloadTime": 145.6,
   "caliberInches": 16.0,
   "barrels": 3,
   "tier": "improved",
@@ -17,7 +18,6 @@
   "verticalSpread": 0.4,
   "horizontalSpread": 0.4,
   "maxElevation": 40.0,
-  "turretSpeed": 1.2,
   "loadingMode": "MANUAL",
   "muzzles": [
     {

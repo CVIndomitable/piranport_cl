@@ -18,7 +18,6 @@
   "verticalSpread": 0.72,
   "horizontalSpread": 0.72,
   "maxElevation": 50.0,
-  "turretSpeed": 3.0,
   "loadingMode": "MANUAL",
   "muzzles": [
     {

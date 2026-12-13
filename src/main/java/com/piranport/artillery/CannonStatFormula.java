@@ -51,9 +51,11 @@ public final class CannonStatFormula {
         return panelDamage(caliberInches) * barrels;
     }
 
-    /** 基础装填（tick）：(0.5c − 1) × (0.7 + 0.3n) × 20。口径 &lt;2 英寸时为负，不适用。 */
+    /** 基础装填（tick）：Q(c) × (0.7 + 0.3n) × 20。口径 &lt;2 英寸时为负，不适用。 */
     public static double baseReloadTicks(double caliberInches, int barrels) {
-        return (0.5 * caliberInches - 1) * (0.7 + 0.3 * barrels) * 20;
+        double seconds = caliberInches <= 6 ? 0.5 * caliberInches - 1
+                : 1.5 + 1.6 * Math.sqrt(caliberInches - 5) + 0.35 * Math.max(caliberInches - 8, 0);
+        return seconds * (0.7 + 0.3 * barrels) * 20;
     }
 
     /** 实际装填（tick）= 基础装填 × 稀有度乘数；保留小数。 */

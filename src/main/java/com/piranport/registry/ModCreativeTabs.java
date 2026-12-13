@@ -620,6 +620,7 @@ public class ModCreativeTabs {
                     .icon(() -> ModItems.SHIP_GIRL_SPAWN_EGG.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         // Deep Ocean Spawn Eggs
+                        output.accept(ModItems.DEEP_OCEAN_BOSS_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_SUPPLY_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_DESTROYER_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_AIR_DEFENSE_DESTROYER_SPAWN_EGG.get());

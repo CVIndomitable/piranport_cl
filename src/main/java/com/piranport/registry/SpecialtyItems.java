@@ -362,6 +362,10 @@ public final class SpecialtyItems {
                             "tooltip.piranport.exp_shell"));
 
     // ===== Deep Ocean Spawn Eggs (深海生成蛋) =====
+    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_BOSS_SPAWN_EGG =
+            ITEMS.register("deep_ocean_boss_spawn_egg",
+                    () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_BOSS,
+                            0x2D2D3D, 0x8888AA, new Item.Properties()));
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_SUPPLY_SPAWN_EGG =
             ITEMS.register("deep_ocean_supply_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_SUPPLY,

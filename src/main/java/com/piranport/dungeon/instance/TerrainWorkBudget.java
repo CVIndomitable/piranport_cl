@@ -149,7 +149,8 @@ public final class TerrainWorkBudget extends SavedData {
         lastDispatch = current;
         long now = level.getGameTime();
         tickets.values().removeIf(last -> now - last >= TICKET_TICKS);
-        starts.removeUnrefreshed();
+        starts.expire(1);
+        urgent.expire(10);
         if (starts.isEmpty() && urgent.isEmpty()) return;
         int base = TerrainGenerationPipeline.blocksPerTick();
         int boosted = hasTime ? startLimit(base, server.getTickTimesNanos(), current,
@@ -171,9 +172,6 @@ public final class TerrainWorkBudget extends SavedData {
             urgentStreak = start ? 0 : Math.min(3, urgentStreak + 1);
             remaining--;
         }
-        // 传送门可能只每 10 刻轮询，保留未发出的请求，停止轮询后自动撤销。
-        starts.finishTick(2);
-        urgent.finishTick(10);
     }
 
     void complete(ServerChunkCache chunks, ChunkPos pos) {

@@ -74,11 +74,27 @@ class TerrainWorkBudgetTest {
         queue.add("a", 2);
         queue.add("b", 3);
         assertEquals(1, queue.poll());
-        queue.finishTick(2);
+        queue.expire(1);
         queue.add("a", 2);
         queue.add("b", 3);
         assertEquals(3, queue.poll());
         assertEquals(2, queue.poll());
+        org.junit.jupiter.api.Assertions.assertTrue(queue.isEmpty());
+    }
+
+    @Test
+    void refreshingOneNodeDoesNotDiscardOrExtendAnotherNodesRequests() {
+        var queue = new TerrainRequestQueue<String, Integer>();
+        queue.add("team", 1);
+        queue.add("team", 2);
+        for (int tick = 0; tick < 10; tick++) {
+            queue.add("team", 3);
+            queue.expire(10);
+        }
+        assertEquals(1, queue.poll());
+        queue.add("team", 3);
+        queue.expire(10);
+        assertEquals(3, queue.poll());
         org.junit.jupiter.api.Assertions.assertTrue(queue.isEmpty());
     }
 

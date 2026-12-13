@@ -14,6 +14,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.level.ChunkPos;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
@@ -51,15 +53,40 @@ public final class DungeonRewardRaft {
             rewards.put(player, RewardDispatcher.rollShare(node.rewards(), scale, level.getRandom()));
         }
 
-        ChestBoat raft = new ChestBoat(level, exit.getX() + 0.5, DungeonConstants.SPAWN_Y, exit.getZ() + 5.5);
-        raft.setVariant(Boat.Type.BAMBOO);
         UUID instanceId = instance.getInstanceId();
-        raft.getPersistentData().putUUID(INSTANCE_ID, instanceId);
+        UUID raftId = UUID.randomUUID();
+        BlockPos pos = new BlockPos(exit.getX(), DungeonConstants.SPAWN_Y, exit.getZ() + 5);
         DungeonRaftRewards data = DungeonRaftRewards.get(level);
-        data.add(instanceId, raft.getUUID(), rewards);
-        if (!level.addFreshEntity(raft)) {
-            data.remove(instanceId, raft.getUUID());
-            PiranPort.LOGGER.warn("Could not spawn reward raft for {} / {}", instanceId, node.nodeId());
+        data.add(instanceId, raftId, rewards);
+        data.queueSpawn(instanceId, raftId, pos);
+        if (!place(level, instanceId, raftId, pos)) {
+            PiranPort.LOGGER.warn("Reward raft pending retry for {} / {}", instanceId, node.nodeId());
+        }
+    }
+
+    private static boolean place(ServerLevel level, UUID instance, UUID id, BlockPos pos) {
+        ChestBoat raft = new ChestBoat(level, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+        raft.setUUID(id);
+        raft.setVariant(Boat.Type.BAMBOO);
+        raft.getPersistentData().putUUID(INSTANCE_ID, instance);
+        if (!level.addFreshEntity(raft)) return false;
+        DungeonRaftRewards.get(level).spawned(id);
+        return true;
+    }
+
+    // Retry only the missing entity, never replay settlement or reroll a member's items.
+    @SubscribeEvent
+    public static void retryPending(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level)
+                || !level.dimension().equals(DungeonEventHandler.DUNGEON_DIMENSION)
+                || level.getGameTime() % 100 != 0) return;
+        DungeonRaftRewards data = DungeonRaftRewards.get(level);
+        for (var task : data.pendingSpawns()) {
+            if (!level.areEntitiesLoaded(ChunkPos.asLong(task.pos()))
+                    || !level.isPositionEntityTicking(task.pos())) continue;
+            Entity existing = level.getEntity(task.raft());
+            if (existing == null) place(level, task.instance(), task.raft(), task.pos());
+            else if (task.instance().equals(instanceId(existing))) data.spawned(task.raft());
         }
     }
 

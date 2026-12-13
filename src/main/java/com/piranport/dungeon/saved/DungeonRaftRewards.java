@@ -1,5 +1,6 @@
 package com.piranport.dungeon.saved;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -17,6 +18,23 @@ import java.util.UUID;
 /** The raft entity holds only the instance ID. Member inventories stay in the settlement world. */
 public final class DungeonRaftRewards extends SavedData {
     private final Map<UUID, Map<UUID, Map<UUID, Share>>> instances = new HashMap<>();
+
+    public record Pending(UUID instance, UUID raft, BlockPos pos) {}
+    private final Map<UUID, Pending> pending = new HashMap<>();
+
+    public void queueSpawn(UUID instance, UUID raft, BlockPos pos) {
+        if (!contains(instance, raft)) return;
+        pending.put(raft, new Pending(instance, raft, pos.immutable()));
+        setDirty();
+    }
+
+    public List<Pending> pendingSpawns() {
+        return List.copyOf(pending.values());
+    }
+
+    public void spawned(UUID raft) {
+        if (pending.remove(raft) != null) setDirty();
+    }
 
     public static final class Share extends SimpleContainer {
         private final DungeonRaftRewards data;
@@ -77,13 +95,17 @@ public final class DungeonRaftRewards extends SavedData {
         if (rafts == null) return Map.of();
         Map<UUID, Share> shares = rafts.remove(raft);
         if (shares == null) return Map.of();
+        pending.remove(raft);
         if (rafts.isEmpty()) instances.remove(instance);
         setDirty();
         return shares;
     }
 
     public void reset(UUID instance) {
-        if (instances.remove(instance) != null) setDirty();
+        if (instances.remove(instance) != null) {
+            pending.values().removeIf(task -> task.instance().equals(instance));
+            setDirty();
+        }
     }
 
     @Override
@@ -93,6 +115,8 @@ public final class DungeonRaftRewards extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putUUID("Instance", instance);
             entry.putUUID("Raft", raft);
+            Pending task = pending.get(raft);
+            if (task != null) entry.putLong("PendingSpawn", task.pos().asLong());
             ListTag players = new ListTag();
             shares.forEach((player, share) -> {
                 CompoundTag record = new CompoundTag();
@@ -127,6 +151,10 @@ public final class DungeonRaftRewards extends SavedData {
             }
             data.instances.computeIfAbsent(entry.getUUID("Instance"), key -> new HashMap<>())
                     .put(entry.getUUID("Raft"), shares);
+            if (entry.contains("PendingSpawn", Tag.TAG_LONG)) {
+                data.queueSpawn(entry.getUUID("Instance"), entry.getUUID("Raft"),
+                        BlockPos.of(entry.getLong("PendingSpawn")));
+            }
         }
         return data;
     }

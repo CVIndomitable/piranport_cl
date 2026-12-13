@@ -89,11 +89,11 @@ public final class DungeonSettlementService {
 
             boolean firstClear = false;
             if (completes) {
-                ModAdvancements.award(p, "dungeon/first_clear");
                 // 关卡奖励只给通关瞬间位于最终战节点内的成员。
                 if (FirstClearRules.eligible(i, id)) {
                     firstClear = !first.hasFirstCleared(s.stageId(), id);
                     if (firstClear) first.markFirstCleared(s.stageId(), id);
+                    ModAdvancements.award(p, "dungeon/first_clear");
                     MainlineRewardService.grant(p, s, new ArrayList<>());
                 }
             }

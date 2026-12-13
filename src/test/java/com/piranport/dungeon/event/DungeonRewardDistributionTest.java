@@ -84,6 +84,23 @@ class DungeonRewardDistributionTest {
     }
 
     @Test
+    void pendingRaftSurvivesRestartWithoutRerollAndClearsOnSpawnOrReset() {
+        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        var data = new DungeonRaftRewards();
+        UUID instance = UUID.randomUUID(), raft = UUID.randomUUID(), player = UUID.randomUUID();
+        var pos = new net.minecraft.core.BlockPos(-512, 64, 128);
+        data.add(instance, raft, Map.of(player, List.of(new ItemStack(Items.DIAMOND, 3))));
+        data.queueSpawn(instance, raft, pos);
+        var loaded = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
+        assertEquals(List.of(new DungeonRaftRewards.Pending(instance, raft, pos)), loaded.pendingSpawns());
+        loaded.spawned(raft);
+        assertTrue(loaded.pendingSpawns().isEmpty());
+        assertEquals(3, loaded.shares(instance, raft).get(player).getItem(0).getCount());
+        data.reset(instance);
+        assertTrue(data.pendingSpawns().isEmpty());
+    }
+
+    @Test
     void rewardScalingFloorsAtBaseAndSplitsLargeCounts() {
         var rewards = List.of(new NodeData.RewardEntry("minecraft:iron_ingot", 33),
                 new NodeData.RewardEntry("minecraft:diamond", 1, 0));

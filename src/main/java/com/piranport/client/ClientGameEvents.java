@@ -69,6 +69,9 @@ public class ClientGameEvents {
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         if (!Screen.hasShiftDown()) return;
+        for (String key : SurvivalSources.keys(event.getItemStack())) {
+            event.getToolTip().add(SurvivalSources.text(key).copy().withStyle(ChatFormatting.GRAY));
+        }
         int load = TransformationManager.getItemLoad(event.getItemStack());
         if (load == 0) return;
         event.getToolTip().add(

@@ -63,6 +63,8 @@ public class PiranPortJEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
+        com.piranport.client.SurvivalSources.forEach((stack, lines) ->
+                registration.addIngredientInfo(stack, mezz.jei.api.constants.VanillaTypes.ITEM_STACK, lines));
         ClientLevel level = Minecraft.getInstance().level;
         if (level == null) return;
         RecipeManager rm = level.getRecipeManager();

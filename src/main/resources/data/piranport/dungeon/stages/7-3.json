@@ -50,7 +50,7 @@
     },
     "D": {
       "type": "boss",
-      "enemies": "boss_7_3a",
+      "enemies": "boss_7_3_pair",
       "display_x": 270,
       "display_y": 200,
       "difficulty_scale": 3.0

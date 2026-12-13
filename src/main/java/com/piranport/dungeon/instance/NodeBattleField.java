@@ -469,6 +469,7 @@ public final class NodeBattleField {
         double angleStep = (2.0 * Math.PI) / specs.size();
         double baseAngle = dungeonLevel.getRandom().nextDouble() * Math.PI * 2;
         boolean bossLeads = false;
+        int bossIndex = 0;
         int suppression = node.type() == NodeData.NodeType.BOSS && sortBySize
                 ? DungeonSupport.suppression(instance, node) : 0;
         int escortIndex = 0;
@@ -502,6 +503,11 @@ public final class NodeBattleField {
 
             if (spec.isFlagship) {
                 entity.addTag("dungeon_flagship");
+                if ("boss_7_3_pair".equals(node.enemies())) {
+                    entity.setCustomName(net.minecraft.network.chat.Component.translatable(
+                            bossIndex++ == 0 ? "dungeon.piranport.bismarck" : "dungeon.piranport.savoy"));
+                    entity.setCustomNameVisible(true);
+                }
                 if (node.type() == NodeData.NodeType.BOSS) {
                     DungeonNodeOverrides.applyBossStats(entity, instance.getStageId(), node.nodeId());
                 }

@@ -1,4 +1,6 @@
 {
+  "dungeon.piranport.bismarck": "Bismarck",
+  "dungeon.piranport.savoy": "Savoy",
   "gui.piranport.debug_terminal.property.support_damage": "Base support damage",
   "gui.piranport.debug_terminal.description.property.support_damage": "Dungeon support damage before difficulty scaling.",
   "dungeon.piranport.support.air": "Air support",

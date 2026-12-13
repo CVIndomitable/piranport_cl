@@ -1,4 +1,6 @@
 {
+  "dungeon.piranport.bismarck": "俾斯麦",
+  "dungeon.piranport.savoy": "萨沃尼亚",
   "gui.piranport.debug_terminal.property.support_damage": "支援基础伤害",
   "gui.piranport.debug_terminal.description.property.support_damage": "副本支援的基准伤害，随关卡难度缩放。",
   "dungeon.piranport.support.air": "陆航支援",

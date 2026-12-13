@@ -35,6 +35,19 @@ class DungeonDataLoaderTest {
         loader.apply(resources, null, null);
         assertTrue(DungeonRegistry.INSTANCE.hasStage("1-1"));
         assertFalse(DungeonRegistry.INSTANCE.getSortedChapters().isEmpty());
+        int branching = 0;
+        for (int chapter = 1; chapter <= 7; chapter++) {
+            for (int index = 1; index <= (chapter == 5 || chapter == 7 ? 5 : 4); index++) {
+                StageData stage = DungeonRegistry.INSTANCE.getStage(chapter + "-" + index);
+                assertNotNull(stage);
+                if (stage.nodes().values().stream().anyMatch(NodeData::hasBranches)) branching++;
+                for (NodeData node : stage.nodes().values()) {
+                    if (node.type() == NodeData.NodeType.BATTLE && node.escort() == null)
+                        assertTrue(node.requiresAllEnemies(stage));
+                }
+            }
+        }
+        assertEquals(28, branching);
         StageData crossroads = DungeonRegistry.INSTANCE.getStage("4-1");
         assertEquals(20, crossroads.nodes().get("A").flagRadius(crossroads));
         assertEquals(20, crossroads.nodes().get("B").flagRadius(crossroads));

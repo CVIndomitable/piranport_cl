@@ -371,7 +371,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         if (equipment(com.piranport.item.AutoCIWSItem.class).findAny().isPresent()) roles.add("防空");
         if (equipment(com.piranport.item.DepthChargeLauncherItem.class).findAny().isPresent()
                 && equipment(com.piranport.item.SonarItem.class).findAny().isPresent()) roles.add("反潜");
-        if (equipment(com.piranport.item.SonarItem.class).findAny().isPresent()) roles.add("侦察");
+        if (equipment(com.piranport.item.SonarItem.class).findAny().isPresent()) roles.addAll(Set.of("侦察", "声呐"));
         return Set.copyOf(roles);
     }
 

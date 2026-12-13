@@ -3,32 +3,42 @@
   "chapter": "chapter_4",
   "display_name": "4-2 钢铁运输线",
   "nodes": {
-    "A": {
-      "type": "battle",
-      "enemies": "enemy_set_4_2a",
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
       "branches": [
         {
           "when": {
             "hull": "small"
           },
-          "to": "C"
+          "to": "A"
         }
       ],
-      "branch_default": "B",
-      "display_x": 50,
-      "display_y": 200,
-      "difficulty_scale": 1.95
+      "branch_default": "B"
+    },
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_4_2a",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 1.95,
+      "victory": "kill_all"
     },
     "B": {
       "type": "battle",
       "enemies": "enemy_set_4_2b",
-      "display_x": 150,
-      "display_y": 100,
-      "difficulty_scale": 1.95
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 1.95,
+      "victory": "kill_all"
     },
     "C": {
       "type": "battle",
       "enemies": "enemy_set_4_2c",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 1.95,
       "escort": {
         "entity": "piranport:deep_ocean_transport",
         "target_offset": [
@@ -36,22 +46,23 @@
           0,
           56
         ]
-      },
-      "display_x": 250,
-      "display_y": 100,
-      "difficulty_scale": 1.95
+      }
     },
     "D": {
       "type": "boss",
       "enemies": "boss_4_2",
-      "display_x": 350,
+      "display_x": 270,
       "display_y": 200,
       "difficulty_scale": 1.95
     }
   },
   "edges": [
     {
-      "from": "A",
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
       "to": "B"
     },
     {
@@ -67,16 +78,22 @@
       "to": "D"
     }
   ],
-  "start_node": "A",
+  "start_node": "S",
   "boss_nodes": [
     "D"
   ],
   "victory_conditions": [
-    "KILL_BOSS"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "terrain_type": "T3",
-  "chapter_mechanism": "multi_mission"
+  "chapter_mechanism": "multi_mission",
+  "checkpoints": [
+    {
+      "id": "cp_4-2_C",
+      "node_id": "C"
+    }
+  ]
 }

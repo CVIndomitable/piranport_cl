@@ -6,6 +6,9 @@
     "A": {
       "type": "battle",
       "enemies": "enemy_set_1_2a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 0.9,
       "escort": {
         "entity": "piranport:deep_ocean_transport",
         "target_offset": [
@@ -22,17 +25,15 @@
           "to": "B"
         }
       ],
-      "branch_default": "R",
-      "display_x": 50,
-      "display_y": 150,
-      "difficulty_scale": 0.9
+      "branch_default": "R"
     },
     "B": {
       "type": "battle",
       "enemies": "enemy_set_1d",
-      "display_x": 200,
-      "display_y": 100,
-      "difficulty_scale": 0.9
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 0.9,
+      "victory": "kill_all"
     },
     "R": {
       "type": "resource",
@@ -46,14 +47,14 @@
           "count": 8
         }
       ],
-      "display_x": 200,
-      "display_y": 200
+      "display_x": 110,
+      "display_y": 270
     },
     "C": {
       "type": "boss",
       "enemies": "boss_1_1",
-      "display_x": 350,
-      "display_y": 150,
+      "display_x": 190,
+      "display_y": 200,
       "difficulty_scale": 0.9
     }
   },
@@ -78,5 +79,21 @@
   "start_node": "A",
   "boss_nodes": [
     "C"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_1-2_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_1-2_R",
+      "node_id": "R"
+    }
   ]
 }

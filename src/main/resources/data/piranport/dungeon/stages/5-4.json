@@ -6,8 +6,19 @@
     "A": {
       "type": "battle",
       "enemies": "enemy_set_5_4a",
-      "display_x": 50,
-      "display_y": 200
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 2.35,
+      "branches": [
+        {
+          "when": {
+            "role": "声呐"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
     },
     "B": {
       "type": "resource",
@@ -21,26 +32,36 @@
           "count": 16
         }
       ],
-      "display_x": 150,
-      "display_y": 100
+      "display_x": 110,
+      "display_y": 130
     },
     "C": {
       "type": "battle",
       "enemies": "enemy_set_5_4b",
-      "display_x": 150,
-      "display_y": 300
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 2.35,
+      "victory": "kill_all"
     },
     "D": {
-      "type": "battle",
-      "enemies": "enemy_set_5_4c",
-      "display_x": 250,
-      "display_y": 100
+      "detour": {
+        "target_offset": [
+          40,
+          0,
+          0
+        ]
+      },
+      "type": "detour",
+      "display_x": 190,
+      "display_y": 130
     },
     "E": {
-      "type": "boss",
-      "enemies": "boss_5_4",
-      "display_x": 350,
-      "display_y": 200
+      "enemies": "enemy_set_5_4c",
+      "difficulty_scale": 2.35,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 270,
+      "victory": "kill_all"
     }
   },
   "edges": [
@@ -54,11 +75,15 @@
     },
     {
       "from": "B",
-      "to": "D"
+      "to": "E"
     },
     {
       "from": "C",
       "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "E"
     },
     {
       "from": "D",
@@ -66,31 +91,25 @@
     }
   ],
   "start_node": "A",
-  "boss_nodes": [
-    "E"
-  ],
+  "boss_nodes": [],
   "victory_conditions": [
-    "KILL_ALL"
+    "kill_all"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_5_4a",
-      "node_id": "B",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "id": "cp_5-4_B",
+      "node_id": "B"
     },
     {
-      "id": "cp_5_4b",
-      "node_id": "D",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "id": "cp_5-4_C",
+      "node_id": "C"
+    },
+    {
+      "id": "cp_5-4_D",
+      "node_id": "D"
     }
   ],
   "terrain_type": "T2",

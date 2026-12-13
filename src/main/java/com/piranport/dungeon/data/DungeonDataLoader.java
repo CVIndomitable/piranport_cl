@@ -437,6 +437,9 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
             throw new IllegalArgumentException("escorts 格式错误 '" + escorts + "'，节点 " + nodeId);
         }
         String role = when.has("role") ? when.get("role").getAsString() : null;
+        if (when.has("open_until_cleared")) {
+            role = "open_until:" + when.get("open_until_cleared").getAsString();
+        }
         String carry = when.has("carry") ? when.get("carry").getAsString() : null;
         Double chance = when.has("chance") ? when.get("chance").getAsDouble() : null;
         if (chance != null && (chance < 0 || chance > 1)) {

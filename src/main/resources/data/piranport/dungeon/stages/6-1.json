@@ -3,56 +3,110 @@
   "chapter": "chapter_6",
   "display_name": "6-1 深海猎场",
   "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "role": "反潜"
+          },
+          "to": "A"
+        },
+        {
+          "when": {
+            "role": "防空"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C"
+    },
     "A": {
       "type": "battle",
       "enemies": "enemy_set_6_1a",
-      "display_x": 50,
-      "display_y": 200,
-      "difficulty_scale": 2.45
+      "display_x": 110,
+      "display_y": 60,
+      "difficulty_scale": 2.45,
+      "victory": "kill_all"
     },
     "B": {
       "type": "battle",
       "enemies": "enemy_set_6_1b",
-      "display_x": 200,
-      "display_y": 100,
-      "difficulty_scale": 2.45
+      "display_x": 110,
+      "display_y": 200,
+      "difficulty_scale": 2.45,
+      "victory": "kill_all"
     },
     "C": {
+      "enemies": "enemy_set_6_1b",
+      "difficulty_scale": 2.45,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 340,
+      "victory": "kill_all"
+    },
+    "D": {
+      "enemies": "enemy_set_6_1b",
+      "difficulty_scale": 2.45,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 200,
+      "victory": "kill_all"
+    },
+    "E": {
       "type": "boss",
       "enemies": "boss_6_1",
-      "display_x": 350,
+      "display_x": 270,
       "display_y": 200,
       "difficulty_scale": 2.45
     }
   },
   "edges": [
     {
-      "from": "A",
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
       "to": "B"
     },
     {
-      "from": "B",
+      "from": "S",
       "to": "C"
+    },
+    {
+      "from": "A",
+      "to": "D"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "D",
+      "to": "E"
     }
   ],
-  "start_node": "A",
+  "start_node": "S",
   "boss_nodes": [
-    "C"
+    "E"
   ],
   "victory_conditions": [
-    "KILL_ALL"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_6_1",
-      "node_id": "B",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "id": "cp_6-1_D",
+      "node_id": "D"
     }
   ],
   "terrain_type": "T2",

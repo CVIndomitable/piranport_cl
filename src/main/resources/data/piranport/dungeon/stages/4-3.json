@@ -3,56 +3,88 @@
   "chapter": "chapter_4",
   "display_name": "4-3 多维绞杀",
   "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "hull": "small"
+          },
+          "to": "A"
+        }
+      ],
+      "branch_default": "B"
+    },
     "A": {
       "type": "battle",
       "enemies": "enemy_set_4_3a",
-      "display_x": 50,
-      "display_y": 200,
-      "difficulty_scale": 2.05
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 2.05,
+      "victory": "kill_all"
     },
     "B": {
       "type": "battle",
       "enemies": "enemy_set_4_3b",
-      "display_x": 200,
-      "display_y": 100,
-      "difficulty_scale": 2.05
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 2.05,
+      "victory": "kill_all"
     },
     "C": {
+      "enemies": "enemy_set_4_3b",
+      "difficulty_scale": 2.05,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 200,
+      "victory": "kill_all"
+    },
+    "D": {
       "type": "boss",
       "enemies": "boss_4_3",
-      "display_x": 350,
+      "display_x": 270,
       "display_y": 200,
       "difficulty_scale": 2.05
     }
   },
   "edges": [
     {
-      "from": "A",
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
       "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
     },
     {
       "from": "B",
       "to": "C"
+    },
+    {
+      "from": "C",
+      "to": "D"
     }
   ],
-  "start_node": "A",
+  "start_node": "S",
   "boss_nodes": [
-    "C"
+    "D"
   ],
   "victory_conditions": [
-    "KILL_FLAGSHIP"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_4_3",
-      "node_id": "B",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "id": "cp_4-3_C",
+      "node_id": "C"
     }
   ],
   "terrain_type": "T2",

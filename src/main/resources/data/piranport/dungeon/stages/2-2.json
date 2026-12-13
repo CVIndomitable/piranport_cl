@@ -3,56 +3,123 @@
   "chapter": "chapter_2",
   "display_name": "2-2 立体舰队",
   "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "hull": "small"
+          },
+          "to": "A"
+        }
+      ],
+      "branch_default": "B"
+    },
     "A": {
       "type": "battle",
       "enemies": "enemy_set_2_2a",
-      "display_x": 50,
-      "display_y": 200,
-      "difficulty_scale": 1.15
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 1.15,
+      "victory": "kill_all"
     },
     "B": {
-      "type": "resource",
-      "rewards": [
+      "enemies": "enemy_set_2_2a",
+      "difficulty_scale": 1.15,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 270,
+      "branches": [
         {
-          "item": "minecraft:iron_ingot",
-          "count": 16
-        },
-        {
-          "item": "piranport:aluminum_ingot",
-          "count": 8
+          "when": {
+            "hull": "large"
+          },
+          "to": "F"
         }
       ],
-      "display_x": 200,
-      "display_y": 100
+      "branch_default": "E",
+      "victory": "kill_all"
     },
-    "C": {
+    "E": {
+      "enemies": "enemy_set_2_2a",
+      "difficulty_scale": 1.15,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 130,
+      "victory": "kill_all"
+    },
+    "F": {
+      "enemies": "enemy_set_2_2a",
+      "difficulty_scale": 1.15,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 270,
+      "victory": "kill_all"
+    },
+    "G": {
       "type": "boss",
       "enemies": "boss_2_2",
-      "display_x": 350,
+      "display_x": 270,
       "display_y": 200,
       "difficulty_scale": 1.15
     }
   },
   "edges": [
     {
-      "from": "A",
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
       "to": "B"
     },
     {
+      "from": "A",
+      "to": "G"
+    },
+    {
       "from": "B",
-      "to": "C"
+      "to": "E"
+    },
+    {
+      "from": "B",
+      "to": "F"
+    },
+    {
+      "from": "E",
+      "to": "G"
+    },
+    {
+      "from": "F",
+      "to": "G"
     }
   ],
-  "start_node": "A",
+  "start_node": "S",
   "boss_nodes": [
-    "C"
+    "G"
   ],
   "victory_conditions": [
-    "KILL_BOSS"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "terrain_type": "T1",
-  "chapter_mechanism": "air_defense"
+  "chapter_mechanism": "air_defense",
+  "checkpoints": [
+    {
+      "id": "cp_2-2_A",
+      "node_id": "A"
+    },
+    {
+      "id": "cp_2-2_E",
+      "node_id": "E"
+    },
+    {
+      "id": "cp_2-2_F",
+      "node_id": "F"
+    }
+  ]
 }

@@ -59,8 +59,13 @@ public final class DungeonBranchRouter {
                         .stream().filter(follower -> com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(player, follower)
                                 && !DungeonFollowerManager.isHeavilyDamaged(follower) && !follower.hasEmptyGrowthFuel()).toList();
         Set<String> roles = new HashSet<>();
+        if (!core.isEmpty() && TransformationManager.hasSonarEquipped(player, core)) roles.add("声呐");
         for (ShipGirlEntity follower : followers) {
             roles.addAll(follower.getFollowerRoles());
+        }
+        StageData stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        if (stage != null) for (String id : stage.nodes().keySet()) {
+            if (!instance.getClearedNodes().contains(id)) roles.add("open_until:" + id);
         }
         return new BranchEvaluator.Context(hull, followers.size(), roles,
                 itemId -> carries(player, itemId), () -> player.getRandom().nextDouble());

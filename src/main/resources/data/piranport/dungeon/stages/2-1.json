@@ -6,40 +6,96 @@
     "A": {
       "type": "battle",
       "enemies": "enemy_set_2_1a",
-      "display_x": 50,
-      "display_y": 200
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 1.0,
+      "victory": "kill_all"
     },
     "B": {
+      "enemies": "enemy_set_2_1a",
+      "difficulty_scale": 1.0,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "role": "防空"
+          },
+          "to": "C"
+        }
+      ],
+      "branch_default": "R",
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_2_1a",
+      "difficulty_scale": 1.0,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 130,
+      "victory": "kill_all"
+    },
+    "R": {
+      "rewards": [
+        {
+          "item": "minecraft:totem_of_undying",
+          "count": 1,
+          "chance": 0.15
+        }
+      ],
+      "type": "resource",
+      "display_x": 190,
+      "display_y": 270
+    },
+    "D": {
       "type": "boss",
       "enemies": "boss_2_1",
-      "display_x": 350,
-      "display_y": 200
+      "display_x": 270,
+      "display_y": 200,
+      "difficulty_scale": 1.0
     }
   },
   "edges": [
     {
       "from": "A",
       "to": "B"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "R"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "R",
+      "to": "D"
     }
   ],
   "start_node": "A",
   "boss_nodes": [
-    "B"
+    "D"
   ],
   "victory_conditions": [
-    "SURVIVE_WAVES"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "wave_count": 3
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_2_1",
-      "node_id": "A",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "id": "cp_2-1_C",
+      "node_id": "C"
+    },
+    {
+      "id": "cp_2-1_R",
+      "node_id": "R"
     }
   ],
   "terrain_type": "T1",

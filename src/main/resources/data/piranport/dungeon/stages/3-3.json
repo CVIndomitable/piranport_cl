@@ -6,35 +6,43 @@
     "A": {
       "type": "battle",
       "enemies": "enemy_set_3_3a",
-      "display_x": 50,
-      "display_y": 200
-    },
-    "B": {
-      "type": "resource",
-      "rewards": [
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 1.75,
+      "branches": [
         {
-          "item": "minecraft:iron_ingot",
-          "count": 16
-        },
-        {
-          "item": "minecraft:coal",
-          "count": 12
+          "when": {
+            "role": "防空"
+          },
+          "to": "B"
         }
       ],
-      "display_x": 150,
-      "display_y": 100
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "enemies": "enemy_set_3_3b",
+      "difficulty_scale": 1.75,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 130,
+      "victory": "kill_all"
     },
     "C": {
       "type": "battle",
       "enemies": "enemy_set_3_3b",
-      "display_x": 250,
-      "display_y": 100
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 1.75,
+      "victory": "kill_all"
     },
     "D": {
-      "type": "boss",
-      "enemies": "boss_3_3",
-      "display_x": 350,
-      "display_y": 200
+      "enemies": "enemy_set_3_3b",
+      "difficulty_scale": 1.75,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 200,
+      "victory": "kill_all"
     }
   },
   "edges": [
@@ -43,8 +51,12 @@
       "to": "B"
     },
     {
-      "from": "B",
+      "from": "A",
       "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
     },
     {
       "from": "C",
@@ -52,32 +64,21 @@
     }
   ],
   "start_node": "A",
-  "boss_nodes": [
-    "D"
-  ],
+  "boss_nodes": [],
   "victory_conditions": [
-    "ESCORT_ALIVE",
-    "KILL_BOSS"
+    "kill_all"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_3_3a",
-      "node_id": "B",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "id": "cp_3-3_B",
+      "node_id": "B"
     },
     {
-      "id": "cp_3_3b",
-      "node_id": "C",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "id": "cp_3-3_C",
+      "node_id": "C"
     }
   ],
   "terrain_type": "T2",

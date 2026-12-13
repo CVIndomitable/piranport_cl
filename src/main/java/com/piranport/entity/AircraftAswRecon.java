@@ -172,7 +172,11 @@ public class AircraftAswRecon {
         while (checks-- > 0 && sent < limit) {
             long key = craft.reconPendingSend.removeFirst();
             int x = ChunkPos.getX(key), z = ChunkPos.getZ(key);
-            if (player.getChunkTrackingView().contains(x, z)) continue;
+            if (player.getChunkTrackingView().contains(x, z)) {
+                // 仍在原版发送队列里的区块延后核对，避免卸载或视距变化时遗漏。
+                if (player.connection.chunkSender.isPending(key)) craft.reconPendingSend.add(key);
+                continue;
+            }
             var chunk = serverLevel.getChunkSource().getChunkNow(x, z);
             if (chunk == null) {
                 craft.reconPendingSend.add(key);

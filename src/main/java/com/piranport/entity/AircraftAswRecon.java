@@ -119,7 +119,7 @@ public class AircraftAswRecon {
                         MapItemSavedData mapData = MapItem.getSavedData(stack, craft.level());
                         if (mapData != null && !mapData.locked) {
                             mapData.tickCarriedBy(owner, stack);
-                            mapItem.update(craft.level(), owner, mapData);
+                            ReconMapOrigin.update(craft, owner, mapItem, mapData);
                         }
                     }
                 }

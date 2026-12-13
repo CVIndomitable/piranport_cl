@@ -1,7 +1,6 @@
 package com.piranport.network;
 
 import com.piranport.PiranPort;
-import com.piranport.terminal.TerminalParameterCatalog;
 import com.piranport.terminal.TerminalParameters;
 import com.piranport.terminal.TerminalParametersSavedData;
 import com.piranport.terminal.TerminalParameterSpec;
@@ -100,34 +99,8 @@ public record SyncTerminalParametersPayload(long revision, Map<String, String> v
     }
 
     public static SyncTerminalParametersPayload from(TerminalParametersSavedData data, String message) {
-        Map<String, String> overrides = data.overrides();
-        List<TerminalParameterSpec> catalog = boundedCatalog(TerminalParameterCatalog.all());
-        Map<String, String> values = new HashMap<>();
-        catalog.forEach(spec ->
-                values.put(spec.key(), overrides.getOrDefault(spec.key(), spec.baseValue())));
-        return new SyncTerminalParametersPayload(data.revision(), values, overrides,
-                List.copyOf(catalog), boundedMessage(message));
-    }
-
-    /**
-     * 目录超过上限时截断而不是抛异常。
-     *
-     * <p>WHY：编码阶段抛异常会让服务端直接踢掉玩家（表现为「连接中断」），
-     * 数据包一涨就是全员进不去。截断的代价只是被截掉的键在客户端退回写死默认值，
-     * 比整个登录失败轻得多。截断说明会打到服务端日志，方便发现目录已经失控。</p>
-     */
-    private static List<TerminalParameterSpec> boundedCatalog(
-            java.util.Collection<TerminalParameterSpec> catalog) {
-        if (catalog.size() <= MAX_ROWS) return new ArrayList<>(catalog);
-        PiranPort.LOGGER.error("Terminal parameter catalog has {} entries, exceeding the sync limit of {}; "
-                + "dropping the tail from client sync. Raise TerminalParameterSpec.MAX_ENTRIES or trim the catalog.",
-                catalog.size(), MAX_ROWS);
-        List<TerminalParameterSpec> truncated = new ArrayList<>(MAX_ROWS);
-        for (TerminalParameterSpec spec : catalog) {
-            if (truncated.size() >= MAX_ROWS) break;
-            truncated.add(spec);
-        }
-        return truncated;
+        return new SyncTerminalParametersPayload(data.revision(), data.effectiveValues(), data.overrides(),
+                data.syncCatalog(), boundedMessage(message));
     }
 
     private static String boundedMessage(String message) {
@@ -140,8 +113,8 @@ public record SyncTerminalParametersPayload(long revision, Map<String, String> v
     }
 
     public static SyncTerminalParametersPayload effective(TerminalParametersSavedData data) {
-        SyncTerminalParametersPayload full = from(data, "");
-        return new SyncTerminalParametersPayload(full.revision(), full.values(), full.overrides(), List.of(), "");
+        return new SyncTerminalParametersPayload(data.revision(), data.effectiveValues(), data.overrides(),
+                List.of(), "");
     }
 
     public static void broadcast(ServerPlayer author, TerminalParametersSavedData data, String message) {

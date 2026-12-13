@@ -24,10 +24,16 @@ public final class TerminalServerEvents {
     @SubscribeEvent
     public static void started(ServerStartedEvent event) {
         TerminalParameters.setDedicatedServer(!event.getServer().isSingleplayer());
-        TerminalParametersSavedData.get(event.getServer().overworld());
+        TerminalParametersSavedData data = TerminalParametersSavedData.get(event.getServer().overworld());
+        prepareSync(data);
+    }
+
+    private static void prepareSync(TerminalParametersSavedData data) {
+        // 在开服或重载时预先构造，首位玩家登录也能直接复用。
+        data.effectiveValues();
         // 目录条目数会随数据包增长；同步包超过上限会直接踢人，这里先把数字打出来，
         // 免得下次再靠崩溃堆栈反推（2026-10-21 的「连接中断」就是目录涨过 4096 导致的）。
-        int entries = TerminalParameterCatalog.all().size();
+        int entries = data.catalog().size();
         if (entries > TerminalParameterSpec.MAX_ENTRIES) {
             PiranPort.LOGGER.error("Terminal parameter catalog has {} entries, above the {} limit; "
                     + "client sync will be truncated.", entries, TerminalParameterSpec.MAX_ENTRIES);
@@ -59,6 +65,7 @@ public final class TerminalServerEvents {
         if (event.getPlayer() != null) return;
         TerminalParametersSavedData data = TerminalParametersSavedData.get(event.getPlayerList().getServer().overworld());
         data.refreshCatalog();
+        prepareSync(data);
         // 数据包目录的默认值可变化，即使存档修订号不变也要重发完整有效快照。
         event.getRelevantPlayers().forEach(player -> PacketDistributor.sendToPlayer(player,
                 ConfigToolPermissions.canUse(player) ? SyncTerminalParametersPayload.from(data, "")

@@ -49,10 +49,7 @@ public final class DungeonRewardRaft {
     static void spawn(ServerLevel level, DungeonInstance instance, StageData stage, NodeData node, BlockPos exit) {
         if (node.rewards().isEmpty()) return;
         double scale = DungeonScaling.effectiveDifficulty(node.difficultyScale(), stage.difficultyScale());
-        Map<UUID, List<ItemStack>> rewards = new HashMap<>();
-        for (UUID player : instance.getPlayerUuids()) {
-            rewards.put(player, RewardDispatcher.rollShare(node.rewards(), scale, level.getRandom()));
-        }
+        var rewards = rollMemberShares(instance, node.rewards(), scale, level.getRandom());
 
         UUID instanceId = instance.getInstanceId();
         UUID raftId = UUID.randomUUID();
@@ -63,6 +60,16 @@ public final class DungeonRewardRaft {
         if (!place(level, instanceId, raftId, pos)) {
             PiranPort.LOGGER.warn("Reward raft pending retry for {} / {}", instanceId, node.nodeId());
         }
+    }
+
+    // 按结算时的累计成员逐人抽取，后加入者不补发已结算节点。
+    static Map<UUID, List<ItemStack>> rollMemberShares(DungeonInstance instance,
+            List<NodeData.RewardEntry> entries, double scale, net.minecraft.util.RandomSource random) {
+        Map<UUID, List<ItemStack>> rewards = new HashMap<>();
+        for (UUID player : instance.getPlayerUuids()) {
+            rewards.put(player, RewardDispatcher.rollShare(entries, scale, random));
+        }
+        return rewards;
     }
 
     private static boolean place(ServerLevel level, UUID instance, UUID id, BlockPos pos) {

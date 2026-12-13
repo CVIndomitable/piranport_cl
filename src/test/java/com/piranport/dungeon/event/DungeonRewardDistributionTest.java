@@ -3,6 +3,10 @@ package com.piranport.dungeon.event;
 import com.google.gson.JsonParser;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.saved.DungeonRaftRewards;
+import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.DungeonInstanceManager;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
 import com.piranport.testsupport.ModRegistryFixture;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,6 +34,30 @@ class DungeonRewardDistributionTest {
     @BeforeAll
     static void bootstrap() {
         ModRegistryFixture.bootstrap();
+    }
+
+    @Test
+    void nodeSharesFollowAllPastEntrantsAfterReload() {
+        var manager = new DungeonInstanceManager();
+        var instance = new DungeonInstance(UUID.randomUUID(), "1-1", 0);
+        var pos = new BlockPos(instance.getRegionOriginX() + 512, 64, instance.getRegionOriginZ() + 512);
+        UUID first = UUID.randomUUID();
+        manager.recordEntry(instance, first, Level.OVERWORLD, pos);
+        assertTrue(instance.getPlayerUuids().isEmpty());
+        manager.recordEntry(instance, first, DungeonEventHandler.DUNGEON_DIMENSION, pos);
+        var entries = List.of(new NodeData.RewardEntry("minecraft:diamond", 1));
+        var random = RandomSource.create(5);
+        var early = DungeonRewardRaft.rollMemberShares(instance, entries, 1, random);
+        for (int i = 0; i < 4; i++) {
+            manager.recordEntry(instance, UUID.randomUUID(), DungeonEventHandler.DUNGEON_DIMENSION, pos);
+        }
+        var restored = DungeonInstance.load(instance.save());
+        var later = DungeonRewardRaft.rollMemberShares(restored, entries, 1, random);
+        assertEquals(java.util.Set.of(first), early.keySet());
+        assertEquals(5, later.size());
+        assertTrue(later.get(first).get(0).is(Items.DIAMOND));
+        manager.recordEntry(restored, first, DungeonEventHandler.DUNGEON_DIMENSION, pos);
+        assertEquals(5, restored.getPlayerUuids().size());
     }
 
     @Test

@@ -40,7 +40,7 @@ class DungeonInstanceLifecycleTest {
         assertTrue(restored.consumeReconnect(returning, 300999, 3, 4));
         assertFalse(restored.consumeReconnect(returning, 300999, 3, 4));
         assertFalse(restored.consumeReconnect(expired, 301000, 0, 4));
-        assertEquals(2, restored.getPlayerUuids().size());
+        assertEquals(java.util.Set.of(returning, expired), restored.getPlayerUuids());
     }
 
     @Test

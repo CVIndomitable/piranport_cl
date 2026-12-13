@@ -51,7 +51,7 @@ public class DungeonInstanceManager extends SavedData {
     /**
      * Creates a new dungeon instance for the given stage.
      */
-    public DungeonInstance createInstance(String stageId, ServerPlayer creator,
+    public DungeonInstance createInstance(String stageId,
                                           BlockPos lecternPos, String lecternDimension) {
         StageData stage = DungeonRegistry.INSTANCE.getStage(stageId);
         if (stage == null) {
@@ -61,13 +61,11 @@ public class DungeonInstanceManager extends SavedData {
 
         DungeonInstance instance = claimForKey(stageId, lecternPos, lecternDimension);
         instance.setState(DungeonInstance.State.ACTIVE);
-        instance.addPlayer(creator.getUUID());
         return instance;
     }
 
     /**
-     * 副本/17 §3.1：钥匙插入书台瞬间创建实例。与 {@link #createInstance} 不同，这里没有进本玩家，
-     * 不把任何人登记为参与者——参与者只在真正传送进本时由 DungeonEntryService 写入。
+     * 副本/17 §3.1：钥匙插入书台瞬间创建实例。参与者在实际传送进本后登记。
      */
     public DungeonInstance createInstanceForLectern(String stageId, BlockPos lecternPos, String lecternDimension) {
         StageData stage = DungeonRegistry.INSTANCE.getStage(stageId);
@@ -324,6 +322,14 @@ public class DungeonInstanceManager extends SavedData {
                                ResourceKey<Level> dimension, BlockPos pos) {
         return instance.getState() != DungeonInstance.State.COMPLETED
                 && !requester.equals(other) && isInsideInstance(instance, dimension, pos);
+    }
+
+    /** 只有落入目标实例后才获得后续节点份额，排队和取消入场不登记。 */
+    public void recordEntry(DungeonInstance instance, UUID player, ResourceKey<Level> dimension, BlockPos pos) {
+        if (isInsideInstance(instance, dimension, pos) && !instance.getPlayerUuids().contains(player)) {
+            instance.addPlayer(player);
+            setDirty();
+        }
     }
 
     /** 使用分配区域而非可玩区，边缘缓冲带中的玩家仍属于原实例。 */

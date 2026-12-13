@@ -198,7 +198,7 @@ public final class DungeonEntryService {
         }
 
         if (instance == null) {
-            instance = manager.createInstance(stage.stageId(), player, lecternPos,
+            instance = manager.createInstance(stage.stageId(), lecternPos,
                     player.level().dimension().location().toString());
             if (instance == null) return;
         }
@@ -210,7 +210,6 @@ public final class DungeonEntryService {
         lectern.bindInstance(instance.getInstanceId());
         instance.setLecternPos(lecternPos);
         instance.setLecternDimension(player.level().dimension().location().toString());
-        instance.addPlayer(player.getUUID());
         manager.syncKey(instance, key);
         manager.setDirty();
 

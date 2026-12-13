@@ -202,6 +202,8 @@ public final class DungeonNodeRouter {
         com.piranport.dungeon.instance.DungeonNodeBoundary.assignPlayerTile(player, spawn);
         player.teleportTo(dungeonLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 yaw, player.getXRot());
+        DungeonInstanceManager.get(dungeonLevel).recordEntry(instance, player.getUUID(),
+                player.level().dimension(), player.blockPosition());
         player.setPortalCooldown();
         com.piranport.npc.follower.DungeonFollowerManager.moveToNode(
                 dungeonLevel, instance, followers, previous, spawn, anchor);

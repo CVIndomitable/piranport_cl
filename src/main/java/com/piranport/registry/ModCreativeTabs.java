@@ -76,7 +76,6 @@ public class ModCreativeTabs {
                     .icon(() -> ModItems.SEAFIRE.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         // Generic
-                        output.accept(ModItems.XTB2D.get());
                         // Torpedo bombers
                         output.accept(ModItems.SWORDFISH_TORPEDO.get());
                         output.accept(ModItems.SWORDFISH_ASW.get());

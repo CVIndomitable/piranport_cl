@@ -386,7 +386,6 @@ public class ModItems {
     public static final DeferredItem<ModFoodItem> YORKSHIRE_PUDDING = FoodItems.YORKSHIRE_PUDDING;
 
     // ===== Aircraft — 实际定义见 AircraftItems =====
-    public static final DeferredItem<AircraftItem> XTB2D = AircraftItems.XTB2D;
 
     // ===== Named Aircraft — 实际定义见 AircraftItems =====
     // --- 鱼雷机 ---

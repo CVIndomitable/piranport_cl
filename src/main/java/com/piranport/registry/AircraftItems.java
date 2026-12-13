@@ -28,7 +28,6 @@ public final class AircraftItems {
     }
 
     // ===== Aircraft =====
-    public static final DeferredItem<AircraftItem> XTB2D = aircraft("xtb2d");
 
     // ===== Named Aircraft =====
 
@@ -164,7 +163,7 @@ public final class AircraftItems {
 
     /** 所有飞机物品的注册名。创建标签、调试命令与测试从这里遍历。 */
     public static final List<DeferredItem<AircraftItem>> AIRCRAFT_ITEMS = List.of(
-            XTB2D, SWORDFISH_TORPEDO, SWORDFISH_ASW, TBF_TORPEDO, TBD_DEVASTATOR, TBF_ASW,
+            SWORDFISH_TORPEDO, SWORDFISH_ASW, TBF_TORPEDO, TBD_DEVASTATOR, TBF_ASW,
             TENZAN_TORPEDO, TYPE97_TORPEDO, SKY_PIRATE_TORPEDO,
             PETREL_BOMBER, TYPE99_DIVE_BOMBER, SBD_DAUNTLESS, FIREFLY_AS_MK5, SUISEI_BOMBER,
             SEIUN_KAI_BOMBER, B25_BOMBER, XA2J_BOMBER,

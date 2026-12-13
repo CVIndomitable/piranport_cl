@@ -24,13 +24,15 @@
       ],
       "branch_default": "R",
       "display_x": 50,
-      "display_y": 150
+      "display_y": 150,
+      "difficulty_scale": 0.9
     },
     "B": {
       "type": "battle",
       "enemies": "enemy_set_1d",
       "display_x": 200,
-      "display_y": 100
+      "display_y": 100,
+      "difficulty_scale": 0.9
     },
     "R": {
       "type": "resource",
@@ -51,7 +53,8 @@
       "type": "boss",
       "enemies": "boss_1_1",
       "display_x": 350,
-      "display_y": 150
+      "display_y": 150,
+      "difficulty_scale": 0.9
     }
   },
   "edges": [

@@ -21,23 +21,19 @@
       "text": "piranport.book.advanced.depth_charges.p4"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:depth_charge",
+      "type": "patchouli:text",
       "text": "piranport.book.arsenal.depth_charges.charge_craft"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:depth_charge_launcher",
+      "type": "patchouli:text",
       "text": "piranport.book.arsenal.depth_charges.launcher_craft"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:depth_charge_launcher_improved",
+      "type": "patchouli:text",
       "text": "piranport.book.arsenal.depth_charges.improved_craft"
     },
     {
-      "type": "patchouli:crafting",
-      "recipe": "piranport:depth_charge_launcher_advanced",
+      "type": "patchouli:text",
       "text": "piranport.book.arsenal.depth_charges.advanced_craft"
     }
   ]

@@ -7,19 +7,22 @@
       "type": "battle",
       "enemies": "enemy_set_4_3a",
       "display_x": 50,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 2.05
     },
     "B": {
       "type": "battle",
       "enemies": "enemy_set_4_3b",
       "display_x": 200,
-      "display_y": 100
+      "display_y": 100,
+      "difficulty_scale": 2.05
     },
     "C": {
       "type": "boss",
       "enemies": "boss_4_3",
       "display_x": 350,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 2.05
     }
   },
   "edges": [

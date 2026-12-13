@@ -7,7 +7,8 @@
       "type": "battle",
       "enemies": "enemy_set_6_2a",
       "display_x": 50,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 2.6
     },
     "B": {
       "type": "cost",
@@ -25,13 +26,15 @@
       "type": "battle",
       "enemies": "enemy_set_6_2b",
       "display_x": 250,
-      "display_y": 100
+      "display_y": 100,
+      "difficulty_scale": 2.6
     },
     "D": {
       "type": "boss",
       "enemies": "boss_6_2",
       "display_x": 350,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 2.6
     }
   },
   "edges": [

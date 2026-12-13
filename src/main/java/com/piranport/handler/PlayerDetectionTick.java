@@ -55,11 +55,9 @@ final class PlayerDetectionTick {
         // 实际扫描半径取「所有已装备索敌设备里的最大值」，再统一受模拟距离钳制。
         // 逐台各扫一遍会重复遍历同一批实体，取并集后逐实体判断只需扫一次。
         double scanRange = virtualRadar ? 16.0 : 0.0;
-        if (hasSonar) {
-            // Phase 27：策划 §3.6 - 声呐半径按 SonarItem.radius 决定 (标准 24/改进 32/先进 40)
-            scanRange = Math.max(scanRange,
-                    TransformationManager.getEquippedSonarRadius(player, transformedCore));
-        }
+        double sonarRange = hasSonar ? Math.min(simLimit,
+                TransformationManager.getEquippedSonarRadius(player, transformedCore)) : 0;
+        scanRange = Math.max(scanRange, sonarRange);
         for (RadarItem radar : radars) {
             scanRange = Math.max(scanRange, radar.getRange() + (radar.getTarget() == RadarItem.RadarTarget.SUBMARINE ? 0 : radarBonus));
         }
@@ -73,17 +71,12 @@ final class PlayerDetectionTick {
         // 于是「索敌范围: 32 格」在垂直方向上被静默缩水成 8 格，恰恰是雷达最该看到的两个方向。
         // 三轴同为 maxRange 才能保证「盒内 ⊇ 球内」，球面判定才是唯一的判定口径。
         //
-        // 注意这条对「舰装被动声呐」同样是行为变更：策划决策/火控/02 记载的垂直 ±8 是 2026-09-09
-        // 按当时代码现状定稿的描述性记录，而非主动决策；而声呐半径标准档就有 24 格，±8 的盒子
-        // 连自身半径都装不下，正下方 20 格的潜艇会被静默漏掉。故一并放宽为 24 格档
-        // 垂直可达 ±24，与该决策同文件里「半径 24」的参数不再自相矛盾。
-        // 若后续要恢复声呐的浅层扫描手感，应给声呐单独一个垂直范围参数，而不是回退整个盒子。
         AABB scanBox = player.getBoundingBox().inflate(maxRange);
         List<LivingEntity> nearby = player.level().getEntitiesOfClass(
                 LivingEntity.class, scanBox,
                 e -> e.isAlive() && e != player && !(e instanceof Player) && DungeonNodeBoundary.sameNode(player, e));
         for (LivingEntity entity : nearby) {
-            if (isDetectedBySonarOrRadar(player, entity, hasSonar, radars, radarBonus, virtualRadar)) {
+            if (isDetectedBySonarOrRadar(player, entity, sonarRange, radars, radarBonus, virtualRadar)) {
                 entity.addEffect(new MobEffectInstance(
                         MobEffects.GLOWING, SONAR_SCAN_INTERVAL, 0, false, false, false));
             }
@@ -117,9 +110,12 @@ final class PlayerDetectionTick {
      * 雷达则严格按各自「索敌目标」分层，三种分层互斥。
      */
     private static boolean isDetectedBySonarOrRadar(Player player, LivingEntity entity,
-                                                    boolean hasSonar, List<RadarItem> radars, int bonus, boolean virtualRadar) {
+                                                    double sonarRange, List<RadarItem> radars, int bonus, boolean virtualRadar) {
         // 被动声呐：全目标
-        if (hasSonar) return true;
+        double dx = player.getX() - entity.getX();
+        double dz = player.getZ() - entity.getZ();
+        if (sonarRange > 0 && Math.abs(player.getY() - entity.getY()) <= 8
+                && dx * dx + dz * dz <= sonarRange * sonarRange) return true;
         if (virtualRadar) return !isUnderwaterTarget(entity) && player.distanceToSqr(entity) <= 16 * 16;
         if (radars.isEmpty()) return false;
 

@@ -7,7 +7,8 @@
       "type": "battle",
       "enemies": "enemy_set_5_2a",
       "display_x": 50,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 2.2
     },
     "B": {
       "type": "resource",
@@ -28,7 +29,8 @@
       "type": "boss",
       "enemies": "boss_5_2",
       "display_x": 350,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 2.2
     }
   },
   "edges": [

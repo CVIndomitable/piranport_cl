@@ -24,7 +24,8 @@
       ],
       "branch_default": "C",
       "display_x": 50,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 1.45
     },
     "B": {
       "type": "battle",
@@ -47,7 +48,8 @@
       ],
       "branch_default": "D",
       "display_x": 200,
-      "display_y": 100
+      "display_y": 100,
+      "difficulty_scale": 1.45
     },
     "C": {
       "type": "battle",
@@ -61,7 +63,8 @@
         ]
       },
       "display_x": 200,
-      "display_y": 300
+      "display_y": 300,
+      "difficulty_scale": 1.45
     },
     "R": {
       "type": "resource",
@@ -82,13 +85,15 @@
       "type": "battle",
       "enemies": "enemy_set_3_1b",
       "display_x": 350,
-      "display_y": 150
+      "display_y": 150,
+      "difficulty_scale": 1.45
     },
     "E": {
       "type": "boss",
       "enemies": "boss_3_1",
       "display_x": 500,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 1.45
     }
   },
   "edges": [

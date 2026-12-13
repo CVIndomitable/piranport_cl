@@ -77,42 +77,17 @@ public class PlaceableFoodBlockEntity extends BlockEntity {
         FoodProperties food = new ItemStack(foodItem).getFoodProperties(player);
         if (food == null) return;
 
-        // Cumulative allocation — guarantees Σ(bites) == original food value (×bonusMultiplier).
-        int bitesDone = totalServings - remainingServings;
-        float totalBonusNutrition = food.nutrition() * bonusMultiplier;
-        float totalBonusSaturation = food.saturation() * bonusMultiplier;
-        int nutritionPerBite = (int) ((long) totalBonusNutrition * (bitesDone + 1) / totalServings)
-                - (int) ((long) totalBonusNutrition * bitesDone / totalServings);
-        float satModPerBite = totalBonusSaturation * (bitesDone + 1) / totalServings
-                - totalBonusSaturation * bitesDone / totalServings;
-        player.getFoodData().eat(nutritionPerBite, satModPerBite);
-
-        // 依据：策划决策/食物/09-食物方块饱食度加成.md
-        // "概率性效果每口独立判定（如鲱鱼罐头的凋零）保持概率不变"
-        boolean isLastBite = (remainingServings == 1);
-        if (isLastBite) {
-            // 最后一口仍按原版语义触发完整 Buff（含非概率的固定 Buff）
-            for (FoodProperties.PossibleEffect pe : food.effects()) {
-                MobEffectInstance orig = pe.effect();
-                if (player.getRandom().nextFloat() < pe.probability()) {
-                    int perBiteDuration = Math.max(1,
-                            (orig.getDuration() + totalServings - 1) / totalServings);
-                    player.addEffect(new MobEffectInstance(orig.getEffect(),
-                            perBiteDuration, orig.getAmplifier()));
-                }
-            }
-        } else {
-            // 非最后一口：仅触发概率型效果，时长均分
-            for (FoodProperties.PossibleEffect pe : food.effects()) {
-                MobEffectInstance orig = pe.effect();
-                if (pe.probability() < 1.0f
-                        && player.getRandom().nextFloat() < pe.probability()) {
-                    int perBiteDuration = Math.max(1,
-                            (orig.getDuration() + totalServings - 1) / totalServings);
-                    player.addEffect(new MobEffectInstance(orig.getEffect(),
-                            perBiteDuration, orig.getAmplifier()));
-                }
-            }
+        int nutrition = (int) Math.ceil(food.nutrition() * bonusMultiplier / totalServings);
+        float saturation = (float) Math.ceil(food.saturation() * bonusMultiplier / totalServings);
+        // FoodData.eat multiplies the modifier by twice the nutrition.
+        player.getFoodData().eat(nutrition, nutrition > 0 ? saturation / (2f * nutrition) : 0f);
+        for (FoodProperties.PossibleEffect effect : food.effects()) {
+            if (player.getRandom().nextFloat() >= effect.probability()) continue;
+            MobEffectInstance original = effect.effect();
+            int duration = original.isInfiniteDuration() ? -1 : Math.max(1,
+                    (int) Math.ceil((double) original.getDuration() / totalServings) - 1);
+            player.addEffect(new MobEffectInstance(original.getEffect(), duration, original.getAmplifier(),
+                    original.isAmbient(), original.isVisible(), original.showIcon()));
         }
 
         takeServing();

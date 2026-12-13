@@ -7,19 +7,22 @@
       "type": "battle",
       "enemies": "enemy_set_7_3a",
       "display_x": 50,
-      "display_y": 200
+      "display_y": 200,
+      "difficulty_scale": 3.0
     },
     "B": {
       "type": "battle",
       "enemies": "enemy_set_7_3b",
       "display_x": 150,
-      "display_y": 100
+      "display_y": 100,
+      "difficulty_scale": 3.0
     },
     "C": {
       "type": "battle",
       "enemies": "enemy_set_7_3c",
       "display_x": 250,
-      "display_y": 100
+      "display_y": 100,
+      "difficulty_scale": 3.0
     },
     "D": {
       "type": "cost",
@@ -37,13 +40,15 @@
       "type": "boss",
       "enemies": "boss_7_3a",
       "display_x": 350,
-      "display_y": 150
+      "display_y": 150,
+      "difficulty_scale": 3.0
     },
     "F": {
       "type": "boss",
       "enemies": "boss_7_3b",
       "display_x": 450,
-      "display_y": 250
+      "display_y": 250,
+      "difficulty_scale": 3.0
     }
   },
   "edges": [

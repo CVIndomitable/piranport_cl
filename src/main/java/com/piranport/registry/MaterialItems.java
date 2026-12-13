@@ -3,7 +3,6 @@ package com.piranport.registry;
 import com.piranport.component.WeaponCategory;
 import com.piranport.item.ArmorPlateItem;
 import com.piranport.item.FloatingTargetItem;
-import com.piranport.item.GuidebookItem;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -150,10 +149,6 @@ public final class MaterialItems {
             ITEMS.register("floating_target",
                     () -> new FloatingTargetItem(new Item.Properties().stacksTo(16)));
 
-    // ===== Phase 23: Guidebook =====
-    public static final DeferredItem<GuidebookItem> GUIDEBOOK =
-            ITEMS.register("guidebook",
-                    () -> new GuidebookItem(new Item.Properties().stacksTo(1)));
 
     // ===== Phase 27: Pineapple chain =====
     public static final DeferredItem<ItemNameBlockItem> PINEAPPLE_SEED =

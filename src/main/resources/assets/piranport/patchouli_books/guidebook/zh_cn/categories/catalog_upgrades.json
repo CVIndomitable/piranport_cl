@@ -1,7 +1,0 @@
-{
-  "name": "强化装备",
-  "description": "装入舰装强化槽。",
-  "icon": "piranport:medium_armor_plate",
-  "sortnum": 5,
-  "parent": "piranport:13_catalog"
-}

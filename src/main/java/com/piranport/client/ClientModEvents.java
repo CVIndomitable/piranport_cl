@@ -35,7 +35,6 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import org.lwjgl.glfw.GLFW;
 import net.neoforged.fml.common.EventBusSubscriber.Bus;
 
 @EventBusSubscriber(modid = PiranPort.MOD_ID, value = Dist.CLIENT, bus = Bus.MOD)
@@ -284,6 +283,7 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         // 初始化皮肤核心 3D 渲染器（需要在客户端主线程访问 EntityModelSet）
+        event.enqueueWork(() -> net.createmod.ponder.foundation.PonderIndex.addPlugin(new PortScenes()));
         event.enqueueWork(SkinCoreItemRenderer::init);
         // 日本12厘米单装炮：物品栏画 2D 图标，手持渲染 3D 炮塔
         event.enqueueWork(Japanese12cmSingleGunRenderer::init);

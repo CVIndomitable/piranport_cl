@@ -4,7 +4,6 @@ import com.piranport.PiranPort;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -502,7 +501,6 @@ public class ModCreativeTabs {
                     .icon(() -> ModItems.HENTAI_TROPHY.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         output.accept(ModItems.UNICORN_HARP.get());
-                        output.accept(ModItems.GUIDEBOOK.get());
                         // 主线关卡钥匙在独立的「副本钥匙」标签页；这里只放章末奖章。
                         output.accept(ModItems.DEPLOY_MEDAL_CH1.get());
                         output.accept(ModItems.DEPLOY_MEDAL_CH2.get());

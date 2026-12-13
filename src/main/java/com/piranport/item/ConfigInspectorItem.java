@@ -69,7 +69,6 @@ public class ConfigInspectorItem extends Item {
         // 这里的原则：能读到出处的就真读，读不到的要么是既定设计（标明"固定"），
         // 要么补进调试终端（见 ModEquipmentConfig）。不再写死一句会和代码脱节的文案。
         addSection(player, "游戏模式与核心开关");
-        addConfigLine(player, "首次赠书", formatBoolean(ModCommonConfig.GIVE_GUIDEBOOK_ON_FIRST_JOIN.get()));
         addConfigLine(player, "舰装槽位",
                 TransformationManager.CORE_HAND == net.minecraft.world.InteractionHand.OFF_HAND
                         ? "offhand" : "mainhand");

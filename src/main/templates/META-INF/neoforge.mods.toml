@@ -11,8 +11,6 @@ authors="PiranPort Dev Team"
 description='''
 Minecraft mod based on Warship Girls R (战舰少女R).
 基于战舰少女R世界观的Minecraft综合性模组。
-强烈推荐安装 Patchouli（可选），用于阅读《航行手册》。
-Patchouli is optional and strongly recommended for the in-game guidebook.
 '''
 
 [[dependencies.${mod_id}]]
@@ -52,18 +50,11 @@ Patchouli is optional and strongly recommended for the in-game guidebook.
     side="CLIENT"
 
 [[dependencies.${mod_id}]]
-    modId="ponderer"
-    type="optional"
-    versionRange="[1.10.6,)"
+    modId="ponder"
+    type="required"
+    versionRange="[1.0.82,2)"
     ordering="AFTER"
     side="CLIENT"
-
-[[dependencies.${mod_id}]]
-    modId="patchouli"
-    type="optional"
-    versionRange="[1.21.1-92,)"
-    ordering="AFTER"
-    side="BOTH"
 
 # 客户端 mixin：第三人称隐藏变身玩家的手持舰装武器。
 [[mixins]]

@@ -1,24 +1,13 @@
 package com.piranport.registry;
 
-import com.piranport.item.ShipType;
 
 import com.piranport.PiranPort;
-import com.piranport.component.FuelData;
-import com.piranport.component.PlaceableInfo;
-import com.piranport.component.WeaponCategory;
-import com.piranport.config.ModProjectilesConfig;
-import com.piranport.entitycore.EntityCoreDefinitions;
 import com.piranport.item.AircraftItem;
 import com.piranport.item.CreativeAmmoCacheItem;
 import com.piranport.item.AmmoItem;
 import com.piranport.item.ArmorPlateItem;
 import com.piranport.item.FloatingTargetItem;
-import com.piranport.item.GuidebookItem;
 import com.piranport.item.AutoCIWSItem;
-import com.piranport.artillery.ArtilleryItem;
-import com.piranport.artillery.config.ArtilleryCannonData;
-import com.piranport.artillery.config.ArtilleryConfig;
-import com.piranport.artillery.config.MuzzlePos;
 import com.piranport.item.BottleFoodItem;
 import com.piranport.item.EntityCoreItem;
 import com.piranport.item.ModFoodItem;
@@ -55,14 +44,10 @@ import com.piranport.item.ShoukakuScytheItem;
 import com.piranport.item.TaihouUmbrellaItem;
 import com.piranport.item.UnicornHarpItem;
 import java.util.List;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.SpawnEggItem;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -463,8 +448,6 @@ public class ModItems {
     // ===== Phase 19: Floating Target（已迁移到 MaterialItems） =====
     public static final DeferredItem<FloatingTargetItem> FLOATING_TARGET = MaterialItems.FLOATING_TARGET;
 
-    // ===== Phase 23: Guidebook（已迁移到 MaterialItems） =====
-    public static final DeferredItem<GuidebookItem> GUIDEBOOK = MaterialItems.GUIDEBOOK;
 
     // ===== Phase 27: Pineapple chain（已迁移到 MaterialItems） =====
     public static final DeferredItem<ItemNameBlockItem> PINEAPPLE_SEED = MaterialItems.PINEAPPLE_SEED;

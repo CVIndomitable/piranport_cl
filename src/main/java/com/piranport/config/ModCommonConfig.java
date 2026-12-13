@@ -80,9 +80,7 @@ public class ModCommonConfig {
     // ===== World Generation (世界生成) =====
 
 
-    // ===== Game Mode (游戏模式) =====
 
-    public static final ModConfigSpec.BooleanValue GIVE_GUIDEBOOK_ON_FIRST_JOIN;
 
     static {
         BUILDER.push("equipment");
@@ -103,14 +101,7 @@ public class ModCommonConfig {
         BUILDER.push("worldgen");
         BUILDER.pop();
 
-        BUILDER.push("gameMode");
-        GIVE_GUIDEBOOK_ON_FIRST_JOIN = BUILDER
-                .comment(
-                        "Give players a Guidebook when they first join the world (首次进入世界赠送教程书).",
-                        "Default: true.",
-                        "开启后，玩家首次加入时自动获得一本航行手册。")
-                .define("giveGuidebookOnFirstJoin", true);
-        BUILDER.pop();
+
     }
 
     public static final ModConfigSpec SPEC = BUILDER.build();

@@ -14,6 +14,21 @@ import static org.junit.jupiter.api.Assertions.*;
 /** 验证在线参与者位置才是暂停/恢复的依据，通关不会丢失实例存档。 */
 class DungeonInstanceLifecycleTest {
     @Test
+    void onlyAnotherPlayerInTheSameUnfinishedRegionBlocksReset() {
+        UUID requester = UUID.randomUUID(), other = UUID.randomUUID();
+        var instance = instance(0, requester);
+        var dungeon = DungeonEventHandler.DUNGEON_DIMENSION;
+        var pos = new BlockPos(instance.getRegionOriginX() + 1024, 64, instance.getRegionOriginZ() + 512);
+        assertFalse(DungeonInstanceManager.blocksReset(instance, requester, requester, dungeon, pos));
+        assertFalse(DungeonInstanceManager.blocksReset(instance, requester, other, Level.OVERWORLD, pos));
+        assertFalse(DungeonInstanceManager.blocksReset(instance, requester, other, dungeon,
+                pos.offset(com.piranport.dungeon.DungeonConstants.REGION_SIZE, 0, 0)));
+        assertTrue(DungeonInstanceManager.blocksReset(instance, requester, other, dungeon, pos));
+        instance.setState(DungeonInstance.State.COMPLETED);
+        assertFalse(DungeonInstanceManager.blocksReset(instance, requester, other, dungeon, pos));
+    }
+
+    @Test
     void reconnectReservationSurvivesSaveAndExpiresAtDeadline() {
         UUID returning = UUID.randomUUID();
         UUID expired = UUID.randomUUID();

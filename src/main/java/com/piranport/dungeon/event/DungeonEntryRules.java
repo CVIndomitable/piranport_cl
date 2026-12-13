@@ -48,7 +48,7 @@ public final class DungeonEntryRules {
 
 
     /**
-     * "从头开始"（仅传送回起点）的放行判定。
+     * “从头开始”的实例状态判定；其他玩家是否在场由入口服务单独检查。
      *
      * <p>与 {@link #canEnter} 不同，本方法<b>刻意不复用推进规则</b>：canEnter 在
      * <pre>currentNode != null && !clearedNodes.contains(currentNode)</pre> 时会拒绝一切请求

@@ -313,6 +313,19 @@ public class DungeonInstanceManager extends SavedData {
                 && isInsideInstance(instance, player.level().dimension(), player.blockPosition());
     }
 
+    /** 按实际位置判断，覆盖其他节点和旁观者；离线保留席位不算在场。 */
+    public boolean hasResetBlocker(DungeonInstance instance, ServerPlayer requester) {
+        return requester.server.getPlayerList().getPlayers().stream().anyMatch(other ->
+                blocksReset(instance, requester.getUUID(), other.getUUID(),
+                        other.level().dimension(), other.blockPosition()));
+    }
+
+    static boolean blocksReset(DungeonInstance instance, UUID requester, UUID other,
+                               ResourceKey<Level> dimension, BlockPos pos) {
+        return instance.getState() != DungeonInstance.State.COMPLETED
+                && !requester.equals(other) && isInsideInstance(instance, dimension, pos);
+    }
+
     /** 使用分配区域而非可玩区，边缘缓冲带中的玩家仍属于原实例。 */
     static boolean isInsideInstance(DungeonInstance instance, ResourceKey<Level> dimension, BlockPos pos) {
         return DungeonEventHandler.DUNGEON_DIMENSION.equals(dimension)

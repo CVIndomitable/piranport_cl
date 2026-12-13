@@ -56,6 +56,7 @@ public final class DungeonEntryService {
         NO_LECTERN_OR_KEY("no_lectern_or_key"),
         NO_DUNGEON_LEVEL("no_dungeon_level"),
         INSTANCE_FULL("instance_full"),
+        RESET_OCCUPIED("reset_occupied"),
         /**
          * 钥匙没写 stageId（空白钥匙）——与"关卡被删了"是完全不同的两回事。
          *
@@ -136,7 +137,7 @@ public final class DungeonEntryService {
         DungeonInstanceManager manager = DungeonInstanceManager.get(player.serverLevel());
         UUID id = DungeonKeyItem.getInstanceId(key);
         DungeonInstance instance = id == null ? null : manager.getInstance(id);
-        // 回起点必须有已绑定的实例：它是"仅传送"路径，不能就地新建实例，
+        // 回起点必须有已绑定的实例：它必须作用于原实例，不能就地新建实例，
         // 否则会给空白实例绑定钥匙、擦掉钥匙对应进度（与下面的缺失守卫同一理由）。
         // 这条也要给反馈：钥匙未绑定实例（存档损坏）时按钮不能再次变成"点了没反应"。
         if (mode == Mode.RESTART && instance == null) {
@@ -149,6 +150,12 @@ public final class DungeonEntryService {
             return;
         }
 
+        // 地形队列也会重新进入此方法，须在修改书台、成员和进度前检查实时位置。
+        if (mode == Mode.RESTART && manager.hasResetBlocker(instance, player)) {
+            Reject.RESET_OCCUPIED.report(player);
+            return;
+        }
+
         // 回起点固定落在关卡起点，忽略 checkpoint 与客户端指定的节点。
         CheckpointData checkpoint = mode == Mode.RESTART ? null
                 : fromCheckpoint ? DungeonEntryRules.latestCheckpoint(instance, stage, player.getUUID()) : null;
@@ -156,7 +163,7 @@ public final class DungeonEntryService {
                 : requestedNode != null ? requestedNode
                 : checkpoint != null ? checkpoint.nodeId() : stage.startNode();
         // 推进路径走 canEnter；回起点刻意绕开它（canEnter 在 current 未清时会拒绝请求），
-        // 只保留 canRestartFromBeginning 的状态守卫，避免战斗中途按钮静默失效。
+        // 在上面的多人保护之外再检查实例状态，避免战斗中途按钮静默失效。
         boolean allowed = mode == Mode.RESTART
                 ? DungeonEntryRules.canRestartFromBeginning(instance, stage)
                 : canEnterWithBranches(player, instance, stage, nodeId);

@@ -362,6 +362,7 @@
   "dungeon.piranport.branch.target_cleared": "This route is already cleared.",
   "dungeon.piranport.entry_blocked.blank_key": "Cannot enter: this generic key is not bound to a stage. Insert a key for a specific stage instead.",
   "dungeon.piranport.entry_blocked.dead_or_spectator": "Cannot enter: your current state does not allow it.",
+  "dungeon.piranport.entry_blocked.reset_occupied": "Cannot reset while other players are in this instance. Wait for them to leave and try again.",
   "dungeon.piranport.entry_blocked.instance_full": "Cannot enter: this instance is full (maximum %s online players).",
   "dungeon.piranport.entry_blocked.no_dungeon_level": "Cannot enter: the dungeon dimension is not loaded.",
   "dungeon.piranport.entry_blocked.no_lectern_or_key": "Cannot enter: the lectern holds no key.",

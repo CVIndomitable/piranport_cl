@@ -1,12 +1,10 @@
 package com.piranport.registry;
 
 import com.piranport.component.WeaponCategory;
-import com.piranport.entitycore.EntityCoreDefinitions;
 import com.piranport.item.CommandSwordItem;
 import com.piranport.item.ConfigInspectorItem;
 import com.piranport.item.DamageControlItem;
 import com.piranport.item.DeployMedalItem;
-import com.piranport.item.EntityCoreItem;
 import com.piranport.item.EugenShieldItem;
 import com.piranport.item.ExperienceShellItem;
 import com.piranport.item.FlareLauncherItem;
@@ -34,7 +32,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 特殊物品注册表（鱼雷装填强化 / 副本系统 / 皮肤核心 / 实体核心 / 燃料 / 工具 / 道具 /
+ * 特殊物品注册表（鱼雷装填强化 / 副本系统 / 皮肤核心 / 燃料 / 工具 / 道具 /
  * 快速维修 / 配置检查器 / 烟幕蜡烛 / 信号弹发射器 / 修理包 / 麒麟头带 /
  * 神秘武器 / 黎塞留指挥剑 / 舰娘契约 / 大凤伞 / 欧根盾 / 翔鹤镰刀 / 道具栏图标 /
  * 足球巨星套装 / 初雪主炮 / 冈格尼尔 / 深海遗迹奖励 / 深海生成蛋）。
@@ -175,13 +173,6 @@ public final class SpecialtyItems {
     public static final DeferredItem<SkinCoreItem> SKIN_CORE_24 =
             ITEMS.register("skin_core_24",
                     () -> new SkinCoreItem(new Item.Properties().stacksTo(1), 24));
-
-    // ===== Entity Cores =====
-    // 只保留平海核心：其余深海/舰娘核心物品已移除，变身定义仍保留在 EntityCoreDefinitions
-    public static final DeferredItem<EntityCoreItem> ENTITY_CORE_PINGHAI =
-            ITEMS.register("entity_core_pinghai",
-                    () -> new EntityCoreItem(new Item.Properties().stacksTo(1),
-                            EntityCoreDefinitions.PINGHAI));
 
     // ===== Fuel =====
     public static final DeferredItem<Item> FUEL =

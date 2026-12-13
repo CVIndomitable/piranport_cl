@@ -9,7 +9,6 @@ import com.piranport.item.ArmorPlateItem;
 import com.piranport.item.FloatingTargetItem;
 import com.piranport.item.AutoCIWSItem;
 import com.piranport.item.BottleFoodItem;
-import com.piranport.item.EntityCoreItem;
 import com.piranport.item.ModFoodItem;
 import com.piranport.item.NavigationCompassItem;
 import com.piranport.item.ShipCoreItem;
@@ -586,9 +585,6 @@ public class ModItems {
     public static final DeferredItem<SkinCoreItem> SKIN_CORE_22 = SpecialtyItems.SKIN_CORE_22;
     public static final DeferredItem<SkinCoreItem> SKIN_CORE_23 = SpecialtyItems.SKIN_CORE_23;
     public static final DeferredItem<SkinCoreItem> SKIN_CORE_24 = SpecialtyItems.SKIN_CORE_24;
-
-    // ===== Entity Cores (extracted to SpecialtyItems) =====
-    public static final DeferredItem<EntityCoreItem> ENTITY_CORE_PINGHAI = SpecialtyItems.ENTITY_CORE_PINGHAI;
 
     // ===== Fuel (extracted to SpecialtyItems) =====
     public static final DeferredItem<Item> FUEL = SpecialtyItems.FUEL;

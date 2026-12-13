@@ -201,8 +201,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SKIN_CORE_22.get());
                         output.accept(ModItems.SKIN_CORE_23.get());
                         output.accept(ModItems.SKIN_CORE_24.get());
-                        // Entity Cores（仅平海核心，其余核心物品已移除）
-                        output.accept(ModItems.ENTITY_CORE_PINGHAI.get());
                     }).build());
 
     // ===== 农业 — 矿石 / 农业资源 / 食材与加工 =====

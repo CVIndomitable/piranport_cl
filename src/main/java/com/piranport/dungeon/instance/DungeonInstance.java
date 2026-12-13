@@ -49,6 +49,13 @@ public class DungeonInstance {
     private String activityVariant;
     private BlockPos lecternPos; // the lectern block that opened this instance
     private String lecternDimension; // dimension key of the lectern
+    private long lastVisit = System.currentTimeMillis();
+    public long lastVisit() { return lastVisit; }
+    void visit(long now) { lastVisit = now; }
+    boolean reconnectPending(long now) {
+        return reconnectDeadlines.values().stream().anyMatch(deadline -> deadline > now);
+    }
+
     private long startTimeMillis;
     private long endTimeMillis;
     /**
@@ -423,6 +430,7 @@ public class DungeonInstance {
         if (activityVariant != null) {
             tag.putString("ActivityVariant", activityVariant);
         }
+        tag.putLong("LastVisit", lastVisit);
         tag.putLong("StartTime", startTimeMillis);
         tag.putLong("EndTime", endTimeMillis);
         tag.putLong("ElapsedTicks", elapsedTicks);
@@ -511,6 +519,7 @@ public class DungeonInstance {
         if (tag.contains("ActivityVariant")) {
             inst.activityVariant = tag.getString("ActivityVariant");
         }
+        if (tag.getLong("LastVisit") > 0) inst.lastVisit = tag.getLong("LastVisit");
         inst.startTimeMillis = tag.getLong("StartTime");
         inst.endTimeMillis = tag.getLong("EndTime");
         // 旧存档没有 ElapsedTicks（当年用墙钟算用时），按 0 起算由后续 tick 重新累计，

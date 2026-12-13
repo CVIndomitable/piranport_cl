@@ -205,6 +205,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
             dungeonInstanceUuid = existing;
             var instance = manager.getInstance(existing);
             if (instance != null) {
+                manager.touch(instance);
                 instance.setLecternPos(worldPosition);
                 instance.setLecternDimension(level.dimension().location().toString());
                 manager.syncKey(instance, keyStack);

@@ -37,6 +37,23 @@ class DungeonRewardDistributionTest {
     }
 
     @Test
+    void adminCleanupOnlyPurgesTheSelectedInstancesSharesAndPendingRafts() {
+        var data = new DungeonRaftRewards();
+        UUID target = UUID.randomUUID(), keep = UUID.randomUUID(), player = UUID.randomUUID();
+        UUID raft = UUID.randomUUID(), other = UUID.randomUUID();
+        data.activate(target, "A", raft, java.util.Set.of(player), () -> List.of(new ItemStack(Items.DIAMOND)));
+        data.activate(keep, "A", other, java.util.Set.of(player), () -> List.of(new ItemStack(Items.DIAMOND)));
+        data.queueSpawn(target, raft, BlockPos.ZERO);
+        assertEquals(1, data.unclaimed(target));
+        data.purge(target);
+        assertFalse(data.contains(target, raft));
+        assertTrue(data.pendingSpawns().isEmpty());
+        assertEquals(1, data.unclaimed(keep));
+        assertTrue(data.shares(keep, other).get(player).open());
+        assertEquals(0, data.unclaimed(keep));
+    }
+
+    @Test
     void nodeSharesFollowAllPastEntrantsAfterReload() {
         var manager = new DungeonInstanceManager();
         var instance = new DungeonInstance(UUID.randomUUID(), "1-1", 0);

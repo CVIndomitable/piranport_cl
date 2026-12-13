@@ -53,6 +53,10 @@ public final class TerrainEntryQueue extends SavedData {
         setDirty();
     }
 
+    boolean waitingFor(UUID instance) {
+        return requests.stream().anyMatch(request -> instance.equals(request.instance()));
+    }
+
     public void cancel(UUID player) {
         if (requests.removeIf(r -> r.player().equals(player))) setDirty();
     }

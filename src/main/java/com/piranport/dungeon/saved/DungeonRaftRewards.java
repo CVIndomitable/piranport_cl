@@ -59,6 +59,22 @@ public final class DungeonRaftRewards extends SavedData {
         return true;
     }
 
+    public long unclaimed(UUID instance) {
+        return instances.getOrDefault(instance, Map.of()).values().stream()
+                .flatMap(shares -> shares.values().stream()).filter(share -> !share.opened()).count();
+    }
+
+    public void purge(UUID instance) {
+        var removed = instances.remove(instance);
+        if (removed == null) return;
+        for (UUID raft : removed.keySet()) {
+            nodes.remove(raft);
+            inactive.remove(raft);
+            pending.remove(raft);
+        }
+        setDirty();
+    }
+
     public boolean restart(UUID instance) {
         if (!unassigned(instance).isEmpty()) return false;
         for (UUID raft : instances.getOrDefault(instance, Map.of()).keySet()) {

@@ -208,6 +208,9 @@ public final class SpecialtyItems {
             ITEMS.register("config_inspector",
                     () -> new ConfigInspectorItem(new Item.Properties().stacksTo(1)));
 
+    public static final DeferredItem<com.piranport.item.AdminTerminalItem> ADMIN_TERMINAL =
+            ITEMS.register("admin_terminal", () -> new com.piranport.item.AdminTerminalItem(new Item.Properties().stacksTo(1)));
+
     // ===== Debug Terminal =====
     // 统一的运行时参数与调试入口，管理员专用，使用同一套权限判定。
     public static final DeferredItem<com.piranport.item.DebugTerminalItem> DEBUG_TERMINAL =

@@ -257,10 +257,14 @@ public class DungeonEventHandler {
         DungeonInstance instance = manager.getInstanceForPlayer(player);
         if (instance != null) {
             if (manager.tryReconnect(player, instance)) {
+                manager.touch(instance);
                 DungeonBranchRouter.onReentry(player, instance);
             } else {
                 teleportToLectern(player, instance);
             }
+        } else if (isInDungeon(player)) {
+            // 玩家离线期间管理员可能已清理原实例，保留的个人回程锚点仍可使用。
+            teleportToLectern(player, null);
         }
         manager.refreshPlayerPresence(player.server);
     }
@@ -378,10 +382,12 @@ public class DungeonEventHandler {
      * 两条路径都先清客户端副本 HUD，跨维度不会可靠触发客户端状态清理。
      */
     public static boolean teleportToLectern(ServerPlayer player, DungeonInstance instance) {
+        if (instance != null) DungeonInstanceManager.get(player.serverLevel()).touch(instance);
         var anchor = player.getData(ModAttachmentTypes.DUNGEON_RETURN).orElse(null);
-        BlockPos lecternPos = anchor == null ? instance.getLecternPos() : anchor.pos();
-        ServerLevel targetLevel = anchor == null ? resolveLecternLevel(player, instance)
-                : player.server.getLevel(anchor.dimension());
+        BlockPos lecternPos = anchor != null ? anchor.pos() : instance != null ? instance.getLecternPos() : null;
+        ServerLevel targetLevel = anchor != null ? player.server.getLevel(anchor.dimension())
+                : instance != null ? resolveLecternLevel(player, instance) : null;
+        if (instance == null && targetLevel == getDungeonLevel(player.server)) targetLevel = null;
         BlockPos landing = null;
         if (targetLevel != null && lecternPos != null) {
             BlockPos front = lecternFront(targetLevel, lecternPos);
@@ -403,7 +409,9 @@ public class DungeonEventHandler {
         }
 
         PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.DungeonStatePayload("", "", 0L, "", ""));
-        com.piranport.npc.follower.DungeonFollowerManager.leave(player.serverLevel(), instance, player, targetLevel, landing);
+        if (instance != null) {
+            com.piranport.npc.follower.DungeonFollowerManager.leave(player.serverLevel(), instance, player, targetLevel, landing);
+        }
         player.stopRiding();
         player.teleportTo(targetLevel, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5,
                 player.getYRot(), player.getXRot());
@@ -468,6 +476,7 @@ public class DungeonEventHandler {
         DungeonInstance instance = mgr.getInstanceForPlayer(player);
         if (instance == null) return;
 
+        if (player.tickCount % 1200 == 0) mgr.touch(instance);
         BlockPos pos = player.blockPosition();
         long tile = DungeonNodeBoundary.playerTile(player);
         if (DungeonNodeBoundary.tile(pos) == tile && instance.isInsideUsableArea(pos)) {

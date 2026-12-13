@@ -90,6 +90,7 @@ public class DungeonInstanceManager extends SavedData {
         if (instance == null) instance = allocateRegion(stageId);
         instance.setLecternPos(lecternPos);
         instance.setLecternDimension(lecternDimension);
+        instance.visit(System.currentTimeMillis());
         instances.put(instance.getInstanceId(), instance);
         setDirty();
         return instance;
@@ -174,8 +175,13 @@ public class DungeonInstanceManager extends SavedData {
         return false;
     }
 
+    public void touch(DungeonInstance instance) {
+        instance.visit(System.currentTimeMillis());
+        setDirty();
+    }
+
     /** 清理实例；已生成过的区域不能分配给新的实例。 */
-    public void cleanupInstance(UUID instanceId) {
+    void cleanupInstance(UUID instanceId) {
         DungeonInstance inst = instances.remove(instanceId);
         if (inst != null) {
             inst.setState(DungeonInstance.State.CLEANUP);
@@ -252,6 +258,7 @@ public class DungeonInstanceManager extends SavedData {
         ListTag list = tag.getList("Instances", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             DungeonInstance inst = DungeonInstance.load(list.getCompound(i));
+            if (list.getCompound(i).getLong("LastVisit") <= 0) mgr.setDirty();
             mgr.instances.put(inst.getInstanceId(), inst);
         }
         ListTag reservations = tag.getList("ReservedRegions", Tag.TAG_COMPOUND);
@@ -281,6 +288,7 @@ public class DungeonInstanceManager extends SavedData {
     public void handlePlayerDisconnect(ServerPlayer player) {
         DungeonInstance instance = getInstanceForPlayer(player);
         if (instance != null) {
+            touch(instance);
             instance.reserveReconnect(player.getUUID(), System.currentTimeMillis(),
                     ModEquipmentConfig.DUNGEON_RECONNECT_GRACE_SECONDS.get());
             setDirty();
@@ -330,7 +338,8 @@ public class DungeonInstanceManager extends SavedData {
 
     /** 只有落入目标实例后才获得后续节点份额，排队和取消入场不登记。 */
     public void recordEntry(DungeonInstance instance, UUID player, ResourceKey<Level> dimension, BlockPos pos) {
-        if (isInsideInstance(instance, dimension, pos) && !instance.getPlayerUuids().contains(player)) {
+        if (isInsideInstance(instance, dimension, pos)) {
+            instance.visit(System.currentTimeMillis());
             instance.addPlayer(player);
             setDirty();
         }

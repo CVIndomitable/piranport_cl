@@ -180,7 +180,8 @@ public final class TerrainGenerationPipeline {
     public static void registerPlans(ServerLevel level, DungeonInstance instance) {
         StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
         if (stage != null && level.getChunkSource().getGenerator() instanceof DungeonOceanGenerator generator) {
-            generator.registerPlans(instance, stage);
+            generator.registerPlans(instance, stage, level.registryAccess().registryOrThrow(
+                    net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(com.piranport.worldgen.AbyssalOceanBiomeModifier.KEY));
         }
     }
 

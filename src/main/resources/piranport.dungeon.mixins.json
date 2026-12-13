@@ -4,6 +4,7 @@
   "package": "com.piranport.mixin.dungeon",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbyssalClimateMixin",
     "ChunkMapMixin",
     "ChunkTrackerMixin",
     "ChunkTrackingViewMixin",

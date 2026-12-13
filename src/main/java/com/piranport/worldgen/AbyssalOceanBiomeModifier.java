@@ -11,19 +11,17 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.neoforged.neoforge.common.world.BiomeModifier;
 import net.neoforged.neoforge.common.world.ModifiableBiomeInfo;
 
-/**
- * Adds abyssal atmosphere and light deep-ocean enemy presence to target biomes.
- * This does not replace the overworld noise biome source with a custom biome;
- * it modifies existing deep-ocean biomes as the conservative runtime layer.
- */
 public record AbyssalOceanBiomeModifier(
         HolderSet<Biome> targetBiomes,
         boolean deepSeaForces
 ) implements BiomeModifier {
+    public static final net.minecraft.resources.ResourceKey<Biome> KEY = net.minecraft.resources.ResourceKey.create(
+            net.minecraft.core.registries.Registries.BIOME,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("piranport", "abyssal_ocean"));
     private static final int ABYSSAL_FOG_COLOR = 0x1D1D31;
     private static final int ABYSSAL_WATER_COLOR = 0x201D54;
     private static final int ABYSSAL_WATER_FOG_COLOR = 0x151531;
-    private static final int ABYSSAL_SKY_COLOR = 0x404040;
+    private static final int ABYSSAL_SKY_COLOR = 0xEDABB0;
 
     public static final MapCodec<AbyssalOceanBiomeModifier> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Biome.LIST_CODEC.fieldOf("target_biomes").forGetter(AbyssalOceanBiomeModifier::targetBiomes),

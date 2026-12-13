@@ -60,10 +60,24 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
     }
 
     /** 服务器线程发布不可变计划，生成线程只读取自己的区块。 */
-    public synchronized void registerPlans(DungeonInstance instance, StageData stage) {
+    private final Map<Long, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> abyssalChunks = new ConcurrentHashMap<>();
+
+    void registerPlans(DungeonInstance instance, StageData stage) {
+        registerPlans(instance, stage, null);
+    }
+
+    public synchronized void registerPlans(DungeonInstance instance, StageData stage,
+            net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> abyssal) {
         if (registeredInstances.contains(instance.getInstanceId())) return;
         Map<Long, List<Placement>> pending = new HashMap<>();
         for (var node : stage.nodes().values()) {
+            if (abyssal != null && ("chapter_6".equals(stage.chapter()) || "chapter_7".equals(stage.chapter()))) {
+                BlockPos center = instance.getNodeSpawnPos(node.nodeId());
+                int half = DungeonConstants.NODE_AREA_SIZE / 2;
+                for (int x = -half; x < half; x += 16) for (int z = -half; z < half; z += 16) {
+                    abyssalChunks.put(ChunkPos.asLong((center.getX() + x) >> 4, (center.getZ() + z) >> 4), abyssal);
+                }
+            }
             TerrainGenerationPipeline.planNode(instance, stage, node, (pos, state) -> {
                 long key = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
                 pending.computeIfAbsent(key, ignored -> new ArrayList<>()).add(new Placement(pos.immutable(), state));
@@ -88,6 +102,8 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState,
                                                         StructureManager structures, ChunkAccess chunk) {
         DungeonOceanTemplate.INSTANCE.copyInto(chunk);
+        var biome = abyssalChunks.get(chunk.getPos().toLong());
+        if (biome != null) chunk.fillBiomesFromNoise((x, y, z, sampler) -> biome, randomState.sampler());
         int topY = chunk.getMaxBuildHeight() - 1;
         for (Placement placement : plans.getOrDefault(chunk.getPos().toLong(), List.of())) {
             BlockPos worldPos = placement.pos();

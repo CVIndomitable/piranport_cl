@@ -15,6 +15,10 @@ import net.minecraft.ChatFormatting;
 import com.piranport.artillery.ArtilleryItem;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.client.settings.KeyModifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.screens.Screen;
@@ -285,6 +289,34 @@ public class ClientGameEvents {
         }
     }
 
+    // 退回主菜单后可能一直没有下一帧世界渲染，必须在卸载时主动断开静态引用。
+    private static void clearWorldVisuals(ClientLevel oldLevel) {
+        AircraftLaunchVisualClientState.clearLevel(oldLevel);
+        AircraftLandingVisualClientState.clearLevel(oldLevel);
+        ProjectileLandingMarkerRenderer.clearLevel(oldLevel);
+        if (oldLevel == null || Minecraft.getInstance().level == oldLevel) AircraftLaunchPoseClientState.clear();
+        if (oldLevel == null) EntityCorePlayerRenderHandler.clearCache();
+        else EntityCorePlayerRenderHandler.clearLevel(oldLevel);
+    }
+
+    @SubscribeEvent
+    public static void onWorldUnload(LevelEvent.Unload event) {
+        if (event.getLevel() instanceof ClientLevel oldLevel) clearWorldVisuals(oldLevel);
+    }
+
+    // 同维度重生会复用世界，按旧玩家清理，保留其他玩家尚在播放的动画。
+    private static void forgetPlayerVisuals(AbstractClientPlayer player) {
+        EntityCorePlayerRenderHandler.forgetPlayer(player);
+        AircraftLaunchVisualClientState.forgetPlayer(player);
+        AircraftLandingVisualClientState.forgetPlayer(player);
+        if (player.level() == Minecraft.getInstance().level) AircraftLaunchPoseClientState.forgetPlayer(player.getId());
+    }
+
+    @SubscribeEvent
+    public static void onPlayerLeaveLevel(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof AbstractClientPlayer player) forgetPlayerVisuals(player);
+    }
+
     /** 断开连接时清理所有客户端静态状态，防止跨服数据泄露 */
     @SubscribeEvent
     public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
@@ -293,8 +325,8 @@ public class ClientGameEvents {
         ClientInputCoordinator.resetClientState();
         ClientSkinData.clear();
         ClientEntityCoreData.clear();
-        EntityCorePlayerRenderHandler.clearCache();
-        com.piranport.client.FireControlHudLayer.clearCache();
+        clearWorldVisuals(null);
+        FireControlHudLayer.clearCache();
         com.piranport.client.ClientScopeHandler.clear();
         com.piranport.dungeon.client.DungeonHudLayer.clearDungeonState();
         com.piranport.dungeon.network.ClientDungeonData.clear();
@@ -312,6 +344,11 @@ public class ClientGameEvents {
      */
     @SubscribeEvent
     public static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event) {
+        forgetPlayerVisuals(event.getOldPlayer());
+        if (event.getOldPlayer().level() != event.getNewPlayer().level()) {
+            clearWorldVisuals((ClientLevel) event.getOldPlayer().level());
+        }
+        FireControlHudLayer.clearCache();
         ClientInputCoordinator.resetClientState();
         // 换维度/重生都可能复用客户端 HUD 静态状态；离开副本时不能把关卡和节点
         // 文案带到主世界。服务端仍会发送显式空状态，这里作为客户端换实体兜底。

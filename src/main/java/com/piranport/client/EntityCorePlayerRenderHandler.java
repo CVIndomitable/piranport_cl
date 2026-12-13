@@ -76,6 +76,15 @@ public class EntityCorePlayerRenderHandler {
         event.setCanceled(true);
     }
 
+    static void forgetPlayer(AbstractClientPlayer player) {
+        CachedEntity cached = CACHE.get(player.getUUID());
+        if (cached != null && cached.level() == player.level()) CACHE.remove(player.getUUID());
+    }
+
+    static void clearLevel(Level oldLevel) {
+        CACHE.values().removeIf(cached -> cached.level() == oldLevel);
+    }
+
     public static void clearCache() {
         CACHE.clear();
         FAILED_CORES.clear();

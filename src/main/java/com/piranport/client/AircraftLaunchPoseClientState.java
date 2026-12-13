@@ -13,6 +13,10 @@ public final class AircraftLaunchPoseClientState {
 
     private AircraftLaunchPoseClientState() {}
 
+    static void clear() { POSES.clear(); }
+
+    static void forgetPlayer(int entityId) { POSES.remove(entityId); }
+
     public static void trigger(int entityId, int skinId, int durationTicks) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {

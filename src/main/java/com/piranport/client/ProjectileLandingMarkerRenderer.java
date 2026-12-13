@@ -68,6 +68,14 @@ public final class ProjectileLandingMarkerRenderer {
 
     private ProjectileLandingMarkerRenderer() {}
 
+    static void clearLevel(ClientLevel oldLevel) {
+        if (oldLevel != null && cachedLevel != oldLevel) return;
+        MARKERS.clear();
+        knownBombIds.clear();
+        cachedLevel = null;
+        lastPredictionTick = Long.MIN_VALUE;
+    }
+
     @SubscribeEvent
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;

@@ -25,6 +25,19 @@ public final class AircraftLandingVisualClientState {
 
     private AircraftLandingVisualClientState() {}
 
+    static void clearLevel(ClientLevel oldLevel) {
+        if (oldLevel != null && level != oldLevel) return;
+        LANDINGS.clear();
+        level = null;
+    }
+
+    static void forgetPlayer(AbstractClientPlayer player) {
+        if (level == player.level()) {
+            LANDINGS.values().removeIf(entry -> entry.packet.launcherId() == player.getId()
+                    && entry.packet.launcherUuid().equals(player.getUUID()));
+        }
+    }
+
     private static void cleanup() {
         ClientLevel now = Minecraft.getInstance().level;
         if (now != level) {

@@ -33,16 +33,8 @@ class LecternPatternTest {
     }
 
     @Test
-    void fullIsRedButKeyWithdrawable() {
-        var s = LecternPattern.status(true, true, true, LecternPattern.instanceCapacity());
-        assertEquals(LecternPattern.Status.FULL, s);
-        assertEquals(LecternPattern.RED, LecternPattern.of(s));
-        assertTrue(LecternPattern.canWithdraw(s));
-    }
-
-    @Test
     void builtWithRoomIsGreen() {
-        for (int present = 0; present < LecternPattern.instanceCapacity(); present++) {
+        for (int present = 0; present <= 128; present++) {
             var s = LecternPattern.status(true, true, true, present);
             assertEquals(LecternPattern.Status.READY, s);
             assertEquals(LecternPattern.GREEN, LecternPattern.of(s));

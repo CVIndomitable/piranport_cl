@@ -13,12 +13,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 /**
- * 节点通关时生成逐人份额的竹筏，最终战另结算关卡奖励。
+ * 节点物品汇入关卡唯一竹筏，个人通关资格单独判定。
  */
 public final class DungeonSettlementService {
     private DungeonSettlementService() {}
@@ -59,7 +57,7 @@ public final class DungeonSettlementService {
         DungeonInstanceManager m = DungeonInstanceManager.get(l);
         DungeonSavedData first = DungeonSavedData.get(l);
 
-        DungeonRewardRaft.spawn(l, i, s, n, exitAnchor);
+        DungeonRewardRaft.settle(l, i, s, n, exitAnchor, completes);
         int followerXp = switch (s.stageId()) {
             case "goldencatcat" -> 200;
             default -> {
@@ -80,21 +78,26 @@ public final class DungeonSettlementService {
             }
             if (completes) girl.addGrowthRapport(0.1);
         }
-        // 《副本/22》按结算时本实例全体在线成员发放，主线和活动共用名单。
+        // 拾取者与最终战参与者可以是不同玩家。
         for (ServerPlayer p : m.getPresentPlayers(i, l.getServer())) {
-            if (!completes && (!p.isAlive() || p.isSpectator())) continue;
+            if (!p.isAlive() || p.isSpectator()) continue;
+            if (completes) p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("dungeon.piranport.raft.ready"));
             UUID id = p.getUUID();
             boolean firstClear = false;
-            if (completes) {
+            if (participated(completes, tile, com.piranport.dungeon.instance.DungeonNodeBoundary.tile(p.blockPosition()))) {
                 firstClear = !first.hasFirstCleared(s.stageId(), id);
                 if (firstClear) first.markFirstCleared(s.stageId(), id);
                 ModAdvancements.award(p, "dungeon/first_clear");
-                MainlineRewardService.grant(p, s, new ArrayList<>());
+
             }
 
             PacketDistributor.sendToPlayer(p, new NodeClearedToastPayload(
                     s.displayName(), n.label(), firstClear));
         }
         return true;
+    }
+
+    static boolean participated(boolean completes, long finalTile, long playerTile) {
+        return completes && finalTile == playerTile;
     }
 }

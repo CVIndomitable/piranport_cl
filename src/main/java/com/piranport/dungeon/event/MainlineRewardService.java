@@ -243,7 +243,7 @@ public final class MainlineRewardService {
     }
 
     /**
-     * 主线和活动关卡通关时，按《副本/22》对同一实例内每位在线成员调用一次。
+     * 仅对首次成功拾取本实例奖励竹筏的玩家执行一次。
      */
     public static void grant(ServerPlayer player, StageData stage, List<String> result) {
         String stageId = stage.stageId();

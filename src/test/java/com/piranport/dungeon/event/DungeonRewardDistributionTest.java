@@ -37,50 +37,10 @@ class DungeonRewardDistributionTest {
     }
 
     @Test
-    void adminCleanupOnlyPurgesTheSelectedInstancesSharesAndPendingRafts() {
-        var data = new DungeonRaftRewards();
-        UUID target = UUID.randomUUID(), keep = UUID.randomUUID(), player = UUID.randomUUID();
-        UUID raft = UUID.randomUUID(), other = UUID.randomUUID();
-        data.activate(target, "A", raft, java.util.Set.of(player), () -> List.of(new ItemStack(Items.DIAMOND)));
-        data.activate(keep, "A", other, java.util.Set.of(player), () -> List.of(new ItemStack(Items.DIAMOND)));
-        data.queueSpawn(target, raft, BlockPos.ZERO);
-        assertEquals(1, data.unclaimed(target));
-        data.purge(target);
-        assertFalse(data.contains(target, raft));
-        assertTrue(data.pendingSpawns().isEmpty());
-        assertEquals(1, data.unclaimed(keep));
-        assertTrue(data.shares(keep, other).get(player).open());
-        assertEquals(0, data.unclaimed(keep));
-    }
-
-    @Test
-    void nodeSharesFollowAllPastEntrantsAfterReload() {
-        var manager = new DungeonInstanceManager();
-        var instance = new DungeonInstance(UUID.randomUUID(), "1-1", 0);
-        var pos = new BlockPos(instance.getRegionOriginX() + 512, 64, instance.getRegionOriginZ() + 512);
-        UUID first = UUID.randomUUID();
-        manager.recordEntry(instance, first, Level.OVERWORLD, pos);
-        assertTrue(instance.getPlayerUuids().isEmpty());
-        manager.recordEntry(instance, first, DungeonEventHandler.DUNGEON_DIMENSION, pos);
-        var entries = List.of(new NodeData.RewardEntry("minecraft:diamond", 1));
-        var random = RandomSource.create(5);
-        var data = new DungeonRaftRewards();
-        UUID a = UUID.randomUUID(), b = UUID.randomUUID();
-        data.activate(instance.getInstanceId(), "A", a, instance.getPlayerUuids(),
-                () -> RewardDispatcher.rollShare(entries, 1, random));
-        var early = data.shares(instance.getInstanceId(), a);
-        for (int i = 0; i < 4; i++) {
-            manager.recordEntry(instance, UUID.randomUUID(), DungeonEventHandler.DUNGEON_DIMENSION, pos);
-        }
-        var restored = DungeonInstance.load(instance.save());
-        data.activate(restored.getInstanceId(), "B", b, restored.getPlayerUuids(),
-                () -> RewardDispatcher.rollShare(entries, 1, random));
-        var later = data.shares(restored.getInstanceId(), b);
-        assertEquals(java.util.Set.of(first), early.keySet());
-        assertEquals(5, later.size());
-        assertTrue(later.get(first).getItem(0).is(Items.DIAMOND));
-        manager.recordEntry(restored, first, DungeonEventHandler.DUNGEON_DIMENSION, pos);
-        assertEquals(5, restored.getPlayerUuids().size());
+    void firstClearRequiresFinalBattlePresence() {
+        assertFalse(DungeonSettlementService.participated(false, 4, 4));
+        assertFalse(DungeonSettlementService.participated(true, 4, 5));
+        assertTrue(DungeonSettlementService.participated(true, 4, 4));
     }
 
     @Test
@@ -111,106 +71,42 @@ class DungeonRewardDistributionTest {
     }
 
     @Test
-    void memberSharesSurviveReloadAndCanEachOpenOnlyOnce() {
-        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-        UUID instance = UUID.randomUUID();
-        UUID raft = UUID.randomUUID();
-        UUID first = UUID.randomUUID();
-        UUID offline = UUID.randomUUID();
-        DungeonRaftRewards data = new DungeonRaftRewards();
-        data.add(instance, raft, Map.of(first, List.of(new ItemStack(Items.IRON_INGOT, 12)),
-                offline, List.of(new ItemStack(Items.GUNPOWDER, 8))));
-        assertTrue(data.shares(instance, raft).get(first).open());
-        data.shares(instance, raft).get(first).removeItem(0, 4);
-
-        var loaded = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
-        var shares = loaded.shares(instance, raft);
-        assertFalse(shares.get(first).open());
-        assertEquals(8, shares.get(first).getItem(0).getCount());
-        assertTrue(shares.get(offline).open());
-        assertFalse(shares.get(offline).open());
-        assertTrue(shares.get(offline).getItem(0).is(Items.GUNPOWDER));
-        assertFalse(loaded.restart(instance));
-        assertTrue(loaded.contains(instance, raft));
-        assertTrue(loaded.bindLegacy(instance, raft, "A"));
-        assertTrue(loaded.restart(instance));
-        assertFalse(loaded.contains(instance, raft));
-    }
-
-    @Test
-    void pendingRaftSurvivesRestartWithoutRerollAndClearsOnSpawnOrReset() {
+    void sharedRaftPersistsUntilOneClaimAndCannotRespawnAfterPickup() {
         var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         var data = new DungeonRaftRewards();
-        UUID instance = UUID.randomUUID(), raft = UUID.randomUUID(), player = UUID.randomUUID();
-        var pos = new net.minecraft.core.BlockPos(-512, 64, 128);
-        data.add(instance, raft, Map.of(player, List.of(new ItemStack(Items.DIAMOND, 3))));
-        data.queueSpawn(instance, raft, pos);
-        var loaded = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
-        assertEquals(List.of(new DungeonRaftRewards.Pending(instance, raft, pos)), loaded.pendingSpawns());
-        loaded.spawned(raft);
-        assertTrue(loaded.pendingSpawns().isEmpty());
-        assertEquals(3, loaded.shares(instance, raft).get(player).getItem(0).getCount());
-        assertTrue(data.bindLegacy(instance, raft, "A"));
-        assertTrue(data.restart(instance));
+        UUID id = UUID.randomUUID(), raft = UUID.randomUUID();
+        data.collect(id, List.of(new ItemStack(Items.DIAMOND, 3)));
         assertTrue(data.pendingSpawns().isEmpty());
-    }
-
-    @Test
-    void unexpectedRemovalPreservesPrivateSharesButResetNeverRespawnsRaft() {
-        var data = new DungeonRaftRewards();
-        UUID instance = UUID.randomUUID(), raft = UUID.randomUUID();
-        UUID first = UUID.randomUUID(), second = UUID.randomUUID();
-        var pos = new net.minecraft.core.BlockPos(20, 64, 30);
-        data.add(instance, raft, Map.of(first, List.of(), second, List.of(new ItemStack(Items.DIAMOND, 4))));
-        assertTrue(data.shares(instance, raft).get(first).open());
-        data.queueSpawn(instance, raft, pos);
-        data.queueSpawn(instance, raft, pos);
+        data = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
+        data.collect(id, List.of(new ItemStack(Items.IRON_INGOT, 4)));
+        assertTrue(data.finish(id, raft, BlockPos.ZERO));
+        assertFalse(data.finish(id, UUID.randomUUID(), BlockPos.ZERO));
+        data.spawned(id);
+        data.retry(id, raft);
         assertEquals(1, data.pendingSpawns().size());
-        data.spawned(raft);
-        assertFalse(data.shares(instance, raft).get(first).open());
-        var untouched = data.shares(instance, raft).get(second);
-        assertFalse(untouched.opened());
-        assertEquals(4, untouched.getItem(0).getCount());
-        assertTrue(data.bindLegacy(instance, raft, "A"));
-        assertTrue(data.restart(instance));
-        data.queueSpawn(instance, raft, pos);
+        data = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
+        assertTrue(data.claim(id, UUID.randomUUID()).isEmpty());
+        var items = data.claim(id, raft).orElseThrow();
+        assertEquals(2, items.size());
+        assertEquals(3, items.getFirst().getCount());
+        assertEquals(4, items.getLast().getCount());
+        data.retry(id, raft);
         assertTrue(data.pendingSpawns().isEmpty());
-        assertFalse(data.contains(instance, raft));
+        assertTrue(data.claim(id, raft).isEmpty());
+        var restored = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
+        assertFalse(restored.finish(id, UUID.randomUUID(), BlockPos.ZERO));
     }
 
     @Test
-    void restartKeepsOpenedAndUnopenedSharesAcrossSaveAndNewRaft() {
-        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+    void copyHasIndependentRaftAndNoNodeLootStillAllowsFinalClaim() {
         var data = new DungeonRaftRewards();
-        UUID key = UUID.randomUUID(), old = UUID.randomUUID(), next = UUID.randomUUID();
-        UUID claimed = UUID.randomUUID(), waiting = UUID.randomUUID(), newcomer = UUID.randomUUID();
-        data.activate(key, "A", old, java.util.Set.of(claimed, waiting),
-                () -> List.of(new ItemStack(Items.DIAMOND, 3)));
-        var taken = data.shares(key, old).get(claimed);
-        assertTrue(taken.open());
-        taken.removeAllItems();
-        assertTrue(data.restart(key));
-        var loaded = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
-        assertFalse(loaded.contains(key, old));
-        assertTrue(loaded.shares(key, old).isEmpty());
-        assertTrue(loaded.restart(key));
-        var rolls = new java.util.concurrent.atomic.AtomicInteger();
-        loaded.activate(key, "A", next, java.util.Set.of(claimed, waiting, newcomer), () -> {
-            rolls.incrementAndGet();
-            return List.of(new ItemStack(Items.IRON_INGOT));
-        });
-        assertEquals(1, rolls.get());
-        assertFalse(loaded.contains(key, old));
-        var shares = loaded.shares(key, next);
-        assertFalse(shares.get(claimed).open());
-        assertTrue(shares.get(claimed).isEmpty());
-        assertTrue(shares.get(waiting).open());
-        assertEquals(3, shares.get(waiting).getItem(0).getCount());
-        assertTrue(shares.get(waiting).getItem(0).is(Items.DIAMOND));
-        assertTrue(shares.get(newcomer).getItem(0).is(Items.IRON_INGOT));
-        UUID copy = UUID.randomUUID(), other = UUID.randomUUID();
-        loaded.activate(copy, "A", other, java.util.Set.of(claimed), () -> List.of(new ItemStack(Items.DIAMOND)));
-        assertTrue(loaded.shares(copy, other).get(claimed).open());
+        UUID id = UUID.randomUUID(), copy = UUID.randomUUID(), raft = UUID.randomUUID();
+        data.finish(id, UUID.randomUUID(), BlockPos.ZERO);
+        data.finish(copy, raft, BlockPos.ZERO);
+        data.purge(id);
+        assertEquals(1, data.unclaimed(copy));
+        assertTrue(data.claim(copy, raft).orElseThrow().isEmpty());
+        assertTrue(data.claim(copy, raft).isEmpty());
     }
 
     @Test

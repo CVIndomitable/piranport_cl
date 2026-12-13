@@ -47,23 +47,6 @@ public final class DungeonEntryRules {
     }
 
 
-    /**
-     * “从头开始”的实例状态判定；其他玩家是否在场由入口服务单独检查。
-     *
-     * <p>与 {@link #canEnter} 不同，本方法<b>刻意不复用推进规则</b>：canEnter 在
-     * <pre>currentNode != null && !clearedNodes.contains(currentNode)</pre> 时会拒绝一切请求
-     * （防止玩家在战斗中途直接跳到下一个节点）。但玩家阵亡/掉线时 currentNode 恰好未清，
-     * 该分支会把"回起点"也一并拒掉，按钮于是静默失效。</p>
-     *
-     * <p>入口服务按实例是否通关决定重置进度或直接传送。此处只排除正在创建和正在清理的实例。</p>
-     */
-    public static boolean canRestartFromBeginning(DungeonInstance instance, StageData stage) {
-        if (stage == null || instance == null) return false;
-        if (!stage.nodes().containsKey(stage.startNode())) return false;
-        return instance.getState() != DungeonInstance.State.CREATING
-                && instance.getState() != DungeonInstance.State.CLEANUP;
-    }
-
     public static CheckpointData latestCheckpoint(DungeonInstance instance, StageData stage, UUID player) {
         if (instance == null) return null;
         String id = instance.getLatestCheckpointFor(player);

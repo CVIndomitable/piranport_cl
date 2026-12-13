@@ -62,7 +62,7 @@ public final class DungeonContinueScreen extends Screen {
             return;
         }
         int w = sidebar() - 16;
-        int y = height - 78;
+        int y = height - 54;
         if (!formation.members().isEmpty()) {
             button(text("selected", selected.size()), 8, y - 24, w, () -> {
                 showRoster = true;
@@ -72,9 +72,7 @@ public final class DungeonContinueScreen extends Screen {
         boolean hasProgress = !progress().enteredNodes().isEmpty();
         button(text(hasProgress ? "continue" : "enter"), 8, y, w, () ->
                 send(hasProgress ? "continue" : "enter", "", List.copyOf(selected), true)).active = stage() != null;
-        button(text("restart"), 8, y + 24, w, () ->
-                send("restart", "", List.copyOf(selected), true)).active = bound() && hasProgress;
-        button(Component.translatable("gui.cancel"), 8, y + 48, w, this::onClose);
+        button(Component.translatable("gui.cancel"), 8, y + 24, w, this::onClose);
     }
 
     private void initRoster() {

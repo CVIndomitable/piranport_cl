@@ -179,16 +179,8 @@ public class DungeonEventHandler {
             com.piranport.dungeon.instance.DungeonNodeSnapshotService.captureOnPlayerDeath(
                     (ServerLevel) player.level(), instance);
             VictoryEvaluator.onFlagPlayerDied((ServerLevel) player.level(), instance, player);
-            // 讲台是位置坐标，不依赖钥匙在场：第三方中途拔钥匙时玩家仍应回门口。
-            // 若钥匙/讲台已毁，读不到钥匙仅意味着副本会话无法继续，不阻塞传送。
-            ItemStack key = readKeyFromLectern(instance, player.server);
+            // 书台可能已被拆除或插入了另一把钥匙，不能用现存书台反查死亡玩家的实例。
             DungeonInstance target = instance;
-            if (key.getItem() instanceof DungeonKeyItem) {
-                UUID instanceId = DungeonKeyItem.getInstanceId(key);
-                if (instanceId != null && mgr.getInstance(instanceId) != null) {
-                    target = mgr.getInstance(instanceId);
-                }
-            }
 
             // 2026-10-18：删除复活确认界面。与不死图腾的原版结算一致——背包里有图腾
             // 就直接消耗并传送回当前节点，不再弹确认框；没有图腾才回讲台。
@@ -256,12 +248,8 @@ public class DungeonEventHandler {
         DungeonInstanceManager manager = DungeonInstanceManager.get(player.serverLevel());
         DungeonInstance instance = manager.getInstanceForPlayer(player);
         if (instance != null) {
-            if (manager.tryReconnect(player, instance)) {
-                manager.touch(instance);
-                DungeonBranchRouter.onReentry(player, instance);
-            } else {
-                teleportToLectern(player, instance);
-            }
+            manager.touch(instance);
+            DungeonBranchRouter.onReentry(player, instance);
         } else if (isInDungeon(player)) {
             // 玩家离线期间管理员可能已清理原实例，保留的个人回程锚点仍可使用。
             teleportToLectern(player, null);
@@ -388,32 +376,25 @@ public class DungeonEventHandler {
         ServerLevel targetLevel = anchor != null ? player.server.getLevel(anchor.dimension())
                 : instance != null ? resolveLecternLevel(player, instance) : null;
         if (instance == null && targetLevel == getDungeonLevel(player.server)) targetLevel = null;
-        BlockPos landing = null;
+        net.minecraft.world.phys.Vec3 landing = null;
         if (targetLevel != null && lecternPos != null) {
             BlockPos front = lecternFront(targetLevel, lecternPos);
-            if (!front.equals(lecternPos)) {
-                for (BlockPos candidate : List.of(front, front.above(), front.below())) {
-                    if (isSafeLanding(targetLevel, player, candidate)) {
-                        landing = candidate;
-                        break;
-                    }
-                }
-            }
-            if (landing == null) landing = findSafeLanding(targetLevel, player, lecternPos);
+            if (!front.equals(lecternPos)) landing = safeLanding(targetLevel, front);
+            if (landing == null) landing = findSafeLanding(targetLevel, lecternPos);
         }
         if (landing == null) {
             targetLevel = player.server.overworld();
             BlockPos spawn = targetLevel.getSharedSpawnPos();
-            landing = findSafeLanding(targetLevel, player, spawn);
-            if (landing == null) landing = spawn;
+            landing = findSafeLanding(targetLevel, spawn);
+            if (landing == null) landing = net.minecraft.world.phys.Vec3.atBottomCenterOf(spawn);
         }
 
         PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.DungeonStatePayload("", "", 0L, "", ""));
         if (instance != null) {
-            com.piranport.npc.follower.DungeonFollowerManager.leave(player.serverLevel(), instance, player, targetLevel, landing);
+            com.piranport.npc.follower.DungeonFollowerManager.leave(player.serverLevel(), instance, player, targetLevel, BlockPos.containing(landing));
         }
         player.stopRiding();
-        player.teleportTo(targetLevel, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5,
+        player.teleportTo(targetLevel, landing.x, landing.y, landing.z,
                 player.getYRot(), player.getXRot());
         player.removeData(ModAttachmentTypes.DUNGEON_RETURN);
         return true;
@@ -425,20 +406,20 @@ public class DungeonEventHandler {
                 ? pos.relative(state.getValue(DungeonLecternBlock.FACING)) : pos;
     }
 
-    private static BlockPos findSafeLanding(ServerLevel level, ServerPlayer player, BlockPos center) {
-        for (BlockPos pos : BlockPos.withinManhattan(center, 6, 4, 6)) {
-            if (isSafeLanding(level, player, pos)) return pos.immutable();
+    private static net.minecraft.world.phys.Vec3 findSafeLanding(ServerLevel level, BlockPos center) {
+        for (BlockPos pos : BlockPos.withinManhattan(center, 8, 6, 8)) {
+            var landing = safeLanding(level, pos);
+            if (landing != null) return landing;
         }
         return null;
     }
 
-    private static boolean isSafeLanding(ServerLevel level, ServerPlayer player, BlockPos pos) {
-        return level.getWorldBorder().isWithinBounds(pos)
-                && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
-                && level.getFluidState(pos).isEmpty() && level.getFluidState(pos.above()).isEmpty()
-                && level.noCollision(player, net.minecraft.world.entity.EntityType.PLAYER
-                        .getDimensions().makeBoundingBox(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5))
-                && !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.POWDER_SNOW);
+    // 与原版床和重生锚共用安全落点判定，保留台阶等非整格地面的实际高度。
+    private static net.minecraft.world.phys.Vec3 safeLanding(ServerLevel level, BlockPos pos) {
+        if (!level.getWorldBorder().isWithinBounds(pos) || !level.getFluidState(pos).isEmpty()
+                || !level.getFluidState(pos.above()).isEmpty()) return null;
+        return net.minecraft.world.entity.vehicle.DismountHelper.findSafeDismountLocation(
+                net.minecraft.world.entity.EntityType.PLAYER, level, pos, true);
     }
 
     private static ServerLevel resolveLecternLevel(ServerPlayer player, DungeonInstance instance) {

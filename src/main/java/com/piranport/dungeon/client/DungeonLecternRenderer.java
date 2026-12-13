@@ -54,14 +54,13 @@ public class DungeonLecternRenderer implements BlockEntityRenderer<DungeonLecter
                     : Component.translatable("block.piranport.dungeon_lectern.label.not_cleared",
                             be.getLabelCleared()));
             lines.add(Component.translatable("block.piranport.dungeon_lectern.label.players",
-                    be.getLabelPresent(), LecternPattern.instanceCapacity()));
+                    be.getLabelPresent()));
         }
         switch (status) {
             case BUILDING -> {
                 lines.add(buildBar(be.getBuildPercent()));
                 lines.add(Component.translatable("block.piranport.dungeon_lectern.label.building"));
             }
-            case FULL -> lines.add(Component.translatable("block.piranport.dungeon_lectern.label.full"));
             case INVALID -> lines.add(Component.translatable("block.piranport.dungeon_lectern.label.invalid"));
             default -> { }
         }

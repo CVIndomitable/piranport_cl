@@ -130,7 +130,7 @@ public final class FollowerFormation {
                 }
                 sendLectern(player, pos);
             }
-            case "enter", "continue", "restart" -> prepareEntry(player, request, lectern);
+            case "enter", "continue" -> prepareEntry(player, request, lectern);
             default -> { }
         }
     }
@@ -157,7 +157,6 @@ public final class FollowerFormation {
                             || !java.util.Objects.equals(instanceId, DungeonKeyItem.getInstanceId(lectern.getKeyStack()))) return;
                     DungeonEntryService.enter(player, request.pos(), request.action().equals("continue"),
                             request.node().isEmpty() ? null : request.node(),
-                            request.action().equals("restart") ? DungeonEntryService.Mode.RESTART : DungeonEntryService.Mode.ADVANCE,
                             request.followers(), recruits);
                 });
     }

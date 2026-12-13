@@ -573,7 +573,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.LARGE_TYPE3_SHELL_BLUEPRINT.get());
                         output.accept(ModItems.CREATIVE_BLUEPRINT.get());
                         output.accept(ModItems.DEBUG_TERMINAL.get());
-                        output.accept(SpecialtyItems.ADMIN_TERMINAL.get());
                         output.accept(ModItems.MODEL_INSPECTOR.get());
                         output.accept(ModItems.CONFIG_INSPECTOR.get());
                     }).build());

@@ -1,7 +1,6 @@
 package com.piranport.dungeon.instance;
 
 import com.piranport.PiranPort;
-import com.piranport.config.ModEquipmentConfig;
 import com.piranport.dungeon.DungeonConstants;
 import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.data.StageData;
@@ -289,20 +288,8 @@ public class DungeonInstanceManager extends SavedData {
         DungeonInstance instance = getInstanceForPlayer(player);
         if (instance != null) {
             touch(instance);
-            instance.reserveReconnect(player.getUUID(), System.currentTimeMillis(),
-                    ModEquipmentConfig.DUNGEON_RECONNECT_GRACE_SECONDS.get());
-            setDirty();
         }
         refreshPlayerPresence(player.getUUID(), (candidate, uuid) -> isPlayerPresent(player.server, candidate, uuid));
-    }
-
-    public boolean tryReconnect(ServerPlayer player, DungeonInstance instance) {
-        // 登录事件发生时，重连者已在 PlayerList 中，容量只需计算其他在场玩家。
-        int otherOnlinePlayers = countPresentPlayers(instance, player.server) - 1;
-        boolean accepted = instance.consumeReconnect(player.getUUID(), System.currentTimeMillis(),
-                otherOnlinePlayers, ModEquipmentConfig.DUNGEON_CAPACITY_MAX_PLAYERS.get());
-        setDirty();
-        return accepted;
     }
 
     /** 按实际位置找当前实例，历史参与记录不能把玩家归入另一个区域的副本。 */
@@ -323,20 +310,7 @@ public class DungeonInstanceManager extends SavedData {
                 && isInsideInstance(instance, player.level().dimension(), player.blockPosition());
     }
 
-    /** 按实际位置判断，覆盖其他节点和旁观者；离线保留席位不算在场。 */
-    public boolean hasResetBlocker(DungeonInstance instance, ServerPlayer requester) {
-        return requester.server.getPlayerList().getPlayers().stream().anyMatch(other ->
-                blocksReset(instance, requester.getUUID(), other.getUUID(),
-                        other.level().dimension(), other.blockPosition()));
-    }
-
-    static boolean blocksReset(DungeonInstance instance, UUID requester, UUID other,
-                               ResourceKey<Level> dimension, BlockPos pos) {
-        return instance.getState() != DungeonInstance.State.COMPLETED
-                && !requester.equals(other) && isInsideInstance(instance, dimension, pos);
-    }
-
-    /** 只有落入目标实例后才获得后续节点份额，排队和取消入场不登记。 */
+    /** 落入目标实例后登记成员，排队和取消入场不登记。 */
     public void recordEntry(DungeonInstance instance, UUID player, ResourceKey<Level> dimension, BlockPos pos) {
         if (isInsideInstance(instance, dimension, pos)) {
             instance.visit(System.currentTimeMillis());

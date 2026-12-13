@@ -45,7 +45,6 @@ public class DungeonInstance {
     /** Player-count snapshot captured when each node is first activated. */
     private final Map<String, Integer> nodePlayerCounts = new HashMap<>();
     private final Set<UUID> playerUuids = new HashSet<>(); // all players who participated
-    private final Map<UUID, Long> reconnectDeadlines = new HashMap<>();
     /** 整合版 §3.2：按玩家个人计算的"最新记录点 id"。每个玩家仅保留最新 checkpoint id。 */
     private final Map<UUID, String> playerCheckpoints = new HashMap<>();
     private final Map<UUID, Set<String>> reachedCheckpoints = new HashMap<>();
@@ -60,9 +59,6 @@ public class DungeonInstance {
     private long lastVisit = System.currentTimeMillis();
     public long lastVisit() { return lastVisit; }
     void visit(long now) { lastVisit = now; }
-    boolean reconnectPending(long now) {
-        return reconnectDeadlines.values().stream().anyMatch(deadline -> deadline > now);
-    }
 
     private long startTimeMillis;
     private long endTimeMillis;
@@ -145,35 +141,6 @@ public class DungeonInstance {
         if (state == State.COMPLETED || state == State.CLEANUP || !enteredNodes.add(node)) return false;
         currentNode = node;
         return true;
-    }
-
-    /**
-     * 「从头开始」重置：清空节点进度（已进入/已通关/当前节点/波次/分歧/记录点），
-     * 让玩家下一次 enterNode 走完整的生成与推进流程。
-     *
-     * <p>刻意保留：玩家列表、讲台位置、区域索引、实例 ID——这些属于实例身份而非进度。
-     * state 重置为 SUSPENDED 而非保留原值——beginNode 对 COMPLETED/CLEANUP 直接返回
-     * false，不清掉会让「从头开始」清完进度后静默不传送。重置后无人在场，SUSPENDED
-     * 是正确语义（与 createInstanceForLectern 一致），玩家进本后由
-     * refreshPlayerPresence 恢复为 ACTIVE。
-     * 计时器清零：重新开始意味着这一次挑战从 0 计。</p>
-     */
-    public void resetProgress() {
-        state = State.SUSPENDED;
-        currentNode = null;
-        clearedNodes.clear();
-        bossHistory.clear();
-        enteredNodes.clear();
-        nodePlayerCounts.clear();
-        playerCheckpoints.clear();
-        reachedCheckpoints.clear();
-        nodeWaveTotals.clear();
-        nodeWaves.clear();
-        branchChoices.clear();
-        branchDoors.clear();
-        startTimeMillis = 0;
-        endTimeMillis = 0;
-        elapsedTicks = 0;
     }
 
     public boolean clearNode(String node) {
@@ -323,15 +290,6 @@ public class DungeonInstance {
     public void addClearedNode(String node) { clearedNodes.add(node); }
     public void addPlayer(UUID uuid) { playerUuids.add(uuid); }
 
-    void reserveReconnect(UUID player, long now, int graceSeconds) {
-        reconnectDeadlines.values().removeIf(deadline -> deadline <= now);
-        if (graceSeconds > 0) reconnectDeadlines.put(player, now + graceSeconds * 1000L);
-    }
-
-    boolean consumeReconnect(UUID player, long now, int otherOnlinePlayers, int capacity) {
-        Long deadline = reconnectDeadlines.remove(player);
-        return deadline != null && now < deadline && otherOnlinePlayers < capacity;
-    }
     public void setLecternPos(BlockPos pos) { this.lecternPos = pos; }
     public void setLecternDimension(String dim) { this.lecternDimension = dim; }
     public void setStartTimeMillis(long t) { this.startTimeMillis = t; }
@@ -387,15 +345,6 @@ public class DungeonInstance {
             playerList.add(NbtUtils.createUUID(u));
         }
         tag.put("Players", playerList);
-
-        ListTag reconnects = new ListTag();
-        for (var reservation : reconnectDeadlines.entrySet()) {
-            CompoundTag entry = new CompoundTag();
-            entry.putUUID("Player", reservation.getKey());
-            entry.putLong("Deadline", reservation.getValue());
-            reconnects.add(entry);
-        }
-        tag.put("ReconnectDeadlines", reconnects);
 
         // 整合版 §3.2：持久化每个玩家的最新 checkpoint id
         if (!playerCheckpoints.isEmpty()) {
@@ -493,14 +442,6 @@ public class DungeonInstance {
         ListTag playerList = tag.getList("Players", Tag.TAG_INT_ARRAY);
         for (int i = 0; i < playerList.size(); i++) {
             inst.playerUuids.add(NbtUtils.loadUUID(playerList.get(i)));
-        }
-
-        ListTag reconnects = tag.getList("ReconnectDeadlines", Tag.TAG_COMPOUND);
-        for (int i = 0; i < reconnects.size(); i++) {
-            CompoundTag entry = reconnects.getCompound(i);
-            if (entry.hasUUID("Player") && inst.playerUuids.contains(entry.getUUID("Player"))) {
-                inst.reconnectDeadlines.put(entry.getUUID("Player"), entry.getLong("Deadline"));
-            }
         }
 
         // 整合版 §3.2：读玩家 checkpoint 进度

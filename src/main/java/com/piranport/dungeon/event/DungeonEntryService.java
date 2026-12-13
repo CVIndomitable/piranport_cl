@@ -1,6 +1,5 @@
 package com.piranport.dungeon.event;
 
-import com.piranport.config.ModEquipmentConfig;
 import com.piranport.dungeon.block.DungeonLecternBlockEntity;
 import com.piranport.dungeon.data.CheckpointData;
 import com.piranport.dungeon.data.DungeonRegistry;
@@ -9,14 +8,9 @@ import com.piranport.dungeon.data.NodeData;
 import net.minecraft.server.level.ServerLevel;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
-import com.piranport.dungeon.instance.DungeonNodeSnapshotService;
-import com.piranport.dungeon.instance.NodeBattleField;
 import com.piranport.dungeon.instance.TerrainEntryQueue;
 import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import com.piranport.dungeon.key.DungeonKeyItem;
-import com.piranport.dungeon.saved.DungeonObjectiveData;
-import com.piranport.dungeon.saved.DungeonSettlementData;
-import com.piranport.dungeon.script.DungeonScriptManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,16 +26,6 @@ public final class DungeonEntryService {
     private DungeonEntryService() {}
 
     /**
-     * 入口请求类型：决定走"推进"还是"仅传送"两条分支，避免再靠 boolean 组合猜语义。
-     *
-     * <ul>
-     *   <li>{@link #ADVANCE} — 首次进入 / 节点选择 / 续关：按 DungeonEntryRules.canEnter 判定推进。</li>
-     *   <li>{@link #RESTART} — 从头开始：未通关实例重置本轮进度，已通关实例直接回起点。</li>
-     * </ul>
-     */
-    public enum Mode { ADVANCE, RESTART }
-
-    /**
      * 入口被拒的原因。
      *
      * <p>此前 {@link #enter} 的每个失败分支都是裸 {@code return}——玩家看到的是"走进门没反应"，
@@ -55,8 +39,6 @@ public final class DungeonEntryService {
         TOO_FAR("too_far"),
         NO_LECTERN_OR_KEY("no_lectern_or_key"),
         NO_DUNGEON_LEVEL("no_dungeon_level"),
-        INSTANCE_FULL("instance_full"),
-        RESET_OCCUPIED("reset_occupied"),
         /**
          * 钥匙没写 stageId（空白钥匙）——与"关卡被删了"是完全不同的两回事。
          *
@@ -79,8 +61,6 @@ public final class DungeonEntryService {
         /**
          * 提示玩家并返回，替代原先的静默 return。
          *
-         * <p>带可变参数以支持文案占位符（当前仅 INSTANCE_FULL 需要传入进本门槛值），
-         * 其余拒绝原因不传参数即可。</p>
          */
         void report(ServerPlayer player, Object... args) {
             player.displayClientMessage(
@@ -99,7 +79,7 @@ public final class DungeonEntryService {
     }
 
     public static void enter(ServerPlayer player, BlockPos lecternPos, boolean fromCheckpoint, String requestedNode,
-                             Mode mode, List<UUID> selected, List<Integer> recruits) {
+                             List<UUID> selected, List<Integer> recruits) {
         if (!player.isAlive() || player.isSpectator()) {
             Reject.DEAD_OR_SPECTATOR.report(player);
             return;
@@ -137,44 +117,22 @@ public final class DungeonEntryService {
         DungeonInstanceManager manager = DungeonInstanceManager.get(player.serverLevel());
         UUID id = DungeonKeyItem.getInstanceId(key);
         DungeonInstance instance = id == null ? null : manager.getInstance(id);
-        // 回起点必须有已绑定的实例：它必须作用于原实例，不能就地新建实例，
-        // 否则会给空白实例绑定钥匙、擦掉钥匙对应进度（与下面的缺失守卫同一理由）。
-        // 这条也要给反馈：钥匙未绑定实例（存档损坏）时按钮不能再次变成"点了没反应"。
-        if (mode == Mode.RESTART && instance == null) {
-            Reject.REJECTED.report(player);
-            return;
-        }
         // 已绑定但缺失的实例不能被空白实例覆盖，否则会擦掉钥匙对应进度。
         if (id != null && (instance == null || !instance.getStageId().equals(stage.stageId()))) {
             Reject.REJECTED.report(player);
             return;
         }
 
-        // 地形队列也会重新进入此方法，须在修改书台、成员和进度前检查实时位置。
-        if (mode == Mode.RESTART && manager.hasResetBlocker(instance, player)) {
-            Reject.RESET_OCCUPIED.report(player);
-            return;
-        }
-
-        // 回起点固定落在关卡起点，忽略 checkpoint 与客户端指定的节点。
-        CheckpointData checkpoint = mode == Mode.RESTART ? null
-                : fromCheckpoint ? DungeonEntryRules.latestCheckpoint(instance, stage, player.getUUID()) : null;
-        String nodeId = mode == Mode.RESTART ? stage.startNode()
-                : requestedNode != null ? requestedNode
+        CheckpointData checkpoint = fromCheckpoint ? DungeonEntryRules.latestCheckpoint(instance, stage, player.getUUID()) : null;
+        String nodeId = requestedNode != null ? requestedNode
                 : checkpoint != null ? checkpoint.nodeId() : stage.startNode();
-        // 推进路径走 canEnter；回起点刻意绕开它（canEnter 在 current 未清时会拒绝请求），
-        // 在上面的多人保护之外再检查实例状态，避免战斗中途按钮静默失效。
-        boolean allowed = mode == Mode.RESTART
-                ? DungeonEntryRules.canRestartFromBeginning(instance, stage)
-                : canEnterWithBranches(player, instance, stage, nodeId);
-        if (!allowed) {
-            if (mode != Mode.RESTART && DungeonEntryRules.canEnter(instance, stage, nodeId)) {
+        if (!canEnterWithBranches(player, instance, stage, nodeId)) {
+            if (DungeonEntryRules.canEnter(instance, stage, nodeId)) {
                 // 节点图可达但被分歧带路挡住：告诉玩家自己的路线
                 player.displayClientMessage(Component.translatable(
                         "dungeon.piranport.branch.blocked", nodeId), false);
                 return;
             }
-            // 拒绝时给玩家可见反馈：此前的静默 return 让"从头开始"看起来像按钮坏了。
             Reject.REJECTED.report(player);
             return;
         }
@@ -186,14 +144,6 @@ public final class DungeonEntryService {
         }
         if (!FollowerSummonPool.canAfford(player, recruits)) {
             player.displayClientMessage(Component.translatable("dungeon.piranport.followers.unaffordable"), true);
-            return;
-        }
-
-        // 掉线保留的是直接重连资格，容量按实际在线人数计算。
-        int capacity = ModEquipmentConfig.DUNGEON_CAPACITY_MAX_PLAYERS.get();
-        if (instance != null && manager.getInstanceForPlayer(player) != instance
-                && manager.countPresentPlayers(instance, player.server) >= capacity) {
-            Reject.INSTANCE_FULL.report(player, capacity);
             return;
         }
 
@@ -224,34 +174,16 @@ public final class DungeonEntryService {
             }
             return;
         }
-        boolean reset = mode == Mode.RESTART && instance.getState() != DungeonInstance.State.COMPLETED;
-        if ((reset || !instance.hasEnteredNode(nodeId) || nodeId.equals(stage.startNode()))
+        if ((!instance.hasEnteredNode(nodeId) || nodeId.equals(stage.startNode()))
                 && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, requested)) {
             TerrainEntryQueue.get(player.server).enqueue(player, lecternPos, nodeId, fromCheckpoint,
-                    mode, selected, recruits);
+                    selected, recruits);
             player.displayClientMessage(Component.translatable(
                     "dungeon.piranport.advance_building", stage.nodeLabel(nodeId)), true);
             return;
         }
-        // 等起点就绪后再重置，避免队列重试重复清理同一实例。
-        if (reset) {
-            UUID instanceId = instance.getInstanceId();
-            if (!DungeonRewardRaft.restart(dungeonLevel, instance)) {
-                player.displayClientMessage(Component.translatable("dungeon.piranport.entry_blocked.legacy_raft"), false);
-                return;
-            }
-            NodeBattleField.cleanupRegion(dungeonLevel, instance);
-            DungeonNodeSnapshotService.clearInstance(dungeonLevel, instanceId);
-            DungeonObjectiveData.get(dungeonLevel).resetInstance(instanceId);
-            DungeonSettlementData.get(dungeonLevel).resetInstance(instanceId);
-            DungeonScriptManager.get(player.server).remove(instanceId);
-            instance.resetProgress();
-            manager.syncKey(instance, key);
-            manager.setDirty();
-        }
-
         var returnAnchor = net.minecraft.core.GlobalPos.of(player.level().dimension(), lecternPos);
-        if (checkpoint != null && mode != Mode.RESTART) {
+        if (checkpoint != null) {
             float yaw = switch (checkpoint.facing()) {
                 case "north" -> 180f;
                 case "east" -> -90f;

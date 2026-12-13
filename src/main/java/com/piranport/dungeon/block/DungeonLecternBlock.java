@@ -220,15 +220,11 @@ public class DungeonLecternBlock extends BaseEntityBlock {
         String blocked = switch (lecternBE.getStatus()) {
             case EMPTY -> "block.piranport.dungeon_lectern.no_key";
             case BUILDING -> "block.piranport.dungeon_lectern.building";
-            case FULL -> "dungeon.piranport.entry_blocked.instance_full";
             case INVALID -> "block.piranport.dungeon_lectern.invalid_key";
             case READY -> null;
         };
         if (blocked != null) {
-            // 满员文案带进本门槛占位符，其余提示无参数。
-            Component message = "dungeon.piranport.entry_blocked.instance_full".equals(blocked)
-                    ? Component.translatable(blocked, LecternPattern.instanceCapacity())
-                    : Component.translatable(blocked);
+            Component message = Component.translatable(blocked);
             player.displayClientMessage(message, true);
             return;
         }

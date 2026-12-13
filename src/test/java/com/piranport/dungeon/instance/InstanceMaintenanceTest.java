@@ -50,8 +50,6 @@ class InstanceMaintenanceTest {
         instance.visit(OLD + 1);
         assertFalse(eligible(7));
         instance.visit(OLD);
-        instance.reserveReconnect(UUID.randomUUID(), NOW, 300);
-        assertFalse(eligible(30));
     }
 
     @Test void legacyWorldStartsFreshAndRetainsItsRegionCounter() {

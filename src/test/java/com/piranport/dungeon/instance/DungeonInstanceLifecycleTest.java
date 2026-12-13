@@ -37,53 +37,6 @@ class DungeonInstanceLifecycleTest {
     }
 
     @Test
-    void reconnectReservationAloneDoesNotGrantStageRewards() {
-        UUID member = UUID.randomUUID();
-        var instance = instance(0, member);
-        instance.reserveReconnect(member, 1000, 300);
-        assertTrue(DungeonInstanceManager.presentMembers(instance, id -> null, id -> true).isEmpty());
-    }
-
-    @Test
-    void onlyAnotherPlayerInTheSameUnfinishedRegionBlocksReset() {
-        UUID requester = UUID.randomUUID(), other = UUID.randomUUID();
-        var instance = instance(0, requester);
-        var dungeon = DungeonEventHandler.DUNGEON_DIMENSION;
-        var pos = new BlockPos(instance.getRegionOriginX() + 1024, 64, instance.getRegionOriginZ() + 512);
-        assertFalse(DungeonInstanceManager.blocksReset(instance, requester, requester, dungeon, pos));
-        assertFalse(DungeonInstanceManager.blocksReset(instance, requester, other, Level.OVERWORLD, pos));
-        assertFalse(DungeonInstanceManager.blocksReset(instance, requester, other, dungeon,
-                pos.offset(com.piranport.dungeon.DungeonConstants.REGION_SIZE, 0, 0)));
-        assertTrue(DungeonInstanceManager.blocksReset(instance, requester, other, dungeon, pos));
-        instance.setState(DungeonInstance.State.COMPLETED);
-        assertFalse(DungeonInstanceManager.blocksReset(instance, requester, other, dungeon, pos));
-    }
-
-    @Test
-    void reconnectReservationSurvivesSaveAndExpiresAtDeadline() {
-        UUID returning = UUID.randomUUID();
-        UUID expired = UUID.randomUUID();
-        DungeonInstance instance = instance(0, returning, expired);
-        instance.reserveReconnect(returning, 1000, 300);
-        instance.reserveReconnect(expired, 1000, 300);
-        DungeonInstance restored = DungeonInstance.load(instance.save());
-
-        assertTrue(restored.consumeReconnect(returning, 300999, 3, 4));
-        assertFalse(restored.consumeReconnect(returning, 300999, 3, 4));
-        assertFalse(restored.consumeReconnect(expired, 301000, 0, 4));
-        assertEquals(java.util.Set.of(returning, expired), restored.getPlayerUuids());
-    }
-
-    @Test
-    void reconnectCannotExceedOnlineCapacity() {
-        UUID player = UUID.randomUUID();
-        DungeonInstance instance = instance(0, player);
-        instance.reserveReconnect(player, 1000, 300);
-        assertFalse(instance.consumeReconnect(player, 2000, 4, 4));
-        assertFalse(instance.consumeReconnect(player, 2000, 0, 4));
-    }
-
-    @Test
     void oneParticipantLeavingDoesNotSuspendOtherParticipants() {
         UUID departing = UUID.randomUUID();
         UUID remaining = UUID.randomUUID();

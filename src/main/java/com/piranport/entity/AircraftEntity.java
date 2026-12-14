@@ -878,6 +878,8 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
 
     @Nullable public UUID getOwnerUUID() { return ownerUUID; }
     public boolean isAutonomous() { return autonomous; }
+    /** 支援机、随从机也可能自主飞行，只有深海舰载机有深海母舰。 */
+    public boolean isDeepOceanAircraft() { return aircraftOwner != null; }
     public boolean isOwnedByPlayer(Player player) {
         Optional<UUID> id = entityData.get(OWNER_ID);
         return id.isPresent() && id.get().equals(player.getUUID());

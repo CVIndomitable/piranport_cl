@@ -14,6 +14,13 @@ class TownScrollChartTest {
     }
 
     @Test
+    void bonusOnlyExtendsEquippedRadarWithinSimulationLimit() {
+        assertEquals(0, TownScrollChart.effectiveRange(0, 16, 120));
+        assertEquals(48, TownScrollChart.effectiveRange(32, 16, 120));
+        assertEquals(56, TownScrollChart.effectiveRange(64, 16, 56));
+    }
+
+    @Test
     void seaHasAnOpaqueGrid() {
         byte[] pixels = new byte[128 * 128];
         TownScrollChart.drawSea(pixels);

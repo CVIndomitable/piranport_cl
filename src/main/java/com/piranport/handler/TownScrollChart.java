@@ -6,6 +6,7 @@ import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.entity.DungeonPortalEntity;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.DungeonNodeBoundary;
+import com.piranport.entity.AircraftEntity;
 import com.piranport.item.RadarItem;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.skill.SkillEnchantments;
@@ -81,12 +82,34 @@ public final class TownScrollChart {
     private static void addContacts(ServerPlayer player, BlockPos center, List<MapDecoration> marks) {
         var core = TransformationManager.findTransformedCore(player);
         if (core.isEmpty()) return;
-        int base = TransformationManager.getEquippedRadars(core).stream()
-                .filter(r -> r.getTarget() == RadarItem.RadarTarget.SURFACE)
-                .mapToInt(RadarItem::getRange).max().orElse(0);
-        if (base <= 0) return;
-        int range = Math.min(base + (SkillEnchantments.has(player, "cold_war_vanguard") ? 16 : 0),
-                player.server.getPlayerList().getSimulationDistance() * 16 - 8);
+        int surface = 0, air = 0;
+        for (RadarItem radar : TransformationManager.getEquippedRadars(core)) {
+            switch (radar.getTarget()) {
+                case SURFACE -> surface = Math.max(surface, radar.getRange());
+                case AIR -> air = Math.max(air, radar.getRange());
+            }
+        }
+        if (surface == 0 && air == 0) return;
+        int bonus = SkillEnchantments.has(player, "cold_war_vanguard") ? 16 : 0;
+        int limit = player.server.getPlayerList().getSimulationDistance() * 16 - 8;
+        int range = effectiveRange(surface, bonus, limit);
+        if (range > 0) addSurfaceContacts(player, center, marks, range);
+        int airRange = effectiveRange(air, bonus, limit);
+        if (airRange == 0) return;
+        for (var plane : player.serverLevel().getEntitiesOfClass(AircraftEntity.class,
+                player.getBoundingBox().inflate(airRange))) {
+            if (plane.isAlive() && plane.isDeepOceanAircraft() && DungeonNodeBoundary.sameNode(player, plane)
+                    && player.distanceToSqr(plane) <= airRange * airRange) {
+                marks.add(mark(MapDecorationTypes.YELLOW_BANNER, center, plane.getX(), plane.getZ(), 0));
+            }
+        }
+    }
+
+    static int effectiveRange(int base, int bonus, int limit) {
+        return base > 0 ? Math.min(base + bonus, limit) : 0;
+    }
+
+    private static void addSurfaceContacts(ServerPlayer player, BlockPos center, List<MapDecoration> marks, int range) {
         for (var enemy : player.serverLevel().getEntitiesOfClass(AbstractDeepOceanEntity.class,
                 player.getBoundingBox().inflate(range))) {
             if (enemy.isAlive() && DungeonNodeBoundary.sameNode(player, enemy)

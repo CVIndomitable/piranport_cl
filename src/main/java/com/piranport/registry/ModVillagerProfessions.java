@@ -22,7 +22,7 @@ import java.util.function.Supplier;
  * <p>不复用原版职业，避免绿宝石折扣、职业方块与交易池互相污染。
  * 工作方块均为已有方块；POI 另在 {@code data/minecraft/tags/point_of_interest_type/acquirable_job_site.json}
  * 登记，否则无业村民不会认领。职业外观贴图在 {@code textures/entity/(zombie_)villager/profession/<职业>.png}，
- * 当前为原版图层占位（美术待办）。交易表见 {@code handler/VillagerTradeHandler}。
+ * 使用港区独立职业图层。交易表见 {@code handler/VillagerTradeHandler}。
  */
 public final class ModVillagerProfessions {
     private ModVillagerProfessions() {}

@@ -72,12 +72,11 @@ public final class TerrainGenerationProgress {
      * 每 tick 由 {@link TerrainGenerationPipeline#tick} 调用。跨越阶段或整百分比且有节流余量时打一行，
      * 地形就绪时打一行总耗时并丢弃追踪记录。
      */
-    public static void report(ServerLevel level, DungeonInstance instance, NodeData node) {
-        if (instance == null || node == null) return;
+    static void report(ServerLevel level, DungeonInstance instance, NodeData node,
+                       TerrainGenerationState state, int remaining) {
         long now = level.getServer().getTickCount();
         String key = instance.getInstanceId() + "|" + node.nodeId();
-        long remaining = TerrainGenerationPipeline.queuedChunks(level, instance, node);
-        boolean ready = TerrainGenerationPipeline.isReady(level, instance, node);
+        boolean ready = state.phase() == TerrainGenerationState.Phase.READY || instance.hasEnteredNode(node.nodeId());
 
         Track track = TRACKS.get(key);
         if (track == null) {
@@ -101,7 +100,7 @@ public final class TerrainGenerationProgress {
         double fraction = 1.0 - (double) remaining / track.total;
         if (fraction < 0) fraction = 0;
         if (fraction > 1) fraction = 1;
-        String phase = phaseName(level, instance, node);
+        String phase = phaseName(state, node);
         boolean phaseChanged = !phase.equals(track.phase);
         boolean stepCrossed = fraction >= track.reported + STEP;
         if ((phaseChanged || stepCrossed) && now - track.lastLogTick >= MIN_INTERVAL_TICKS) {
@@ -119,8 +118,7 @@ public final class TerrainGenerationProgress {
     /**
      * 当前节点实际在写哪个阶段。
      */
-    private static String phaseName(ServerLevel level, DungeonInstance instance, NodeData node) {
-        TerrainGenerationState local = TerrainGenerationPipeline.state(level, instance, node);
+    private static String phaseName(TerrainGenerationState local, NodeData node) {
         return switch (local.phase()) {
             case BASE -> "读取入场区块";
             case FEATURES -> "地形特征（节点：" + terrainName(node) + "）";

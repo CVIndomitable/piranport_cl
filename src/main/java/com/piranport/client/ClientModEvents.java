@@ -669,7 +669,7 @@ public class ClientModEvents {
         // 金猫猫是活动关的猫，不是深海舰，保留原通用渲染器。
         event.registerEntityRenderer(ModEntityTypes.GOLDENCATCAT.get(),
                 com.piranport.client.DeepOceanRenderer::new);
-        // 舰娘 NPC：随从暂用艾利克斯（原版细手臂）模型占位，见 AlexSlimMobRenderer
+        // 舰娘随从使用原版细手臂模型和独立的角色皮肤。
         event.registerEntityRenderer(ModEntityTypes.SHIP_GIRL.get(),
                 com.piranport.client.AlexSlimMobRenderer::new);
         // 平海：YSM 模型转成的 Bedrock 几何渲染器

@@ -6,20 +6,13 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Mob;
+import com.piranport.PiranPort;
+import com.piranport.npc.shipgirl.ShipGirlEntity;
 
-/**
- * 深海舰与低级驱逐舰的临时人形外观：艾利克斯（Alex / slim）玩家模型 + 原版 Alex 皮肤占位。
- *
- * <p>皮肤目前统一使用原版 {@code textures/entity/player/slim/alex.png}。后续按舰种补
- * 皮肤时，只需把 {@link #getTextureLocation} 改成按实体类型选择贴图，模型和缩放不用动。</p>
- */
-public class AlexSlimMobRenderer<T extends Mob> extends HumanoidMobRenderer<T, PlayerModel<T>> {
-    /** 原版 slim Alex 皮肤；深海舰专属皮肤未制作前作为占位。 */
-    public static final ResourceLocation ALEX_PLACEHOLDER =
+/** 舰娘随从始终使用 Alex 骨架，普通和誓约服装共用细手臂 UV。 */
+public class AlexSlimMobRenderer extends HumanoidMobRenderer<ShipGirlEntity, PlayerModel<ShipGirlEntity>> {
+    private static final ResourceLocation ALEX_PLACEHOLDER =
             ResourceLocation.withDefaultNamespace("textures/entity/player/slim/alex.png");
-
-    /** 原版玩家模型的设计高度；用于把模型等比缩放到实体碰撞箱。 */
     private static final float PLAYER_MODEL_HEIGHT = 1.8f;
 
     public AlexSlimMobRenderer(EntityRendererProvider.Context context) {
@@ -27,20 +20,26 @@ public class AlexSlimMobRenderer<T extends Mob> extends HumanoidMobRenderer<T, P
     }
 
     @Override
-    public ResourceLocation getTextureLocation(T entity) {
-        // TODO 深海舰专属皮肤：按 BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()) 拼贴图路径。
-        return ALEX_PLACEHOLDER;
+    public ResourceLocation getTextureLocation(ShipGirlEntity entity) {
+        int oath = ShipGirlRenderer.oathSkinId(entity);
+        int skin = oath != 0 ? oath : entity.getSkinVariant();
+        if (skin != ShipGirlEntity.KITCHEN_GODDESS_VARIANT && (skin < 4 || skin > 24)) {
+            return ALEX_PLACEHOLDER;
+        }
+        String folder = oath != 0 ? "oath" : "normal";
+        return ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID,
+                "textures/entity/follower/" + folder + "/skin_" + skin + ".png");
     }
 
     @Override
-    protected void scale(T entity, PoseStack poseStack, float partialTickTime) {
+    protected void scale(ShipGirlEntity entity, PoseStack poseStack, float partialTickTime) {
         // 玩家模型约 1.8 格高；按碰撞箱高度等比放大，避免大船看起来只有一小截。
         float scale = Math.max(0.1f, entity.getBbHeight()) / PLAYER_MODEL_HEIGHT;
         poseStack.scale(scale, scale, scale);
     }
 
     @Override
-    protected float getShadowRadius(T entity) {
+    protected float getShadowRadius(ShipGirlEntity entity) {
         return Math.max(0.3f, entity.getBbWidth() * 0.5f);
     }
 }

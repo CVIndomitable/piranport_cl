@@ -73,7 +73,7 @@ public class ShipGirlRenderer extends MobRenderer<ShipGirlEntity, PlayerModel<Sh
         return ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/skin/skin_" + skin + ".png");
     }
 
-    private static int oathSkinId(ShipGirlEntity entity) {
+    static int oathSkinId(ShipGirlEntity entity) {
         if (!entity.isSworn()) {
             return 0;
         }

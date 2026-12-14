@@ -1,6 +1,6 @@
 {
   "parent": "piranport:item/british_twin_20inch_gun_mounted",
   "textures": {
-    "muzzle": "piranport:item/british_twin_20inch_gun_turret_loaded"
+    "end": "piranport:item/port_cube_loaded"
   }
 }

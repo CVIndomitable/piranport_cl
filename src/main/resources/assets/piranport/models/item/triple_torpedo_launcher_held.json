@@ -1,4 +1,3 @@
 {
-  "parent": "minecraft:block/red_concrete",
-  "gui_light": "side"
+  "parent": "piranport:item/triple_533mm_torpedo_held"
 }

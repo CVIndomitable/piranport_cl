@@ -1,4 +1,6 @@
 {
-  "parent": "minecraft:block/red_concrete",
-  "gui_light": "side"
+  "parent": "piranport:item/quintuple_torpedo_launcher_53_65_mounted",
+  "textures": {
+    "end": "piranport:item/port_cube_loaded"
+  }
 }

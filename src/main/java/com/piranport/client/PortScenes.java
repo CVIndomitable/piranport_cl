@@ -35,9 +35,9 @@ final class PortScenes implements PonderPlugin {
                 com.piranport.registry.DungeonKeyItems.ALL_STAGES.stream()
                         .map(stage -> "piranport:dungeon_key_" + stage.replace('-', '_')))
                 .toArray(String[]::new);
-        register(helper, "deck5", PortScenes::dungeon_lectern_entry_abandoned_portal, entrances);
-        register(helper, "deck5", PortScenes::dungeon_lectern_entry_lectern_details, entrances);
-        register(helper, "deck5", PortScenes::dungeon_nodes_progression, entrances);
+        register(helper, "lectern_center", PortScenes::dungeon_lectern_entry_abandoned_portal, entrances);
+        register(helper, "lectern_center", PortScenes::dungeon_lectern_entry_lectern_details, entrances);
+        register(helper, "lectern_left", PortScenes::dungeon_nodes_progression, entrances);
         register(helper, "deck5", PortScenes::enhancement_slot_install_enhancement, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
         register(helper, "deck5", PortScenes::enhancement_slot_fuel_drop, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
         register(helper, "deck5", PortScenes::fire_control_scope_basic, "piranport:single_small_gun");
@@ -322,7 +322,6 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport:dungeon_lectern")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
         scene.overlay().showText(80).text("The Dungeon Lectern itself is the entrance. You can craft and place one; prepare a dungeon key.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
@@ -341,7 +340,6 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport:dungeon_lectern")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
         scene.overlay().showText(80).text("White means empty, red means building or invalid, and green means ready.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
@@ -359,7 +357,6 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(1, 1, 2, 1, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport:dungeon_lectern")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(1, 1, 2, 1, 1, 2), Direction.DOWN);
         scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranport:dungeon_key_1_1"));
         scene.overlay().showText(100).text("Use the green lectern to continue. Copy the key for a fresh instance.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();

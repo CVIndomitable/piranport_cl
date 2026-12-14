@@ -2,6 +2,9 @@ package com.piranport.client;
 
 import com.piranport.aviation.ClientFireControlData;
 import com.piranport.aviation.ClientReconData;
+import com.piranport.client.input.FireControlInputHandler;
+import com.piranport.network.ReconExitPayload;
+import org.lwjgl.glfw.GLFW;
 import com.piranport.client.CameraShakeHandler;
 import com.piranport.combat.TransformationManager;
 import com.piranport.client.input.ClientInputCoordinator;
@@ -254,6 +257,22 @@ public class ClientGameEvents {
         KeyModifier modA = a.getKeyModifier();
         KeyModifier modB = b.getKeyModifier();
         return modA == modB || modA == KeyModifier.NONE || modB == KeyModifier.NONE;
+    }
+
+    /** 在原版记录按键前消费侦察点击，避免退出后长按继续使用手中物品。 */
+    @SubscribeEvent
+    public static void onReconMousePress(InputEvent.MouseButton.Pre event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!ClientReconData.isInReconMode() || event.getAction() != GLFW.GLFW_PRESS
+                || mc.screen != null || mc.getOverlay() != null || !mc.mouseHandler.isMouseGrabbed()) return;
+
+        if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            event.setCanceled(true);
+            FireControlInputHandler.selectReconTarget(mc);
+        } else if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+            event.setCanceled(true);
+            PacketDistributor.sendToServer(new ReconExitPayload());
+        }
     }
 
     /**

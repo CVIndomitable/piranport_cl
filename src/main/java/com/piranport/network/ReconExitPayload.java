@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.UUID;
 
-/** C2S: player presses V to exit recon mode. Server transitions aircraft to RETURNING. */
+/** C2S: player right-clicks to exit recon mode. Server transitions aircraft to RETURNING. */
 public record ReconExitPayload() implements CustomPacketPayload {
 
     public static final Type<ReconExitPayload> TYPE =

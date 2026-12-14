@@ -65,7 +65,7 @@ public class FireControlInputHandler {
         }
 
         // 蹲下判定只读一次；不同点击之间玩家可能转视角，故每次点击重新取准心实体
-        boolean crouching = mc.player.isShiftKeyDown();
+        boolean crouching = !inReconMode && mc.player.isShiftKeyDown();
 
         for (int i = 0; i < clicks; i++) {
             // 火控范围取调试终端参数（客户端镜像由 SyncTerminalParametersPayload 同步；
@@ -88,6 +88,15 @@ public class FireControlInputHandler {
                         FireControlPayload.FireAction.ADD, target.getUUID()));
             }
             // 不蹲下 + 准心无实体 → 静默，不做任何事（避免误清空）
+        }
+    }
+
+    /** 侦察视角左键只在命中目标时替换列表。 */
+    public static void selectReconTarget(Minecraft mc) {
+        Entity target = getTargetInCrosshair(mc, ModEquipmentConfig.FIRE_CONTROL_RANGE.get());
+        if (target != null) {
+            PacketDistributor.sendToServer(new FireControlPayload(
+                    FireControlPayload.FireAction.LOCK, target.getUUID()));
         }
     }
 

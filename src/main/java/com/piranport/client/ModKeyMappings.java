@@ -30,8 +30,4 @@ public class ModKeyMappings {
     /** Phase 4: 切换弹种（Tab） */
     public static final KeyMapping SWITCH_AMMO =
             new KeyMapping("key.piranport.switch_ammo", GLFW.GLFW_KEY_TAB, CATEGORY);
-
-    /** 退出侦察模式（V） */
-    public static final KeyMapping RECON_EXIT =
-            new KeyMapping("key.piranport.recon_exit", GLFW.GLFW_KEY_V, CATEGORY);
 }

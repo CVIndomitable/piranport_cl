@@ -421,7 +421,6 @@ public class ClientModEvents {
         event.register(ModKeyMappings.TOGGLE_AUTO_LAUNCH);
         event.register(ModKeyMappings.MANUAL_RELOAD);
         event.register(ModKeyMappings.SWITCH_AMMO);
-        event.register(ModKeyMappings.RECON_EXIT);
     }
 
     @SubscribeEvent

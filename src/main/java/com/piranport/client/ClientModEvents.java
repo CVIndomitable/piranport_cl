@@ -241,6 +241,8 @@ public class ClientModEvents {
     /** 注册使用 BEWLR 的武器的独立 3D 模型。 */
     @SubscribeEvent
     public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(ShipRiggingLayer.RADAR);
+        event.register(ShipRiggingLayer.SONAR);
         event.register(Japanese12cmSingleGunRenderer.MODEL_EMPTY);
         event.register(Japanese12cmSingleGunRenderer.MODEL_LOADED);
         event.register(Japanese12cmSingleGunRenderer.HELD_EMPTY);

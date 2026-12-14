@@ -8,6 +8,11 @@ import com.piranport.rigging.RiggingCategory;
 import com.piranport.rigging.RiggingLoadout;
 import com.piranport.rigging.RiggingMount;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import com.piranport.item.SonarItem;
+import com.piranport.item.FireControlRadarItem;
+import com.piranport.item.RadarItem;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -65,6 +70,11 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         poseStack.popPose();
     }
 
+    static final ModelResourceLocation RADAR = ModelResourceLocation.standalone(
+            ResourceLocation.fromNamespaceAndPath("piranport", "item/rigging_radar"));
+    static final ModelResourceLocation SONAR = ModelResourceLocation.standalone(
+            ResourceLocation.fromNamespaceAndPath("piranport", "item/rigging_sonar"));
+
     /**
      * 按挂点摆一个 3D 物品模型（BEWLR 武器炮塔 / 鱼雷发射器）。
      *
@@ -101,7 +111,13 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         // try/finally 防止异常时把标记留在 true，导致后续展示框/手持变成 3D。
         RiggingRenderContext.setRiggingPass(true);
         try {
-            Minecraft.getInstance().getItemRenderer().renderStatic(
+            var item = mount.stack().getItem();
+            if (item instanceof RadarItem || item instanceof FireControlRadarItem || item instanceof SonarItem) {
+                var mc = Minecraft.getInstance();
+                var model = mc.getModelManager().getModel(item instanceof SonarItem ? SONAR : RADAR);
+                mc.getItemRenderer().render(mount.stack(), ItemDisplayContext.FIXED, false, poseStack,
+                        bufferSource, packedLight, OverlayTexture.NO_OVERLAY, model);
+            } else Minecraft.getInstance().getItemRenderer().renderStatic(
                     mount.stack(), ItemDisplayContext.FIXED, packedLight, OverlayTexture.NO_OVERLAY,
                     poseStack, bufferSource, player.level(),
                     player.getId() * 31 + mount.socket().ordinal());

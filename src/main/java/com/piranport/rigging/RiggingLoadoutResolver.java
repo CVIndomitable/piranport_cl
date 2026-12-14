@@ -3,6 +3,10 @@ package com.piranport.rigging;
 import com.piranport.aviation.AircraftIndex;
 import com.piranport.combat.TransformationManager;
 import com.piranport.entity.AircraftEntity;
+import com.piranport.item.AutoCIWSItem;
+import com.piranport.item.FireControlRadarItem;
+import com.piranport.item.RadarItem;
+import com.piranport.item.SonarItem;
 import com.piranport.skin.SkinManager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -13,7 +17,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 从快捷栏与在飞飞机推导舰装挂点分配。服务端同步结果；客户端兜底只扫描快捷栏。
+ * 从核心强化槽、快捷栏与在飞飞机推导舰装挂点分配。
  *
  * <p>服务端在每个玩家的 tick 里调用它生成 {@link RiggingLoadout} 并同步；
  * 客户端只在「本地玩家尚未收到快照」时用它兜底（进服第一帧、单人模式）。
@@ -55,7 +59,8 @@ public final class RiggingLoadoutResolver {
     public static RiggingLoadout resolve(Player player, int skinId, boolean syncedDeck) {
         if (player == null) return RiggingLoadout.EMPTY;
         // 未变身就不挂任何东西；否则挂点会残留在解除变身后的玩家身上。
-        if (TransformationManager.findTransformedCore(player).isEmpty()) {
+        ItemStack core = TransformationManager.findTransformedCore(player);
+        if (core.isEmpty()) {
             return RiggingLoadout.EMPTY;
         }
         boolean airborne = player.level().isClientSide() && syncedDeck;
@@ -70,7 +75,8 @@ public final class RiggingLoadoutResolver {
                 }
             }
         }
-        return assign(player.getInventory(), skinId, airborne, returning);
+        return assign(player.getInventory(), skinId, airborne, returning,
+                TransformationManager.getCoreStoredContents(core));
     }
 
     /**
@@ -96,6 +102,11 @@ public final class RiggingLoadoutResolver {
     }
 
     static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning) {
+        return assign(inventory, skinId, airborne, returning, List.of());
+    }
+
+    static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning,
+                                 List<ItemStack> enhancements) {
         int selectedSlot = inventory.selected;
 
         List<Candidate> candidates = new ArrayList<>();
@@ -125,9 +136,20 @@ public final class RiggingLoadoutResolver {
         int waist = 0;
         int side = 0;
         int deck = 0;
-        int back = 0;
+        // 背部平台按强化槽顺序显示前两件，剩余位置才分配给快捷栏。
+        for (ItemStack stack : enhancements) {
+            if (stack.isEmpty()) continue;
+            var item = stack.getItem();
+            if (item instanceof AutoCIWSItem || item instanceof RadarItem
+                    || item instanceof FireControlRadarItem || item instanceof SonarItem) {
+                mounts.add(new RiggingMount(BACK_SOCKETS.get(mounts.size()), RiggingCategory.ENHANCEMENT, stack));
+                if (mounts.size() == BACK_SOCKETS.size()) break;
+            }
+        }
+        int back = mounts.size();
         for (Candidate candidate : candidates) {
             RiggingSocket socket = switch (candidate.category()) {
+                case ENHANCEMENT -> null; // 快捷栏不分配强化件
                 case TORPEDO -> waist < WAIST_SOCKETS.size() ? WAIST_SOCKETS.get(waist++) : null;
                 case CANNON, MISSILE_ASM -> side < sideOrder.size() ? sideOrder.get(side++) : null;
                 case AIRCRAFT -> hasAircraft && deck < DECK_SOCKETS.size()

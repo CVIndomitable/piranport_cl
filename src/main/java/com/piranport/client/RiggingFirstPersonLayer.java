@@ -210,7 +210,8 @@ public final class RiggingFirstPersonLayer {
             if (RiggingDeckClientState.hidesSideMount(mount, showDeck)) continue;
             // 第一人称不显示背部防空导弹/深弹发射器的模型（第三人称保持）。
             // 按 category 而不是 BACK_* 挂点判断，背部以后扩展别的装备时不会误伤。
-            if (mount.category() == RiggingCategory.MISSILE_SAM
+            if (mount.category() == RiggingCategory.ENHANCEMENT
+                    || mount.category() == RiggingCategory.MISSILE_SAM
                     || mount.category() == RiggingCategory.DEPTH_CHARGE) {
                 continue;
             }

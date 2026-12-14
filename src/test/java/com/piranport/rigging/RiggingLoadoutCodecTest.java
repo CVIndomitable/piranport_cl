@@ -215,6 +215,25 @@ class RiggingLoadoutCodecTest {
     }
 
     @Test
+    void backPlatformFiltersBeforeLimitingAndSyncsInSlotOrder() {
+        Item sonar = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.parse("piranport_test:sonar"),
+                new com.piranport.item.SonarItem(new Item.Properties(), 1));
+        Item radar = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.parse("piranport_test:radar"),
+                new com.piranport.item.FireControlRadarItem(new Item.Properties(), 1, 1));
+        Inventory inventory = new Inventory(null);
+        inventory.items.set(0, new ItemStack(radar));
+        assertTrue(RiggingLoadoutResolver.assign(inventory, 0).mounts().isEmpty());
+        var loadout = RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(
+                ItemStack.EMPTY, new ItemStack(Items.STONE), new ItemStack(sonar), new ItemStack(radar), new ItemStack(sonar)));
+        var buf = newBuffer();
+        RiggingLoadout.STREAM_CODEC.encode(buf, loadout);
+        var mounts = RiggingLoadout.STREAM_CODEC.decode(buf).mounts();
+        assertEquals(List.of(RiggingSocket.BACK_1, RiggingSocket.BACK_2), mounts.stream().map(RiggingMount::socket).toList());
+        assertEquals(List.of(sonar, radar), mounts.stream().map(m -> m.stack().getItem()).toList());
+        assertTrue(mounts.stream().allMatch(m -> m.category() == RiggingCategory.ENHANCEMENT && m.sourceSlot() == -1));
+    }
+
+    @Test
     void roundTripsFullLoadout() {
         RiggingLoadout original = new RiggingLoadout(
                 List.of(

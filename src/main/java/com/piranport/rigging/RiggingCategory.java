@@ -26,7 +26,9 @@ public enum RiggingCategory {
     /** 深水炸弹投射器：走后背挂点 */
     DEPTH_CHARGE,
     /** 舰载机：只有带上飞机时才在右舷甲板出现挂点 */
-    AIRCRAFT;
+    AIRCRAFT,
+    /** 仅从核心强化槽分配。 */
+    ENHANCEMENT;
 
     /** 缓存 values()，避免每次分类都克隆数组。 */
     private static final RiggingCategory[] VALUES = values();

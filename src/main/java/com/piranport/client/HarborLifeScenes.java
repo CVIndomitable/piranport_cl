@@ -1,7 +1,6 @@
 package com.piranport.client;
 
 import net.createmod.catnip.math.Pointing;
-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.core.BlockPos;
@@ -12,7 +11,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import static com.piranport.client.PortScenes.item;
-import static com.piranport.client.PortScenes.register;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.AGE_3;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.LAYERS;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.LEVEL;
@@ -21,25 +19,25 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 final class HarborLifeScenes {
     private HarborLifeScenes() {}
 
-    static void add(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        register(helper, "deck5", HarborLifeScenes::saltEvaporation,
+    static void add(PortScenes.SceneList scenes) {
+        scenes.add(PortChapter.LIFE, "deck5", HarborLifeScenes::saltEvaporation,
                 "piranport:salt",
                 "piranport:salt_chip",
                 "piranport:salt_block",
                 "piranport:yubari_water_bucket");
-        register(helper, "deck5", HarborLifeScenes::paddy,
+        scenes.add(PortChapter.LIFE, "deck5", HarborLifeScenes::paddy,
                 "piranport:rice_seeds",
                 "piranport:rice",
                 "piranport:cooked_rice");
-        register(helper, "deck5", HarborLifeScenes::teaHarvest,
+        scenes.add(PortChapter.LIFE, "deck5", HarborLifeScenes::teaHarvest,
                 "piranport:tea_leaves");
-        register(helper, "deck5", HarborLifeScenes::waterSupply,
+        scenes.add(PortChapter.LIFE, "deck5", HarborLifeScenes::waterSupply,
                 "piranport:yubari_water_bucket");
-        register(helper, "deck5", HarborLifeScenes::serveBeef,
+        scenes.add(PortChapter.LIFE, "deck5", HarborLifeScenes::serveBeef,
                 "piranport:royal_naval_salted_beef",
                 "piranport:plated_royal_naval_salted_beef");
         if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse("piranport_coffee:grinder"))) {
-            register(helper, "deck5", HarborLifeScenes::grinding,
+            scenes.add(PortChapter.COFFEE, "deck5", HarborLifeScenes::grinding,
                     "piranport_coffee:grinder",
                     "piranport_coffee:roasted_coffee_beans",
                     "piranport_coffee:dark_roasted_coffee_beans",
@@ -47,7 +45,7 @@ final class HarborLifeScenes {
                     "piranport_coffee:dark_grounds");
         }
         if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse("piranport_coffee:moka"))) {
-            register(helper, "deck5", HarborLifeScenes::brewCoffee,
+            scenes.add(PortChapter.COFFEE, "deck5", HarborLifeScenes::brewCoffee,
                     "piranport_coffee:moka",
                     "piranport_coffee:siphon",
                     "piranport_coffee:crane_kettle",
@@ -62,7 +60,7 @@ final class HarborLifeScenes {
                     "piranport:tea_leaves");
         }
         if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse("piranport_coffee:siphon"))) {
-            register(helper, "deck5", HarborLifeScenes::milkKettle,
+            scenes.add(PortChapter.COFFEE, "deck5", HarborLifeScenes::milkKettle,
                     "piranport_coffee:siphon",
                     "piranport_coffee:moka",
                     "piranport_coffee:crane_kettle",
@@ -70,7 +68,7 @@ final class HarborLifeScenes {
                     "piranport_coffee:condensed_milk");
         }
         if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse("piranport_resources:chorus_tree_leaf_pile"))) {
-            register(helper, "deck5", HarborLifeScenes::leafLayers,
+            scenes.add(PortChapter.RESOURCES, "deck5", HarborLifeScenes::leafLayers,
                     "piranport_resources:chorus_tree_leaf_pile",
                     "piranport_resources:slime_tree_leaf_pile",
                     "piranport_resources:lava_slime_tree_leaf_pile",

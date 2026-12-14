@@ -3,6 +3,7 @@ package com.piranport.client;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
+import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.createmod.ponder.api.scene.PonderStoryBoard;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
@@ -13,61 +14,87 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.EnumMap;
+import java.util.LinkedHashSet;
+import java.util.Set;
+
 final class PortScenes implements PonderPlugin {
     @Override public String getModId() { return "piranport"; }
 
-    @Override public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        register(helper, "deck5", PortScenes::air_defense_automatic_defense, "piranport:us_twin_oerlikon_20mm", "piranport:seacat_launcher", "piranport:seacat_missile");
-        register(helper, "deck5", PortScenes::ammo_wheel_open_wheel, "piranport:single_small_gun", "piranport:small_he_shell", "piranport:small_ap_shell", "piranport:small_vt_shell", "piranport:small_type3_shell");
-        register(helper, "deck5", PortScenes::ammo_wheel_wheel_limits, "piranport:single_small_gun", "piranport:small_he_shell", "piranport:small_ap_shell", "piranport:small_vt_shell", "piranport:small_type3_shell");
-        register(helper, "deck5", PortScenes::ammo_workbench_ammo_categories, "piranport:ammo_workbench");
-        register(helper, "deck5", PortScenes::ammo_workbench_ammo_automation, "piranport:ammo_workbench");
-        register(helper, "deck5", PortScenes::asw_defense_detect_and_attack, "piranport:standard_sonar", "piranport:swordfish_asw", "piranport:depth_charge_launcher", "piranport:depth_charge");
-        register(helper, "deck5", PortScenes::aviation_servicing_sortie_supplies, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
-        register(helper, "deck5", PortScenes::aviation_servicing_reload_bar, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
-        register(helper, "deck5", PortScenes::cannon_cycle_aim_fire_reload, "piranport:single_small_gun");
-        register(helper, "deck5", PortScenes::damage_control_cover_and_repair, "piranport:smoke_candle", "piranport:flare_launcher", "piranport:fire_extinguisher", "piranport:quick_repair");
-        register(helper, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
-        register(helper, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
-        HarborLifeScenes.add(helper);
+    @FunctionalInterface
+    interface SceneList {
+        void accept(PortChapter chapter, String deck, PonderStoryBoard story, ResourceLocation item);
+
+        default void add(PortChapter chapter, String deck, PonderStoryBoard story, String... items) {
+            for (String item : items) {
+                var id = ResourceLocation.parse(item);
+                if (BuiltInRegistries.ITEM.containsKey(id)) {
+                    accept(chapter, deck, story, id);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
+        // 索引与动画共用入口清单，多幕物品在每章只列一次，不显示空章节。
+        var chapters = new EnumMap<PortChapter, Set<ResourceLocation>>(PortChapter.class);
+        forEachScene((chapter, deck, story, item) ->
+                chapters.computeIfAbsent(chapter, ignored -> new LinkedHashSet<>()).add(item));
+        chapters.forEach((chapter, items) -> chapter.register(helper, items));
+    }
+
+    @Override
+    public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
+        forEachScene((chapter, deck, story, item) -> helper.addStoryBoard(item, deck, story, chapter.id));
+    }
+
+    private static void forEachScene(SceneList scenes) {
+        scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::air_defense_automatic_defense, "piranport:us_twin_oerlikon_20mm", "piranport:seacat_launcher", "piranport:seacat_missile");
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_open_wheel, "piranport:single_small_gun", "piranport:small_he_shell", "piranport:small_ap_shell", "piranport:small_vt_shell", "piranport:small_type3_shell");
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_wheel_limits, "piranport:single_small_gun", "piranport:small_he_shell", "piranport:small_ap_shell", "piranport:small_vt_shell", "piranport:small_type3_shell");
+        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_categories, "piranport:ammo_workbench");
+        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_automation, "piranport:ammo_workbench");
+        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::asw_defense_detect_and_attack, "piranport:standard_sonar", "piranport:swordfish_asw", "piranport:depth_charge_launcher", "piranport:depth_charge");
+        scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_sortie_supplies, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
+        scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_reload_bar, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::cannon_cycle_aim_fire_reload, "piranport:single_small_gun");
+        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_cover_and_repair, "piranport:smoke_candle", "piranport:flare_launcher", "piranport:fire_extinguisher", "piranport:quick_repair");
+        scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
+        scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
+        HarborLifeScenes.add(scenes);
         String[] entrances = java.util.stream.Stream.concat(
                 java.util.stream.Stream.of("piranport:dungeon_lectern"),
                 com.piranport.registry.DungeonKeyItems.ALL_STAGES.stream()
                         .map(stage -> "piranport:dungeon_key_" + stage.replace('-', '_')))
                 .toArray(String[]::new);
-        register(helper, "lectern_center", PortScenes::dungeon_lectern_entry_abandoned_portal, entrances);
-        register(helper, "lectern_center", PortScenes::dungeon_lectern_entry_lectern_details, entrances);
-        register(helper, "lectern_left", PortScenes::dungeon_nodes_progression, entrances);
-        register(helper, "deck5", PortScenes::enhancement_slot_install_enhancement, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
-        register(helper, "deck5", PortScenes::enhancement_slot_fuel_drop, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
-        register(helper, "deck5", PortScenes::fire_control_scope_basic, "piranport:single_small_gun");
-        register(helper, "deck5", PortScenes::fire_control_scope_toggle, "piranport:single_small_gun");
-        register(helper, "deck5", PortScenes::first_voyage_fuel_and_transform, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
-        register(helper, "deck5", PortScenes::first_voyage_weight, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
-        register(helper, "deck5", PortScenes::processing_stone_mill, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
-        register(helper, "deck5", PortScenes::processing_cooking_pot, "piranport:stove", "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
-        register(helper, "deck5", PortScenes::processing_cutting_board, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
-        register(helper, "reload_layout", PortScenes::reload_facility_reload_layout, "piranport:reload_facility");
-        register(helper, "deck5", PortScenes::reload_facility_reload_rules, "piranport:reload_facility");
-        register(helper, "deck5", PortScenes::shipgirl_orders_recruit_and_order, "piranport:ship_girl_contract", "piranport:richelieu_command_sword");
-        register(helper, "deck5", PortScenes::skin_core_apply_skin, "piranport:skin_core_4", "piranport:skin_core_18");
-        register(helper, "deck5", PortScenes::skin_core_skin_notes, "piranport:skin_core_4", "piranport:skin_core_18");
-        register(helper, "deck5", PortScenes::smoke_candle_smoke_place, "piranport:smoke_candle");
-        register(helper, "deck5", PortScenes::smoke_candle_smoke_effect, "piranport:smoke_candle");
-        register(helper, "deck5", PortScenes::supply_chain_production_and_loading, "piranport:ammo_workbench", "piranport:weapon_workbench", "piranport:reload_facility");
-        register(helper, "deck5", PortScenes::torpedo_choices_guidance_choices, "piranport:torpedo_533mm", "piranport:magnetic_torpedo_533mm", "piranport:acoustic_torpedo_533mm", "piranport:wire_guided_torpedo_533mm");
-        register(helper, "deck5", PortScenes::torpedo_manual_reload_manual_load, "piranport:quad_torpedo_launcher", "piranport:torpedo_533mm", "piranport:torpedo_reload");
-        register(helper, "deck5", PortScenes::torpedo_manual_reload_reload_rules, "piranport:quad_torpedo_launcher", "piranport:torpedo_533mm", "piranport:torpedo_reload");
-        register(helper, "deck9", PortScenes::torpedo_run_torpedo_attack_profile, "piranport:swordfish_torpedo", "piranport:aerial_torpedo");
-        register(helper, "deck5", PortScenes::villager_economy_trade_cycle, "piranport:hentai_trophy", "piranport:weapon_workbench", "piranport:ammo_workbench", "piranport:stone_mill");
-        register(helper, "deck5", PortScenes::weapon_workbench_weapon_synthesis, "piranport:weapon_workbench");
-        register(helper, "deck5", PortScenes::weapon_workbench_weapon_in_use, "piranport:weapon_workbench");
-    }
-
-    static void register(PonderSceneRegistrationHelper<ResourceLocation> helper, String deck,
-                                 PonderStoryBoard story, String... items) {
-        for (String id : items) helper.addStoryBoard(ResourceLocation.parse(id),
-                ResourceLocation.fromNamespaceAndPath("piranport", deck), story);
+        scenes.add(PortChapter.DUNGEON, "lectern_center", PortScenes::dungeon_lectern_entry_abandoned_portal, entrances);
+        scenes.add(PortChapter.DUNGEON, "lectern_center", PortScenes::dungeon_lectern_entry_lectern_details, entrances);
+        scenes.add(PortChapter.DUNGEON, "lectern_left", PortScenes::dungeon_nodes_progression, entrances);
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::enhancement_slot_install_enhancement, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::enhancement_slot_fuel_drop, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_basic, "piranport:single_small_gun");
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_toggle, "piranport:single_small_gun");
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_fuel_and_transform, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_weight, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
+        scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_stone_mill, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
+        scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_cooking_pot, "piranport:stove", "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
+        scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_cutting_board, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
+        scenes.add(PortChapter.SUPPLY, "reload_layout", PortScenes::reload_facility_reload_layout, "piranport:reload_facility");
+        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::reload_facility_reload_rules, "piranport:reload_facility");
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::shipgirl_orders_recruit_and_order, "piranport:ship_girl_contract", "piranport:richelieu_command_sword");
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::skin_core_apply_skin, "piranport:skin_core_4", "piranport:skin_core_18");
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::skin_core_skin_notes, "piranport:skin_core_4", "piranport:skin_core_18");
+        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::smoke_candle_smoke_place, "piranport:smoke_candle");
+        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::smoke_candle_smoke_effect, "piranport:smoke_candle");
+        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::supply_chain_production_and_loading, "piranport:ammo_workbench", "piranport:weapon_workbench", "piranport:reload_facility");
+        scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::torpedo_choices_guidance_choices, "piranport:torpedo_533mm", "piranport:magnetic_torpedo_533mm", "piranport:acoustic_torpedo_533mm", "piranport:wire_guided_torpedo_533mm");
+        scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::torpedo_manual_reload_manual_load, "piranport:quad_torpedo_launcher", "piranport:torpedo_533mm", "piranport:torpedo_reload");
+        scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::torpedo_manual_reload_reload_rules, "piranport:quad_torpedo_launcher", "piranport:torpedo_533mm", "piranport:torpedo_reload");
+        scenes.add(PortChapter.AIR, "deck9", PortScenes::torpedo_run_torpedo_attack_profile, "piranport:swordfish_torpedo", "piranport:aerial_torpedo");
+        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::villager_economy_trade_cycle, "piranport:hentai_trophy", "piranport:weapon_workbench", "piranport:ammo_workbench", "piranport:stone_mill");
+        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::weapon_workbench_weapon_synthesis, "piranport:weapon_workbench");
+        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::weapon_workbench_weapon_in_use, "piranport:weapon_workbench");
     }
 
     static ItemStack item(String id) {

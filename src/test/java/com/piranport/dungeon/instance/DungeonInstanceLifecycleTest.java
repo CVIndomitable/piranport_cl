@@ -14,6 +14,21 @@ import static org.junit.jupiter.api.Assertions.*;
 /** 验证在线参与者位置才是暂停/恢复的依据，通关不会丢失实例存档。 */
 class DungeonInstanceLifecycleTest {
     @Test
+    void chartKeepsDistinctPortalPositionsPerNodeAcrossReload() {
+        var source = instance(0, UUID.randomUUID());
+        source.beginNode("A");
+        var first = new BlockPos(-128, 64, 77);
+        source.recordPortal("A", first);
+        source.recordPortal("A", first.south(14));
+        source.recordEnemySpawn("A", first.east(40));
+        source.recordPortal("A", first);
+        var loaded = DungeonInstance.load(source.save());
+        assertEquals(java.util.Set.of(first, first.south(14)), loaded.chartPortals("A"));
+        assertTrue(loaded.chartPortals("B").isEmpty());
+        assertEquals(java.util.Set.of(first.east(40)), loaded.chartSpawns("A"));
+    }
+
+    @Test
     void clearIncludesMembersAcrossNodesAndExcludesOfflineAndDepartedPlayers() {
         UUID first = UUID.randomUUID(), second = UUID.randomUUID(), away = UUID.randomUUID();
         var instance = instance(0, first, second, away, UUID.randomUUID());

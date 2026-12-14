@@ -430,6 +430,7 @@ public final class NodeBattleField {
             out.addAll(spawnFleet(dungeonLevel, instance, node, center, spawnRadius,
                     subEntries, FormationType.SINGLE_LINE, false, lostTransport && surfaceEntries.isEmpty()));
         }
+        if (!out.isEmpty()) instance.recordEnemySpawn(node.nodeId(), center);
         return out;
     }
 

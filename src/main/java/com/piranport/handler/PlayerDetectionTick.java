@@ -157,7 +157,7 @@ final class PlayerDetectionTick {
      * <p>{@code DeepOceanSubmarineEntity} 单独判：深海潜艇是自定义实体，不保证 {@code isUnderWater()}
      * 在贴底航行时为真，而它正是声纳的首要目标，必须先于状态判定返回。
      */
-    private static boolean isUnderwaterTarget(LivingEntity entity) {
+    static boolean isUnderwaterTarget(LivingEntity entity) {
         if (entity instanceof com.piranport.npc.deepocean.DeepOceanSubmarineEntity) return true;
         return entity.isUnderWater();
     }
@@ -169,7 +169,7 @@ final class PlayerDetectionTick {
      * <p>飞机（AircraftEntity 继承 Entity 而非 LivingEntity）不经过本方法，由 tickSonarGlow 的飞机分支
      * 直接判定为空中目标，所以这里不需要为它单独分支。
      */
-    private static boolean isAirborneTarget(LivingEntity entity) {
+    static boolean isAirborneTarget(LivingEntity entity) {
         return (!entity.onGround() && !entity.isInWater()) || entity.getDeltaMovement().y > 0.1;
     }
 }

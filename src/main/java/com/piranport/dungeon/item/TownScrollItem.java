@@ -8,7 +8,16 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.MapItem;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
+import com.piranport.handler.TownScrollChart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
@@ -21,7 +30,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Town scroll — allows players to leave a dungeon instance.
  * One is automatically given when entering a dungeon.
  */
-public class TownScrollItem extends Item {
+public class TownScrollItem extends MapItem {
+    // Vanilla allocates nonnegative IDs. Each client receives only its own overlay.
+    private static final MapId CHART = new MapId(-0x504952);
 
     /**
      * Tracks recent server-side right-click intents per player. Only when this is
@@ -43,7 +54,35 @@ public class TownScrollItem extends Item {
     }
 
     public TownScrollItem(Properties props) {
-        super(props);
+        super(props.component(DataComponents.MAP_ID, CHART));
+    }
+
+    // No vanilla map saves, exploration, scaling or banner interactions.
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {}
+
+    @Override
+    public void onCraftedPostProcess(ItemStack stack, Level level) {}
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    protected MapItemSavedData getCustomMapData(ItemStack stack, Level level) {
+        if (!level.isClientSide || !DungeonNodeBoundary.applies(level)) return null;
+        MapItemSavedData data = level.getMapData(CHART);
+        if (data != null && data.colors[0] == 0) TownScrollChart.drawSea(data.colors);
+        return data;
+    }
+
+    @Override
+    public Packet<?> getUpdatePacket(ItemStack stack, Level level, Player player) {
+        if (!(player instanceof ServerPlayer server) || player.tickCount % 5 != 0
+                || !DungeonNodeBoundary.applies(level)) return null;
+        ItemStack held = player.getMainHandItem().is(this) ? player.getMainHandItem() : player.getOffhandItem();
+        return held == stack ? TownScrollChart.packet(server, CHART) : null;
     }
 
     @Override

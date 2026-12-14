@@ -449,7 +449,14 @@ public class PortalStructureHelper {
         var portal = com.piranport.dungeon.entity.DungeonPortalEntity.create(level, instanceId, nodeId,
                 targetNodeId, center.getX() + 0.5, surfaceY, center.getZ() + 0.5);
         if (portal == null) return null;
-        return level.addFreshEntity(portal) ? center : null;
+        if (!level.addFreshEntity(portal)) return null;
+        var manager = com.piranport.dungeon.instance.DungeonInstanceManager.get(level);
+        DungeonInstance instance = manager.getInstance(instanceId);
+        if (instance != null) {
+            instance.recordPortal(nodeId, center);
+            manager.setDirty();
+        }
+        return center;
     }
 
     /**

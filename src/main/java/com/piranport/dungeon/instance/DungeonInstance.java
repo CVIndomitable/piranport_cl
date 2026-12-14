@@ -42,6 +42,27 @@ public class DungeonInstance {
     public List<String> bossHistory(String node) { return bossHistory.getOrDefault(node, List.of()); }
     /** 已生成节点独立于已通关节点，重返战斗不会重新生成敌人或提前解锁路线。 */
     private final Set<String> enteredNodes = new HashSet<>();
+    // Portal entities may be unloaded while a player consults the chart from the far side.
+    private final Map<String, Set<BlockPos>> chartSpawns = new HashMap<>();
+
+    public void recordEnemySpawn(String node, BlockPos pos) {
+        chartSpawns.computeIfAbsent(node, ignored -> new HashSet<>()).add(pos.immutable());
+    }
+
+    public Set<BlockPos> chartSpawns(String node) {
+        return java.util.Collections.unmodifiableSet(chartSpawns.getOrDefault(node, Set.of()));
+    }
+
+    private final Map<String, Set<BlockPos>> chartPortals = new HashMap<>();
+
+    public void recordPortal(String node, BlockPos pos) {
+        chartPortals.computeIfAbsent(node, ignored -> new HashSet<>()).add(pos.immutable());
+    }
+
+    public Set<BlockPos> chartPortals(String node) {
+        return java.util.Collections.unmodifiableSet(chartPortals.getOrDefault(node, Set.of()));
+    }
+
     /** Player-count snapshot captured when each node is first activated. */
     private final Map<String, Integer> nodePlayerCounts = new HashMap<>();
     private final Set<UUID> playerUuids = new HashSet<>(); // all players who participated
@@ -327,6 +348,8 @@ public class DungeonInstance {
         for (String node : enteredNodes) {
             CompoundTag entry = new CompoundTag();
             entry.putString("Node", node);
+            entry.putLongArray("ChartSpawns", chartSpawns(node).stream().mapToLong(BlockPos::asLong).toArray());
+            entry.putLongArray("ChartPortals", chartPortals(node).stream().mapToLong(BlockPos::asLong).toArray());
             enteredList.add(entry);
         }
         tag.put("EnteredNodes", enteredList);
@@ -431,7 +454,11 @@ public class DungeonInstance {
         if (inst.currentNode != null) inst.enteredNodes.add(inst.currentNode);
         ListTag enteredList = tag.getList("EnteredNodes", Tag.TAG_COMPOUND);
         for (int i = 0; i < enteredList.size(); i++) {
-            inst.enteredNodes.add(enteredList.getCompound(i).getString("Node"));
+            CompoundTag entry = enteredList.getCompound(i);
+            String node = entry.getString("Node");
+            inst.enteredNodes.add(node);
+            for (long pos : entry.getLongArray("ChartSpawns")) inst.recordEnemySpawn(node, BlockPos.of(pos));
+            for (long pos : entry.getLongArray("ChartPortals")) inst.recordPortal(node, BlockPos.of(pos));
         }
         ListTag nodeCounts = tag.getList("NodePlayerCounts", Tag.TAG_COMPOUND);
         for (int i = 0; i < nodeCounts.size(); i++) {

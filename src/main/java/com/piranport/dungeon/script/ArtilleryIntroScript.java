@@ -458,7 +458,11 @@ public class ArtilleryIntroScript implements DungeonScript {
                 destroyer.addTag("dungeon_instance_" + instanceId);
                 destroyer.addTag("dungeon_node_" + nodeId);
 
-                level.addFreshEntity(destroyer);
+                if (level.addFreshEntity(destroyer)) {
+                    var instance = com.piranport.dungeon.instance.DungeonInstanceManager.get(level).getInstance(instanceId);
+                    if (instance != null) instance.recordEnemySpawn(nodeId,
+                            BlockPos.containing(enemyBaseX, DungeonConstants.SPAWN_Y, enemyBaseZ));
+                }
             }
         }
 

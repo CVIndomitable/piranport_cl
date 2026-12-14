@@ -44,11 +44,6 @@ public final class MaterialItems {
     public static final DeferredItem<BlockItem> ITALIAN_DISH_KIT =
             ITEMS.registerSimpleBlockItem(ModBlocks.ITALIAN_DISH_KIT);
 
-    public static final DeferredItem<BlockItem> PIRATE_CHAIR =
-            ITEMS.registerSimpleBlockItem(ModBlocks.PIRATE_CHAIR);
-
-    public static final DeferredItem<BlockItem> PIRATE_TABLE =
-            ITEMS.registerSimpleBlockItem(ModBlocks.PIRATE_TABLE);
     public static final DeferredItem<BlockItem> B25_MODEL =
             ITEMS.registerSimpleBlockItem(ModBlocks.B25_MODEL);
 

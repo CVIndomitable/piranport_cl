@@ -68,9 +68,6 @@ public class ModItems {
     public static final DeferredItem<BlockItem> ABYSS_RED_SPIDER_LILY = MaterialItems.ABYSS_RED_SPIDER_LILY;
     public static final DeferredItem<BlockItem> ITALIAN_DISH_KIT = MaterialItems.ITALIAN_DISH_KIT;
 
-    public static final DeferredItem<BlockItem> PIRATE_CHAIR = MaterialItems.PIRATE_CHAIR;
-
-    public static final DeferredItem<BlockItem> PIRATE_TABLE = MaterialItems.PIRATE_TABLE;
     public static final DeferredItem<BlockItem> B25_MODEL = MaterialItems.B25_MODEL;
 
     // ===== Tab Icon（已迁移到 MaterialItems） =====

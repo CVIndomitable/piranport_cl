@@ -160,6 +160,22 @@ public final class RiggingLoadoutResolver {
                     candidate.slot() == selectedSlot ? -1 : candidate.slot()));
         }
 
+        // 小型核心纯大口径外观。保留候选槽号，使客户端能把上一件选中物品收回背后。
+        if (smallCore && !hasAircraft && !returning && !candidates.isEmpty()
+                && candidates.stream().allMatch(c -> {
+                    if (c.category() != RiggingCategory.CANNON) return false;
+                    String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(c.stack().getItem()).getPath();
+                    return com.piranport.artillery.CannonCatalog.find(id).map(entry ->
+                            com.piranport.combat.cannon.CannonAmmoRules.familyForInches(entry.caliberInches()).name().equals("LARGE"))
+                            .orElse(false);
+                })) {
+            List<RiggingMount> stored = new ArrayList<>();
+            for (Candidate candidate : candidates) {
+                stored.add(new RiggingMount(RiggingSocket.values()[stored.size()], candidate.category(),
+                        candidate.stack(), candidate.slot()));
+            }
+            return new RiggingLoadout(stored, false, RiggingLoadout.HULL_SMALL_1061, selectedSlot, false);
+        }
         if (smallCore && candidates.stream().anyMatch(c -> c.category() == RiggingCategory.TORPEDO)) {
             // 选中格优先，仅在同类小型炮中选择；发射器仍按快捷栏顺序。
             for (Candidate c : candidates) {

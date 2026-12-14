@@ -25,8 +25,51 @@ public final class MediumRigging {
 
     private MediumRigging() {}
 
+    private static final WeakHashMap<AbstractClientPlayer, Shoulder> SHOULDERS = new WeakHashMap<>();
+
+    private static final class Shoulder {
+        int slot = -1;
+        float progress;
+        float time = -1;
+    }
+
+    private static void renderShoulder(AbstractClientPlayer player, RiggingLoadout loadout, PoseStack poses,
+                                       MultiBufferSource buffers, int light, float partial) {
+        if (loadout.mounts().isEmpty()) return;
+        Shoulder state = SHOULDERS.computeIfAbsent(player, p -> new Shoulder());
+        var chosen = loadout.mounts().getFirst();
+        for (var mount : loadout.mounts()) {
+            if (mount.sourceSlot() == loadout.selectedSlot()) {
+                chosen = mount;
+                break;
+            }
+            if (mount.sourceSlot() == state.slot) chosen = mount;
+        }
+        state.slot = chosen.sourceSlot();
+        boolean raised = state.slot == loadout.selectedSlot();
+        float now = player.tickCount + partial;
+        float dt = state.time < 0 ? 0 : Math.max(0, now - state.time);
+        state.time = now;
+        state.progress = Math.clamp(state.progress + (raised ? dt : -dt) / 6f, 0f, 1f);
+        float t = state.progress * state.progress * (3 - 2 * state.progress);
+        poses.pushPose();
+        boolean previous = RiggingRenderContext.isRiggingPass();
+        try {
+            poses.translate(-7.5 / 16, (1 + 4 * t + 3 * Math.sin(Math.PI * t)) / 16, (5 - 11 * t) / 16);
+            poses.mulPose(Axis.XP.rotationDegrees(90 * (1 - t)));
+            poses.scale(.42f, .42f, .42f);
+            RiggingRenderContext.setRiggingPass(true);
+            Minecraft.getInstance().getItemRenderer().renderStatic(chosen.stack(), ItemDisplayContext.FIXED,
+                    light, OverlayTexture.NO_OVERLAY, poses, buffers, player.level(), player.getId());
+        } finally {
+            RiggingRenderContext.setRiggingPass(previous);
+            poses.popPose();
+        }
+    }
+
     public static boolean active(RiggingLoadout loadout) {
-        return loadout.hullProfile() == RiggingLoadout.HULL_MEDIUM_1061
+        return (loadout.hullProfile() == RiggingLoadout.HULL_MEDIUM_1061
+                || loadout.hullProfile() == RiggingLoadout.HULL_SMALL_1061)
                 && GeckoLibCache.getBakedModels().containsKey(MODEL.geoModel());
     }
 
@@ -34,6 +77,7 @@ public final class MediumRigging {
     public static Vec3 departure(TorpedoEntity entity, float partial) {
         if (entity.tickCount >= 7 || !(entity.getOwner() instanceof AbstractClientPlayer player)
                 || !RiggingClientState.isRenderedAsTransformed(player)
+                || RiggingClientState.resolveLoadout(player).hullProfile() != RiggingLoadout.HULL_MEDIUM_1061
                 || !active(RiggingClientState.resolveLoadout(player))) return Vec3.ZERO;
         START.merge(player, player.tickCount - entity.tickCount, Math::max);
         float age = entity.tickCount + partial;
@@ -48,6 +92,15 @@ public final class MediumRigging {
         float age = player.tickCount - START.getOrDefault(player, -100) + partial;
         float weight = Math.clamp(Math.min(age / 2, (12 - age) / 7), 0f, 1f);
         var instance = INSTANCES.computeIfAbsent(player, p -> new RiggingAnimatable(MODEL));
+        if (loadout.hullProfile() == RiggingLoadout.HULL_SMALL_1061) {
+            RENDERER.setHiddenBoneCubes(Set.of());
+            poses.pushPose();
+            RENDERER.render(poses, instance, buffers, null, null, light, partial);
+            poses.popPose();
+            renderShoulder(player, loadout, poses, buffers, light, partial);
+            return;
+        }
+        SHOULDERS.remove(player);
         for (int i = 0; i < 2; i++) {
             poses.pushPose();
             boolean previous = RiggingRenderContext.isRiggingPass();

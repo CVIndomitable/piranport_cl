@@ -35,6 +35,7 @@ public record RiggingLoadout(
     public static final int HULL_HOOD = 6;
     public static final int HULL_FUBUKI = 7;
     public static final int HULL_MEDIUM_1061 = 8;
+    public static final int HULL_SMALL_1061 = 9;
 
     /**
      * 未变身 / 尚未同步的占位快照。

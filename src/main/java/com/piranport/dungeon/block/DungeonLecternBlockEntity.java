@@ -221,13 +221,16 @@ public class DungeonLecternBlockEntity extends BlockEntity {
             return;
         }
         String stageId = DungeonKeyItem.resolveStageId(keyStack);
-        if (stageId == null || stageId.isEmpty()
-                || com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(stageId) == null) return;
+        if (stageId == null || stageId.isEmpty()) return;
+        var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(stageId);
+        if (stage == null) return;
         var instance = manager.createInstanceForLectern(stageId, worldPosition,
                 level.dimension().location().toString());
         if (instance == null) return;
         var dungeon = com.piranport.dungeon.event.DungeonEventHandler.getDungeonLevel(serverLevel.getServer());
-        if (dungeon != null) {
+        // 新实例交给起点队列按批次发布计划。认领的旧预备区可能已经就绪，
+        // 不会再进入队列，必须在允许进本前补齐其余节点的计划。
+        if (dungeon != null && LecternBuildScheduler.isBuilt(serverLevel.getServer(), instance, stage)) {
             com.piranport.dungeon.instance.TerrainGenerationPipeline.registerPlans(dungeon, instance);
         }
         DungeonKeyItem.setInstanceId(keyStack, instance.getInstanceId());

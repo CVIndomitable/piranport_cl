@@ -92,10 +92,10 @@ public final class TerrainGenerationPipeline {
     private static boolean prepareEntry(ServerLevel level, DungeonInstance instance, NodeData node, boolean start) {
         TerrainGenerationState state = nodeState(level, instance, node);
         if (state.phase() == TerrainGenerationState.Phase.READY) return true;
-        registerPlans(level, instance);
-        TerrainGenerationProgress.report(level, instance, node);
+        if (!ensurePlans(level, instance, start)) return false;
         BitSet pending = entryChunks(instance, node);
         state.removePreparedChunks(pending);
+        TerrainGenerationProgress.report(level, instance, node, state, pending.cardinality());
         var chunks = level.getChunkSource();
         TerrainWorkBudget budget = TerrainWorkBudget.get(level);
         int minX = minChunk(state.startX());
@@ -114,7 +114,7 @@ public final class TerrainGenerationPipeline {
         }
         if (pending.isEmpty()) {
             state.markReady();
-            TerrainGenerationProgress.report(level, instance, node);
+            TerrainGenerationProgress.report(level, instance, node, state, 0);
         }
         return pending.isEmpty();
     }
@@ -161,11 +161,19 @@ public final class TerrainGenerationPipeline {
 
     /** 在请求任何节点区块前发布整个实例的计划，避免邻接区块提前生成时缺少地形。 */
     public static void registerPlans(ServerLevel level, DungeonInstance instance) {
+        ensurePlans(level, instance, false);
+    }
+
+    private static boolean ensurePlans(ServerLevel level, DungeonInstance instance, boolean start) {
+        if (!(level.getChunkSource().getGenerator() instanceof DungeonOceanGenerator generator)) return true;
+        if (generator.hasPlans(instance.getInstanceId())) return true;
         StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
-        if (stage != null && level.getChunkSource().getGenerator() instanceof DungeonOceanGenerator generator) {
-            generator.registerPlans(instance, stage, level.registryAccess().registryOrThrow(
-                    net.minecraft.core.registries.Registries.BIOME).getHolderOrThrow(com.piranport.worldgen.AbyssalOceanBiomeModifier.KEY));
-        }
+        if (stage == null) return false;
+        var biome = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
+                .getHolderOrThrow(com.piranport.worldgen.AbyssalOceanBiomeModifier.KEY);
+        if (start) return generator.registerStartPlans(instance, stage, biome, level.getServer().getTickCount());
+        generator.registerPlans(instance, stage, biome);
+        return true;
     }
 
     public static boolean isReady(ServerLevel level, DungeonInstance instance, NodeData node) {
@@ -197,8 +205,12 @@ public final class TerrainGenerationPipeline {
     }
 
     public static double buildFraction(ServerLevel level, DungeonInstance instance, NodeData node) {
-        long remaining = queuedChunks(level, instance, node);
-        return remaining == 0 ? 1 : 1.0 - (double) remaining / entryChunks(instance, node).cardinality();
+        TerrainGenerationState state = nodeState(level, instance, node);
+        if (state.phase() == TerrainGenerationState.Phase.READY) return 1;
+        BitSet pending = entryChunks(instance, node);
+        int total = pending.cardinality();
+        state.removePreparedChunks(pending);
+        return pending.isEmpty() ? 1 : 1.0 - (double) pending.cardinality() / total;
     }
 
     public static String progressBar(double fraction) {

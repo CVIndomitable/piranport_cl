@@ -62,6 +62,23 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
     /** 服务器线程发布不可变计划，生成线程只读取自己的区块。 */
     private final Map<Long, net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome>> abyssalChunks = new ConcurrentHashMap<>();
 
+    private long lastStartPlanTick = Long.MIN_VALUE;
+
+    synchronized boolean hasPlans(UUID id) {
+        return registeredInstances.contains(id);
+    }
+
+    // 同刻插入多把钥匙也只为一个新实例构建完整计划。已发布的实例继续并行取块，
+    // 重启恢复和紧急进本直接走 registerPlans，不消耗书台的名额。
+    synchronized boolean registerStartPlans(DungeonInstance instance, StageData stage,
+            net.minecraft.core.Holder<net.minecraft.world.level.biome.Biome> abyssal, long tick) {
+        if (registeredInstances.contains(instance.getInstanceId())) return true;
+        if (lastStartPlanTick == tick) return false;
+        registerPlans(instance, stage, abyssal);
+        lastStartPlanTick = tick;
+        return true;
+    }
+
     void registerPlans(DungeonInstance instance, StageData stage) {
         registerPlans(instance, stage, null);
     }

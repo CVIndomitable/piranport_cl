@@ -151,6 +151,43 @@ class DungeonOceanGeneratorTest {
     }
 
     @Test
+    void startsPublishOneWholeInstancePerTickWithoutBlockingExistingOrRestoredPlans() {
+        var biome = new Biome.BiomeBuilder().temperature(0.5f).downfall(0.5f)
+                .specialEffects(new BiomeSpecialEffects.Builder().fogColor(0).waterColor(0)
+                        .waterFogColor(0).skyColor(0).build())
+                .mobSpawnSettings(MobSpawnSettings.EMPTY).generationSettings(BiomeGenerationSettings.EMPTY).build();
+        var generator = new DungeonOceanGenerator(new FlatLevelGeneratorSettings(Optional.empty(), Holder.direct(biome), List.of()));
+        var a = TestNodes.plain("A", NodeData.NodeType.BATTLE, null, List.of(), List.of(), "", 0, 0,
+                "", TerrainType.T1_OCEAN, Set.of(), null);
+        var b = TestNodes.plain("B", NodeData.NodeType.BATTLE, null, List.of(), List.of(), "", 0, 0,
+                "", TerrainType.T1_OCEAN, Set.of(), null);
+        var stage = new StageData("queue", "chapter", "queue", Map.of("A", a, "B", b), List.of(), "A",
+                List.of(), List.of(), List.of(), Set.of(), null, Set.of(), StageData.VictoryObjectives.EMPTY);
+        DungeonRegistry.INSTANCE.load(Map.of(), Map.of("queue", stage), Map.of());
+        try {
+            var first = new DungeonInstance(UUID.randomUUID(), "queue", 1);
+            var second = new DungeonInstance(UUID.randomUUID(), "queue", 2);
+            var restored = new DungeonInstance(UUID.randomUUID(), "queue", 3);
+            assertTrue(generator.registerStartPlans(first, stage, null, 10));
+            assertFalse(generator.registerStartPlans(second, stage, null, 10));
+            assertFalse(generator.hasPlans(second.getInstanceId()));
+            assertTrue(generator.registerStartPlans(first, stage, null, 10));
+            generator.registerPlans(restored, stage);
+            assertTrue(generator.hasPlans(restored.getInstanceId()));
+            assertTrue(generator.registerStartPlans(first, stage, null, 11));
+            assertTrue(generator.registerStartPlans(second, stage, null, 11));
+            for (var instance : List.of(first, second, restored)) {
+                for (String node : stage.nodes().keySet()) {
+                    BlockPos pos = instance.getPlayerSpawnPos(node);
+                    assertFalse(generator.isPlannedWater(pos.getX(), pos.getZ()));
+                }
+            }
+        } finally {
+            DungeonRegistry.INSTANCE.load(Map.of(), Map.of(), Map.of());
+        }
+    }
+
+    @Test
     void measuresOceanAndBarrierFillForOneNode() {
         Biome biome = new Biome.BiomeBuilder().temperature(0.5f).downfall(0.5f)
                 .specialEffects(new BiomeSpecialEffects.Builder().fogColor(0).waterColor(0)

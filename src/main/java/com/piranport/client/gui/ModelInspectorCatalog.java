@@ -1,6 +1,8 @@
 package com.piranport.client.gui;
 
 import com.piranport.registry.ModEntityTypes;
+import com.piranport.client.gecko.RiggingHullModelDef;
+import com.piranport.client.gecko.RiggingHullModelRegistry;
 
 import com.piranport.PiranPort;
 import com.piranport.artillery.ArtilleryItem;
@@ -128,6 +130,13 @@ final class ModelInspectorCatalog {
         entries.add(projectile(chinese, ModItems.SEA_DART_MISSILE.get(), ModItems.MISSILE_PROJECTILE_ANTI_AIR.get()));
         entries.add(projectile(chinese, ModItems.HARPOON_MISSILE.get(), ModItems.MISSILE_PROJECTILE_ANTI_SHIP.get()));
         entries.add(projectile(chinese, ModItems.ROCKET_AMMO.get(), ModItems.MISSILE_PROJECTILE_ROCKET.get()));
+        for (var hull : HULLS) {
+            String path = hull.geoModel().getPath();
+            String key = path.substring(path.lastIndexOf('/') + 1, path.length() - ".geo.json".length());
+            entries.add(new Entry(Category.RIGGING, group("hulls"), hull.geoModel(),
+                    name(chinese, "gui.piranport.model_inspector.hull." + key), ItemStack.EMPTY,
+                    null, null, null, false, null, null));
+        }
         entries.sort(Comparator.comparing(Entry::category).thenComparing(Entry::group).thenComparing(Entry::id));
         return List.copyOf(entries);
     }
@@ -162,7 +171,18 @@ final class ModelInspectorCatalog {
         return "gui.piranport.model_inspector.group." + group;
     }
 
+    private static final List<RiggingHullModelDef> HULLS = List.of(
+            RiggingHullModelRegistry.CORAL_SEA, RiggingHullModelRegistry.HOOD, RiggingHullModelRegistry.FUBUKI,
+            RiggingHullModelRegistry.MEDIUM, RiggingHullModelRegistry.SMALL_1063, RiggingHullModelRegistry.GENERAL_HULL,
+            RiggingHullModelRegistry.CARRIER_HULL, RiggingHullModelRegistry.CARRIER_DECK,
+            RiggingHullModelRegistry.WAIST_TORPEDO_RACK);
+
+    static RiggingHullModelDef hull(ResourceLocation id) {
+        return HULLS.stream().filter(def -> def.geoModel().equals(id)).findFirst().orElseThrow();
+    }
+
     enum Category {
+        RIGGING("rigging"),
         AIRCRAFT("aircraft"), CANNON("cannon"), DEEP_OCEAN("deep_ocean"), OTHER_WEAPONS("other_weapons"),
         BLOCKS("blocks"), CROPS("crops"), DISHES("dishes"), ITEMS("items");
 

@@ -8,6 +8,8 @@ import com.piranport.block.PlaceableFoodBlock;
 import com.piranport.block.entity.PlaceableFoodBlockEntity;
 import com.piranport.client.AircraftRiggingModelRenderer;
 import com.piranport.client.gecko.RiggingRenderContext;
+import com.piranport.client.gecko.RiggingAnimatable;
+import com.piranport.client.gecko.RiggingObjectRenderer;
 import com.piranport.component.PlaceableInfo;
 import com.piranport.registry.ModDataComponents;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,6 +58,8 @@ public final class ModelInspectorScreen extends Screen {
     private String query = "";
     private Entity previewEntity;
     private EntityModel<?> previewJavaModel;
+    private RiggingAnimatable previewHull;
+    private RiggingObjectRenderer hullRenderer;
     private PlaceableFoodBlockEntity previewFood;
     private boolean previewFailed;
     private boolean mounted;
@@ -170,6 +174,8 @@ public final class ModelInspectorScreen extends Screen {
         previewFailed = false;
         previewEntity = null;
         previewJavaModel = null;
+        previewHull = null;
+        hullRenderer = null;
         previewFood = null;
         mounted = false;
         javaModel = selected != null && selected.javaPreview() != null && selected.entity() == null;
@@ -291,6 +297,15 @@ public final class ModelInspectorScreen extends Screen {
         if (javaModel && selected.javaPreview() != null) {
             if (previewJavaModel == null) previewJavaModel = selected.javaPreview().bake(minecraft);
             selected.javaPreview().render(previewJavaModel, pose, buffers, light, size);
+        } else if (selected.category() == ModelInspectorCatalog.Category.RIGGING) {
+            if (previewHull == null) {
+                var hull = ModelInspectorCatalog.hull(selected.id());
+                hullRenderer = new RiggingObjectRenderer(hull);
+                previewHull = new RiggingAnimatable(hull);
+            }
+            float scale = size * 0.25F;
+            pose.scale(scale, scale, scale);
+            hullRenderer.render(pose, previewHull, buffers, null, null, light, 0F);
         } else if (selected.aircraftVisual() != null) {
             float scale = size * 0.58F;
             pose.scale(scale, scale, scale);

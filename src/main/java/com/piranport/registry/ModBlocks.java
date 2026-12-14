@@ -267,6 +267,41 @@ public class ModBlocks {
             BLOCKS.register("cake_food", () -> new PlaceableFoodBlock.Cake(foodBlockProps()));
     // 吐司面包专属食物方块（自带模型）。与物品同 id 不冲突——方块/物品分属独立注册表；
     // 放置时同名方块优先于通用容器，落位逻辑见 ModFoodItem.useOn
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> SCONE =
+            BLOCKS.register("scone", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> SALTED_EGG_TOFU =
+            BLOCKS.register("salted_egg_tofu", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> PASTA =
+            BLOCKS.register("pasta", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> COOKED_RICE =
+            BLOCKS.register("cooked_rice", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> DOUBLE_SHELL_AMERICAN_BURGER =
+            BLOCKS.register("double_shell_american_burger", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> NEW_RYE_BREAD =
+            BLOCKS.register("new_rye_bread", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> RYE_BREAD =
+            BLOCKS.register("rye_bread", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Bowl> SOBA_NOODLE =
+            BLOCKS.register("soba_noodle", () -> new PlaceableFoodBlock.Bowl(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> THURINGER_ROSTBRATWURST =
+            BLOCKS.register("thuringer_rostbratwurst", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> TRIPLE_SHELL_AMERICAN_BURGER =
+            BLOCKS.register("triple_shell_american_burger", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> TAPTAP_ICE_CREAM =
+            BLOCKS.register("taptap_ice_cream", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> HE_WEI_DAO =
+            BLOCKS.register("he_wei_dao", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Bowl> PLATED_ROYAL_NAVAL_SALTED_BEEF =
+            BLOCKS.register("plated_royal_naval_salted_beef", () -> new PlaceableFoodBlock.Bowl(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> EGG_SANDWICH =
+            BLOCKS.register("egg_sandwich", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> BACON_SANDWICH =
+            BLOCKS.register("bacon_sandwich", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> SALAMI_PIZZA_PIECES =
+            BLOCKS.register("salami_pizza_pieces", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+    public static final DeferredBlock<PlaceableFoodBlock.Plate> BOLOGNESE_LINGUINE_RECIPE =
+            BLOCKS.register("bolognese_linguine_recipe", () -> new PlaceableFoodBlock.Plate(foodBlockProps()));
+
     public static final DeferredBlock<PlaceableFoodBlock.Toast> TOAST_BREAD =
             BLOCKS.register("toast_bread", () -> new PlaceableFoodBlock.Toast(foodBlockProps()));
     // 鱼雷果汁专属食物方块（自带玻璃杯模型），同样走"同名方块优先"落位

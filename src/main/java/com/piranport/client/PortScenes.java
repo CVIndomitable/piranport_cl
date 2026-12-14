@@ -29,9 +29,15 @@ final class PortScenes implements PonderPlugin {
         register(helper, "deck5", PortScenes::damage_control_cover_and_repair, "piranport:smoke_candle", "piranport:flare_launcher", "piranport:damage_control", "piranport:fire_extinguisher", "piranport:quick_repair");
         register(helper, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
         register(helper, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
-        register(helper, "deck5", PortScenes::dungeon_lectern_entry_abandoned_portal, "piranport:dungeon_lectern", "piranport:dungeon_key_1_1");
-        register(helper, "deck5", PortScenes::dungeon_lectern_entry_lectern_details, "piranport:dungeon_lectern", "piranport:dungeon_key_1_1");
-        register(helper, "deck5", PortScenes::dungeon_nodes_progression, "piranport:dungeon_lectern", "piranport:dungeon_key_1_1");
+        HarborLifeScenes.add(helper);
+        String[] entrances = java.util.stream.Stream.concat(
+                java.util.stream.Stream.of("piranport:dungeon_lectern"),
+                com.piranport.registry.DungeonKeyItems.ALL_STAGES.stream()
+                        .map(stage -> "piranport:dungeon_key_" + stage.replace('-', '_')))
+                .toArray(String[]::new);
+        register(helper, "deck5", PortScenes::dungeon_lectern_entry_abandoned_portal, entrances);
+        register(helper, "deck5", PortScenes::dungeon_lectern_entry_lectern_details, entrances);
+        register(helper, "deck5", PortScenes::dungeon_nodes_progression, entrances);
         register(helper, "deck5", PortScenes::enhancement_slot_install_enhancement, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
         register(helper, "deck5", PortScenes::enhancement_slot_fuel_drop, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
         register(helper, "deck5", PortScenes::fire_control_scope_basic, "piranport:single_small_gun");
@@ -39,7 +45,7 @@ final class PortScenes implements PonderPlugin {
         register(helper, "deck5", PortScenes::first_voyage_fuel_and_transform, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
         register(helper, "deck5", PortScenes::first_voyage_weight, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
         register(helper, "deck5", PortScenes::processing_stone_mill, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
-        register(helper, "deck5", PortScenes::processing_cooking_pot, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
+        register(helper, "deck5", PortScenes::processing_cooking_pot, "piranport:stove", "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
         register(helper, "deck5", PortScenes::processing_cutting_board, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
         register(helper, "deck5", PortScenes::reload_facility_reload_layout, "piranport:reload_facility");
         register(helper, "deck5", PortScenes::reload_facility_reload_rules, "piranport:reload_facility");
@@ -58,13 +64,13 @@ final class PortScenes implements PonderPlugin {
         register(helper, "deck5", PortScenes::weapon_workbench_weapon_in_use, "piranport:weapon_workbench");
     }
 
-    private static void register(PonderSceneRegistrationHelper<ResourceLocation> helper, String deck,
+    static void register(PonderSceneRegistrationHelper<ResourceLocation> helper, String deck,
                                  PonderStoryBoard story, String... items) {
         for (String id : items) helper.addStoryBoard(ResourceLocation.parse(id),
                 ResourceLocation.fromNamespaceAndPath("piranport", deck), story);
     }
 
-    private static ItemStack item(String id) {
+    static ItemStack item(String id) {
         return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.parse(id)));
     }
 

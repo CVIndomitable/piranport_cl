@@ -214,8 +214,14 @@ public class ClientModEvents {
                     ModItems.QUAD_61CM_TORPEDO);
 
     private static final CatalogGunRenderer.Spec LAUNCHER_61CM_TYPE9 =
-            CatalogGunRenderer.specWithHeldModel("torpedo_launcher_61cm_type9",
+            CatalogGunRenderer.specWithHeldModel("torpedo_launcher_61cm_type9", "quad_torpedo_launcher",
                     ModItems.TORPEDO_LAUNCHER_61CM_TYPE9);
+    private static final CatalogTorpedoLauncherRenderer.Spec QUAD_STANDARD =
+            CatalogTorpedoLauncherRenderer.spec("quad_torpedo_launcher", ModItems.QUAD_TORPEDO_LAUNCHER);
+    private static final CatalogTorpedoLauncherRenderer.Spec QUINT_STANDARD =
+            CatalogTorpedoLauncherRenderer.spec("quintuple_torpedo_launcher", ModItems.QUINTUPLE_TORPEDO_LAUNCHER);
+    private static final CatalogTorpedoLauncherRenderer.Spec QUAD_TYPE0 =
+            CatalogTorpedoLauncherRenderer.spec("quad_type0_72cm_torpedo", ModItems.QUAD_TYPE0_72CM_TORPEDO);
     private static final CatalogTorpedoLauncherRenderer.Spec QUINT_61CM =
             CatalogTorpedoLauncherRenderer.spec("quintuple_61cm_torpedo",
                     ModItems.QUINTUPLE_61CM_TORPEDO);

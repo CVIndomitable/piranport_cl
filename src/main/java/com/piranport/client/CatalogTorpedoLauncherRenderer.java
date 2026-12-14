@@ -61,10 +61,12 @@ public class CatalogTorpedoLauncherRenderer extends BlockEntityWithoutLevelRende
         private Spec(String id, List<Supplier<? extends Item>> items) {
             this.id = id;
             this.items = items;
+            String icon = id.equals("quad_type0_72cm_torpedo") ? "quad_torpedo_launcher" : id;
+            boolean suffix = icon.equals("quad_torpedo_launcher") || icon.equals("quintuple_torpedo_launcher");
             this.iconLoaded = ResourceLocation.fromNamespaceAndPath(
-                    PiranPort.MOD_ID, "textures/item/" + id + ".png");
+                    PiranPort.MOD_ID, "textures/item/" + icon + (suffix ? "_loaded.png" : ".png"));
             this.iconEmpty = ResourceLocation.fromNamespaceAndPath(
-                    PiranPort.MOD_ID, "textures/item/" + id + "_empty.png");
+                    PiranPort.MOD_ID, "textures/item/" + icon + "_empty.png");
             this.modelEmpty = ModelResourceLocation.standalone(
                     ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID,
                             "item/" + id + "_3d"));

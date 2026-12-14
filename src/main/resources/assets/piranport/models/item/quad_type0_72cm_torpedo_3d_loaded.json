@@ -1,0 +1,6 @@
+{
+  "parent": "piranport:item/quad_type0_72cm_torpedo_3d",
+  "textures": {
+    "end": "piranport:item/port_cube_loaded"
+  }
+}

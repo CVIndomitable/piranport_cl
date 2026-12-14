@@ -1,0 +1,6 @@
+{
+  "parent": "piranport:item/quad_torpedo_launcher_3d",
+  "textures": {
+    "end": "piranport:item/port_cube_loaded"
+  }
+}

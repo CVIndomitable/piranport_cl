@@ -123,7 +123,7 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     private static final java.util.Set<String> SUFFIXED_ICONS = java.util.Set.of(
-            "sy1_launcher", "mk14_harpoon_launcher", "ship_rocket_launcher");
+            "sy1_launcher", "mk14_harpoon_launcher", "ship_rocket_launcher", "torpedo_launcher_61cm_type9");
     private static final List<Spec> SPECS = new ArrayList<>();
     private static final Map<Spec, CatalogGunRenderer> INSTANCES = new IdentityHashMap<>();
 

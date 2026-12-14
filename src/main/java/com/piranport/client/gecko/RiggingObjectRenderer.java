@@ -43,6 +43,8 @@ public final class RiggingObjectRenderer extends GeoObjectRenderer<RiggingAnimat
         poseStack.pushPose();
         if (bone.getName().equals("deck")) {
             RiggingSocketTransforms.applyDeckPose(poseStack, deckPitch, deckFirstPerson);
+        } else if (bone.getName().equals("coral_deck")) {
+            CoralSeaRigging.applyDeck(poseStack, deckPitch);
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer,
                 isReRender, partialTick, packedLight, packedOverlay, colour);

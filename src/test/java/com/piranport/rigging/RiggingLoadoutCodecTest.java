@@ -104,19 +104,30 @@ class RiggingLoadoutCodecTest {
             RiggingLoadout.STREAM_CODEC.encode(buffer, airborne);
             RiggingLoadout decoded = RiggingLoadout.STREAM_CODEC.decode(buffer);
             assertTrue(decoded.hasAircraft());
+            assertEquals(RiggingLoadout.HULL_CORAL_SEA, decoded.hullProfile());
             assertFalse(decoded.isEmpty());
             assertTrue(decoded.mounts().isEmpty());
             assertEquals(0, buffer.readableBytes());
         } finally {
             buffer.release();
         }
-        assertEquals(RiggingLoadout.HULL_CARRIER, airborne.hullProfile());
+        assertEquals(RiggingLoadout.HULL_CORAL_SEA, airborne.hullProfile());
         assertEquals(List.of(RiggingSocket.SIDE_LEFT_2, RiggingSocket.SIDE_LEFT_1),
                 RiggingLoadoutResolver.sideSockets(airborne.hasAircraft()));
         RiggingLoadout landed = RiggingLoadoutResolver.assign(inventory, 0, false);
         assertFalse(landed.hasAircraft());
         assertEquals(RiggingLoadout.HULL_DEFAULT, landed.hullProfile());
         assertEquals(landed.hasAircraft(), RiggingLoadoutResolver.assign(inventory, 0).hasAircraft());
+    }
+
+    @Test
+    void coralSeaIgnoresOrdinaryItemsButNotMixedEquipment() {
+        Inventory inventory = new Inventory(null);
+        inventory.items.set(1, new ItemStack(testAircraftA));
+        inventory.items.set(2, new ItemStack(net.minecraft.world.item.Items.APPLE));
+        assertEquals(RiggingLoadout.HULL_CORAL_SEA, RiggingLoadoutResolver.assign(inventory, 1).hullProfile());
+        inventory.items.set(8, new ItemStack(testCannon));
+        assertNotEquals(RiggingLoadout.HULL_CORAL_SEA, RiggingLoadoutResolver.assign(inventory, 1).hullProfile());
     }
 
     @Test

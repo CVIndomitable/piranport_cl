@@ -1,5 +1,7 @@
 package com.piranport.client;
 
+import com.piranport.client.gecko.CoralSeaRigging;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.piranport.PiranPort;
@@ -154,6 +156,10 @@ public final class RiggingFirstPersonLayer {
         DECK_RENDERER.setDeckPitch(RiggingDeckClientState.pitch(player.getId(), partialTick), true);
         poseStack.pushPose();
         RiggingSocketTransforms.applyFirstPersonBreathing(poseStack, null);
+        boolean coral = CoralSeaRigging.active(loadout);
+        if (coral) {
+            CoralSeaRigging.render(player, loadout, poseStack, bufferSource, packedLight, partialTick, true);
+        } else {
         renderPart(poseStack, bufferSource, packedLight, partialTick,
                 RiggingHullModelRegistry.GENERAL_HULL, animatables.generalHull(), HULL_RENDERER);
 
@@ -170,9 +176,10 @@ public final class RiggingFirstPersonLayer {
 
         RiggingDeckClientState.renderAircraft(player.getId(), poseStack,
                 bufferSource, packedLight, partialTick, true);
+        }
         poseStack.popPose();
         // 挂载武器最后画：和船体共用同一个身体变换（含 scale / offset / yaw-pitch-roll）。
-        renderWeapons(poseStack, bufferSource, packedLight, partialTick, player, loadout, showDeck);
+        if (!coral) renderWeapons(poseStack, bufferSource, packedLight, partialTick, player, loadout, showDeck);
         // 物品渲染（FIXED）与 BEWLR 3D 模型的批次留到这时统一提交。
         bufferSource.endBatch();
 

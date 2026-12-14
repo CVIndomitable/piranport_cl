@@ -164,7 +164,9 @@ public final class RiggingLoadoutResolver {
             }
         }
 
-        int hullProfile = hullProfileForSkin(skinId, hasAircraft);
+        // 必须看全部候选：背位被强化件占满时，混装装备可能没有分到挂点。
+        boolean pureAir = hasAircraft && candidates.stream().allMatch(c -> c.category() == RiggingCategory.AIRCRAFT);
+        int hullProfile = pureAir ? RiggingLoadout.HULL_CORAL_SEA : hullProfileForSkin(skinId, hasAircraft);
         return new RiggingLoadout(mounts, hasAircraft, hullProfile, selectedSlot, returning);
     }
 

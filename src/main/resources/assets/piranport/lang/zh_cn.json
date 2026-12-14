@@ -1895,7 +1895,7 @@
   "item.piranport.town_scroll": "回城卷轴",
   "item.piranport.navigation_compass": "航海罗盘",
   "item.piranport.town_scroll.recon_blocked": "侦察机模式下无法使用回城卷轴",
-  "item.piranport.town_scroll.tooltip": "手持查看副本海图：红叉为深海出生点，蓝标为传送门，红标为水面深海，黄旗为深海飞机（需对应雷达）。右键返回绑定的书台",
+  "item.piranport.town_scroll.tooltip": "手持查看副本海图：红叉为深海出生点，蓝标为传送门，红标为水面深海，黄旗为深海飞机（需对应雷达），紫旗为舰装或反潜机声呐回波，不分敌我。右键回城",
   "item.piranport.triple_152mm_dp_gun_46": "152毫米三联高平炮(46)",
   "item.piranport.triple_152mm_dp_gun_46_blueprint": "152毫米三联高平炮(46)蓝图",
   "item.piranport.triple_533mm_torpedo": "三联533毫米鱼雷",

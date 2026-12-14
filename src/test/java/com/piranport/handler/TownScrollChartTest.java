@@ -21,6 +21,16 @@ class TownScrollChartTest {
     }
 
     @Test
+    void echoesExpireAfterOneScanPeriod() {
+        for (int period : new int[]{20, 40}) {
+            var scan = new ChartEchoes.Scan(100, period, java.util.List.of(7));
+            assertTrue(scan.at(99).isEmpty());
+            assertEquals(java.util.List.of(7), scan.at(100 + period));
+            assertTrue(scan.at(101 + period).isEmpty());
+        }
+    }
+
+    @Test
     void seaHasAnOpaqueGrid() {
         byte[] pixels = new byte[128 * 128];
         TownScrollChart.drawSea(pixels);

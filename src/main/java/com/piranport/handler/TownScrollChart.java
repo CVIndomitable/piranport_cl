@@ -1,6 +1,9 @@
 package com.piranport.handler;
 
+import com.piranport.aviation.AircraftIndex;
 import com.piranport.combat.TransformationManager;
+import net.minecraft.world.entity.LivingEntity;
+import java.util.HashSet;
 import com.piranport.dungeon.DungeonConstants;
 import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.entity.DungeonPortalEntity;
@@ -81,6 +84,28 @@ public final class TownScrollChart {
 
     private static void addContacts(ServerPlayer player, BlockPos center, List<MapDecoration> marks) {
         var core = TransformationManager.findTransformedCore(player);
+        Set<Integer> echoes = new HashSet<>();
+        for (var craft : AircraftIndex.snapshot(player.getUUID())) {
+            if (!craft.isAlive() || !DungeonNodeBoundary.sameNode(player, craft) || !craft.hasSonar()) continue;
+            var state = craft.getFlightState();
+            if (state == AircraftEntity.FlightState.CRUISING || state == AircraftEntity.FlightState.ATTACKING) {
+                echoes.addAll(ChartEchoes.read(craft));
+            }
+        }
+        int limit = player.server.getPlayerList().getSimulationDistance() * 16 - 8;
+        if (!core.isEmpty() && TransformationManager.hasSonarEquipped(player, core)) {
+            double radius = Math.min(limit, TransformationManager.getEquippedSonarRadius(player, core));
+            for (int id : ChartEchoes.read(player)) {
+                if (player.serverLevel().getEntity(id) instanceof LivingEntity target
+                        && PlayerDetectionTick.inPassiveSonar(player, target, radius)) echoes.add(id);
+            }
+        }
+        for (int id : echoes) {
+            if (player.serverLevel().getEntity(id) instanceof LivingEntity target && target.isAlive()
+                    && target != player && DungeonNodeBoundary.sameNode(player, target)) {
+                marks.add(mark(MapDecorationTypes.PURPLE_BANNER, center, target.getX(), target.getZ(), 0));
+            }
+        }
         if (core.isEmpty()) return;
         int surface = 0, air = 0;
         for (RadarItem radar : TransformationManager.getEquippedRadars(core)) {
@@ -91,7 +116,6 @@ public final class TownScrollChart {
         }
         if (surface == 0 && air == 0) return;
         int bonus = SkillEnchantments.has(player, "cold_war_vanguard") ? 16 : 0;
-        int limit = player.server.getPlayerList().getSimulationDistance() * 16 - 8;
         int range = effectiveRange(surface, bonus, limit);
         if (range > 0) addSurfaceContacts(player, center, marks, range);
         int airRange = effectiveRange(air, bonus, limit);

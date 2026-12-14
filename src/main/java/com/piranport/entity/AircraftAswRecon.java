@@ -65,6 +65,7 @@ public class AircraftAswRecon {
             detectedIds.add(entity.getId());
             if (detectedIds.size() >= ModEquipmentConfig.ASW_SONAR_MAX_TARGETS.get()) break;
         }
+        com.piranport.handler.ChartEchoes.update(craft, 20, detectedIds);
         if (!detectedIds.isEmpty()) {
             PacketDistributor.sendToPlayer(serverPlayer,
                     new AswSonarSyncPayload(craft.getId(), detectedIds));

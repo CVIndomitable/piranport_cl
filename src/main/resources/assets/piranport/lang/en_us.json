@@ -1895,7 +1895,7 @@
   "item.piranport.town_scroll": "Town Scroll",
   "item.piranport.navigation_compass": "Navigation Compass",
   "item.piranport.town_scroll.recon_blocked": "Cannot use Town Scroll in recon mode",
-  "item.piranport.town_scroll.tooltip": "Hold for the dungeon chart: red X = enemy spawn, blue = portal, red = surface contact, yellow flag = enemy aircraft (requires matching radar). Right-click to return to the bound lectern",
+  "item.piranport.town_scroll.tooltip": "Hold for the dungeon chart: red X = enemy spawn, blue = portal, red = surface contact, yellow flag = enemy aircraft (matching radar required), purple flag = ship or aircraft sonar echo, friend or foe. Right-click to return",
   "item.piranport.triple_152mm_dp_gun_46": "152mm Triple Dual-Purpose Gun (46)",
   "item.piranport.triple_152mm_dp_gun_46_blueprint": "152mm Triple Dual-Purpose Gun (46) Blueprint",
   "item.piranport.triple_533mm_torpedo": "Triple 533mm Torpedo",

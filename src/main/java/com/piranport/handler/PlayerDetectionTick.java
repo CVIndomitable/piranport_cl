@@ -75,12 +75,16 @@ final class PlayerDetectionTick {
         List<LivingEntity> nearby = player.level().getEntitiesOfClass(
                 LivingEntity.class, scanBox,
                 e -> e.isAlive() && e != player && !(e instanceof Player) && DungeonNodeBoundary.sameNode(player, e));
+        List<Integer> echoes = new java.util.ArrayList<>();
         for (LivingEntity entity : nearby) {
+            if (inPassiveSonar(player, entity, sonarRange)) echoes.add(entity.getId());
             if (isDetectedBySonarOrRadar(player, entity, sonarRange, radars, radarBonus, virtualRadar)) {
                 entity.addEffect(new MobEffectInstance(
                         MobEffects.GLOWING, SONAR_SCAN_INTERVAL, 0, false, false, false));
             }
         }
+
+        ChartEchoes.update(player, SONAR_SCAN_INTERVAL, echoes);
 
         // 飞机不是 LivingEntity，上面的扫描捞不到；只有对空雷达能标空中目标，声呐不标飞机
         if (radars.isEmpty() && !virtualRadar) return;
@@ -111,11 +115,7 @@ final class PlayerDetectionTick {
      */
     private static boolean isDetectedBySonarOrRadar(Player player, LivingEntity entity,
                                                     double sonarRange, List<RadarItem> radars, int bonus, boolean virtualRadar) {
-        // 被动声呐：全目标
-        double dx = player.getX() - entity.getX();
-        double dz = player.getZ() - entity.getZ();
-        if (sonarRange > 0 && Math.abs(player.getY() - entity.getY()) <= 8
-                && dx * dx + dz * dz <= sonarRange * sonarRange) return true;
+        if (inPassiveSonar(player, entity, sonarRange)) return true;
         if (virtualRadar) return !isUnderwaterTarget(entity) && player.distanceToSqr(entity) <= 16 * 16;
         if (radars.isEmpty()) return false;
 
@@ -140,6 +140,13 @@ final class PlayerDetectionTick {
             }
         }
         return false;
+    }
+
+    static boolean inPassiveSonar(Player player, LivingEntity entity, double radius) {
+        if (radius <= 0 || Math.abs(player.getY() - entity.getY()) > 8) return false;
+        double dx = player.getX() - entity.getX();
+        double dz = player.getZ() - entity.getZ();
+        return dx * dx + dz * dz <= radius * radius;
     }
 
     /**

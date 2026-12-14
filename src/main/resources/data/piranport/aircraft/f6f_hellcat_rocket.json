@@ -1,7 +1,7 @@
 {
   "aircraft_class": "rocket_fighter",
   "attack_profile": "rocket",
-  "visual_id": "rocket_fighter",
+  "visual_id": "f6f_hellcat_rocket",
   "nation": "us",
   "fuel_capacity": 1200,
   "ammo_capacity": 6,

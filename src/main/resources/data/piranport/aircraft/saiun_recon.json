@@ -1,6 +1,6 @@
 {
   "aircraft_class": "recon",
-  "visual_id": "recon",
+  "visual_id": "saiun_recon",
   "nation": "jp",
   "fuel_capacity": 25600,
   "ammo_capacity": 0,

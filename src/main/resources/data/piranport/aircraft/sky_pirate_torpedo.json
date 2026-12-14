@@ -2,7 +2,7 @@
   "aircraft_class": "torpedo_bomber",
   "attack_profile": "torpedo",
   "payload_item": "piranport:aerial_torpedo",
-  "visual_id": "torpedo_bomber",
+  "visual_id": "sky_pirate_torpedo",
   "nation": "us",
   "fuel_capacity": 1200,
   "ammo_capacity": 4,

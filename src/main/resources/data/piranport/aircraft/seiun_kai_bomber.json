@@ -2,7 +2,7 @@
   "aircraft_class": "level_bomber",
   "attack_profile": "level_bomb",
   "payload_item": "piranport:aerial_bomb",
-  "visual_id": "level_bomber",
+  "visual_id": "seiun_kai_bomber",
   "nation": "jp",
   "fuel_capacity": 1200,
   "ammo_capacity": 32,

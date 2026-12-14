@@ -2,7 +2,7 @@
   "aircraft_class": "asw",
   "attack_profile": "depth_charge",
   "payload_item": "piranport:depth_charge",
-  "visual_id": "asw",
+  "visual_id": "tbf_asw",
   "nation": "us",
   "fuel_capacity": 1200,
   "ammo_capacity": 4,

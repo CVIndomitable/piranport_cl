@@ -1,7 +1,7 @@
 {
   "aircraft_class": "fighter",
   "attack_profile": "gun",
-  "visual_id": "fighter",
+  "visual_id": "deep_sea_fighter_2",
   "nation": "unknown",
   "fuel_capacity": 1200,
   "ammo_capacity": 64,

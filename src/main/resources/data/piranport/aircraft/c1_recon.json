@@ -1,6 +1,6 @@
 {
   "aircraft_class": "recon",
-  "visual_id": "recon",
+  "visual_id": "c1_recon",
   "nation": "jp",
   "fuel_capacity": 12800,
   "ammo_capacity": 0,

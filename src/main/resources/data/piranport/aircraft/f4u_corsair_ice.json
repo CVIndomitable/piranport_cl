@@ -1,7 +1,7 @@
 {
   "aircraft_class": "fighter",
   "attack_profile": "gun",
-  "visual_id": "fighter",
+  "visual_id": "f4u_corsair_ice",
   "nation": "us",
   "fuel_capacity": 1200,
   "ammo_capacity": 0,

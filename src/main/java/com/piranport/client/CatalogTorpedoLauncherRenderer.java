@@ -164,6 +164,10 @@ public class CatalogTorpedoLauncherRenderer extends BlockEntityWithoutLevelRende
         }
     }
 
+    ModelResourceLocation mountedModel(ItemStack stack) {
+        return isLoaded(stack) ? spec.modelLoaded() : spec.modelEmpty();
+    }
+
     private static boolean isLoaded(ItemStack stack) {
         LoadedAmmo ammo = stack.get(ModDataComponents.LOADED_AMMO.get());
         return ammo != null && ammo.hasAmmo();
@@ -177,8 +181,7 @@ public class CatalogTorpedoLauncherRenderer extends BlockEntityWithoutLevelRende
                                   MultiBufferSource bufferSource,
                                   int packedLight, int packedOverlay) {
         Minecraft mc = Minecraft.getInstance();
-        BakedModel model = mc.getModelManager().getModel(
-                isLoaded(stack) ? spec.modelLoaded() : spec.modelEmpty());
+        BakedModel model = mc.getModelManager().getModel(mountedModel(stack));
         if (model == null || model == mc.getModelManager().getMissingModel()) return;
 
         VertexConsumer consumer = bufferSource.getBuffer(Sheets.translucentItemSheet());

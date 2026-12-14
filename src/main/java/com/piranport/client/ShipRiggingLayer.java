@@ -4,7 +4,6 @@ import com.piranport.client.gecko.CoralSeaRigging;
 import com.piranport.client.gecko.HoodRigging;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.piranport.client.gecko.RiggingModelRegistry;
 import com.piranport.client.gecko.RiggingRenderContext;
 import com.piranport.rigging.RiggingCategory;
@@ -132,15 +131,7 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
 
         RiggingSocketTransforms.MountPose pose =
                 RiggingSocketTransforms.mountPose(mount.socket(), false);
-        RiggingSocketTransforms.applyMountFrame(poseStack, pose);
-
-        // 物品模型坐标系 +Y 朝上、炮口朝 +Z；玩家模型坐标系 +Y 朝下、+Z 朝前。
-        // 绕 X 翻 180° 把模型的「上」翻成玩家模型的「下」（底座落在平台上），
-        // 同时 +Z 仍朝前（炮口朝前）。FIXED 自带的 180° Y 与本翻转组合等价于
-        // 绕 Z 转 180°：模型立起来且不左右调头。
-        // 必须在挂点 yaw/pitch/roll 之后、缩放之前，与 GeckoLib 层的 Axis.XP(180) 语义一致。
-        poseStack.mulPose(Axis.XP.rotationDegrees(180.0f));
-        poseStack.scale(pose.scale(), pose.scale(), pose.scale());
+        RiggingSocketTransforms.applyGeneralItem(poseStack, pose, false, CatalogGunRenderer.generalItemBase(mount));
 
         // BEWLR 无法区分「展示框的 FIXED」和「舰装挂点的 FIXED」，用标记告诉它这次要 3D。
         // try/finally 防止异常时把标记留在 true，导致后续展示框/手持变成 3D。

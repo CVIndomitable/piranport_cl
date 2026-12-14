@@ -111,6 +111,48 @@ public final class RiggingSocketTransforms {
         poseStack.translate(RiggingDeckPose.HINGE_X / 16.0f, -RiggingDeckPose.HINGE_Y / 16.0f, 0.0);
     }
 
+    /** FIXED 绕 Y 旋转 180°，所以补偿底面中心时 X、Z 的符号与 Y 相反。 */
+    public record MountOffset(float x, float y, float z) {
+        public static final MountOffset CENTER = new MountOffset(0, 0, 0);
+        public static final MountOffset BOTTOM = new MountOffset(0, .5f, 0);
+
+        public static MountOffset fromBase(float x, float y, float z) {
+            return new MountOffset(x - .5f, .5f - y, z - .5f);
+        }
+
+        public MountOffset scaled(float scale) {
+            return scale == 1 ? this : new MountOffset(x * scale, y * scale, z * scale);
+        }
+    }
+
+    /** 通用物品挂点共用同一底面；第一人称 Y 朝上、Z 朝前，第三人称两轴相反。 */
+    public static void applyGeneralItem(PoseStack poses, MountPose pose, boolean firstPerson, MountOffset offset) {
+        if (firstPerson) {
+            poses.translate(pose.x() / 16, -pose.y() / 16, pose.z() / 16);
+            poses.mulPose(Axis.YP.rotationDegrees(pose.yaw()));
+            poses.mulPose(Axis.XP.rotationDegrees(-pose.pitch()));
+            poses.mulPose(Axis.ZP.rotationDegrees(-pose.roll()));
+        } else {
+            applyMountFrame(poses, pose);
+            poses.mulPose(Axis.XP.rotationDegrees(180));
+        }
+        poses.scale(pose.scale(), pose.scale(), pose.scale());
+        // 通用挂点已按底面 y=0 预留半格。图标、背挂和甲板不做二次补偿。
+        poses.translate(offset.x(), offset.y() - .5f, offset.z());
+    }
+
+    /** 吹雪改：沿原稿腰架向外展开，底面朝向腰架。纯旋转保留面绕序和法线。 */
+    public static void applyFubukiMount(PoseStack poses, boolean left, MountOffset offset) {
+        int side = left ? 1 : -1;
+        // 斜面靠在腰架外角 (±9.05, 5.4)，略嵌入以免悬空。
+        poses.translate(side * 9.55 / 16, 11.45 / 16, 4.95 / 16);
+        poses.mulPose(Axis.YP.rotationDegrees(-57 * side));
+        poses.mulPose(Axis.XP.rotationDegrees(6));
+        poses.mulPose(Axis.ZP.rotationDegrees(-90 * side));
+        poses.scale(.42f, .42f, .42f);
+        poses.translate(offset.x(), offset.y(), offset.z());
+    }
+
     public static void applyMountOffset(PoseStack poseStack, MountPose pose) {
         poseStack.translate(pose.x() / 16.0f, pose.y() / 16.0f, pose.z() / 16.0f);
     }
@@ -143,9 +185,9 @@ public final class RiggingSocketTransforms {
             case BACK_2 -> new MountPose(-2.2f, -0.84f, 3.4f, -90.0f, 0.0f, 0.0f, 0.38f);
             case DECK_1, DECK_2 -> new MountPose(RiggingDeckPose.CENTER_X, 0.4f,
                     RiggingDeckPose.aircraftZ(socket, firstPerson), 0.0f, -90.0f, 0.0f, 0.34f);
-            // 底面转向腿侧，原模型上方转向舷外；补偿随侧翻改沿 X，底座贴支架 x=±8。
-            case WAIST_LEFT -> new MountPose(10.88f, 9.0f, 2.0f, 180.0f, 0.0f, -90.0f, 0.36f);
-            case WAIST_RIGHT -> new MountPose(-10.88f, 9.0f, 2.0f, 180.0f, 0.0f, 90.0f, 0.36f);
+            // 腰架横梁中心 z=0.5，外侧 x=±8；半格预留沿侧向移动。
+            case WAIST_LEFT -> new MountPose(10.88f, 9.0f, 0.5f, 180.0f, 0.0f, -90.0f, 0.36f);
+            case WAIST_RIGHT -> new MountPose(-10.88f, 9.0f, 0.5f, 180.0f, 0.0f, 90.0f, 0.36f);
         };
     }
 

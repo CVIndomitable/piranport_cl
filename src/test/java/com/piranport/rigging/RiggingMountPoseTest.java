@@ -6,6 +6,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.piranport.client.RiggingDeckPose;
 import com.piranport.client.RiggingSocketTransforms;
+import com.piranport.client.RiggingSocketTransforms.MountOffset;
+import com.piranport.client.gecko.GeneralHullCovers;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
@@ -19,14 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class RiggingMountPoseTest {
     @Test
     void small1063FollowsActualBackPlateAndFacesForwardOnShoulder() throws IOException {
-        JsonObject bone;
-        try (var stream = getClass().getResourceAsStream("/assets/piranport/geo/rigging/hull/small_1063.geo.json")) {
-            assertNotNull(stream);
-            var geometry = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
-                    .getAsJsonObject().getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
-            bone = geometry.getAsJsonArray("bones").asList().stream().map(e -> e.getAsJsonObject())
-                    .filter(b -> b.get("name").getAsString().equals("mount_1063")).findFirst().orElseThrow();
-        }
+        var bone = hullBone("small_1063", "mount_1063");
         var pivot = vector(bone, "pivot").mul(-1, 1, 1).div(16);
         var angles = vector(bone, "rotation");
         var panel = bone.getAsJsonArray("cubes").get(1).getAsJsonObject();
@@ -131,25 +126,91 @@ class RiggingMountPoseTest {
         }
     }
 
+    private static JsonObject hullBone(String hull, String name) throws IOException {
+        try (var stream = RiggingMountPoseTest.class.getResourceAsStream(
+                "/assets/piranport/geo/rigging/hull/" + hull + ".geo.json")) {
+            assertNotNull(stream);
+            var geometry = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+            return geometry.getAsJsonArray("bones").asList().stream().map(e -> e.getAsJsonObject())
+                    .filter(b -> b.get("name").getAsString().equals(name)).findFirst().orElseThrow();
+        }
+    }
+
+    private static Vector3f fixedBase(PoseStack poses, Vector3f base, float scale, Vector3f up) {
+        poses.mulPose(Axis.YP.rotationDegrees(180));
+        poses.scale(scale, scale, scale);
+        poses.translate(-.5, -.5, -.5);
+        var matrix = poses.last().pose();
+        assertTrue(matrix.determinant3x3() > 0);
+        assertEquals(1, poses.last().normal().transform(new Vector3f(0, 1, 0)).normalize().dot(up), 1e-5);
+        return matrix.transformPosition(new Vector3f(base)).mul(16);
+    }
+
     @Test
-    void torpedoBasesFaceLegsWhileTopsFaceOutwardAndTubesFaceForward() {
-        for (RiggingSocket socket : List.of(RiggingSocket.WAIST_LEFT, RiggingSocket.WAIST_RIGHT)) {
-            float side = socket == RiggingSocket.WAIST_LEFT ? 1 : -1;
-            var mount = RiggingSocketTransforms.mountPose(socket, false);
-            PoseStack stack = new PoseStack();
-            RiggingSocketTransforms.applyMountFrame(stack, mount);
-            stack.mulPose(Axis.XP.rotationDegrees(180));
-            stack.scale(mount.scale(), mount.scale(), mount.scale());
-            stack.mulPose(Axis.YP.rotationDegrees(180));
-            stack.translate(-0.5, -0.5, -0.5);
-            Vector3f up = stack.last().pose().transformDirection(new Vector3f(0, 1, 0)).normalize();
-            Vector3f front = stack.last().pose().transformDirection(new Vector3f(0, 0, 1)).normalize();
-            Vector3f base = stack.last().pose().transformPosition(new Vector3f(0.5f, 0, 0.5f));
-            assertEquals(side, up.x, 1e-5);
-            assertEquals(0, up.y, 1e-5);
-            assertEquals(-1, front.z, 1e-5);
-            assertEquals(side * 8 / 16, base.x, 1e-5);
-            assertEquals(9 / 16.0f, base.y, 1e-5);
+    void generalPlatformsAndCoversMatchInBothViews() throws IOException {
+        var base = new Vector3f(8.5f, 8.45f, 7.2f).div(16);
+        for (boolean fp : new boolean[]{false, true}) {
+            for (var socket : RiggingLoadoutResolver.sideSockets(false)) {
+                var pose = RiggingSocketTransforms.mountPose(socket, fp);
+                var stack = new PoseStack();
+                var offset = MountOffset.fromBase(base.x, base.y, base.z).scaled(.6f);
+                RiggingSocketTransforms.applyGeneralItem(stack, pose, fp, offset);
+                var contact = fixedBase(stack, base, .6f, new Vector3f(0, fp ? 1 : -1, 0));
+                var arm = hullBone("general_hull", pose.x() > 0 ? "arm_right" : "arm_left");
+                var platform = arm.getAsJsonArray("cubes").get(1).getAsJsonObject();
+                float top = vector(platform, "origin").y + vector(platform, "size").y;
+                assertEquals(top, contact.y * (fp ? 1 : -1), 1e-5);
+                assertEquals(pose.x(), contact.x, 1e-5);
+                assertEquals(pose.z(), contact.z, 1e-5);
+                var cover = hullBone("general_hull", GeneralHullCovers.coverFor(socket, fp));
+                var pivot = vector(cover, "pivot");
+                assertEquals(-pivot.x, contact.x, 1e-5);
+                assertTrue(pivot.z * contact.z > 0);
+                assertEquals(fp ? 1 : -1, stack.last().pose().transformDirection(new Vector3f(0, 0, 1)).normalize().z, 1e-5);
+            }
+        }
+    }
+
+    @Test
+    void generalWaistBasesStayCenteredEvenOnAsymmetricModels() throws IOException {
+        for (var socket : List.of(RiggingSocket.WAIST_LEFT, RiggingSocket.WAIST_RIGHT)) {
+            int side = socket == RiggingSocket.WAIST_LEFT ? 1 : -1;
+            var rack = hullBone("waist_torpedo_rack", side > 0 ? "rack_right" : "rack_left");
+            var bar = rack.getAsJsonArray("cubes").get(2).getAsJsonObject();
+            var center = vector(bar, "origin").add(vector(bar, "size").mul(side > 0 ? 0 : 1, .5f, .5f));
+            for (boolean fp : new boolean[]{false, true}) {
+                for (var base : List.of(new Vector3f(.5f, 0, -.1f), new Vector3f(8, 5, 7.5f).div(16))) {
+                    var stack = new PoseStack();
+                    RiggingSocketTransforms.applyGeneralItem(stack, RiggingSocketTransforms.mountPose(socket, fp), fp,
+                            MountOffset.fromBase(base.x, base.y, base.z));
+                    var contact = fixedBase(stack, base, 1, new Vector3f(side, 0, 0));
+                    assertEquals(0, contact.mul(-1, fp ? 1 : -1, 1).distance(center), 1e-5);
+                    var forward = stack.last().pose().transformDirection(new Vector3f(0, 0, 1)).normalize();
+                    assertEquals(fp ? 1 : -1, forward.z, 1e-5);
+                }
+            }
+        }
+    }
+
+    @Test
+    void fubukiPodsFaceOutAndMeetBothYokeCorners() throws IOException {
+        var yoke = hullBone("fubuki", "part_2").getAsJsonArray("cubes");
+        for (int side : new int[]{-1, 1}) {
+            var block = yoke.get(side > 0 ? 8 : 6).getAsJsonObject();
+            var corner = vector(block, "origin").add(vector(block, "size").mul(side > 0 ? 0 : 1, .5f, 1)).mul(-1, -1, 1);
+            var up = new Vector3f(side, 0, 0).rotateY((float) Math.toRadians(-57 * side));
+            for (var base : List.of(new Vector3f(.5f, 0, -.1f), new Vector3f(8, 5, 7.5f).div(16))) {
+                var stack = new PoseStack();
+                RiggingSocketTransforms.applyFubukiMount(stack, side > 0, MountOffset.fromBase(base.x, base.y, base.z));
+                var contact = fixedBase(stack, base, 1, up);
+                float inset = new Vector3f(corner).sub(contact).dot(up);
+                assertTrue(inset > 0 && inset < .15f);
+                assertTrue(Math.abs(corner.y - contact.y) < vector(block, "size").y / 2);
+                var forward = stack.last().pose().transformDirection(new Vector3f(0, 0, 1)).normalize();
+                assertTrue(forward.x * side > 0 && forward.z < 0);
+                assertEquals(Math.sin(Math.toRadians(6)), forward.y, 1e-5);
+            }
         }
     }
 

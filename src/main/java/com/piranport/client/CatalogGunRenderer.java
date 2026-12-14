@@ -3,7 +3,9 @@ package com.piranport.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.piranport.PiranPort;
+import com.piranport.client.RiggingSocketTransforms.MountOffset;
 import com.piranport.client.gecko.RiggingRenderContext;
+import com.piranport.rigging.RiggingMount;
 import com.piranport.component.LoadedAmmo;
 import com.piranport.registry.ModDataComponents;
 import net.minecraft.client.Minecraft;
@@ -225,8 +227,7 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
         if (!spec.matches(stack)) return;
 
         // 近防强化件和深弹投射器只有一张原始图标，不使用空膛后缀。
-        boolean loaded = stack.getItem() instanceof com.piranport.item.AutoCIWSItem
-                || stack.getItem() instanceof com.piranport.item.DepthChargeLauncherItem || isLoaded(stack);
+        boolean loaded = usesLoadedModel(stack);
         if (displayContext == ItemDisplayContext.FIXED && RiggingRenderContext.isRiggingPass()) {
             if (renderGun3D(loaded ? spec.modelLoaded() : spec.modelEmpty(), poseStack,
                     bufferSource, packedLight, packedOverlay)) return;
@@ -242,6 +243,11 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
                 || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                 || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
                 || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+    }
+
+    private static boolean usesLoadedModel(ItemStack stack) {
+        return stack.getItem() instanceof com.piranport.item.AutoCIWSItem
+                || stack.getItem() instanceof com.piranport.item.DepthChargeLauncherItem || isLoaded(stack);
     }
 
     private static boolean isLoaded(ItemStack stack) {
@@ -283,44 +289,78 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
     }
 
     // 按烘焙模型缓存，换资源包后旧模型可以随资源释放。
-    private static final Map<BakedModel, Float> BASE_OFFSETS = new java.util.WeakHashMap<>();
+    private static final Map<BakedModel, MountOffset> BASE_OFFSETS = new java.util.WeakHashMap<>();
 
-    /** 物品以中心渲染，贴面挂点需补偿底面到中心的距离（方块单位）。 */
+    /** 只需贴面高度的舰装仍沿用模型原有的水平中心。 */
     public static float mountedBaseOffset(ItemStack stack) {
+        return mountedOffset(stack).y();
+    }
+
+    /** 只有平台和腰架使用真实底面，其余挂点保留各自的物品中心。 */
+    static MountOffset generalItemBase(RiggingMount mount) {
+        return switch (mount.socket()) {
+            case SIDE_LEFT_1, SIDE_LEFT_2, SIDE_RIGHT_1, SIDE_RIGHT_2, WAIST_LEFT, WAIST_RIGHT ->
+                    mountedOffset(mount.stack(), MountOffset.BOTTOM);
+            default -> MountOffset.BOTTOM;
+        };
+    }
+
+    public static MountOffset mountedOffset(ItemStack stack) {
+        return mountedOffset(stack, MountOffset.CENTER);
+    }
+
+    private static MountOffset mountedOffset(ItemStack stack, MountOffset fallback) {
         var renderer = IClientItemExtensions.of(stack).getCustomRenderer();
-        boolean loaded = isLoaded(stack);
         ModelResourceLocation resource;
         float scale = 1;
         if (renderer instanceof CatalogGunRenderer catalog) {
-            resource = loaded ? catalog.spec.modelLoaded() : catalog.spec.modelEmpty();
+            resource = usesLoadedModel(stack) ? catalog.spec.modelLoaded() : catalog.spec.modelEmpty();
             scale = catalog.spec.modelScale;
+        } else if (renderer instanceof CatalogTorpedoLauncherRenderer launcher) {
+            resource = launcher.mountedModel(stack);
         } else if (renderer instanceof Japanese127mmTwinGunRenderer) {
-            resource = loaded ? Japanese127mmTwinGunRenderer.MODEL_LOADED : Japanese127mmTwinGunRenderer.MODEL_EMPTY;
+            resource = isLoaded(stack) ? Japanese127mmTwinGunRenderer.MODEL_LOADED : Japanese127mmTwinGunRenderer.MODEL_EMPTY;
             scale = com.piranport.rigging.RiggingGeometry.COMPACT_TWIN_GUN_MODEL_SCALE;
         } else if (renderer instanceof Japanese12cmSingleGunRenderer) {
-            resource = loaded ? Japanese12cmSingleGunRenderer.MODEL_LOADED : Japanese12cmSingleGunRenderer.MODEL_EMPTY;
-        } else return 0;
+            resource = isLoaded(stack) ? Japanese12cmSingleGunRenderer.MODEL_LOADED : Japanese12cmSingleGunRenderer.MODEL_EMPTY;
+        } else return fallback;
         var manager = Minecraft.getInstance().getModelManager();
         BakedModel model = manager.getModel(resource);
-        if (model == null || model == manager.getMissingModel()) return 0;
-        return scale * BASE_OFFSETS.computeIfAbsent(model, CatalogGunRenderer::measureBaseOffset);
+        if (model == null || model == manager.getMissingModel()) return fallback;
+        return BASE_OFFSETS.computeIfAbsent(model, CatalogGunRenderer::measureBaseOffset).scaled(scale);
     }
 
-    private static float measureBaseOffset(BakedModel model) {
+    private static MountOffset measureBaseOffset(BakedModel model) {
         float bottom = Float.POSITIVE_INFINITY;
+        float minX = 0, maxX = 0, minZ = 0, maxZ = 0;
         RandomSource random = RandomSource.create(42L);
         Direction[] sides = Direction.values();
-        // 与 renderGun3D 一样，包含不按朝向剔除的面（null）。
+        // 与渲染一样包含无剔除面的顶点。只取最低平面的包围盒，长出的上层不影响挂点。
         for (int i = 0; i <= sides.length; i++) {
             random.setSeed(42L);
             for (BakedQuad quad : model.getQuads(null, i == sides.length ? null : sides[i], random)) {
                 int[] data = quad.getVertices();
                 for (int vertex = 0; vertex < 4; vertex++) {
-                    bottom = Math.min(bottom, Float.intBitsToFloat(data[vertex * (data.length / 4) + 1]));
+                    int p = vertex * (data.length / 4);
+                    float y = Float.intBitsToFloat(data[p + 1]);
+                    if (y > bottom) continue;
+                    float x = Float.intBitsToFloat(data[p]);
+                    float z = Float.intBitsToFloat(data[p + 2]);
+                    if (y < bottom) {
+                        bottom = y;
+                        minX = maxX = x;
+                        minZ = maxZ = z;
+                    } else {
+                        minX = Math.min(minX, x);
+                        maxX = Math.max(maxX, x);
+                        minZ = Math.min(minZ, z);
+                        maxZ = Math.max(maxZ, z);
+                    }
                 }
             }
         }
-        return Float.isFinite(bottom) ? 0.5f - bottom : 0;
+        return Float.isFinite(bottom) ? MountOffset.fromBase((minX + maxX) / 2, bottom, (minZ + maxZ) / 2)
+                : MountOffset.CENTER;
     }
 
     static void scaleModel(PoseStack poseStack, float scale) {

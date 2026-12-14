@@ -2,6 +2,8 @@ package com.piranport.client.gecko;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.piranport.client.CatalogGunRenderer;
+import com.piranport.client.RiggingSocketTransforms;
 import com.piranport.rigging.RiggingCategory;
 import com.piranport.rigging.RiggingLoadout;
 import com.piranport.rigging.RiggingSocket;
@@ -56,11 +58,9 @@ public final class FubukiRigging {
                     mc.gameRenderer.itemInHandRenderer.renderItem(player, mount.stack(),
                             ItemDisplayContext.THIRD_PERSON_LEFT_HAND, true, poses, buffers, light);
                 } else if (mount.category() == RiggingCategory.TORPEDO) {
-                    int side = mount.socket() == RiggingSocket.WAIST_LEFT ? 1 : -1;
                     model.body.translateAndRotate(poses);
-                    poses.translate(side * 9.55 / 16, 11.45 / 16, 4.38 / 16);
-                    poses.scale(.42f, -.42f, .42f);
-                    poses.mulPose(Axis.YP.rotationDegrees(-57 * side));
+                    RiggingSocketTransforms.applyFubukiMount(poses, mount.socket() == RiggingSocket.WAIST_LEFT,
+                            CatalogGunRenderer.mountedOffset(mount.stack()));
                     RiggingRenderContext.setRiggingPass(true);
                     mc.getItemRenderer().renderStatic(mount.stack(), ItemDisplayContext.FIXED, light,
                             OverlayTexture.NO_OVERLAY, poses, buffers, player.level(), player.getId());

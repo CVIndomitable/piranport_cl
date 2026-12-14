@@ -152,7 +152,7 @@ public final class RiggingFirstPersonLayer {
         Set<String> hiddenBones = new HashSet<>();
         if (!ModEquipmentConfig.RIGGING_FP_SHOW_BODY.get()) hiddenBones.addAll(BODY_BONES);
         boolean showDeck = RiggingDeckClientState.showDeck(loadout, player.getId());
-        com.piranport.client.gecko.GeneralHullCovers.hide(hiddenBones, loadout, showDeck);
+        com.piranport.client.gecko.GeneralHullCovers.hide(hiddenBones, loadout, showDeck, true);
         HULL_RENDERER.setHiddenBoneCubes(hiddenBones);
         DECK_RENDERER.setDeckPitch(RiggingDeckClientState.pitch(player.getId(), partialTick), true);
         poseStack.pushPose();
@@ -299,18 +299,7 @@ public final class RiggingFirstPersonLayer {
                                          RiggingMount mount, RiggingSocketTransforms.MountPose pose) {
         poseStack.pushPose();
         RiggingSocketTransforms.applyFirstPersonBreathing(poseStack, mount.socket());
-        boolean flatIcon = isDeckSocket(mount.socket());
-        poseStack.translate(pose.x() / 16.0f, -pose.y() / 16.0f, pose.z() / 16.0f);
-        if (flatIcon) {
-            poseStack.mulPose(Axis.YP.rotationDegrees(pose.yaw()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(-pose.pitch()));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(-pose.roll()));
-        } else {
-            poseStack.mulPose(Axis.YP.rotationDegrees(pose.yaw()));
-            poseStack.mulPose(Axis.XP.rotationDegrees(pose.pitch()));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(-pose.roll()));
-        }
-        poseStack.scale(pose.scale(), pose.scale(), pose.scale());
+        RiggingSocketTransforms.applyGeneralItem(poseStack, pose, true, CatalogGunRenderer.generalItemBase(mount));
 
         // BEWLR 无法区分「展示框的 FIXED」和「舰装挂点的 FIXED」，用标记告诉它这次要 3D。
         RiggingRenderContext.setRiggingPass(true);
@@ -323,11 +312,6 @@ public final class RiggingFirstPersonLayer {
             RiggingRenderContext.setRiggingPass(false);
         }
         poseStack.popPose();
-    }
-
-    /** 甲板挂点只放飞机（平面图标）；其它挂点都是 3D 武器模型或 GeckoLib 导弹。 */
-    private static boolean isDeckSocket(RiggingSocket socket) {
-        return socket == RiggingSocket.DECK_1 || socket == RiggingSocket.DECK_2;
     }
 
     private static RiggingAnimatable missileAnimatable(AbstractClientPlayer player, RiggingModelDef def) {

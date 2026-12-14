@@ -1,5 +1,7 @@
 package com.piranport.client;
 
+import com.piranport.client.model.CarrierAirframeModel;
+
 import com.piranport.PiranPort;
 import com.piranport.client.AircraftRenderer;
 import com.piranport.client.CuttingBoardRenderer;
@@ -512,6 +514,9 @@ public class ClientModEvents {
                 com.piranport.client.model.Ju87cModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.BtdDestroyerModel.LAYER_LOCATION,
                 com.piranport.client.model.BtdDestroyerModel::createBodyLayer);
+        for (String id : com.piranport.aviation.AircraftVisualIds.CARRIER_AIRFRAMES) {
+            event.registerLayerDefinition(CarrierAirframeModel.layer(id), () -> CarrierAirframeModel.definition(id));
+        }
         event.registerLayerDefinition(com.piranport.client.model.TbdDevastatorModel.LAYER_LOCATION,
                 com.piranport.client.model.TbdDevastatorModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.WyvernModel.LAYER_LOCATION,

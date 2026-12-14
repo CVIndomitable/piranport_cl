@@ -40,6 +40,17 @@ class AircraftVisualRegistryTest {
     }
 
     @Test
+    void carrierAirframesResolveTheirOwnLayerAndTexture() {
+        for (String id : com.piranport.aviation.AircraftVisualIds.CARRIER_AIRFRAMES) {
+            var visual = AircraftVisualRegistry.resolve("piranport:" + id);
+            assertEquals(id, visual.id());
+            assertEquals(id, visual.modelKind().name().toLowerCase(java.util.Locale.ROOT));
+            assertEquals("piranport:textures/entity/" + id + ".png", visual.texture().toString());
+            com.piranport.client.model.CarrierAirframeModel.definition(id).bakeRoot().getChild("body");
+        }
+    }
+
+    @Test
     void unknownVisualIdsUseTheExplicitF4FFallback() {
         AircraftVisualRegistry.AircraftVisual fallback = AircraftVisualRegistry.resolve("swordfish");
 

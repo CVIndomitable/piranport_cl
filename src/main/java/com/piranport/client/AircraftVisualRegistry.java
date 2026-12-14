@@ -131,12 +131,18 @@ public final class AircraftVisualRegistry {
             Map.entry(AircraftVisualIds.RECON, F4F),
             Map.entry(AircraftVisualIds.PLACEHOLDER, PLACEHOLDER));
 
+    private static final Map<String, AircraftVisual> AIRFRAMES = AircraftVisualIds.CARRIER_AIRFRAMES.stream()
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(id -> id, id -> new AircraftVisual(
+                    id, ModelKind.valueOf(id.toUpperCase(java.util.Locale.ROOT)),
+                    ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/entity/" + id + ".png"))));
+
     private AircraftVisualRegistry() {}
 
     /** 解析视觉 ID；未知 ID 返回显式占位 F4F 并记录错误。 */
     public static AircraftVisual resolve(String visualId) {
         String normalized = AircraftVisualIds.normalize(visualId);
         AircraftVisual visual = VISUALS.get(normalized);
+        if (visual == null) visual = AIRFRAMES.get(normalized);
         if (visual != null) return visual;
         PiranPort.LOGGER.error("Unknown aircraft visual_id '{}'; using placeholder {}", visualId,
                 AircraftVisualIds.F4F);
@@ -144,7 +150,8 @@ public final class AircraftVisualRegistry {
     }
 
     public static boolean isRegistered(String visualId) {
-        return VISUALS.containsKey(AircraftVisualIds.normalize(visualId));
+        String id = AircraftVisualIds.normalize(visualId);
+        return VISUALS.containsKey(id) || AIRFRAMES.containsKey(id);
     }
 
     /**
@@ -170,7 +177,36 @@ public final class AircraftVisualRegistry {
         F2A_BUFFALO,
         REPPU,
         SEAFANG,
-        XF5U
+        XF5U,
+        C1_RECON,
+        F2H_BANSHEE,
+        F4U_CORSAIR,
+        F4U_CORSAIR_ICE,
+        F6F_HELLCAT_ROCKET,
+        FIREFLY_AS_MK5,
+        PETREL_BOMBER,
+        SAIUN_RECON,
+        SBD_DAUNTLESS,
+        SEAFIRE,
+        SEIUN_KAI_BOMBER,
+        SKY_PIRATE_TORPEDO,
+        SUISEI_BOMBER,
+        SWORDFISH_ASW,
+        SWORDFISH_TORPEDO,
+        TBF_ASW,
+        TBF_TORPEDO,
+        TENZAN_TORPEDO,
+        TYPE0_RECON,
+        TYPE97_TORPEDO,
+        TYPE99_DIVE_BOMBER,
+        XA2J_BOMBER,
+        ZERO_MODEL52,
+        DEEP_SEA_FIGHTER_1,
+        DEEP_SEA_FIGHTER_2,
+        DEEP_SEA_BOMBER_1,
+        DEEP_SEA_BOMBER_2,
+        DEEP_SEA_TORPEDO_BOMBER_1,
+        DEEP_SEA_TORPEDO_BOMBER_2
     }
 
     public record AircraftVisual(String id, ModelKind modelKind, ResourceLocation texture) {

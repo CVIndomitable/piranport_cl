@@ -1,5 +1,7 @@
 package com.piranport.client;
 
+import com.piranport.client.model.CarrierAirframeModel;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -46,7 +48,7 @@ import java.util.Map;
  * 模型 -Y（视觉上方）→ +Y，机头 -Z → +Z，模型 +X 仍是 +X（正常旋转，不镜像左右）。
  * 再沿模型 Y 下沉 1.5 格，把 {@code PartPose.y = 24} 的地面平面压到落点 y=0。
  *
- * <p><b>模型只烘焙一份</b>：15 个 EntityModel 按 {@link AircraftVisualRegistry.ModelKind}
+ * <p><b>模型只烘焙一份</b>：所有 EntityModel 按 {@link AircraftVisualRegistry.ModelKind}
  * 缓存在静态表里，所有玩家、所有甲板飞机共用。
  *
  * <p><b>延迟烘焙的原因</b>：{@code FMLClientSetupEvent} 阶段 {@code EntityModelSet} 还没有
@@ -110,6 +112,10 @@ public final class AircraftRiggingModelRenderer {
                 new SeafangModel<>(modelSet.bakeLayer(SeafangModel.LAYER_LOCATION)));
         baked.put(AircraftVisualRegistry.ModelKind.XF5U,
                 new Xf5uModel<>(modelSet.bakeLayer(Xf5uModel.LAYER_LOCATION)));
+        for (String id : com.piranport.aviation.AircraftVisualIds.CARRIER_AIRFRAMES) {
+            baked.put(AircraftVisualRegistry.resolve(id).modelKind(),
+                    new CarrierAirframeModel<>(modelSet.bakeLayer(CarrierAirframeModel.layer(id))));
+        }
         models = baked;
     }
 
@@ -183,6 +189,10 @@ public final class AircraftRiggingModelRenderer {
     public static void translateToDeck(PoseStack poseStack, RiggingSocket socket, boolean firstPerson) {
         poseStack.translate(RiggingDeckPose.CENTER_X / 16, RiggingDeckPose.AIRCRAFT_Y / 16,
                 RiggingDeckPose.aircraftZ(socket, firstPerson) / 16);
+    }
+
+    static EntityModel<AircraftEntity> modelFor(AircraftVisualRegistry.ModelKind kind) {
+        return models().get(kind);
     }
 
     private static Map<AircraftVisualRegistry.ModelKind, EntityModel<AircraftEntity>> models() {

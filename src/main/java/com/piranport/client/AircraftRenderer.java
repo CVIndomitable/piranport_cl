@@ -137,6 +137,7 @@ public class AircraftRenderer extends EntityRenderer<AircraftEntity> {
             case REPPU -> reppuModel;
             case SEAFANG -> seafangModel;
             case XF5U -> xf5uModel;
+            default -> AircraftRiggingModelRenderer.modelFor(visual.modelKind());
         };
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(model.renderType(texture));

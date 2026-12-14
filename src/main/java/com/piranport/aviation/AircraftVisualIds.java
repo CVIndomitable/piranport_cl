@@ -50,9 +50,42 @@ public final class AircraftVisualIds {
     /** 美术占位：模型借用 F4F，贴图借用 B-25，正式美术到位后替换。 */
     public static final String PLACEHOLDER = "placeholder";
 
-    private static final Set<String> KNOWN = Set.of(
+    public static final Set<String> CARRIER_AIRFRAMES = Set.of(
+            "c1_recon",
+            "f2h_banshee",
+            "f4u_corsair",
+            "f4u_corsair_ice",
+            "f6f_hellcat_rocket",
+            "firefly_as_mk5",
+            "petrel_bomber",
+            "saiun_recon",
+            "sbd_dauntless",
+            "seafire",
+            "seiun_kai_bomber",
+            "sky_pirate_torpedo",
+            "suisei_bomber",
+            "swordfish_asw",
+            "swordfish_torpedo",
+            "tbf_asw",
+            "tbf_torpedo",
+            "tenzan_torpedo",
+            "type0_recon",
+            "type97_torpedo",
+            "type99_dive_bomber",
+            "xa2j_bomber",
+            "zero_model52",
+            "deep_sea_fighter_1",
+            "deep_sea_fighter_2",
+            "deep_sea_bomber_1",
+            "deep_sea_bomber_2",
+            "deep_sea_torpedo_bomber_1",
+            "deep_sea_torpedo_bomber_2");
+
+    private static final Set<String> KNOWN = java.util.stream.Stream.concat(
+            CARRIER_AIRFRAMES.stream(), java.util.stream.Stream.of(
             B25, F4F, XF5U, SEAFANG, REPPU, F2A_BUFFALO, TYPE96_FIGHTER, F4U7, SKYRAIDER, WYVERN, BTD_DESTROYER, JU87C, BARRACUDA, RYUSEI, TENGA, FIGHTER, ROCKET_FIGHTER, DIVE_BOMBER,
-            LEVEL_BOMBER, TORPEDO_BOMBER, ASW, RECON, PLACEHOLDER, TBD_DEVASTATOR);
+            LEVEL_BOMBER, TORPEDO_BOMBER, ASW, RECON, PLACEHOLDER, TBD_DEVASTATOR))
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
 
     private AircraftVisualIds() {}
 

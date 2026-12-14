@@ -23,6 +23,11 @@ import net.minecraft.world.phys.Vec3;
  * 空投下落、水面巡航、线导转向都能自然贴合。
  */
 public class TorpedoRenderer extends EntityRenderer<TorpedoEntity> {
+    @Override
+    public net.minecraft.world.phys.Vec3 getRenderOffset(TorpedoEntity entity, float partial) {
+        return super.getRenderOffset(entity, partial).add(
+                com.piranport.client.gecko.MediumRigging.departure(entity, partial));
+    }
 
     private static final ResourceLocation TEXTURE =
             ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/entity/torpedo.png");

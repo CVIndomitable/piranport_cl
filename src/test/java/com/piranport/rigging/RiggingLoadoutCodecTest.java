@@ -144,6 +144,19 @@ class RiggingLoadoutCodecTest {
     }
 
     @Test
+    void mediumShowsOnlyFirstTwoCannonsEvenWhenThirdIsSelected() {
+        Inventory inventory = new Inventory(null);
+        inventory.items.set(0, new ItemStack(testAircraftA));
+        for (int i : List.of(1, 4, 7)) inventory.items.set(i, new ItemStack(testCannon));
+        inventory.selected = 7;
+        var result = RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(), false, false, true);
+        assertEquals(RiggingLoadout.HULL_MEDIUM_1061, result.hullProfile());
+        assertEquals(2, result.mounts().size());
+        assertEquals(RiggingSocket.SIDE_LEFT_2, socketForSlot(result, 1));
+        assertEquals(RiggingSocket.SIDE_RIGHT_2, socketForSlot(result, 4));
+    }
+
+    @Test
     void selectedAircraftUsesForwardDeckSlot() {
         Inventory inventory = new Inventory(null);
         ItemStack rearAircraft = new ItemStack(testAircraftA);

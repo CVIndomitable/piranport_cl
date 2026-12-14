@@ -112,6 +112,7 @@ public final class RiggingFirstPersonLayer {
 
         RiggingLoadout loadout = RiggingClientState.resolveLoadout(player);
         // EMPTY 是「未变身 / 还没快照」的哨兵；已变身但快捷栏没武器仍然要画空舰装。
+        if (com.piranport.client.gecko.MediumRigging.active(loadout)) return;
         if (loadout.isEmpty() || com.piranport.client.gecko.FubukiRigging.active(loadout)) return;
 
         float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);

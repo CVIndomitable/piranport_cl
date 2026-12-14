@@ -78,7 +78,8 @@ public final class RiggingLoadoutResolver {
         return assign(player.getInventory(), skinId, airborne, returning,
                 TransformationManager.getCoreStoredContents(core),
                 core.is(com.piranport.registry.ModItems.LARGE_SHIP_CORE.get()),
-                core.is(com.piranport.registry.ModItems.SMALL_SHIP_CORE.get()));
+                core.is(com.piranport.registry.ModItems.SMALL_SHIP_CORE.get()),
+                core.is(com.piranport.registry.ModItems.MEDIUM_SHIP_CORE.get()));
     }
 
     /**
@@ -119,6 +120,11 @@ public final class RiggingLoadoutResolver {
 
     static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning,
                                  List<ItemStack> enhancements, boolean largeCore, boolean smallCore) {
+        return assign(inventory, skinId, airborne, returning, enhancements, largeCore, smallCore, false);
+    }
+
+    static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning,
+                                 List<ItemStack> enhancements, boolean largeCore, boolean smallCore, boolean mediumCore) {
         int selectedSlot = inventory.selected;
 
         List<Candidate> candidates = new ArrayList<>();
@@ -133,6 +139,17 @@ public final class RiggingLoadoutResolver {
             }
         }
 
+        // 1061 的外观按快捷栏顺序固定，不能让选中格重排左右舷。
+        if (mediumCore) {
+            List<RiggingMount> visible = new ArrayList<>(2);
+            for (Candidate candidate : candidates) {
+                if (candidate.category() != RiggingCategory.CANNON) continue;
+                visible.add(new RiggingMount(SIDE_ORDER.get(visible.size()), candidate.category(),
+                        candidate.stack(), candidate.slot()));
+                if (visible.size() == 2) break;
+            }
+            return new RiggingLoadout(visible, hasAircraft, RiggingLoadout.HULL_MEDIUM_1061, selectedSlot, returning);
+        }
         // 各类别的挂点独立计数，提前主手只会改变它所在类别的分配。
         RiggingCategory selectedCategory = selectedSlot >= 0 && selectedSlot < HOTBAR_SIZE
                 ? RiggingCategory.resolve(inventory.items.get(selectedSlot))

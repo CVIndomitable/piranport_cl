@@ -52,6 +52,15 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         if (!RiggingClientState.isRenderedAsTransformed(player)) return;
 
         RiggingLoadout loadout = RiggingClientState.resolveLoadout(player);
+        if (com.piranport.client.gecko.MediumRigging.active(loadout)) {
+            poseStack.pushPose();
+            RiggingSocketTransforms.applyHullBase(poseStack, getParentModel(), 0);
+            poseStack.scale(1, -1, 1);
+            com.piranport.client.gecko.MediumRigging.render(player, loadout, poseStack, bufferSource,
+                    packedLight, partialTick);
+            poseStack.popPose();
+            return;
+        }
         if (com.piranport.client.gecko.FubukiRigging.active(loadout)) {
             com.piranport.client.gecko.FubukiRigging.render(player, getParentModel(), loadout, poseStack,
                     bufferSource, packedLight, partialTick);

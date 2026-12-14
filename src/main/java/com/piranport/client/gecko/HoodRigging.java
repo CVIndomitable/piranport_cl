@@ -75,6 +75,8 @@ public final class HoodRigging {
             boolean previous = RiggingRenderContext.isRiggingPass();
             try {
                 SLOTS[index].apply(poses);
+                // 仅翻转胡德挂件的光照法线，不改变顶点位置和面绕序。
+                poses.last().normal().scale(-1f);
                 RiggingRenderContext.setRiggingPass(true);
                 Minecraft.getInstance().getItemRenderer().renderStatic(mount.stack(), ItemDisplayContext.FIXED,
                         light, OverlayTexture.NO_OVERLAY, poses, buffers, player.level(), player.getId());

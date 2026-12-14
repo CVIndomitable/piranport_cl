@@ -1,5 +1,7 @@
 package com.piranport.client;
 
+import com.piranport.dungeon.block.DungeonLecternBlock;
+import com.piranport.dungeon.block.LecternPattern;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
@@ -362,6 +364,12 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
+    private static void lectern(SceneBuilder scene, int x, LecternPattern pattern) {
+        scene.world().modifyBlock(new BlockPos(x, 1, 2), state -> state
+                .setValue(DungeonLecternBlock.HAS_KEY, pattern != LecternPattern.WHITE)
+                .setValue(DungeonLecternBlock.PATTERN, pattern), false);
+    }
+
     private static void dungeon_lectern_entry_abandoned_portal(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("dungeon_lectern_entry_abandoned_portal", "Lectern and Dungeon Key");
         scene.configureBasePlate(0, 0, 5);
@@ -370,10 +378,12 @@ final class PortScenes implements PonderPlugin {
         scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
         scene.overlay().showText(80).text("The Dungeon Lectern itself is the entrance. You can craft and place one; prepare a dungeon key.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.world().createItemEntity(new Vec3(2.5, 3.5, 2.5), Vec3.ZERO, item("piranport:dungeon_key_1_1"));
         scene.overlay().showControls(new Vec3(2.5, 1.8, 2.5), Pointing.DOWN, 80).rightClick().withItem(item("piranport:dungeon_key_1_1"));
+        lectern(scene, 2, LecternPattern.RED);
         scene.overlay().showText(80).text("Right-click the empty lectern with a dungeon key to insert it. The instance begins building; wait until the lectern turns green.").pointAt(new Vec3(2.5, 2.4, 2.5)).attachKeyFrame();
         scene.idle(90);
+        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        lectern(scene, 2, LecternPattern.GREEN);
         scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
         scene.overlay().showText(80).text("Use the green lectern to continue. Copy the key for a fresh instance.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
         scene.idle(90);
@@ -387,11 +397,18 @@ final class PortScenes implements PonderPlugin {
         scene.idle(20);
         scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
         scene.overlay().showText(80).text("White means empty, red means building or invalid, and green means ready.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
-        scene.idle(90);
+        scene.idle(30);
+        lectern(scene, 2, LecternPattern.RED);
+        scene.idle(30);
+        lectern(scene, 2, LecternPattern.GREEN);
+        scene.idle(30);
         scene.overlay().showControls(new Vec3(2.5, 1.8, 2.5), Pointing.DOWN, 80).rightClick();
+        lectern(scene, 2, LecternPattern.GREEN);
         scene.overlay().showText(80).text("Right-click the lectern to open and enter the stage. Sneak and right-click to withdraw the key; the lectern takes priority while holding an item. The key stays locked while the instance is building.").pointAt(new Vec3(2.5, 1.8, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        lectern(scene, 2, LecternPattern.WHITE);
+        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:dungeon_key_1_1"));
         scene.overlay().showText(80).text("Keys can be crafted or copied; a bound key retains its instance progress. See JEI for the recipes.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.markAsFinished();
@@ -404,6 +421,7 @@ final class PortScenes implements PonderPlugin {
         scene.idle(20);
         scene.world().showSection(util.select().fromTo(1, 1, 2, 1, 1, 2), Direction.DOWN);
         scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranport:dungeon_key_1_1"));
+        lectern(scene, 1, LecternPattern.GREEN);
         scene.overlay().showText(100).text("Use the green lectern to continue. Copy the key for a fresh instance.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(110);
         spawn(scene, "minecraft:zombie", new Vec3(3.5, 2.0, 2.5), 90.0f);
@@ -427,13 +445,11 @@ final class PortScenes implements PonderPlugin {
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:medium_ship_core"));
         scene.overlay().showText(80).text("Every ship core has enhancement slots: destroyer 2, cruiser 3, battleship 4, submarine 2. Everything installs by drag-and-drop inside your inventory — no machine needed.").pointAt(new Vec3(2.5, 2.6, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.world().createItemEntity(new Vec3(1.5, 3.5, 2.5), Vec3.ZERO, item("piranport:small_armor_plate"));
-        scene.world().createItemEntity(new Vec3(3.5, 3.5, 2.5), Vec3.ZERO, item("piranport:standard_engine"));
-        scene.world().createItemEntity(new Vec3(2.5, 3.5, 1.5), Vec3.ZERO, item("piranport:standard_sonar"));
-        scene.world().createItemEntity(new Vec3(2.5, 3.5, 3.5), Vec3.ZERO, item("piranport:torpedo_reload"));
+        PonderActions.core(scene, "medium_ship_core", "standard_engine", false, false);
         scene.overlay().showText(90).text("In the inventory, pick up an enhancement (armor plate / engine / sonar / radar / torpedo reload / CIWS) and right-click it onto the core — it drops into the first free slot.").pointAt(new Vec3(2.5, 3.6, 2.5)).attachKeyFrame();
         scene.idle(100);
         scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        PonderActions.core(scene, "medium_ship_core", "standard_engine", true, false);
         scene.overlay().showText(80).text("Right-click the core with an empty cursor to pull the last-installed piece back out — last in, first out. Only whitelisted equipment fits; anything else is refused.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.markAsFinished();
@@ -446,9 +462,11 @@ final class PortScenes implements PonderPlugin {
         scene.idle(20);
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:medium_ship_core"));
         scene.world().createItemEntity(new Vec3(3.5, 3.5, 2.5), Vec3.ZERO, item("piranport:fuel"));
+        PonderActions.core(scene, "medium_ship_core", "fuel", false, false);
         scene.overlay().showText(90).text("Fuel skips the slots entirely: right-click ship fuel (or a lava bucket and other furnace fuels) onto the core to top up the tank.").pointAt(new Vec3(3.5, 3.4, 2.5)).attachKeyFrame();
         scene.idle(100);
         scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        PonderActions.core(scene, "medium_ship_core", "fuel", false, true);
         scene.overlay().showText(80).text("A full tank plays a refusal sound instead of eating your items. Enhancements and fuel share the same drag gesture — the item type decides where it goes.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.markAsFinished();
@@ -491,6 +509,7 @@ final class PortScenes implements PonderPlugin {
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:small_ship_core"));
         scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranport:fuel"));
         scene.overlay().showControls(new Vec3(2.5, 2.0, 2.5), Pointing.DOWN, 80).rightClick().withItem(item("piranport:fuel"));
+        PonderActions.core(scene, "small_ship_core", "fuel", false, false);
         scene.overlay().showText(100).text("Pick up fuel in your inventory and right-click the ship core to refuel it. The core needs fuel to transform.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(110);
         scene.overlay().showText(100).text("Place a fueled core in your offhand to transform. A core in the inventory alone does not transform you.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
@@ -523,6 +542,7 @@ final class PortScenes implements PonderPlugin {
         scene.idle(20);
         scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport:stone_mill")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
+        PonderActions.recipe(scene, PonderActions.Layout.MILL, "flour", 1, "minecraft:wheat");
         scene.overlay().showText(80).text("Right-click the Stone Mill to open its inventory and insert recipe ingredients. Wheat can be ground into flour.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.world().setBlocks(util.select().fromTo(2, 2, 2, 2, 2, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:hopper")).defaultBlockState(), false);
@@ -548,12 +568,14 @@ final class PortScenes implements PonderPlugin {
         scene.world().showSection(util.select().fromTo(2, 2, 2, 2, 2, 2), Direction.DOWN);
         scene.overlay().showText(80).text("The Cooking Pot needs a valid heat source underneath, such as a stove or a lit campfire.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.world().createItemEntity(new Vec3(2.5, 3.5, 2.5), Vec3.ZERO, item("minecraft:carrot"));
-        scene.overlay().showText(80).text("Drop recipe ingredients in from above, or feed them through top or side hoppers. Cooking requires the full recipe.").pointAt(new Vec3(2.5, 3.2, 2.5)).attachKeyFrame();
+        scene.world().createItemEntity(new Vec3(2.5, 3.5, 2.5), Vec3.ZERO, item("piranport:tofu"));
+        PonderActions.recipe(scene, PonderActions.Layout.POT, "salted_egg_tofu", 1, "tofu", "salt");
+        scene.overlay().showText(80).text("Add tofu and salt for one serving of salted egg tofu. Drop them in from above or use top or side hoppers.").pointAt(new Vec3(2.5, 3.2, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.world().setBlocks(util.select().fromTo(3, 2, 2, 3, 2, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:barrel")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(3, 2, 2, 3, 2, 2), Direction.DOWN);
         scene.effects().indicateSuccess(new BlockPos(2, 2, 2));
+        scene.world().createItemEntity(new Vec3(3.5, 3.5, 2.5), Vec3.ZERO, item("piranport:salted_egg_tofu"));
         scene.overlay().showText(80).text("When cooking is complete, products can be ejected into containers beside the pot.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.markAsFinished();
@@ -570,9 +592,20 @@ final class PortScenes implements PonderPlugin {
         scene.overlay().showControls(new Vec3(2.5, 1.8, 2.5), Pointing.DOWN, 80).rightClick().withItem(item("minecraft:cooked_porkchop"));
         scene.idle(90);
         scene.overlay().showControls(new Vec3(2.5, 1.8, 2.5), Pointing.DOWN, 80).rightClick();
+        var pork = item("minecraft:cooked_porkchop");
+        var bacon = item("piranport:bacon").copyWithCount(4);
+        PonderActions.show(scene, 170, (g, tick) -> {
+            PonderActions.slot(g, 12, 24, tick < 80 ? pork : ItemStack.EMPTY, 0);
+            for (int i = 0; i < 4; i++) {
+                int x = 39 + 14 * i;
+                g.fill(x, 28, x + 11, 36, tick >= 20 * (i + 1) ? 0xff239065 : 0xff777777);
+            }
+            PonderActions.slot(g, 104, 24, tick >= 80 ? bacon : ItemStack.EMPTY, 0);
+        });
         scene.overlay().showText(80).text("Switch to an empty hand and right-click to cut. No knife or other tool is required. Cooked porkchop needs four cuts.").pointAt(new Vec3(2.5, 1.8, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        scene.world().createItemEntity(new Vec3(2.5, 1.75, 2.5), Vec3.ZERO, bacon);
         scene.overlay().showText(80).text("Four bacon items drop when finished. Sneak and right-click with an empty hand to retrieve unfinished ingredients. Check JEI for other recipes.").pointAt(new Vec3(2.5, 1.3, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.markAsFinished();

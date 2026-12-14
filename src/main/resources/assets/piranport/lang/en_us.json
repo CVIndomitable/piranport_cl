@@ -2548,7 +2548,7 @@
   "piranport.ponder.processing_stone_mill.text_3": "Automation tip: feed from the top or sides and collect products from the bottom with hoppers or other logistics devices.",
   "piranport.ponder.processing_cooking_pot.header": "Cooking Pot: Heat and Cooking",
   "piranport.ponder.processing_cooking_pot.text_1": "The Cooking Pot needs a valid heat source underneath, such as a stove or a lit campfire.",
-  "piranport.ponder.processing_cooking_pot.text_2": "Drop recipe ingredients in from above, or feed them through top or side hoppers. Cooking requires the full recipe.",
+  "piranport.ponder.processing_cooking_pot.text_2": "Add tofu and salt for one serving of salted egg tofu. Drop them in from above or use top or side hoppers.",
   "piranport.ponder.processing_cooking_pot.text_3": "When cooking is complete, products can be ejected into containers beside the pot.",
   "piranport.ponder.processing_cutting_board.header": "Cutting Board: Placing Ingredients and Empty-Hand Cutting",
   "piranport.ponder.processing_cutting_board.text_1": "Hold an ingredient with a cutting recipe and right-click the board to place one item. This example uses cooked porkchop.",

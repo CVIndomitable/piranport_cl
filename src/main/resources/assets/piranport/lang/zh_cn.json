@@ -2548,7 +2548,7 @@
   "piranport.ponder.processing_stone_mill.text_3": "自动化提示：用漏斗或其他物流设备从上方/侧面供料，从底部接收产物。",
   "piranport.ponder.processing_cooking_pot.header": "厨锅：热源与烹饪",
   "piranport.ponder.processing_cooking_pot.text_1": "厨锅必须放在有效热源上方，例如灶或已点燃的营火。",
-  "piranport.ponder.processing_cooking_pot.text_2": "按配方从上方投入食材，或用上方、侧面的漏斗供料。必须集齐配方材料才能烹饪。",
+  "piranport.ponder.processing_cooking_pot.text_2": "豆腐加盐，做一份咸蛋拌豆腐。可以从锅顶投料，也能从上方或侧面用漏斗供料。",
   "piranport.ponder.processing_cooking_pot.text_3": "烹饪完成后，产物可以从侧面容器输出。",
   "piranport.ponder.processing_cutting_board.header": "砧板：放置食材与空手切割",
   "piranport.ponder.processing_cutting_board.text_1": "手持有切割配方的食材右键砧板，放入一个食材。这里使用熟猪排。",

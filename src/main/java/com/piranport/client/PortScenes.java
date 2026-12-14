@@ -135,18 +135,17 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        scene.world().createItemEntity(new Vec3(2, 1, 2), Vec3.ZERO, item("piranport:single_small_gun"));
+        var wheel = new AmmoWheelOverlay();
+        wheel.show(scene, AmmoWheelOverlay.Step.OPEN);
         scene.overlay().showText(80).text("While transformed, hold a cannon and press and hold Tab to summon the ammo wheel — it lists every shell in your inventory that fits this gun's caliber.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.world().createItemEntity(new Vec3(1.5, 3.5, 2.5), Vec3.ZERO, item("piranport:small_he_shell"));
-        scene.world().createItemEntity(new Vec3(3.5, 3.5, 2.5), Vec3.ZERO, item("piranport:small_ap_shell"));
-        scene.world().createItemEntity(new Vec3(2.5, 3.5, 1.5), Vec3.ZERO, item("piranport:small_vt_shell"));
-        scene.world().createItemEntity(new Vec3(2.5, 3.5, 3.5), Vec3.ZERO, item("piranport:small_type3_shell"));
+        wheel.show(scene, AmmoWheelOverlay.Step.BROWSE);
         scene.overlay().showText(90).text("Four damage shell types only: HE for splash, AP for armor, VT for proximity-fuzed air targets, Type-3 for AA barrage.").pointAt(new Vec3(2.5, 3.6, 2.5)).attachKeyFrame();
         scene.idle(100);
-        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        wheel.show(scene, AmmoWheelOverlay.Step.CONFIRM);
         scene.overlay().showText(80).text("Point to a shell and release Tab to confirm. Reloading guns of the same type restart; shells already loaded are not replaced.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
         scene.idle(90);
+        scene.addInstruction(s -> wheel.setVisible(false));
         scene.markAsFinished();
     }
 

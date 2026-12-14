@@ -36,9 +36,9 @@ public class AmmoSelectOverlay {
     /** 轮盘中心死区半径（像素）— 鼠标在此范围内视为未选择 */
     private static final double DEAD_ZONE_RADIUS = 10.0;
     /** 弹药图标排列的圆周半径（像素） */
-    private static final double WHEEL_RADIUS = 40.0;
+    static final double WHEEL_RADIUS = 40.0;
     /** 弹药图标大小（像素） */
-    private static final int SLOT_SIZE = 18;
+    static final int SLOT_SIZE = 18;
 
     private static boolean isOpen = false;
     private static Item hoveredAmmo = null;
@@ -198,22 +198,8 @@ public class AmmoSelectOverlay {
                 if (oh.getItem() == ammoItem) count += oh.getCount();
             }
 
-            // 边框：悬停=黄色高亮，已选中=白色细框
-            if (isHovered) {
-                gui.fill(bx - 2, by - 2, bx + slotSize + 2, by + slotSize + 2, 0xFFFFFF00);
-            } else if (isCurrentlySelected) {
-                gui.fill(bx - 1, by - 1, bx + slotSize + 1, by + slotSize + 1, 0xFFFFFFFF);
-            }
-
-            // 背景槽
-            gui.fill(bx, by, bx + slotSize, by + slotSize, 0xCC333333);
-            gui.renderFakeItem(new ItemStack(ammoItem, 1), bx, by);
-
-            // 数量显示
-            String countStr = isInfinite ? "∞" : String.valueOf(count);
-            gui.drawString(mc.font, countStr,
-                    bx + slotSize - mc.font.width(countStr),
-                    by + slotSize - mc.font.lineHeight, 0xFFFFFF);
+            drawSlot(gui, bx, by, new ItemStack(ammoItem), isInfinite ? "∞" : String.valueOf(count),
+                    isHovered, isCurrentlySelected);
 
             // 名称标签
             String name = ammoItem.getDescription().getString();
@@ -230,5 +216,27 @@ public class AmmoSelectOverlay {
         // 中央提示文字
         Component hint = Component.translatable("gui.piranport.ammo_select_hint");
         gui.drawCenteredString(mc.font, hint, cx, (int) Math.round(cy - radius - 20), 0xCCCCCC);
+    }
+
+    /** 实际轮盘和思索仅共享绘制，演示不读取背包或接管鼠标。 */
+    static void drawSlot(GuiGraphics gui, int bx, int by, ItemStack stack, String countStr,
+                         boolean isHovered, boolean isCurrentlySelected) {
+        var font = Minecraft.getInstance().font;
+        int slotSize = SLOT_SIZE;
+        // 边框：悬停=黄色高亮，已选中=白色细框
+        if (isHovered) {
+            gui.fill(bx - 2, by - 2, bx + slotSize + 2, by + slotSize + 2, 0xFFFFFF00);
+        } else if (isCurrentlySelected) {
+            gui.fill(bx - 1, by - 1, bx + slotSize + 1, by + slotSize + 1, 0xFFFFFFFF);
+        }
+
+        // 背景槽
+        gui.fill(bx, by, bx + slotSize, by + slotSize, 0xCC333333);
+        gui.renderFakeItem(stack, bx, by);
+
+        // 数量显示
+        gui.drawString(font, countStr,
+                bx + slotSize - font.width(countStr),
+                by + slotSize - font.lineHeight, 0xFFFFFF);
     }
 }

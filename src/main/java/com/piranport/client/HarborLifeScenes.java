@@ -78,7 +78,27 @@ final class HarborLifeScenes {
         }
     }
 
-    private record Deck(SceneBuilder scene, SceneBuildingUtil util) {
+    record Deck(SceneBuilder scene, SceneBuildingUtil util) {
+        static Deck open(SceneBuilder scene, SceneBuildingUtil util) {
+            scene.configureBasePlate(0, 0, 5);
+            scene.showBasePlate();
+            scene.idle(15);
+            return new Deck(scene, util);
+        }
+
+        void breakBlock(int x, int y) {
+            scene.world().destroyBlock(new BlockPos(x, y, 2));
+            scene.idle(10);
+        }
+
+        void grow(String id, net.minecraft.world.level.block.state.properties.IntegerProperty age) {
+            var crop = block(id);
+            place(2, 2, crop);
+            for (int value : age.getPossibleValues()) {
+                if (value > 0) change(2, 2, crop.setValue(age, value));
+            }
+        }
+
         void place(int x, int y, BlockState state) {
             var cell = util.select().fromTo(x, y, 2, x, y, 2);
             scene.world().setBlocks(cell, state, false);
@@ -107,16 +127,13 @@ final class HarborLifeScenes {
         }
     }
 
-    private static BlockState block(String id) {
+    static BlockState block(String id) {
         return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id)).defaultBlockState();
     }
 
     private static void saltEvaporation(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("salt_evaporation", "Making salt over a furnace");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.place(1, 1, block("minecraft:furnace").setValue(LIT, true));
         deck.place(3, 1, block("minecraft:furnace").setValue(LIT, true));
         deck.explain(1, 1, "Keep the furnaces smelting. Salt forms on top while the items inside cook.");
@@ -131,10 +148,7 @@ final class HarborLifeScenes {
 
     private static void paddy(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("paddy", "Planting rice in shallow water");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("minecraft:dirt"));
         deck.place(2, 2, block("minecraft:water"));
         deck.explain(2, 1, "Leave the dirt untilled and place a water source directly on top.");
@@ -149,10 +163,7 @@ final class HarborLifeScenes {
 
     private static void teaHarvest(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("tea_harvest", "Picking tea without uprooting it");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("minecraft:dirt"));
         deck.use(1, "piranport:tea_leaves");
         deck.place(2, 2, block("piranport:tea_bush"));
@@ -168,10 +179,7 @@ final class HarborLifeScenes {
 
     private static void waterSupply(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("water_supply", "Drawing water from Yubari’s bucket");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("piranport:yubari_water_bucket"));
         deck.use(1, "minecraft:bucket");
         deck.result(1, "minecraft:water_bucket");
@@ -183,10 +191,7 @@ final class HarborLifeScenes {
 
     private static void serveBeef(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("serve_beef", "Sharing Royal Naval Salted Beef");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.use(1, "piranport:royal_naval_salted_beef");
         deck.place(2, 1, block("piranport:royal_naval_salted_beef"));
         deck.explain(2, 1, "Sneak and right-click the top of a block with Royal Naval Salted Beef. Leave space above it.");
@@ -198,10 +203,7 @@ final class HarborLifeScenes {
 
     private static void grinding(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("grinding", "Grinding roasted beans");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("piranport_coffee:grinder"));
         deck.use(1, "piranport_coffee:roasted_coffee_beans");
         deck.explain(2, 1, "Right-click the grinder with a roasted bean. Roast raw beans first and grind one at a time.");
@@ -212,10 +214,7 @@ final class HarborLifeScenes {
 
     private static void brewCoffee(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("brew_coffee", "Bottles, water and brewing");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("piranport_coffee:moka"));
         deck.use(1, "minecraft:water_bucket");
         deck.explain(2, 1, "Right-click a moka pot with a water bucket for four portions of water. Each drink also needs a glass bottle.");
@@ -231,10 +230,7 @@ final class HarborLifeScenes {
 
     private static void milkKettle(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("milk_kettle", "Making condensed milk");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("piranport_coffee:siphon"));
         deck.use(1, "minecraft:milk_bucket");
         deck.explain(2, 1, "Clear both outputs and add a milk bucket to a siphon. Moka pots and both pour-over kettles also work.");
@@ -248,10 +244,7 @@ final class HarborLifeScenes {
 
     private static void leafLayers(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("leaf_layers", "Layering seasonal leaf piles");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(15);
-        Deck deck = new Deck(scene, util);
+        Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("minecraft:dirt"));
         deck.place(2, 2, block("piranport_resources:chorus_tree_leaf_pile"));
         deck.explain(2, 1, "Place leaves on solid ground. Removing the support breaks the pile.");

@@ -131,6 +131,19 @@ class RiggingLoadoutCodecTest {
     }
 
     @Test
+    void hoodRequiresLargeCoreAndOnlyCannons() {
+        Inventory inventory = new Inventory(null);
+        int hood = RiggingLoadout.HULL_HOOD;
+        assertNotEquals(hood, RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(), true).hullProfile());
+        inventory.items.set(1, new ItemStack(testCannon));
+        assertEquals(hood, RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(), true).hullProfile());
+        assertNotEquals(hood, RiggingLoadoutResolver.assign(inventory, 0).hullProfile());
+        assertNotEquals(hood, RiggingLoadoutResolver.assign(inventory, 0, true, false, List.of(), true).hullProfile());
+        inventory.items.set(8, new ItemStack(testAircraftA));
+        assertNotEquals(hood, RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(), true).hullProfile());
+    }
+
+    @Test
     void selectedAircraftUsesForwardDeckSlot() {
         Inventory inventory = new Inventory(null);
         ItemStack rearAircraft = new ItemStack(testAircraftA);

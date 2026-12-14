@@ -76,7 +76,8 @@ public final class RiggingLoadoutResolver {
             }
         }
         return assign(player.getInventory(), skinId, airborne, returning,
-                TransformationManager.getCoreStoredContents(core));
+                TransformationManager.getCoreStoredContents(core),
+                core.is(com.piranport.registry.ModItems.LARGE_SHIP_CORE.get()));
     }
 
     /**
@@ -107,6 +108,11 @@ public final class RiggingLoadoutResolver {
 
     static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning,
                                  List<ItemStack> enhancements) {
+        return assign(inventory, skinId, airborne, returning, enhancements, false);
+    }
+
+    static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning,
+                                 List<ItemStack> enhancements, boolean largeCore) {
         int selectedSlot = inventory.selected;
 
         List<Candidate> candidates = new ArrayList<>();
@@ -167,6 +173,10 @@ public final class RiggingLoadoutResolver {
         // 必须看全部候选：背位被强化件占满时，混装装备可能没有分到挂点。
         boolean pureAir = hasAircraft && candidates.stream().allMatch(c -> c.category() == RiggingCategory.AIRCRAFT);
         int hullProfile = pureAir ? RiggingLoadout.HULL_CORAL_SEA : hullProfileForSkin(skinId, hasAircraft);
+        if (largeCore && !hasAircraft && !returning && !candidates.isEmpty()
+                && candidates.stream().allMatch(c -> c.category() == RiggingCategory.CANNON)) {
+            hullProfile = RiggingLoadout.HULL_HOOD;
+        }
         return new RiggingLoadout(mounts, hasAircraft, hullProfile, selectedSlot, returning);
     }
 

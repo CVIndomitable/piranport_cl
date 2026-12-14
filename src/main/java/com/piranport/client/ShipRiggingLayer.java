@@ -1,6 +1,7 @@
 package com.piranport.client;
 
 import com.piranport.client.gecko.CoralSeaRigging;
+import com.piranport.client.gecko.HoodRigging;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -54,12 +55,16 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         boolean showDeck = RiggingDeckClientState.showDeck(loadout, player.getId());
         float launchPose = AircraftLaunchPoseClientState.intensity(player.getId(), partialTick);
         float deckPitch = RiggingDeckClientState.pitch(player.getId(), partialTick);
-        if (CoralSeaRigging.active(loadout)) {
+        if (CoralSeaRigging.active(loadout) || HoodRigging.active(loadout)) {
             poseStack.pushPose();
             RiggingSocketTransforms.applyHullBase(poseStack, getParentModel(), launchPose);
             RiggingSocketTransforms.applyThirdPersonBreathing(poseStack, null);
             poseStack.scale(1, -1, 1);
-            CoralSeaRigging.render(player, loadout, poseStack, bufferSource, packedLight, partialTick, false);
+            if (HoodRigging.active(loadout)) {
+                HoodRigging.render(player, poseStack, bufferSource, packedLight, partialTick);
+            } else {
+                CoralSeaRigging.render(player, loadout, poseStack, bufferSource, packedLight, partialTick, false);
+            }
             poseStack.popPose();
             return;
         }

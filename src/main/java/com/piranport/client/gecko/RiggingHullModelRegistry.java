@@ -21,6 +21,7 @@ public final class RiggingHullModelRegistry {
     private static final float DEFAULT_YAW_OFFSET = 0.0f;
     private static final float DEFAULT_SCALE = 1.0f;
     public static final RiggingHullModelDef CORAL_SEA = hull("coral_sea", "coral_sea");
+    public static final RiggingHullModelDef HOOD = hull("hood", "hood");
 
     /** 通用舰体：所有非航母形态共用。 */
     public static final RiggingHullModelDef GENERAL_HULL =

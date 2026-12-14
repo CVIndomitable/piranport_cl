@@ -127,7 +127,7 @@ public class RiggingAttachedLayer extends AttachedAnimatableRenderLayer<
     }
 
     private boolean hasMountOfThisModel(RiggingLoadout loadout) {
-        if (CoralSeaRigging.active(loadout)) return false;
+        if (CoralSeaRigging.active(loadout) || HoodRigging.active(loadout)) return false;
         for (RiggingMount mount : loadout.mounts()) {
             if (isThisModel(mount)) return true;
         }

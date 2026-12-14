@@ -46,6 +46,7 @@ public final class RiggingClientState {
 
     /** 本地玩家看变身状态；远程玩家只能靠已同步的皮肤 ID 判断。 */
     public static boolean isRenderedAsTransformed(AbstractClientPlayer player) {
+        if (player instanceof RiggingPreviewPlayer) return true;
         boolean localPlayer = player == Minecraft.getInstance().player;
         return localPlayer
                 ? TransformationManager.isPlayerTransformed(player)

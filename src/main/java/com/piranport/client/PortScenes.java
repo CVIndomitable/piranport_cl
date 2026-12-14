@@ -79,6 +79,9 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_toggle, "piranport:single_small_gun");
         scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_fuel_and_transform, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
         scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_weight, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
+        scenes.add(PortChapter.CORE, "deck5", RiggingAppearanceOverlay::story,
+                "piranport:small_ship_core", "piranport:medium_ship_core",
+                "piranport:large_ship_core", "piranport:submarine_ship_core");
         scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_stone_mill, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
         scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_cooking_pot, "piranport:stove", "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
         scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_cutting_board, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");

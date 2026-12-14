@@ -637,7 +637,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.DEEP_OCEAN_LIGHT_CARRIER_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_CARRIER_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_SUBMARINE_SPAWN_EGG.get());
-                        output.accept(ModItems.DEEP_OCEAN_TRANSPORT_SPAWN_EGG.get());
+                        output.accept(ModItems.ESCORT_TRANSPORT_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_ARMORED_CARRIER_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_TORPEDO_CRUISER_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_TAIHOU_SPAWN_EGG.get());

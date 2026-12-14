@@ -194,8 +194,8 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
         if (getOwner() instanceof com.piranport.npc.shipgirl.ShipGirlEntity) {
             if (!(target instanceof AbstractDeepOceanEntity || target instanceof AircraftEntity aircraft
                     && aircraft.isAutonomous() && !aircraft.isFollowerAircraft())) return false;
-            if (target instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity) return false;
-        } else if (target instanceof AbstractDeepOceanEntity && !target.getUUID().equals(escortTargetUuid)) {
+        } else if (target instanceof AbstractDeepOceanEntity
+                || target instanceof EscortTransportEntity && !target.getUUID().equals(escortTargetUuid)) {
             return false;
         }
         return super.canHitEntity(target);
@@ -313,7 +313,7 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
     private boolean isProximityVictimInRange(@Nullable Entity candidate, @Nullable Entity owner) {
         if (candidate == null || candidate == owner) return false;
         if (!candidate.isAlive() || candidate.isRemoved()) return false;
-        if (candidate instanceof AbstractDeepOceanEntity) return false;
+        if (candidate instanceof AbstractDeepOceanEntity || candidate instanceof EscortTransportEntity) return false;
         Vec3 center = candidate.position().add(0, candidate.getBbHeight() * 0.5, 0);
         // 与引信一致，用本 tick 的位移线段判距，否则「引信已触发但找不到受害者」。
         double distance = ProximityFuse.distanceToSegment(center, position().subtract(prevVelocity), position());

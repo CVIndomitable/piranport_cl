@@ -663,9 +663,9 @@ public class ClientModEvents {
                 ctx -> new AbyssFleetRenderer<>(ctx, 926));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_FLAGSHIP.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 918));
-        // 运输船是箱船，不使用人形模型，单独用方块船体渲染器。
-        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_TRANSPORT.get(),
-                DeepOceanTransportRenderer::new);
+        // 护航运输船使用自由轮模型。
+        event.registerEntityRenderer(ModEntityTypes.ESCORT_TRANSPORT.get(),
+                EscortTransportRenderer::new);
         // 金猫猫是活动关的猫，不是深海舰，保留原通用渲染器。
         event.registerEntityRenderer(ModEntityTypes.GOLDENCATCAT.get(),
                 com.piranport.client.DeepOceanRenderer::new);

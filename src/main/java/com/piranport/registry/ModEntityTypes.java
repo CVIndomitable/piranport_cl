@@ -293,11 +293,12 @@ public class ModEntityTypes {
                     .sized(2.40f, 2.98f).clientTrackingRange(16).updateInterval(3)
                     .build("piranport:deep_ocean_pachina"));
 
-    // --- 深海扩展舰种（《深海/01》装甲航母 / 雷巡 / 三位 Boss / 运输船）---
-    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanTransportEntity>>
-            DEEP_OCEAN_TRANSPORT = ENTITY_TYPES.register("deep_ocean_transport",
-            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanTransportEntity>of(
-                            com.piranport.npc.deepocean.DeepOceanTransportEntity::new, MobCategory.MONSTER)
+    // --- 深海扩展舰种（《深海/01》装甲航母 / 雷巡 / 三位 Boss）---
+    // 保留旧注册名以兼容已有存档和护航节点。
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.entity.EscortTransportEntity>>
+            ESCORT_TRANSPORT = ENTITY_TYPES.register("deep_ocean_transport",
+            () -> EntityType.Builder.<com.piranport.entity.EscortTransportEntity>of(
+                            com.piranport.entity.EscortTransportEntity::new, MobCategory.MISC)
                     .sized(3.00f, 2.00f).clientTrackingRange(16).updateInterval(3)
                     .build("piranport:deep_ocean_transport"));
 

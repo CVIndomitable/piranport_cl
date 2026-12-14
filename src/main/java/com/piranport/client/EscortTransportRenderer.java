@@ -5,25 +5,25 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.mojang.math.Axis;
-import com.piranport.npc.deepocean.DeepOceanTransportEntity;
+import com.piranport.entity.EscortTransportEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
 
 /** 副本护航运输船统一使用自由轮外观。 */
-public class DeepOceanTransportRenderer extends EntityRenderer<DeepOceanTransportEntity> {
+public class EscortTransportRenderer extends EntityRenderer<EscortTransportEntity> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
             "piranport", "textures/entity/liberty_ship.png");
     private final ModelPart ship = LibertyShipModel.createLayer().bakeRoot();
 
-    public DeepOceanTransportRenderer(EntityRendererProvider.Context context) {
+    public EscortTransportRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 1.0f;
     }
 
     @Override
-    public void render(DeepOceanTransportEntity entity, float entityYaw, float partialTick,
+    public void render(EscortTransportEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - entityYaw));
@@ -37,7 +37,7 @@ public class DeepOceanTransportRenderer extends EntityRenderer<DeepOceanTranspor
     }
 
     @Override
-    public ResourceLocation getTextureLocation(DeepOceanTransportEntity entity) {
+    public ResourceLocation getTextureLocation(EscortTransportEntity entity) {
         return TEXTURE;
     }
 }

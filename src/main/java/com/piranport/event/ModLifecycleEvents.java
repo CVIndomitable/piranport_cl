@@ -25,7 +25,7 @@ import com.piranport.npc.deepocean.DeepOceanShinanoEntity;
 import com.piranport.npc.deepocean.DeepOceanSupplyEntity;
 import com.piranport.npc.deepocean.DeepOceanTaihouEntity;
 import com.piranport.npc.deepocean.DeepOceanTorpedoCruiserEntity;
-import com.piranport.npc.deepocean.DeepOceanTransportEntity;
+import com.piranport.entity.EscortTransportEntity;
 import com.piranport.npc.deepocean.DeepOceanZuikakuEntity;
 import com.piranport.npc.shipgirl.ShipGirlEntity;
 import com.piranport.registry.ModBlockEntityTypes;
@@ -117,8 +117,8 @@ public class ModLifecycleEvents {
                 DeepOceanCarrierEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_SUBMARINE.get(),
                 DeepOceanSubmarineEntity.createAttributes().build());
-        event.put(ModEntityTypes.DEEP_OCEAN_TRANSPORT.get(),
-                DeepOceanTransportEntity.createAttributes().build());
+        event.put(ModEntityTypes.ESCORT_TRANSPORT.get(),
+                EscortTransportEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_ARMORED_CARRIER.get(),
                 DeepOceanArmoredCarrierEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_TORPEDO_CRUISER.get(),

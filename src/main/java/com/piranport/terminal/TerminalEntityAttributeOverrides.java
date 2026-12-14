@@ -100,6 +100,7 @@ public final class TerminalEntityAttributeOverrides {
         if ("minecraft".equals(id.getNamespace())) return "vanilla_mob";
         String path = id.getPath();
         if ("ship_girl".equals(path)) return "ship_girl";
+        if ("deep_ocean_transport".equals(path)) return "dungeon";
         if (path.startsWith("deep_ocean_") || "low_tier_destroyer".equals(path)
                 || "goldencatcat".equals(path)) return "deep_ocean";
         return "vanilla_mob";

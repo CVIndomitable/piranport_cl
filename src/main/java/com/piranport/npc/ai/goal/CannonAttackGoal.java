@@ -94,7 +94,7 @@ public class CannonAttackGoal extends Goal {
         if (!secondary && mob instanceof com.piranport.npc.deepocean.DeepOceanBattleshipEntity) {
             shell.setArmorIgnore(0.4f);
         }
-        if (target instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity transport
+        if (target instanceof com.piranport.entity.EscortTransportEntity transport
                 && transport.getEscortTarget() != null) {
             shell.setEscortTarget(transport.getUUID());
         }

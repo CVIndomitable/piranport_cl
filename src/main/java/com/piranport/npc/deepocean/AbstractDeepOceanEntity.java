@@ -395,7 +395,6 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         boolean hurt = super.hurt(source, amount);
         if (!hurt || level().isClientSide()
                 || this instanceof DeepOceanSupplyEntity
-                || this instanceof DeepOceanTransportEntity
                 || !(source.getEntity() instanceof Player attacker)
                 || !attacker.isAlive() || !canAttack(attacker)) {
             return hurt;

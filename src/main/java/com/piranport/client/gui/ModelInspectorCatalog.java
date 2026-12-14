@@ -1,5 +1,7 @@
 package com.piranport.client.gui;
 
+import com.piranport.registry.ModEntityTypes;
+
 import com.piranport.PiranPort;
 import com.piranport.artillery.ArtilleryItem;
 import com.piranport.aviation.AircraftDefinition;
@@ -101,6 +103,11 @@ final class ModelInspectorCatalog {
             ResourceLocation id = registered.getKey().location();
             if (!id.getNamespace().equals(PiranPort.MOD_ID) || !id.getPath().startsWith("deep_ocean_")) continue;
             EntityType<?> type = registered.getValue();
+            if (type == ModEntityTypes.ESCORT_TRANSPORT.get()) {
+                entries.add(new Entry(Category.ITEMS, type.getDescriptionId(), id, name(chinese, type.getDescriptionId()),
+                        eggs.getOrDefault(type, ItemStack.EMPTY), null, type, null, false, null, null));
+                continue;
+            }
             if (type.getCategory() != MobCategory.MONSTER) continue;
             String group = switch (id.getPath()) {
                 case "deep_ocean_yamato", "deep_ocean_nu", "deep_ocean_bismarck", "deep_ocean_savoy", "deep_ocean_pachina", "deep_ocean_flagship", "deep_ocean_taihou",

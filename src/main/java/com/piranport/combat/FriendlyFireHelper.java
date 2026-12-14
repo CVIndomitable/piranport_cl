@@ -98,7 +98,6 @@ public final class FriendlyFireHelper {
         boolean followerWeapon = owner instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl
                 && girl.getFollowerInstance() != null || owner instanceof AircraftEntity air && air.isFollowerAircraft();
         if (followerWeapon && !(target instanceof AbstractDeepOceanEntity
-                && !(target instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)
                 || target instanceof AircraftEntity air && air.isAutonomous() && !air.isFollowerAircraft())) return true;
         // 8. 以上都不匹配，允许命中
         return false;

@@ -13,7 +13,7 @@ import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.NodeBattleField;
 import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import com.piranport.dungeon.saved.DungeonObjectiveData;
-import com.piranport.npc.deepocean.DeepOceanTransportEntity;
+import com.piranport.entity.EscortTransportEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -55,7 +55,7 @@ public final class EscortRuntime {
         transport.addTag(nodeTag(node.nodeId()));
         transport.addTag(TRANSPORT_TAG);
         transport.addTag("piranport_dungeon");
-        if (transport instanceof DeepOceanTransportEntity ship) {
+        if (transport instanceof EscortTransportEntity ship) {
             ship.setEscortTarget(targetPoint(instance, node));
         }
         level.addFreshEntity(transport);
@@ -64,7 +64,7 @@ public final class EscortRuntime {
 
     /** 当前护航节点的运输船已抵达目标点（碰撞箱边缘到达目标点中心）。 */
     public static boolean hasArrived(ServerLevel level, DungeonInstance instance, NodeData node) {
-        return findTransport(level, instance, node.nodeId()) instanceof DeepOceanTransportEntity ship
+        return findTransport(level, instance, node.nodeId()) instanceof EscortTransportEntity ship
                 && ship.hasArrived();
     }
 
@@ -74,7 +74,7 @@ public final class EscortRuntime {
      */
     public static void tickWaves(ServerLevel level, DungeonInstance instance, NodeData node) {
         if (node.escort() == null) return;
-        if (!(findTransport(level, instance, node.nodeId()) instanceof DeepOceanTransportEntity ship)
+        if (!(findTransport(level, instance, node.nodeId()) instanceof EscortTransportEntity ship)
                 || ship.hasArrived()) return;
 
         refreshRoute(level, instance, node, ship);
@@ -95,7 +95,7 @@ public final class EscortRuntime {
      * 航线过期（100 tick 或卡住）或尚无航线时重新规划。地形未就绪时不规划，船先按直线驶向目标。
      */
     private static void refreshRoute(ServerLevel level, DungeonInstance instance, NodeData node,
-                                     DeepOceanTransportEntity ship) {
+                                     EscortTransportEntity ship) {
         EscortRoute current = ship.getEscortRoute();
         if (current != null && !current.advanceClock(ship.getX(), ship.getZ())) return;
         if (!TerrainGenerationPipeline.isReady(level, instance, node)) return;

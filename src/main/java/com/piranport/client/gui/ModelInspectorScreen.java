@@ -298,7 +298,7 @@ public final class ModelInspectorScreen extends Screen {
             AircraftRiggingModelRenderer.render(selected.aircraftVisual(), pose, buffers, light, 1, false);
         } else if (previewEntity != null) {
             float extent = Math.max(previewEntity.getBbWidth(), previewEntity.getBbHeight());
-            if (previewEntity instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity) extent = 5.7F;
+            if (previewEntity instanceof com.piranport.entity.EscortTransportEntity) extent = 6.5F;
             float scale = size * 0.58F / extent;
             pose.scale(scale, scale, scale);
             pose.translate(0, -previewEntity.getBbHeight() * 0.5, 0);

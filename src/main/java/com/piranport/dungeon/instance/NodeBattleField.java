@@ -649,7 +649,6 @@ public final class NodeBattleField {
             case "piranport:deep_ocean_light_carrier" -> 74;
             case "piranport:deep_ocean_high_heavy_cruiser" -> 68;
             case "piranport:deep_ocean_heavy_cruiser" -> 66;
-            case "piranport:deep_ocean_transport" -> 60;
             case "piranport:deep_ocean_high_air_defense_destroyer" -> 57;
             case "piranport:deep_ocean_guided_destroyer",
                  "piranport:deep_ocean_air_destroyer",

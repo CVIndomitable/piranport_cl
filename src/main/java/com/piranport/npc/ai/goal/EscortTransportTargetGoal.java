@@ -2,7 +2,7 @@ package com.piranport.npc.ai.goal;
 
 import com.piranport.config.ModCommonConfig;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
-import com.piranport.npc.deepocean.DeepOceanTransportEntity;
+import com.piranport.entity.EscortTransportEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
@@ -24,7 +24,7 @@ public class EscortTransportTargetGoal extends TargetGoal {
 
     private final AbstractDeepOceanEntity enemy;
     @Nullable
-    private DeepOceanTransportEntity transport;
+    private EscortTransportEntity transport;
 
     public EscortTransportTargetGoal(AbstractDeepOceanEntity enemy) {
         super(enemy, false);
@@ -75,11 +75,11 @@ public class EscortTransportTargetGoal extends TargetGoal {
     }
 
     @Nullable
-    private DeepOceanTransportEntity findTransport(String instanceTag) {
+    private EscortTransportEntity findTransport(String instanceTag) {
         double range = enemy.getAttributeValue(Attributes.FOLLOW_RANGE);
-        return enemy.level().getEntitiesOfClass(DeepOceanTransportEntity.class,
+        return enemy.level().getEntitiesOfClass(EscortTransportEntity.class,
                         enemy.getBoundingBox().inflate(range),
-                        t -> t.isAlive() && t.getTags().contains(instanceTag)
+                        t -> t.isAlive() && t.getEscortTarget() != null && t.getTags().contains(instanceTag)
                                 && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(enemy, t))
                 .stream()
                 .min(Comparator.comparingDouble(enemy::distanceToSqr))

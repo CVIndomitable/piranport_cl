@@ -418,9 +418,9 @@ public final class SpecialtyItems {
             ITEMS.register("deep_ocean_submarine_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_SUBMARINE,
                             0x2D2D3D, 0x334466, new Item.Properties()));
-    public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_TRANSPORT_SPAWN_EGG =
+    public static final DeferredItem<SpawnEggItem> ESCORT_TRANSPORT_SPAWN_EGG =
             ITEMS.register("deep_ocean_transport_spawn_egg",
-                    () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_TRANSPORT,
+                    () -> new DeferredSpawnEggItem(ModEntityTypes.ESCORT_TRANSPORT,
                             0x2D2D3D, 0x8B6C42, new Item.Properties()));
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_ARMORED_CARRIER_SPAWN_EGG =
             ITEMS.register("deep_ocean_armored_carrier_spawn_egg",

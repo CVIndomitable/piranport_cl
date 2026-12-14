@@ -432,7 +432,6 @@ final class AircraftFlight {
         if (craft.isFollowerAircraft()) {
             return serverLevel.getEntitiesOfClass(AbstractDeepOceanEntity.class, box,
                             enemy -> enemy.isAlive()
-                                    && !(enemy instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)
                                     && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(craft, enemy)
                                     && (underwaterAllowed || !enemy.isUnderWater()))
                     .stream().min(Comparator.comparingDouble(craft::distanceTo)).orElse(null);

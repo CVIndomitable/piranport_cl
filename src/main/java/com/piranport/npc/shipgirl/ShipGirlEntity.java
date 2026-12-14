@@ -292,8 +292,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         // Target deep ocean enemies — runtime-gated by combatAiEnabled
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(
                 this, LivingEntity.class, 10, true, false,
-                e -> e instanceof AbstractDeepOceanEntity
-                        && !(e instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)) {
+                e -> e instanceof AbstractDeepOceanEntity) {
             @Override
             public boolean canUse() {
                 return followerInstance == null && isCombatAiEnabled() && super.canUse();
@@ -444,7 +443,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     private boolean isInCombat() {
         if (getTarget() != null || findHostileAircraft(32) != null) return true;
         return level().getEntitiesOfClass(AbstractDeepOceanEntity.class, getBoundingBox().inflate(32),
-                enemy -> enemy.isAlive() && !(enemy instanceof com.piranport.npc.deepocean.DeepOceanTransportEntity)
+                enemy -> enemy.isAlive()
                         && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(this, enemy)).size() > 0;
     }
 

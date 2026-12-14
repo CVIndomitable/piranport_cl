@@ -14,7 +14,6 @@ import com.piranport.item.TorpedoItem;
 import com.piranport.combat.cannon.CannonAmmoRules;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.npc.deepocean.DeepOceanSubmarineEntity;
-import com.piranport.npc.deepocean.DeepOceanTransportEntity;
 import net.minecraft.world.item.ItemStack;
 import com.piranport.npc.ai.NpcCombatTuning;
 import com.piranport.registry.ModEntityTypes;
@@ -137,7 +136,7 @@ public class ShipGirlCombatGoal extends Goal {
         double scanRange = range;
         var enemyList = level.getEntitiesOfClass(AbstractDeepOceanEntity.class,
                 shipGirl.getBoundingBox().inflate(range),
-                enemy -> enemy.isAlive() && !(enemy instanceof DeepOceanTransportEntity)
+                enemy -> enemy.isAlive()
                         && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(shipGirl, enemy)
                         && shipGirl.distanceToSqr(enemy) <= scanRange * scanRange);
         var distance = java.util.Comparator.<AbstractDeepOceanEntity>comparingDouble(shipGirl::distanceToSqr);

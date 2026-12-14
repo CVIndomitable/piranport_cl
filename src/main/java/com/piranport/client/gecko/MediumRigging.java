@@ -2,7 +2,9 @@ package com.piranport.client.gecko;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.piranport.client.CatalogGunRenderer;
 import com.piranport.client.RiggingClientState;
+import com.piranport.client.RiggingSocketTransforms;
 import com.piranport.entity.TorpedoEntity;
 import com.piranport.rigging.RiggingLoadout;
 import net.minecraft.client.Minecraft;
@@ -110,7 +112,6 @@ public final class MediumRigging {
             poses.pushPose();
             boolean previous = RiggingRenderContext.isRiggingPass();
             try {
-                int side = i == 0 ? 1 : -1;
                 if (i == 1) {
                     poses.translate(-12.85 / 16, -2.47 / 16, -5.44 / 16);
                     poses.mulPose(Axis.XP.rotationDegrees(46 * weight * weight * (3 - 2 * weight)));
@@ -121,15 +122,10 @@ public final class MediumRigging {
                 RENDERER.render(poses, instance, buffers, null, null, light, partial);
                 poses.popPose();
                 if (i >= loadout.mounts().size()) continue;
-                // 平海两侧倾角不同，挂点沿用原方罩相对舷板轴心的偏移。
-                poses.translate(side * 12.85 / 16, (i == 0 ? -2.92 : -2.47) / 16, -5.44 / 16);
-                poses.mulPose(Axis.ZP.rotationDegrees(i == 0 ? -5 : -15));
-                poses.mulPose(Axis.YP.rotationDegrees(i == 0 ? 33 : 11));
-                poses.mulPose(Axis.XP.rotationDegrees(i == 0 ? 39 : 46));
-                poses.translate(side * 3.0 / 16, 3.75 / 16, 0.07 / 16);
-                poses.scale(.36f, .36f, .36f);
+                var stack = loadout.mounts().get(i).stack();
                 RiggingRenderContext.setRiggingPass(true);
-                Minecraft.getInstance().getItemRenderer().renderStatic(loadout.mounts().get(i).stack(),
+                RiggingSocketTransforms.applyPinghaiMount(poses, i == 0, CatalogGunRenderer.mountedBaseOffset(stack));
+                Minecraft.getInstance().getItemRenderer().renderStatic(stack,
                         ItemDisplayContext.FIXED, light, OverlayTexture.NO_OVERLAY, poses, buffers,
                         player.level(), player.getId());
             } finally {

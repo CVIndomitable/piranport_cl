@@ -29,6 +29,23 @@ public final class RiggingSocketTransforms {
         poseStack.mulPose(Axis.XP.rotationDegrees(-3.0f * launchPose));
     }
 
+    /** 平海 1061：在舷板动画之后，把物品底面放在侧台外表面。 */
+    public static void applyPinghaiMount(PoseStack poses, boolean port, float baseOffset) {
+        int side = port ? 1 : -1;
+        poses.translate(side * 12.85 / 16, (port ? -2.92 : -2.47) / 16, -5.44 / 16);
+        poses.mulPose(Axis.ZP.rotationDegrees(port ? -5 : -15));
+        poses.mulPose(Axis.YP.rotationDegrees(port ? 33 : 11));
+        poses.mulPose(Axis.XP.rotationDegrees(port ? 39 : 46));
+        // 侧台外缘距轴心 2.36 像素，略压入以免共面闪烁。
+        poses.translate(side * 2.35 / 16, 3.73 / 16, 0.25 / 16);
+        // FIXED 把模型前方变为 -Z；沿舷板长轴 -Y 放置，模型上方朝舷外。
+        poses.mulPose(Axis.XP.rotationDegrees(-90));
+        poses.mulPose(Axis.ZP.rotationDegrees(-side * 90));
+        // 抵消舰体父层的 Y 镜像，恢复物品面绕序与光照法线的一致性。
+        poses.scale(-.36f, .36f, .36f);
+        poses.translate(0, baseOffset, 0);
+    }
+
     // 舰体的骨骼动画不再额外移动挂架；统一在外层采样同一时钟，避免各控制器起播相位不同。
     public static void applyThirdPersonBreathing(PoseStack poseStack, RiggingSocket socket) {
         poseStack.translate(0.0, -breathingOffset(RenderUtil.getCurrentTick()), 0.0);

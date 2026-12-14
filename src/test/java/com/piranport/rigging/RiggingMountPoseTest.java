@@ -13,6 +13,42 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class RiggingMountPoseTest {
     @Test
+    void pinghaiMountSitsOnSidePlateWithOutwardNormalsAndCorrectWinding() {
+        for (boolean port : new boolean[]{true, false}) {
+            int side = port ? 1 : -1;
+            for (float lift : new float[]{0, 23, 46}) {
+                if (port && lift != 0) continue;
+                PoseStack plate = new PoseStack();
+                plate.scale(1, -1, 1);
+                plate.translate(side * 12.85 / 16, (port ? -2.92 : -2.47) / 16, -5.44 / 16);
+                plate.mulPose(Axis.XP.rotationDegrees(lift));
+                plate.mulPose(Axis.ZP.rotationDegrees(port ? -5 : -15));
+                plate.mulPose(Axis.YP.rotationDegrees(port ? 33 : 11));
+                plate.mulPose(Axis.XP.rotationDegrees(port ? 39 : 46));
+                var outward = plate.last().pose().transformDirection(new Vector3f(side, 0, 0));
+                var forward = plate.last().pose().transformDirection(new Vector3f(0, -1, 0));
+                var face = plate.last().pose().transformPosition(new Vector3f(side * 2.36f, 3.73f, .25f).div(16));
+                for (float bottom : new float[]{0f, 5.2f / 16, 8.45f / 16}) {
+                    PoseStack item = new PoseStack();
+                    item.scale(1, -1, 1);
+                    item.translate(-12.85 / 16, -2.47 / 16, -5.44 / 16);
+                    item.mulPose(Axis.XP.rotationDegrees(lift));
+                    item.translate(12.85 / 16, 2.47 / 16, 5.44 / 16);
+                    RiggingSocketTransforms.applyPinghaiMount(item, port, .5f - bottom);
+                    item.mulPose(Axis.YP.rotationDegrees(180));
+                    item.translate(-.5, -.5, -.5);
+                    var matrix = item.last().pose();
+                    assertTrue(matrix.determinant3x3() > 0);
+                    assertEquals(1, item.last().normal().transform(new Vector3f(0, 1, 0)).normalize().dot(outward), 1e-5);
+                    assertEquals(1, matrix.transformDirection(new Vector3f(0, 0, 1)).normalize().dot(forward), 1e-5);
+                    var base = matrix.transformPosition(new Vector3f(.5f, bottom, .5f));
+                    assertEquals(-.01f / 16, base.sub(face).dot(outward), 1e-5);
+                }
+            }
+        }
+    }
+
+    @Test
     void aircraftReplacesRightSpareGunSockets() {
         assertEquals(List.of(RiggingSocket.SIDE_LEFT_2, RiggingSocket.SIDE_LEFT_1),
                 RiggingLoadoutResolver.sideSockets(true));

@@ -282,6 +282,47 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
         return true;
     }
 
+    // 按烘焙模型缓存，换资源包后旧模型可以随资源释放。
+    private static final Map<BakedModel, Float> BASE_OFFSETS = new java.util.WeakHashMap<>();
+
+    /** 物品以中心渲染，贴面挂点需补偿底面到中心的距离（方块单位）。 */
+    public static float mountedBaseOffset(ItemStack stack) {
+        var renderer = IClientItemExtensions.of(stack).getCustomRenderer();
+        boolean loaded = isLoaded(stack);
+        ModelResourceLocation resource;
+        float scale = 1;
+        if (renderer instanceof CatalogGunRenderer catalog) {
+            resource = loaded ? catalog.spec.modelLoaded() : catalog.spec.modelEmpty();
+            scale = catalog.spec.modelScale;
+        } else if (renderer instanceof Japanese127mmTwinGunRenderer) {
+            resource = loaded ? Japanese127mmTwinGunRenderer.MODEL_LOADED : Japanese127mmTwinGunRenderer.MODEL_EMPTY;
+            scale = com.piranport.rigging.RiggingGeometry.COMPACT_TWIN_GUN_MODEL_SCALE;
+        } else if (renderer instanceof Japanese12cmSingleGunRenderer) {
+            resource = loaded ? Japanese12cmSingleGunRenderer.MODEL_LOADED : Japanese12cmSingleGunRenderer.MODEL_EMPTY;
+        } else return 0;
+        var manager = Minecraft.getInstance().getModelManager();
+        BakedModel model = manager.getModel(resource);
+        if (model == null || model == manager.getMissingModel()) return 0;
+        return scale * BASE_OFFSETS.computeIfAbsent(model, CatalogGunRenderer::measureBaseOffset);
+    }
+
+    private static float measureBaseOffset(BakedModel model) {
+        float bottom = Float.POSITIVE_INFINITY;
+        RandomSource random = RandomSource.create(42L);
+        Direction[] sides = Direction.values();
+        // 与 renderGun3D 一样，包含不按朝向剔除的面（null）。
+        for (int i = 0; i <= sides.length; i++) {
+            random.setSeed(42L);
+            for (BakedQuad quad : model.getQuads(null, i == sides.length ? null : sides[i], random)) {
+                int[] data = quad.getVertices();
+                for (int vertex = 0; vertex < 4; vertex++) {
+                    bottom = Math.min(bottom, Float.intBitsToFloat(data[vertex * (data.length / 4) + 1]));
+                }
+            }
+        }
+        return Float.isFinite(bottom) ? 0.5f - bottom : 0;
+    }
+
     static void scaleModel(PoseStack poseStack, float scale) {
         poseStack.translate(0.5F, 0.5F, 0.5F);
         poseStack.scale(scale, scale, scale);

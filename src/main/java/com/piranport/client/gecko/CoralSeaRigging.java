@@ -22,6 +22,10 @@ import java.util.WeakHashMap;
 public final class CoralSeaRigging {
     private static final RiggingHullModelDef MODEL = RiggingHullModelRegistry.CORAL_SEA;
     private static final RiggingObjectRenderer RENDERER = new RiggingObjectRenderer(MODEL);
+    // 第一人称仅绘制左手甲板，避免背架、桅杆和连接臂穿过相机。
+    private static final Set<String> FIRST_PERSON_HIDDEN = Set.of(
+            "back", "fork_arm", "deck_arm", "bridge", "mast", "crown", "light",
+            "wing_l", "wing_r", "fork", "fin", "strap");
     private static final Map<AbstractClientPlayer, RiggingAnimatable> INSTANCES = new WeakHashMap<>();
 
     private CoralSeaRigging() {}
@@ -47,7 +51,8 @@ public final class CoralSeaRigging {
         poses.pushPose();
         // 第一人称以 +Z 为前；整套舰装只翻转一次，后续全部使用第三人称甲板坐标。
         if (firstPerson) poses.scale(1, 1, -1);
-        RENDERER.setHiddenBoneCubes(pitch > -44.9f ? Set.of("strap") : Set.of());
+        RENDERER.setHiddenBoneCubes(firstPerson ? FIRST_PERSON_HIDDEN
+                : (pitch > -44.9f ? Set.of("strap") : Set.of()));
         RENDERER.setDeckPitch(pitch, false);
         poses.pushPose();
         RENDERER.render(poses, INSTANCES.computeIfAbsent(player, p -> new RiggingAnimatable(MODEL)),

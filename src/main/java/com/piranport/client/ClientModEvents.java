@@ -674,8 +674,5 @@ public class ClientModEvents {
         // 舰娘随从使用原版细手臂模型和独立的角色皮肤。
         event.registerEntityRenderer(ModEntityTypes.SHIP_GIRL.get(),
                 com.piranport.client.AlexSlimMobRenderer::new);
-        // 平海：YSM 模型转成的 Bedrock 几何渲染器
-        event.registerEntityRenderer(ModEntityTypes.PINGHAI.get(),
-                com.piranport.client.PinghaiRenderer::new);
     }
 }

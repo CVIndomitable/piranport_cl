@@ -18,6 +18,9 @@ import java.util.WeakHashMap;
 
 public final class MediumRigging {
     private static final RiggingHullModelDef MODEL = RiggingHullModelRegistry.MEDIUM;
+    private static final RiggingHullModelDef SMALL = RiggingHullModelRegistry.SMALL_1063;
+    private static final RiggingObjectRenderer SMALL_RENDERER = new RiggingObjectRenderer(SMALL);
+    private static final WeakHashMap<AbstractClientPlayer, RiggingAnimatable> SMALL_INSTANCES = new WeakHashMap<>();
     private static final RiggingObjectRenderer RENDERER = new RiggingObjectRenderer(MODEL);
     private static final WeakHashMap<AbstractClientPlayer, RiggingAnimatable> INSTANCES = new WeakHashMap<>();
     private static final WeakHashMap<AbstractClientPlayer, Integer> START = new WeakHashMap<>();
@@ -68,8 +71,10 @@ public final class MediumRigging {
     }
 
     public static boolean active(RiggingLoadout loadout) {
-        return (loadout.hullProfile() == RiggingLoadout.HULL_MEDIUM_1061
-                || loadout.hullProfile() == RiggingLoadout.HULL_SMALL_1061)
+        if (loadout.hullProfile() == RiggingLoadout.HULL_SMALL_1063) {
+            return GeckoLibCache.getBakedModels().containsKey(SMALL.geoModel());
+        }
+        return loadout.hullProfile() == RiggingLoadout.HULL_MEDIUM_1061
                 && GeckoLibCache.getBakedModels().containsKey(MODEL.geoModel());
     }
 
@@ -91,16 +96,16 @@ public final class MediumRigging {
                               MultiBufferSource buffers, int light, float partial) {
         float age = player.tickCount - START.getOrDefault(player, -100) + partial;
         float weight = Math.clamp(Math.min(age / 2, (12 - age) / 7), 0f, 1f);
-        var instance = INSTANCES.computeIfAbsent(player, p -> new RiggingAnimatable(MODEL));
-        if (loadout.hullProfile() == RiggingLoadout.HULL_SMALL_1061) {
-            RENDERER.setHiddenBoneCubes(Set.of());
+        if (loadout.hullProfile() == RiggingLoadout.HULL_SMALL_1063) {
+            var small = SMALL_INSTANCES.computeIfAbsent(player, p -> new RiggingAnimatable(SMALL));
             poses.pushPose();
-            RENDERER.render(poses, instance, buffers, null, null, light, partial);
+            SMALL_RENDERER.render(poses, small, buffers, null, null, light, partial);
             poses.popPose();
             renderShoulder(player, loadout, poses, buffers, light, partial);
             return;
         }
         SHOULDERS.remove(player);
+        var instance = INSTANCES.computeIfAbsent(player, p -> new RiggingAnimatable(MODEL));
         for (int i = 0; i < 2; i++) {
             poses.pushPose();
             boolean previous = RiggingRenderContext.isRiggingPass();

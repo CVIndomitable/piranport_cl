@@ -174,7 +174,7 @@ public final class RiggingLoadoutResolver {
                 stored.add(new RiggingMount(RiggingSocket.values()[stored.size()], candidate.category(),
                         candidate.stack(), candidate.slot()));
             }
-            return new RiggingLoadout(stored, false, RiggingLoadout.HULL_SMALL_1061, selectedSlot, false);
+            return new RiggingLoadout(stored, false, RiggingLoadout.HULL_SMALL_1063, selectedSlot, false);
         }
         if (smallCore && candidates.stream().anyMatch(c -> c.category() == RiggingCategory.TORPEDO)) {
             // 选中格优先，仅在同类小型炮中选择；发射器仍按快捷栏顺序。

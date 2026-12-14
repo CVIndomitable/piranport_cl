@@ -23,6 +23,7 @@ public final class RiggingHullModelRegistry {
     public static final RiggingHullModelDef CORAL_SEA = hull("coral_sea", "coral_sea");
     public static final RiggingHullModelDef HOOD = hull("hood", "hood");
     public static final RiggingHullModelDef MEDIUM = hull("medium_1061", "medium_1061");
+    public static final RiggingHullModelDef SMALL_1063 = hull("small_1063", "small_1063");
     public static final RiggingHullModelDef FUBUKI = hull("fubuki", "fubuki");
 
     /** 通用舰体：所有非航母形态共用。 */

@@ -67,6 +67,7 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
         scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
         HarborLifeScenes.add(scenes);
+        HarborAddonScenes.add(scenes);
         String[] entrances = java.util.stream.Stream.concat(
                 java.util.stream.Stream.of("piranport:dungeon_lectern"),
                 com.piranport.registry.DungeonKeyItems.ALL_STAGES.stream()

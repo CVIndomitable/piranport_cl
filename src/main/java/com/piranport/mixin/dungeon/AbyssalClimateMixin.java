@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import com.piranport.worldgen.AbyssalOceanBiomeModifier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.Climate;
@@ -27,6 +28,9 @@ abstract class AbyssalClimateMixin {
     private void piranport$offshore(MultiNoiseBiomeSourceParameterList.Preset preset,
                                      HolderGetter<Biome> registry, CallbackInfo ci) {
         if (preset != MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD) return;
+        // Bootstrap's UniversalLookup.get creates a placeholder even for absent mod biomes.
+        if (registry instanceof HolderLookup<Biome> lookup
+                && lookup.listElementIds().noneMatch(AbyssalOceanBiomeModifier.KEY::equals)) return;
         var ocean = registry.get(AbyssalOceanBiomeModifier.KEY);
         if (ocean.isEmpty()) return;
         var values = new ArrayList<Pair<Climate.ParameterPoint, Holder<Biome>>>();

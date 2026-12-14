@@ -1,79 +1,145 @@
 {
-  "credit": "Piran Port - anti-air missile projectile",
-  "texture_size": [
-    64,
-    64
-  ],
   "textures": {
-    "0": "piranport:item/shell_projectile",
-    "particle": "piranport:item/shell_projectile"
+    "flight": "piranport:item/missile_anti_air_flight"
   },
   "elements": [
     {
       "from": [
-        6.8,
-        6.8,
+        7.0,
+        7.0,
         0
       ],
       "to": [
-        9.2,
-        9.2,
-        1.56
+        9.0,
+        9.0,
+        2
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            12,
+            1.0,
+            13.0
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            12,
+            1.0,
+            13.0
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            12,
+            1.0,
+            13.0
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            12,
+            1.0,
+            13.0
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            12,
+            1.0,
+            13.0
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            12,
+            1.0,
+            13.0
           ],
-          "texture": "#0"
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        7.0,
+        7.0,
+        2
+      ],
+      "to": [
+        9.0,
+        9.0,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.0,
+            9.0
+          ]
+        },
+        "south": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.0,
+            9.0
+          ]
+        },
+        "west": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            5.0,
+            9.0
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            5.0,
+            9.0
+          ]
+        },
+        "up": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            5.0,
+            9.0
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            5.0,
+            9.0
+          ],
+          "rotation": 90
         }
       }
     },
@@ -81,135 +147,69 @@
       "from": [
         6.5,
         6.5,
-        1.56
+        12
       ],
       "to": [
         9.5,
         9.5,
-        5.304
+        13
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            4,
+            1.5,
+            5.5
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            4,
+            1.5,
+            5.5
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        }
-      }
-    },
-    {
-      "from": [
-        6.425,
-        6.425,
-        5.304
-      ],
-      "to": [
-        9.575,
-        9.575,
-        5.784
-      ],
-      "faces": {
-        "north": {
-          "uv": [
-            1,
-            57,
-            7,
-            63
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            1,
-            57,
-            7,
-            63
-          ],
-          "texture": "#0"
+            0,
+            4,
+            0.5,
+            5.5
+          ]
         },
         "east": {
+          "texture": "#flight",
           "uv": [
-            1,
-            57,
-            7,
-            63
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            1,
-            57,
-            7,
-            63
-          ],
-          "texture": "#0"
+            0,
+            4,
+            0.5,
+            5.5
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            57,
-            7,
-            63
+            0,
+            4,
+            0.5,
+            5.5
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            57,
-            7,
-            63
+            0,
+            4,
+            0.5,
+            5.5
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
@@ -217,679 +217,769 @@
       "from": [
         6.5,
         6.5,
-        5.784
+        13
       ],
       "to": [
         9.5,
         9.5,
-        7.8
+        24
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            0,
+            1.5,
+            1.5
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            0,
+            1.5,
+            1.5
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            0,
+            5.5,
+            1.5
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            0,
+            5.5,
+            1.5
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            0,
+            5.5,
+            1.5
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            0,
+            5.5,
+            1.5
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        6.5,
-        6.5,
-        7.8
+        7.0,
+        7.0,
+        24
       ],
       "to": [
-        9.5,
-        9.5,
-        8.543
+        9.0,
+        9.0,
+        25
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            0,
+            1.0,
+            1.0
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            0,
+            1.0,
+            1.0
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            0,
+            0.5,
+            1.0
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            0,
+            0.5,
+            1.0
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            0,
+            0.5,
+            1.0
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            0,
+            0.5,
+            1.0
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        6.525,
-        6.525,
-        13.0
+        7.5,
+        7.5,
+        25
       ],
       "to": [
-        9.475,
-        9.475,
-        13.743
+        8.5,
+        8.5,
+        26
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            4,
+            0.5,
+            4.5
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            4,
+            0.5,
+            4.5
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            4,
+            0.5,
+            4.5
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            4,
+            0.5,
+            4.5
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            4,
+            0.5,
+            4.5
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            4,
+            0.5,
+            4.5
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        6.598,
-        6.598,
-        13.743
+        5.5,
+        7.75,
+        1
       ],
       "to": [
-        9.402,
-        9.402,
-        14.486
+        7.0,
+        8.25,
+        4
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.75,
+            8.25
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.75,
+            8.25
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            1.5,
+            8.25
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.25
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            8,
+            1.5,
+            8.75
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            8,
+            1.5,
+            8.75
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        6.722,
-        6.722,
-        14.486
+        7.75,
+        5.5,
+        1
       ],
       "to": [
-        9.278,
-        9.278,
-        15.228
+        8.25,
+        7.0,
+        4
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.25,
+            8.75
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.25,
+            8.75
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            1.5,
+            8.75
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.75
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            8,
+            1.5,
+            8.25
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            8,
+            1.5,
+            8.25
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        6.897,
-        6.897,
-        15.228
+        9.0,
+        7.75,
+        1
       ],
       "to": [
-        9.103,
-        9.103,
-        15.971
+        10.5,
+        8.25,
+        4
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.75,
+            8.25
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.75,
+            8.25
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            1.5,
+            8.25
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.25
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            8,
+            1.5,
+            8.75
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            8,
+            1.5,
+            8.75
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        7.128,
-        7.128,
-        15.971
+        7.75,
+        9.0,
+        1
       ],
       "to": [
-        8.872,
-        8.872,
-        16.714
+        8.25,
+        10.5,
+        4
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            9,
-            7,
-            15
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.25,
+            8.75
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            9,
-            7,
-            15
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            9,
-            7,
-            15
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.25,
+            8.75
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            9,
-            7,
-            15
-          ],
-          "texture": "#0"
+            0,
+            8,
+            1.5,
+            8.75
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.75
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            9,
-            7,
-            15
+            0,
+            8,
+            1.5,
+            8.25
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            9,
-            7,
-            15
+            0,
+            8,
+            1.5,
+            8.25
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        7.435,
-        7.435,
-        16.714
+        6.0,
+        7.75,
+        7
       ],
       "to": [
-        8.565,
-        8.565,
-        17.457
+        7.0,
+        8.25,
+        10
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.5,
+            8.25
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.5,
+            8.25
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            1,
-            7,
-            7
-          ],
-          "texture": "#0"
+            0,
+            8,
+            1.5,
+            8.25
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.25
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            1,
-            7,
-            7
+            0,
+            8,
+            1.5,
+            8.5
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            1,
-            7,
-            7
+            0,
+            8,
+            1.5,
+            8.5
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        6.5,
-        6.5,
-        8.543
+        7.75,
+        6.0,
+        7
       ],
       "to": [
-        9.5,
-        9.5,
-        25.5
+        8.25,
+        7.0,
+        10
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.25,
+            8.5
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.25,
+            8.5
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
-          ],
-          "texture": "#0"
+            0,
+            8,
+            1.5,
+            8.5
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.5
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            8,
+            1.5,
+            8.25
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            33,
-            7,
-            39
+            0,
+            8,
+            1.5,
+            8.25
           ],
-          "texture": "#0"
+          "rotation": 90
         }
       }
     },
     {
       "from": [
-        6.5,
-        6.5,
-        25.5
+        9.0,
+        7.75,
+        7
       ],
       "to": [
-        9.5,
-        9.5,
-        26.0
+        10.0,
+        8.25,
+        10
       ],
       "faces": {
         "north": {
+          "texture": "#flight",
           "uv": [
-            1,
-            49,
-            7,
-            55
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.5,
+            8.25
+          ]
         },
         "south": {
+          "texture": "#flight",
           "uv": [
-            1,
-            49,
-            7,
-            55
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            1,
-            49,
-            7,
-            55
-          ],
-          "texture": "#0"
+            0,
+            8,
+            0.5,
+            8.25
+          ]
         },
         "west": {
+          "texture": "#flight",
           "uv": [
-            1,
-            49,
-            7,
-            55
-          ],
-          "texture": "#0"
+            0,
+            8,
+            1.5,
+            8.25
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.25
+          ]
         },
         "up": {
+          "texture": "#flight",
           "uv": [
-            1,
-            49,
-            7,
-            55
+            0,
+            8,
+            1.5,
+            8.5
           ],
-          "texture": "#0"
+          "rotation": 90
         },
         "down": {
+          "texture": "#flight",
           "uv": [
-            1,
-            49,
-            7,
-            55
+            0,
+            8,
+            1.5,
+            8.5
           ],
-          "texture": "#0"
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "from": [
+        7.75,
+        9.0,
+        7
+      ],
+      "to": [
+        8.25,
+        10.0,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            0.25,
+            8.5
+          ]
+        },
+        "south": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            0.25,
+            8.5
+          ]
+        },
+        "west": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.5
+          ]
+        },
+        "east": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.5
+          ]
+        },
+        "up": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.25
+          ],
+          "rotation": 90
+        },
+        "down": {
+          "texture": "#flight",
+          "uv": [
+            0,
+            8,
+            1.5,
+            8.25
+          ],
+          "rotation": 90
         }
       }
     }

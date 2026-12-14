@@ -151,7 +151,7 @@ public final class RiggingFirstPersonLayer {
         Set<String> hiddenBones = new HashSet<>();
         if (!ModEquipmentConfig.RIGGING_FP_SHOW_BODY.get()) hiddenBones.addAll(BODY_BONES);
         boolean showDeck = RiggingDeckClientState.showDeck(loadout, player.getId());
-        if (showDeck) hiddenBones.add("arm_left");
+        com.piranport.client.gecko.GeneralHullCovers.hide(hiddenBones, loadout, showDeck);
         HULL_RENDERER.setHiddenBoneCubes(hiddenBones);
         DECK_RENDERER.setDeckPitch(RiggingDeckClientState.pitch(player.getId(), partialTick), true);
         poseStack.pushPose();

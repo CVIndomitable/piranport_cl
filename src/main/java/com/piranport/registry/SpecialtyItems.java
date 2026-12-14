@@ -3,7 +3,6 @@ package com.piranport.registry;
 import com.piranport.PiranPort;
 import com.piranport.component.WeaponCategory;
 import com.piranport.item.CommandSwordItem;
-import com.piranport.item.ConfigInspectorItem;
 import com.piranport.item.DeployMedalItem;
 import com.piranport.item.EugenShieldItem;
 import com.piranport.item.ExperienceShellItem;
@@ -33,7 +32,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * 特殊物品注册表（鱼雷装填强化 / 副本系统 / 皮肤核心 / 燃料 / 工具 / 道具 /
- * 快速维修 / 配置检查器 / 烟幕蜡烛 / 信号弹发射器 / 修理包 / 麒麟头带 /
+ * 快速维修 / 调试终端 / 烟幕蜡烛 / 信号弹发射器 / 修理包 / 麒麟头带 /
  * 神秘武器 / 黎塞留指挥剑 / 舰娘契约 / 大凤伞 / 欧根盾 / 翔鹤镰刀 / 道具栏图标 /
  * 足球巨星套装 / 初雪主炮 / 冈格尼尔 / 深海遗迹奖励 / 深海生成蛋）。
  *
@@ -203,20 +202,11 @@ public final class SpecialtyItems {
             ITEMS.register("quick_repair",
                     () -> new com.piranport.item.QuickRepairItem(new Item.Properties().stacksTo(1)));
 
-    // ===== Config Inspector =====
-    public static final DeferredItem<ConfigInspectorItem> CONFIG_INSPECTOR =
-            ITEMS.register("config_inspector",
-                    () -> new ConfigInspectorItem(new Item.Properties().stacksTo(1)));
-
     // ===== Debug Terminal =====
-    // 统一的运行时参数与调试入口，管理员专用，使用同一套权限判定。
+    // 检查功能对持有者开放，管理功能单独鉴权。
     public static final DeferredItem<com.piranport.item.DebugTerminalItem> DEBUG_TERMINAL =
             ITEMS.register("debug_terminal",
                     () -> new com.piranport.item.DebugTerminalItem(new Item.Properties().stacksTo(1)));
-
-    public static final DeferredItem<com.piranport.item.ModelInspectorItem> MODEL_INSPECTOR =
-            ITEMS.register("model_inspector",
-                    () -> new com.piranport.item.ModelInspectorItem(new Item.Properties().stacksTo(1)));
 
     // ===== Smoke Candle =====
     public static final DeferredItem<SmokeCandleItem> SMOKE_CANDLE =

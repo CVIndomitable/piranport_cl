@@ -17,13 +17,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-/**
- * 调试终端 - 管理员专用
- *
- * <p>提供服务端运行参数的编辑页，以及调试开关和快照控制页。
- *
- * <p>权限沿用 {@link ConfigToolPermissions}：单机下房主即管理员，联机需要 OP 2 级。
- */
+/** 终端检查功能对持有者开放，管理操作和快捷快照单独鉴权。 */
 public class DebugTerminalItem extends Item {
 
     public DebugTerminalItem(Properties properties) {
@@ -34,7 +28,8 @@ public class DebugTerminalItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
-            if (!ConfigToolPermissions.canUse(serverPlayer)) {
+            boolean admin = ConfigToolPermissions.canUse(serverPlayer);
+            if (serverPlayer.isShiftKeyDown() && !admin) {
                 serverPlayer.sendSystemMessage(
                         Component.translatable("message.piranport.debug_terminal.admin_required")
                                 .withStyle(ChatFormatting.RED));
@@ -51,9 +46,9 @@ public class DebugTerminalItem extends Item {
             }
 
             serverPlayer.openMenu(new SimpleMenuProvider(
-                    (id, inv, p) -> new DebugTerminalMenu(id, inv),
+                    (id, inv, p) -> new DebugTerminalMenu(id, inv, admin),
                     Component.translatable("gui.piranport.debug_terminal")
-            ));
+            ), buf -> buf.writeBoolean(admin));
         }
 
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());

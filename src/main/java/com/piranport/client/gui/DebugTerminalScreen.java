@@ -40,6 +40,7 @@ import java.util.LinkedHashMap;
 /** 服务端参数快照的编辑界面。草稿只在明确确认时提交。 */
 @OnlyIn(Dist.CLIENT)
 public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMenu> {
+    private static final int PAGE_HOME = -1;
     private static final int PAGE_PARAMETERS = 0;
     private static final int PAGE_CONTROLS = 1;
     private static final int ROW_HEIGHT = 18;
@@ -58,7 +59,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     private String filename = "terminal-parameters.csv";
     private String selectedKey;
     private String localStatus = "";
-    private int page = PAGE_PARAMETERS;
+    private int page = PAGE_HOME;
     private boolean detailView;
     private String selectedCategory = "aircraft";
     /** 副本分类的关卡下钻：null = 关卡列表，非 null = 该关卡的节点列表。 */
@@ -102,8 +103,8 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
 
     @Override
     protected void init() {
-        imageWidth = Math.min(440, width - 12);
-        imageHeight = Math.min(330, height - 8);
+        imageWidth = Math.min(page == PAGE_HOME ? 230 : 440, width - 12);
+        imageHeight = Math.min(page == PAGE_HOME ? 160 : 330, height - 8);
         visibleRows = Math.max(1, (imageHeight - 68 - (LIST_TOP + 13) - 2) / ROW_HEIGHT);
         targetVisibleRows = Math.max(1, (imageHeight - 68 - 64) / TARGET_ROW_HEIGHT);
         categoryVisibleRows = targetVisibleRows;
@@ -113,10 +114,16 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
         filenameBox = null;
         debugButton = null;
         hitButton = null;
+        if (page == PAGE_HOME) {
+            initHome();
+            return;
+        }
         rebuildList();
         int x = left();
         int y = top();
         int half = (imageWidth - 24) / 2;
+        addRenderableWidget(Button.builder(label("home"), b -> switchPage(PAGE_HOME))
+                .bounds(x + imageWidth - 64, y + 1, 56, 16).build());
         addRenderableWidget(Button.builder(label("tab.parameters"), b -> switchPage(0))
                 .bounds(x + 8, y + 20, half, 18).build());
         addRenderableWidget(Button.builder(label("tab.controls"), b -> switchPage(1))
@@ -126,6 +133,25 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
         } else {
             initControls(x, y);
         }
+    }
+
+    private void initHome() {
+        int x = width / 2 - 102;
+        int y = height / 2 - 53;
+        addRenderableWidget(Button.builder(label("models"), b -> minecraft.pushGuiLayer(new ModelInspectorScreen()))
+                .bounds(x, y, 204, 20).build());
+        addRenderableWidget(Button.builder(label("report"), b -> {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DebugTerminalMenu.REPORT);
+            onClose();
+        }).bounds(x, y + 24, 204, 20).build());
+        if (menu.isAdmin()) {
+            addRenderableWidget(Button.builder(label("tab.parameters"), b -> switchPage(PAGE_PARAMETERS))
+                    .bounds(x, y + 56, 100, 20).build());
+            addRenderableWidget(Button.builder(label("tab.controls"), b -> switchPage(PAGE_CONTROLS))
+                    .bounds(x + 104, y + 56, 100, 20).build());
+        }
+        addRenderableWidget(Button.builder(net.minecraft.network.chat.CommonComponents.GUI_DONE, b -> onClose())
+                .bounds(x, y + 88, 204, 20).build());
     }
 
     private void initParameters(int x, int y) {
@@ -949,6 +975,13 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
 
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (page == PAGE_HOME) {
+            super.render(graphics, mouseX, mouseY, partialTick);
+            graphics.drawCenteredString(font, title, width / 2, top() + 5, 0xFFFFFF);
+            if (!menu.isAdmin()) graphics.drawCenteredString(font, label("readonly"), width / 2,
+                    height / 2 + 9, 0xBBC7CB);
+            return;
+        }
         if (searchDirty && searchBox != null) {
             searchDirty = false;
             int cursor = searchBox.getCursorPosition();

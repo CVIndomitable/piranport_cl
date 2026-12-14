@@ -25,7 +25,7 @@ public record HitDisplayTogglePayload(boolean enabled) implements CustomPacketPa
 
     public static void handle(HitDisplayTogglePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer sp) {
+            if (context.player() instanceof ServerPlayer sp && com.piranport.config.ConfigToolPermissions.canUse(sp)) {
                 HitNotifier.setEnabled(sp.getUUID(), payload.enabled());
                 PacketDistributor.sendToPlayer(sp, new HitDisplayAckPayload(HitNotifier.isEnabled(sp.getUUID())));
             }

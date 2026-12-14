@@ -27,7 +27,6 @@ import com.piranport.item.DepthChargeLauncherItem;
 import com.piranport.item.MissileItem;
 import com.piranport.item.MissileLauncherItem;
 import com.piranport.item.FlareLauncherItem;
-import com.piranport.item.ConfigInspectorItem;
 import com.piranport.item.KirinHeadbandItem;
 import com.piranport.item.FireExtinguisherItem;
 import com.piranport.item.RepairKitItem;
@@ -592,12 +591,8 @@ public class ModItems {
     // ===== Quick Repair (extracted to SpecialtyItems) =====
     public static final DeferredItem<com.piranport.item.QuickRepairItem> QUICK_REPAIR = SpecialtyItems.QUICK_REPAIR;
 
-    // ===== Config Inspector (extracted to SpecialtyItems) =====
-    public static final DeferredItem<ConfigInspectorItem> CONFIG_INSPECTOR = SpecialtyItems.CONFIG_INSPECTOR;
-
     // ===== Debug Terminal (extracted to SpecialtyItems) =====
     public static final DeferredItem<com.piranport.item.DebugTerminalItem> DEBUG_TERMINAL = SpecialtyItems.DEBUG_TERMINAL;
-    public static final DeferredItem<com.piranport.item.ModelInspectorItem> MODEL_INSPECTOR = SpecialtyItems.MODEL_INSPECTOR;
 
     // ===== Smoke Candle (extracted to SpecialtyItems) =====
     public static final DeferredItem<SmokeCandleItem> SMOKE_CANDLE = SpecialtyItems.SMOKE_CANDLE;

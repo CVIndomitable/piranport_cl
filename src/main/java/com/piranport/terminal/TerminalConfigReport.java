@@ -1,66 +1,18 @@
-package com.piranport.item;
+package com.piranport.terminal;
 
 import com.piranport.client.ReloadProgressHudLayer;
 import com.piranport.combat.TransformationManager;
 import com.piranport.config.*;
+import com.piranport.item.ShipType;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
 
-import java.util.List;
+/** 仅向请求者发送只读配置报告。 */
+public final class TerminalConfigReport {
+    private TerminalConfigReport() {}
 
-/**
- * 配置检查器 - Config Inspector
- * 用于显示当前游戏配置状态的道具
- */
-public class ConfigInspectorItem extends Item {
-
-    public ConfigInspectorItem(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        if (!level.isClientSide()) {
-            sendConfigReport(player);
-        }
-        return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context,
-                                List<Component> tooltip, TooltipFlag flag) {
-        addSummaryTooltip(tooltip);
-    }
-
-    /**
-     * 添加 Tooltip 摘要。
-     *
-     * <p>只列真正可调的项：友军伤害固定开启、战斗机弹药固定无限是既定设计，不是配置，
-     * 这两行和聊天栏报告完全重复，留着只会多一处会和代码脱节的文案。</p>
-     */
-    private void addSummaryTooltip(List<Component> tooltip) {
-        tooltip.add(Component.literal("━━━━━━━━━━━━━━━━").withStyle(ChatFormatting.DARK_GRAY));
-
-        tooltip.add(Component.literal("[核心开关]").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("  爆炸破坏: " + formatBoolean(ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()))
-                .withStyle(ChatFormatting.GRAY));
-
-        tooltip.add(Component.literal("")); // 空行
-        tooltip.add(Component.translatable("tooltip.piranport.config_inspector.use")
-                .withStyle(ChatFormatting.YELLOW, ChatFormatting.ITALIC));
-    }
-
-    /**
-     * 发送完整配置报告到聊天栏
-     */
-    private void sendConfigReport(Player player) {
+    public static void send(Player player) {
         // 标题
         player.sendSystemMessage(Component.literal("━━━━━━ 配置报告 ━━━━━━")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -126,7 +78,7 @@ public class ConfigInspectorItem extends Item {
     /**
      * 添加分节标题
      */
-    private void addSection(Player player, String title) {
+    private static void addSection(Player player, String title) {
         player.sendSystemMessage(Component.literal("")); // 空行
         player.sendSystemMessage(Component.literal("[" + title + "]")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
@@ -135,7 +87,7 @@ public class ConfigInspectorItem extends Item {
     /**
      * 添加配置行
      */
-    private void addConfigLine(Player player, String key, String value) {
+    private static void addConfigLine(Player player, String key, String value) {
         player.sendSystemMessage(Component.literal("  " + key + ": " + value)
                 .withStyle(ChatFormatting.GRAY));
     }
@@ -143,7 +95,7 @@ public class ConfigInspectorItem extends Item {
     /**
      * 添加飞机属性行
      */
-    private void addAircraftStats(Player player, String name, double damage, double speed, double health) {
+    private static void addAircraftStats(Player player, String name, double damage, double speed, double health) {
         String stats = String.format("伤害%.1f 速度%.1f 生命%.0f", damage, speed, health);
         addConfigLine(player, name, stats);
     }
@@ -151,7 +103,7 @@ public class ConfigInspectorItem extends Item {
     /**
      * 格式化布尔值
      */
-    private String formatBoolean(boolean value) {
+    private static String formatBoolean(boolean value) {
         return value ? "✓ 开启" : "✗ 关闭";
     }
 

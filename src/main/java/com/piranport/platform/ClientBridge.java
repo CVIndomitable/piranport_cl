@@ -80,8 +80,6 @@ public interface ClientBridge {
 
     void openTownScrollScreen();
 
-    default void openModelInspector() {}
-
     /** 打开创造模式弹药库的勾选界面。 */
     void openCreativeAmmoCacheScreen(InteractionHand hand);
 

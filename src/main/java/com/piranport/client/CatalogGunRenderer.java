@@ -126,6 +126,11 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
     private static final Map<Spec, CatalogGunRenderer> INSTANCES = new IdentityHashMap<>();
 
     static {
+        for (var item : List.of(com.piranport.registry.WeaponItems.DEPTH_CHARGE_LAUNCHER,
+                com.piranport.registry.WeaponItems.DEPTH_CHARGE_LAUNCHER_IMPROVED,
+                com.piranport.registry.WeaponItems.DEPTH_CHARGE_LAUNCHER_ADVANCED)) {
+            specWithHeldModel(item.getId().getPath(), item);
+        }
         for (var item : com.piranport.registry.WeaponItems.CIWS_ITEMS) {
             specWithHeldModel(item.getId().getPath(), item);
         }
@@ -209,8 +214,9 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
                              int packedLight, int packedOverlay) {
         if (!spec.matches(stack)) return;
 
-        // 强化件只有一张原始图标，不使用空膛后缀。
-        boolean loaded = stack.getItem() instanceof com.piranport.item.AutoCIWSItem || isLoaded(stack);
+        // 近防强化件和深弹投射器只有一张原始图标，不使用空膛后缀。
+        boolean loaded = stack.getItem() instanceof com.piranport.item.AutoCIWSItem
+                || stack.getItem() instanceof com.piranport.item.DepthChargeLauncherItem || isLoaded(stack);
         if (displayContext == ItemDisplayContext.FIXED && RiggingRenderContext.isRiggingPass()) {
             if (renderGun3D(loaded ? spec.modelLoaded() : spec.modelEmpty(), poseStack,
                     bufferSource, packedLight, packedOverlay)) return;

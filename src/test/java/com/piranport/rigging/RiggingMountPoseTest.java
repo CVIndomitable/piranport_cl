@@ -1,5 +1,7 @@
 package com.piranport.rigging;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.piranport.client.RiggingDeckPose;
@@ -7,11 +9,70 @@ import com.piranport.client.RiggingSocketTransforms;
 import org.joml.Vector3f;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class RiggingMountPoseTest {
+    @Test
+    void small1063FollowsActualBackPlateAndFacesForwardOnShoulder() throws IOException {
+        JsonObject bone;
+        try (var stream = getClass().getResourceAsStream("/assets/piranport/geo/rigging/hull/small_1063.geo.json")) {
+            assertNotNull(stream);
+            var geometry = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
+                    .getAsJsonObject().getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();
+            bone = geometry.getAsJsonArray("bones").asList().stream().map(e -> e.getAsJsonObject())
+                    .filter(b -> b.get("name").getAsString().equals("mount_1063")).findFirst().orElseThrow();
+        }
+        var pivot = vector(bone, "pivot").mul(-1, 1, 1).div(16);
+        var angles = vector(bone, "rotation");
+        var panel = bone.getAsJsonArray("cubes").get(1).getAsJsonObject();
+        var surface = vector(panel, "origin").add(vector(panel, "size").mul(.5f, .5f, 1)).mul(-1, 1, 1).div(16);
+        for (int step = 0; step <= 12; step++) {
+            float t = step / 12f;
+            PoseStack plate = new PoseStack();
+            plate.scale(1, -1, 1);
+            RiggingSocketTransforms.apply1063BoneMotion(plate, t);
+            plate.translate(pivot.x, pivot.y, pivot.z);
+            plate.mulPose(Axis.ZP.rotationDegrees(angles.z));
+            plate.mulPose(Axis.YP.rotationDegrees(-angles.y));
+            plate.mulPose(Axis.XP.rotationDegrees(-angles.x));
+            plate.translate(-pivot.x, -pivot.y, -pivot.z);
+            var frame = plate.last().pose();
+            var up = frame.transformDirection(new Vector3f(0, 0, 1));
+            var forward = frame.transformDirection(new Vector3f(0, 1, 0));
+            var contact = frame.transformPosition(new Vector3f(surface)).fma(-.01f / 16, up);
+            assertTrue(contact.x < -4f / 16);
+            if (step == 0) {
+                assertTrue(contact.z > 4f / 16 && forward.x < 0 && forward.y < 0);
+            } else if (step == 12) {
+                assertEquals(-1, forward.z, 1e-5);
+                assertEquals(-1, up.y, 1e-5);
+                assertEquals(0, contact.z, 1e-5);
+            }
+            for (float bottom : new float[]{0, 2.75f / 16, 5.05f / 16}) {
+                PoseStack item = new PoseStack();
+                item.scale(1, -1, 1);
+                RiggingSocketTransforms.apply1063Mount(item, t, .5f - bottom);
+                item.mulPose(Axis.YP.rotationDegrees(180));
+                item.translate(-.5, -.5, -.5);
+                var matrix = item.last().pose();
+                assertTrue(matrix.determinant3x3() > 0);
+                assertEquals(0, matrix.transformPosition(new Vector3f(.5f, bottom, .5f)).distance(contact), 1e-5);
+                assertEquals(1, matrix.transformDirection(new Vector3f(0, 0, 1)).normalize().dot(forward), 1e-5);
+                assertEquals(1, item.last().normal().transform(new Vector3f(0, 1, 0)).normalize().dot(up), 1e-5);
+            }
+        }
+    }
+
+    private static Vector3f vector(JsonObject object, String name) {
+        var a = object.getAsJsonArray(name);
+        return new Vector3f(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat());
+    }
+
     @Test
     void pinghaiMountSitsOnSidePlateWithOutwardNormalsAndCorrectWinding() {
         for (boolean port : new boolean[]{true, false}) {

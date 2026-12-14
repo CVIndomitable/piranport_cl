@@ -38,11 +38,10 @@ public final class MediumRigging {
         float time = -1;
     }
 
-    private static void renderShoulder(AbstractClientPlayer player, RiggingLoadout loadout, PoseStack poses,
-                                       MultiBufferSource buffers, int light, float partial) {
-        if (loadout.mounts().isEmpty()) return;
+    private static void render1063(AbstractClientPlayer player, RiggingLoadout loadout, PoseStack poses,
+                                   MultiBufferSource buffers, int light, float partial) {
         Shoulder state = SHOULDERS.computeIfAbsent(player, p -> new Shoulder());
-        var chosen = loadout.mounts().getFirst();
+        var chosen = loadout.mounts().isEmpty() ? null : loadout.mounts().getFirst();
         for (var mount : loadout.mounts()) {
             if (mount.sourceSlot() == loadout.selectedSlot()) {
                 chosen = mount;
@@ -50,19 +49,23 @@ public final class MediumRigging {
             }
             if (mount.sourceSlot() == state.slot) chosen = mount;
         }
-        state.slot = chosen.sourceSlot();
-        boolean raised = state.slot == loadout.selectedSlot();
+        state.slot = chosen == null ? -1 : chosen.sourceSlot();
+        boolean raised = state.slot >= 0 && state.slot == loadout.selectedSlot();
         float now = player.tickCount + partial;
         float dt = state.time < 0 ? 0 : Math.max(0, now - state.time);
         state.time = now;
         state.progress = Math.clamp(state.progress + (raised ? dt : -dt) / 6f, 0f, 1f);
         float t = state.progress * state.progress * (3 - 2 * state.progress);
+        var small = SMALL_INSTANCES.computeIfAbsent(player, p -> new RiggingAnimatable(SMALL));
+        SMALL_RENDERER.setShoulderProgress(t);
+        poses.pushPose();
+        SMALL_RENDERER.render(poses, small, buffers, null, null, light, partial);
+        poses.popPose();
+        if (chosen == null) return;
         poses.pushPose();
         boolean previous = RiggingRenderContext.isRiggingPass();
         try {
-            poses.translate(-7.5 / 16, (1 + 4 * t + 3 * Math.sin(Math.PI * t)) / 16, (5 - 11 * t) / 16);
-            poses.mulPose(Axis.XP.rotationDegrees(90 * (1 - t)));
-            poses.scale(.42f, .42f, .42f);
+            RiggingSocketTransforms.apply1063Mount(poses, t, CatalogGunRenderer.mountedBaseOffset(chosen.stack()));
             RiggingRenderContext.setRiggingPass(true);
             Minecraft.getInstance().getItemRenderer().renderStatic(chosen.stack(), ItemDisplayContext.FIXED,
                     light, OverlayTexture.NO_OVERLAY, poses, buffers, player.level(), player.getId());
@@ -99,11 +102,7 @@ public final class MediumRigging {
         float age = player.tickCount - START.getOrDefault(player, -100) + partial;
         float weight = Math.clamp(Math.min(age / 2, (12 - age) / 7), 0f, 1f);
         if (loadout.hullProfile() == RiggingLoadout.HULL_SMALL_1063) {
-            var small = SMALL_INSTANCES.computeIfAbsent(player, p -> new RiggingAnimatable(SMALL));
-            poses.pushPose();
-            SMALL_RENDERER.render(poses, small, buffers, null, null, light, partial);
-            poses.popPose();
-            renderShoulder(player, loadout, poses, buffers, light, partial);
+            render1063(player, loadout, poses, buffers, light, partial);
             return;
         }
         SHOULDERS.remove(player);

@@ -54,7 +54,12 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         RiggingLoadout loadout = RiggingClientState.resolveLoadout(player);
         if (com.piranport.client.gecko.MediumRigging.active(loadout)) {
             poseStack.pushPose();
-            RiggingSocketTransforms.applyHullBase(poseStack, getParentModel(), 0);
+            // 1063 按 Alex 的肩线建模，背垫已留出躯干厚度，不再叠加通用舰体的后移和下沉。
+            if (loadout.hullProfile() == RiggingLoadout.HULL_SMALL_1063) {
+                getParentModel().body.translateAndRotate(poseStack);
+            } else {
+                RiggingSocketTransforms.applyHullBase(poseStack, getParentModel(), 0);
+            }
             poseStack.scale(1, -1, 1);
             com.piranport.client.gecko.MediumRigging.render(player, loadout, poseStack, bufferSource,
                     packedLight, partialTick);

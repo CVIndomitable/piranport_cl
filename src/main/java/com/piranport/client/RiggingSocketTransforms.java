@@ -29,6 +29,37 @@ public final class RiggingSocketTransforms {
         poseStack.mulPose(Axis.XP.rotationDegrees(-3.0f * launchPose));
     }
 
+    // small_1063.geo.json 中 mount_1063 的静止骨骼中心，已换入 GeckoLib 的坐标系。
+    private static final double BACK_X = -7.23207, BACK_Y = -1.01371, BACK_Z = 8.897296;
+    private static final float BACK_ROLL = 42, BACK_PITCH = -10;
+
+    private static void apply1063Frame(PoseStack poses, float t) {
+        // 斜座绕开头侧，再落到右肩。局部 +Z 是面板外侧，+Y 是挂件前方。
+        double arc = Math.sin(Math.PI * t);
+        poses.translate((BACK_X * (1 - t) - 9.5 * t - 2.5 * arc) / 16,
+                (BACK_Y * (1 - t) + 2.75 * t + 3 * arc) / 16, BACK_Z * (1 - t) / 16);
+        poses.mulPose(Axis.ZP.rotationDegrees(BACK_ROLL * (1 - t)));
+        poses.mulPose(Axis.XP.rotationDegrees(BACK_PITCH * (1 - t) - 90 * t));
+    }
+
+    /** 资源自带背负姿势；先消去静止变换，再与挂件共用当前帧。 */
+    public static void apply1063BoneMotion(PoseStack poses, float t) {
+        if (t == 0) return;
+        apply1063Frame(poses, t);
+        poses.mulPose(Axis.XP.rotationDegrees(-BACK_PITCH));
+        poses.mulPose(Axis.ZP.rotationDegrees(-BACK_ROLL));
+        poses.translate(-BACK_X / 16, -BACK_Y / 16, -BACK_Z / 16);
+    }
+
+    public static void apply1063Mount(PoseStack poses, float t, float baseOffset) {
+        apply1063Frame(poses, t);
+        // 外板中心 3.25，厚 1。压入 0.01 像素避免共面，抵消父层镜像但保留 FIXED 朝向。
+        poses.translate(0, 0, 3.74 / 16);
+        poses.mulPose(Axis.XP.rotationDegrees(90));
+        poses.scale(-.42f, .42f, .42f);
+        poses.translate(0, baseOffset, 0);
+    }
+
     /** 平海 1061：在舷板动画之后，把物品底面放在侧台外表面。 */
     public static void applyPinghaiMount(PoseStack poses, boolean port, float baseOffset) {
         int side = port ? 1 : -1;

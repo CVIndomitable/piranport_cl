@@ -28,6 +28,11 @@ public final class RiggingObjectRenderer extends GeoObjectRenderer<RiggingAnimat
     private Set<String> hiddenBoneCubes = Set.of();
     private float deckPitch;
     private boolean deckFirstPerson;
+    private float shoulderProgress;
+
+    public void setShoulderProgress(float progress) {
+        this.shoulderProgress = progress;
+    }
 
     public void setDeckPitch(float pitch, boolean firstPerson) {
         this.deckPitch = pitch;
@@ -45,6 +50,8 @@ public final class RiggingObjectRenderer extends GeoObjectRenderer<RiggingAnimat
             RiggingSocketTransforms.applyDeckPose(poseStack, deckPitch, deckFirstPerson);
         } else if (bone.getName().equals("coral_deck")) {
             CoralSeaRigging.applyDeck(poseStack, deckPitch);
+        } else if (bone.getName().equals("mount_1063")) {
+            RiggingSocketTransforms.apply1063BoneMotion(poseStack, shoulderProgress);
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer,
                 isReRender, partialTick, packedLight, packedOverlay, colour);

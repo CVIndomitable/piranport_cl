@@ -52,6 +52,8 @@ final class PortScenes implements PonderPlugin {
     private static void forEachScene(SceneList scenes) {
         scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::air_defense_automatic_defense, "piranport:us_twin_oerlikon_20mm", "piranport:seacat_launcher", "piranport:seacat_missile");
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_open_wheel, "piranport:single_small_gun", "piranport:small_he_shell", "piranport:small_ap_shell", "piranport:small_vt_shell", "piranport:small_type3_shell");
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::shell_effects, "piranport:single_small_gun", "piranport:small_he_shell", "piranport:small_ap_shell",
+                "piranport:small_vt_shell", "piranport:small_type3_shell", "piranport:medium_type3_shell", "piranport:large_type3_shell");
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_wheel_limits, "piranport:single_small_gun", "piranport:small_he_shell", "piranport:small_ap_shell", "piranport:small_vt_shell", "piranport:small_type3_shell");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_categories, "piranport:ammo_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_automation, "piranport:ammo_workbench");
@@ -146,6 +148,20 @@ final class PortScenes implements PonderPlugin {
         scene.overlay().showText(80).text("Point to a shell and release Tab to confirm. Reloading guns of the same type restart; shells already loaded are not replaced.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.addInstruction(s -> wheel.setVisible(false));
+        scene.markAsFinished();
+    }
+
+    private static void shell_effects(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("shell_effects", "VT and Type 3: Sky Effects");
+        scene.configureBasePlate(0, 0, 5);
+        var effects = new ShellEffectsOverlay();
+        scene.idle(6);
+        effects.show(scene, ShellEffectsOverlay.Shot.VT);
+        scene.idle(52);
+        effects.show(scene, ShellEffectsOverlay.Shot.TYPE_3);
+        scene.idle(52);
+        effects.show(scene, ShellEffectsOverlay.Shot.BOTH);
+        scene.idle(80);
         scene.markAsFinished();
     }
 

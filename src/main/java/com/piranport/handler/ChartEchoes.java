@@ -21,6 +21,8 @@ public final class ChartEchoes {
         else LAST.put(source, new Scan(source.level().getGameTime(), period, List.copyOf(ids)));
     }
 
+    static void clear(Entity source) { LAST.remove(source); }
+
     static List<Integer> read(Entity source) {
         Scan scan = LAST.get(source);
         return scan == null ? List.of() : scan.at(source.level().getGameTime());

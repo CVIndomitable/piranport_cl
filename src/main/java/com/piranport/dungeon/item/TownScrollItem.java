@@ -34,6 +34,10 @@ public class TownScrollItem extends MapItem {
     // Vanilla allocates nonnegative IDs. Each client receives only its own overlay.
     private static final MapId CHART = new MapId(-0x504952);
 
+    public static void refreshChart(ServerPlayer viewer) {
+        viewer.connection.send(TownScrollChart.packet(viewer, CHART));
+    }
+
     /**
      * Tracks recent server-side right-click intents per player. Only when this is
      * present and not yet expired will TownScrollUsePayload actually consume a scroll.

@@ -174,6 +174,7 @@ public class DungeonEventHandler {
         DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) player.level());
         DungeonInstance instance = mgr.getInstanceForPlayer(player);
         if (instance != null) {
+            com.piranport.handler.TownScrollChart.onDungeonDeath(player, instance);
             // 《副本/12》玩家死亡不重置敌人：传送离开前把当前仍存活的敌人抓成快照，
             // 下次重返该节点时若原实体已不在则按快照补刷（脚本节点除外）。
             com.piranport.dungeon.instance.DungeonNodeSnapshotService.captureOnPlayerDeath(

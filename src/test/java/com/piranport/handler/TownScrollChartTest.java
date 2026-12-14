@@ -5,6 +5,24 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TownScrollChartTest {
     @Test
+    void sharedContactNamesAreUniqueAndRadarIdentificationWins() {
+        var contact = new TownScrollChart.Contact();
+        contact.report(TownScrollChart.Source.ASW, "Bob");
+        contact.report(TownScrollChart.Source.SURFACE, "Amy");
+        contact.report(TownScrollChart.Source.SONAR, "Bob");
+        assertEquals("Amy, Bob", contact.names());
+        assertEquals(TownScrollChart.Source.SURFACE, contact.source());
+    }
+
+    @Test
+    void restoredHealthCannotKeepReportsDuringDungeonDeath() {
+        assertFalse(TownScrollChart.canReport(true, false, 100, 100));
+        assertFalse(TownScrollChart.canReport(false, false, 100, 105));
+        assertFalse(TownScrollChart.canReport(true, true, 100, 105));
+        assertTrue(TownScrollChart.canReport(true, false, 100, 105));
+    }
+
+    @Test
     void teamSharingExcludesOtherNodesAndPlayersInTransit() {
         assertTrue(TownScrollChart.sharesTile(-1L, -1L, -1L));
         assertFalse(TownScrollChart.sharesTile(-1L, 2L, 2L));

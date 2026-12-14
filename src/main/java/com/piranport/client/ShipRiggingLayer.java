@@ -52,6 +52,11 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
         if (!RiggingClientState.isRenderedAsTransformed(player)) return;
 
         RiggingLoadout loadout = RiggingClientState.resolveLoadout(player);
+        if (com.piranport.client.gecko.FubukiRigging.active(loadout)) {
+            com.piranport.client.gecko.FubukiRigging.render(player, getParentModel(), loadout, poseStack,
+                    bufferSource, packedLight, partialTick);
+            return;
+        }
         boolean showDeck = RiggingDeckClientState.showDeck(loadout, player.getId());
         float launchPose = AircraftLaunchPoseClientState.intensity(player.getId(), partialTick);
         float deckPitch = RiggingDeckClientState.pitch(player.getId(), partialTick);

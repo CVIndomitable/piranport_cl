@@ -77,7 +77,8 @@ public final class RiggingLoadoutResolver {
         }
         return assign(player.getInventory(), skinId, airborne, returning,
                 TransformationManager.getCoreStoredContents(core),
-                core.is(com.piranport.registry.ModItems.LARGE_SHIP_CORE.get()));
+                core.is(com.piranport.registry.ModItems.LARGE_SHIP_CORE.get()),
+                core.is(com.piranport.registry.ModItems.SMALL_SHIP_CORE.get()));
     }
 
     /**
@@ -113,6 +114,11 @@ public final class RiggingLoadoutResolver {
 
     static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning,
                                  List<ItemStack> enhancements, boolean largeCore) {
+        return assign(inventory, skinId, airborne, returning, enhancements, largeCore, false);
+    }
+
+    static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning,
+                                 List<ItemStack> enhancements, boolean largeCore, boolean smallCore) {
         int selectedSlot = inventory.selected;
 
         List<Candidate> candidates = new ArrayList<>();
@@ -137,6 +143,25 @@ public final class RiggingLoadoutResolver {
                     candidate.slot() == selectedSlot ? -1 : candidate.slot()));
         }
 
+        if (smallCore && candidates.stream().anyMatch(c -> c.category() == RiggingCategory.TORPEDO)) {
+            // 选中格优先，仅在同类小型炮中选择；发射器仍按快捷栏顺序。
+            for (Candidate c : candidates) {
+                if (c.category() != RiggingCategory.CANNON) continue;
+                String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(c.stack().getItem()).getPath();
+                var entry = com.piranport.artillery.CannonCatalog.find(id);
+                if (entry.isEmpty() || !com.piranport.combat.cannon.CannonAmmoRules.familyForInches(
+                        entry.get().caliberInches()).name().equals("SMALL")) continue;
+                List<RiggingMount> visible = new ArrayList<>(3);
+                visible.add(new RiggingMount(RiggingSocket.SIDE_LEFT_2, c.category(), c.stack(), c.slot()));
+                for (Candidate pod : candidates) {
+                    if (pod.category() != RiggingCategory.TORPEDO) continue;
+                    visible.add(new RiggingMount(WAIST_SOCKETS.get(visible.size() - 1), pod.category(),
+                            pod.stack(), pod.slot()));
+                    if (visible.size() == 3) break;
+                }
+                return new RiggingLoadout(visible, hasAircraft, RiggingLoadout.HULL_FUBUKI, selectedSlot, returning);
+            }
+        }
         List<RiggingSocket> sideOrder = sideSockets(hasAircraft);
         List<RiggingMount> mounts = new ArrayList<>();
         int waist = 0;

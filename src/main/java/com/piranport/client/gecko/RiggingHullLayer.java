@@ -99,7 +99,8 @@ public class RiggingHullLayer extends AttachedAnimatableRenderLayer<
                                            float ageInTicks, float limbSwing, float limbSwingAmount,
                                            float netHeadYaw, float headPitch) {
         RiggingLoadout loadout = RiggingClientState.resolveLoadout(player);
-        if (CoralSeaRigging.active(loadout) || HoodRigging.active(loadout)) return;
+        if (CoralSeaRigging.active(loadout) || HoodRigging.active(loadout)
+                || FubukiRigging.active(loadout)) return;
         float launchPose = AircraftLaunchPoseClientState.intensity(player.getId(), partialTick);
         HullAnimatables set = animatablesFor(player);
 

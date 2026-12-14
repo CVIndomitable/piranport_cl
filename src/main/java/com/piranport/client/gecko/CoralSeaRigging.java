@@ -5,7 +5,8 @@ import com.mojang.math.Axis;
 import com.piranport.client.AircraftRiggingModelRenderer;
 import com.piranport.client.RiggingDeckClientState;
 import com.piranport.client.RiggingDeckPose;
-import com.piranport.client.RiggingSocketTransforms;
+import com.piranport.client.AircraftLaunchVisualClientState;
+import com.piranport.client.AircraftLandingVisualClientState;
 import com.piranport.rigging.RiggingCategory;
 import com.piranport.rigging.RiggingLoadout;
 import com.piranport.rigging.RiggingMount;
@@ -42,7 +43,7 @@ public final class CoralSeaRigging {
     public static void render(AbstractClientPlayer player, RiggingLoadout loadout, PoseStack poses,
                               MultiBufferSource buffers, int light, float partial, boolean firstPerson) {
         int id = player.getId();
-        float pitch = RiggingDeckClientState.pitch(id, partial);
+        float pitch = RiggingDeckClientState.coralPitch(id, partial);
         poses.pushPose();
         // 第一人称以 +Z 为前；整套舰装只翻转一次，后续全部使用第三人称甲板坐标。
         if (firstPerson) poses.scale(1, 1, -1);
@@ -66,10 +67,9 @@ public final class CoralSeaRigging {
                     AircraftRiggingModelRenderer.DECK_SCALE, true);
             poses.popPose();
         }
-        // 既有起降动画内部会再应用通用甲板的俯仰和位移，先抵消，避免重复旋转。
-        poses.translate(-RiggingDeckPose.CENTER_X / 16, -RiggingDeckPose.AIRCRAFT_Y / 16, 0);
-        RiggingSocketTransforms.applyDeckPose(poses, -pitch, false);
-        RiggingDeckClientState.renderAircraft(id, poses, buffers, light, partial, false);
+        // 起降交接直接使用左手跑道坐标，第一人称已在根节点翻转。
+        AircraftLaunchVisualClientState.renderDeckAircraft(id, poses, buffers, light, partial, false, true);
+        AircraftLandingVisualClientState.renderDeckAircraft(id, poses, buffers, light, partial, false, true);
         poses.popPose();
     }
 }

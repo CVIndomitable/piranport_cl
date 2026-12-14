@@ -114,19 +114,26 @@ public final class AircraftLaunchVisualClientState {
 
     public static void renderDeckAircraft(int launcherId, PoseStack poses, MultiBufferSource buffers,
                                           int light, float partialTick, boolean firstPerson) {
+        renderDeckAircraft(launcherId, poses, buffers, light, partialTick, firstPerson, false);
+    }
+
+    public static void renderDeckAircraft(int launcherId, PoseStack poses, MultiBufferSource buffers,
+                                          int light, float partialTick, boolean firstPerson, boolean coral) {
         cleanup();
         if (level == null) return;
-        float pitch = RiggingDeckClientState.pitch(launcherId, partialTick);
+        float pitch = coral ? 0 : RiggingDeckClientState.pitch(launcherId, partialTick);
+        float x = coral ? 0 : RiggingDeckPose.CENTER_X / 16;
+        float y = coral ? 0 : RiggingDeckPose.AIRCRAFT_Y / 16;
         for (Flight f : FLIGHTS.values()) {
             if (!validLauncher(f, launcherId)) continue;
             float age = age(f, partialTick);
             if (age < 0 || age >= f.timeline.departureTick()) continue;
-            float edgeZ = (firstPerson ? RiggingDeckPose.EDGE_Z : -RiggingDeckPose.EDGE_Z) / 16;
+            float edgeZ = coral ? -16f / 16 : (firstPerson ? RiggingDeckPose.EDGE_Z : -RiggingDeckPose.EDGE_Z) / 16;
             poses.pushPose();
-            RiggingSocketTransforms.applyDeckPose(poses, pitch, firstPerson);
+            if (!coral) RiggingSocketTransforms.applyDeckPose(poses, pitch, firstPerson);
             // 离板点和朝向取实际甲板姿态，收放同时发生时也不会从错误高度交接。
             Vector3f p = poses.last().pose().transformPosition(new Vector3f(
-                    RiggingDeckPose.CENTER_X / 16, RiggingDeckPose.AIRCRAFT_Y / 16, edgeZ));
+                    x, y, edgeZ));
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             f.position = camera.add(p.x, p.y, p.z);
             f.scale = AircraftRiggingModelRenderer.DECK_SCALE
@@ -135,7 +142,7 @@ public final class AircraftLaunchVisualClientState {
             f.yaw = (float) Math.toDegrees(Math.atan2(-forward.x, forward.z));
             f.pitch = (float) Math.toDegrees(Math.atan2(-forward.y, Math.hypot(forward.x, forward.z)));
             float startZ = RiggingDeckPose.aircraftZ(RiggingSocket.byId(f.packet.socketId()), firstPerson) / 16;
-            poses.translate(RiggingDeckPose.CENTER_X / 16, RiggingDeckPose.AIRCRAFT_Y / 16,
+            poses.translate(x, y,
                     Mth.lerp(f.timeline.roll(age), startZ, edgeZ));
             AircraftRiggingModelRenderer.render(f.packet.visualId(), poses, buffers, light,
                     AircraftRiggingModelRenderer.DECK_SCALE, !firstPerson);

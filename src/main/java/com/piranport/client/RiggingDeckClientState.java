@@ -27,6 +27,15 @@ public final class RiggingDeckClientState {
                 || mount.socket() == RiggingSocket.SIDE_RIGHT_2);
     }
 
+    public static float coralPitch(int id, float partial) {
+        float launch = Math.clamp(AircraftLaunchVisualClientState.deckDeployment(id, partial), 0f, 1f);
+        float landing = Math.clamp(AircraftLandingVisualClientState.deckLevelWeight(id, partial), 0f, 1f);
+        // 左臂先展开，再抬起板首；接机时优先保持水平。
+        float open = Math.max(landing, Math.min(1f, launch / .8f));
+        float lift = Math.max(0f, (launch - .8f) * 5);
+        return -45 * (1 - open * open * (3 - 2 * open)) + 15 * lift * lift * (1 - landing);
+    }
+
     public static float pitch(int playerId, float partialTick) {
         return RiggingDeckPose.pitchDegrees(
                 AircraftLaunchVisualClientState.deckDeployment(playerId, partialTick),

@@ -121,9 +121,16 @@ public final class AircraftLandingVisualClientState {
 
     public static void renderDeckAircraft(int playerId, PoseStack poses, MultiBufferSource buffers,
                                           int light, float partial, boolean firstPerson) {
+        renderDeckAircraft(playerId, poses, buffers, light, partial, firstPerson, false);
+    }
+
+    public static void renderDeckAircraft(int playerId, PoseStack poses, MultiBufferSource buffers,
+                                          int light, float partial, boolean firstPerson, boolean coral) {
         cleanup();
         if (level == null) return;
-        float deckPitch = RiggingDeckClientState.pitch(playerId, partial);
+        float deckPitch = coral ? 0 : RiggingDeckClientState.pitch(playerId, partial);
+        float x = coral ? 0 : RiggingDeckPose.CENTER_X / 16;
+        float y = coral ? 0 : RiggingDeckPose.AIRCRAFT_Y / 16;
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         for (Landing landing : LANDINGS.values()) {
             if (!matches(landing, playerId)) continue;
@@ -132,13 +139,13 @@ public final class AircraftLandingVisualClientState {
             // 后续回收可能把原槽挤出展示位；滑行终点冻结，不随停放快照跳位或提前消失。
             RiggingSocket socket = RiggingSocket.byId(landing.packet.socketId());
             float parkZ = RiggingDeckPose.aircraftZ(socket, firstPerson) / 16;
-            float touchZ = (firstPerson ? -RiggingDeckPose.EDGE_Z : RiggingDeckPose.EDGE_Z) / 16;
+            float touchZ = coral ? 12f / 16 : (firstPerson ? -RiggingDeckPose.EDGE_Z : RiggingDeckPose.EDGE_Z) / 16;
             poses.pushPose();
-            RiggingSocketTransforms.applyDeckPose(poses, deckPitch, firstPerson);
+            if (!coral) RiggingSocketTransforms.applyDeckPose(poses, deckPitch, firstPerson);
             if (age < landing.timeline.approachTicks()) {
                 float progress = landing.timeline.approach(age);
                 Vector3f point = poses.last().pose().transformPosition(new Vector3f(
-                        RiggingDeckPose.CENTER_X / 16, RiggingDeckPose.AIRCRAFT_Y / 16, touchZ));
+                        x, y, touchZ));
                 Vec3 target = camera.add(point.x, point.y, point.z);
                 Vec3 position = landing.source.lerp(target, progress);
                 Vector3f forward = poses.last().pose().transformDirection(new Vector3f(0, 0, firstPerson ? 1 : -1));
@@ -152,7 +159,7 @@ public final class AircraftLandingVisualClientState {
                 AircraftRiggingModelRenderer.render(landing.packet.visualId(), world, buffers, light,
                         landing.timeline.scale(age, AircraftRiggingModelRenderer.DECK_SCALE * frameScale), false);
             } else {
-                poses.translate(RiggingDeckPose.CENTER_X / 16, RiggingDeckPose.AIRCRAFT_Y / 16,
+                poses.translate(x, y,
                         Mth.lerp(landing.timeline.roll(age), touchZ, parkZ));
                 AircraftRiggingModelRenderer.render(landing.packet.visualId(), poses, buffers, light,
                         AircraftRiggingModelRenderer.DECK_SCALE, !firstPerson);

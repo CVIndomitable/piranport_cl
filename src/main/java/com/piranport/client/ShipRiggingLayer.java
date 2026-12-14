@@ -61,7 +61,7 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             RiggingSocketTransforms.applyThirdPersonBreathing(poseStack, null);
             poseStack.scale(1, -1, 1);
             if (HoodRigging.active(loadout)) {
-                HoodRigging.render(player, poseStack, bufferSource, packedLight, partialTick);
+                HoodRigging.render(player, loadout, poseStack, bufferSource, packedLight, partialTick);
             } else {
                 CoralSeaRigging.render(player, loadout, poseStack, bufferSource, packedLight, partialTick, false);
             }

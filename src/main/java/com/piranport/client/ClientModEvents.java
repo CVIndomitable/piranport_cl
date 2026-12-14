@@ -638,31 +638,31 @@ public class ClientModEvents {
                 ctx -> new AbyssFleetRenderer<>(ctx, 9859));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_ZUIKAKU.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 9877));
-        // 高级档与旗舰暂无独立模型，沿用同舰种低级的 Alex 占位
+        // 高级档与旗舰使用独立外观，1954 为防空驱逐的本地高级变体。
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_DESTROYER.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 901));
+                ctx -> new AbyssFleetRenderer<>(ctx, 902));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_AIR_DEFENSE_DESTROYER.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 954));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_AIR_DEFENSE_DESTROYER.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 954));
+                ctx -> new AbyssFleetRenderer<>(ctx, 1954));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_LIGHT_CRUISER.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 904));
+                ctx -> new AbyssFleetRenderer<>(ctx, 905));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_HEAVY_CRUISER.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 907));
+                ctx -> new AbyssFleetRenderer<>(ctx, 908));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_BATTLE_CRUISER.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 910));
+                ctx -> new AbyssFleetRenderer<>(ctx, 911));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_BATTLESHIP.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 913));
+                ctx -> new AbyssFleetRenderer<>(ctx, 914));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_LIGHT_CARRIER.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 919));
+                ctx -> new AbyssFleetRenderer<>(ctx, 920));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_CARRIER.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 922));
+                ctx -> new AbyssFleetRenderer<>(ctx, 923));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_TORPEDO_CRUISER.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 928));
+                ctx -> new AbyssFleetRenderer<>(ctx, 929));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_SUBMARINE.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 925));
+                ctx -> new AbyssFleetRenderer<>(ctx, 926));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_FLAGSHIP.get(),
-                ctx -> new AbyssFleetRenderer<>(ctx, 916));
+                ctx -> new AbyssFleetRenderer<>(ctx, 918));
         // 运输船是箱船，不使用人形模型，单独用方块船体渲染器。
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_TRANSPORT.get(),
                 DeepOceanTransportRenderer::new);

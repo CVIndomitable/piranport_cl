@@ -125,6 +125,12 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
     private static final List<Spec> SPECS = new ArrayList<>();
     private static final Map<Spec, CatalogGunRenderer> INSTANCES = new IdentityHashMap<>();
 
+    static {
+        for (var item : com.piranport.registry.WeaponItems.CIWS_ITEMS) {
+            specWithHeldModel(item.getId().getPath(), item);
+        }
+    }
+
     private final Spec spec;
 
     private CatalogGunRenderer(BlockEntityRenderDispatcher dispatcher,
@@ -203,7 +209,8 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
                              int packedLight, int packedOverlay) {
         if (!spec.matches(stack)) return;
 
-        boolean loaded = isLoaded(stack);
+        // 强化件只有一张原始图标，不使用空膛后缀。
+        boolean loaded = stack.getItem() instanceof com.piranport.item.AutoCIWSItem || isLoaded(stack);
         if (displayContext == ItemDisplayContext.FIXED && RiggingRenderContext.isRiggingPass()) {
             if (renderGun3D(loaded ? spec.modelLoaded() : spec.modelEmpty(), poseStack,
                     bufferSource, packedLight, packedOverlay)) return;

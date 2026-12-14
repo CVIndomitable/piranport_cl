@@ -68,7 +68,7 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
             this.modelScale = modelScale;
             this.items = items;
             this.iconLoaded = ResourceLocation.fromNamespaceAndPath(
-                    PiranPort.MOD_ID, "textures/item/" + iconId + ".png");
+                    PiranPort.MOD_ID, "textures/item/" + iconId + (SUFFIXED_ICONS.contains(id) ? "_loaded.png" : ".png"));
             this.iconEmpty = ResourceLocation.fromNamespaceAndPath(
                     PiranPort.MOD_ID, "textures/item/" + iconId + "_empty.png");
             String mountedSuffix = hasHeldModel ? "_mounted" : "_3d";
@@ -122,10 +122,20 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
         }
     }
 
+    private static final java.util.Set<String> SUFFIXED_ICONS = java.util.Set.of(
+            "sy1_launcher", "mk14_harpoon_launcher", "ship_rocket_launcher");
     private static final List<Spec> SPECS = new ArrayList<>();
     private static final Map<Spec, CatalogGunRenderer> INSTANCES = new IdentityHashMap<>();
 
     static {
+        for (var item : List.of(com.piranport.registry.WeaponItems.SY1_LAUNCHER,
+                com.piranport.registry.WeaponItems.MK14_HARPOON_LAUNCHER,
+                com.piranport.registry.WeaponItems.TERRIER_LAUNCHER,
+                com.piranport.registry.WeaponItems.SHIP_ROCKET_LAUNCHER,
+                com.piranport.registry.WeaponItems.SEA_DART_LAUNCHER,
+                com.piranport.registry.WeaponItems.SEACAT_LAUNCHER)) {
+            specWithHeldModel(item.getId().getPath(), item);
+        }
         for (var item : List.of(com.piranport.registry.WeaponItems.DEPTH_CHARGE_LAUNCHER,
                 com.piranport.registry.WeaponItems.DEPTH_CHARGE_LAUNCHER_IMPROVED,
                 com.piranport.registry.WeaponItems.DEPTH_CHARGE_LAUNCHER_ADVANCED)) {

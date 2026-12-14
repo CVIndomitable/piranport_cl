@@ -34,7 +34,9 @@ public record RiggingLoadout(
     public static final int HULL_CORAL_SEA = 5;
     public static final int HULL_HOOD = 6;
     public static final int HULL_FUBUKI = 7;
+    /** 平海（1061）：中型核心，两侧分别显示前两件火炮装备。 */
     public static final int HULL_MEDIUM_1061 = 8;
+    /** 平海（1061）：小型核心纯大口径配置，单件背负或翻肩显示。 */
     public static final int HULL_SMALL_1061 = 9;
 
     /**

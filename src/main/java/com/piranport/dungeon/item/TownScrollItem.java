@@ -79,7 +79,7 @@ public class TownScrollItem extends MapItem {
 
     @Override
     public Packet<?> getUpdatePacket(ItemStack stack, Level level, Player player) {
-        if (!(player instanceof ServerPlayer server) || player.tickCount % 5 != 0
+        if (!(player instanceof ServerPlayer server) || level.getGameTime() % 5 != 0
                 || !DungeonNodeBoundary.applies(level)) return null;
         ItemStack held = player.getMainHandItem().is(this) ? player.getMainHandItem() : player.getOffhandItem();
         return held == stack ? TownScrollChart.packet(server, CHART) : null;

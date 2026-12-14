@@ -5,6 +5,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class TownScrollChartTest {
     @Test
+    void teamSharingExcludesOtherNodesAndPlayersInTransit() {
+        assertTrue(TownScrollChart.sharesTile(-1L, -1L, -1L));
+        assertFalse(TownScrollChart.sharesTile(-1L, 2L, 2L));
+        assertFalse(TownScrollChart.sharesTile(-1L, -1L, 2L));
+        assertFalse(TownScrollChart.sharesTile(-1L, 2L, -1L));
+    }
+
+    @Test
     void nodeEdgesDoNotWrapAndSpawnsAreOpposite() {
         assertEquals(-128, TownScrollChart.coordinate(-256));
         assertEquals(-64, TownScrollChart.coordinate(-128));

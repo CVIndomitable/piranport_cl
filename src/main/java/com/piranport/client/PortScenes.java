@@ -47,7 +47,7 @@ final class PortScenes implements PonderPlugin {
         register(helper, "deck5", PortScenes::processing_stone_mill, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
         register(helper, "deck5", PortScenes::processing_cooking_pot, "piranport:stove", "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
         register(helper, "deck5", PortScenes::processing_cutting_board, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
-        register(helper, "deck5", PortScenes::reload_facility_reload_layout, "piranport:reload_facility");
+        register(helper, "reload_layout", PortScenes::reload_facility_reload_layout, "piranport:reload_facility");
         register(helper, "deck5", PortScenes::reload_facility_reload_rules, "piranport:reload_facility");
         register(helper, "deck5", PortScenes::shipgirl_orders_recruit_and_order, "piranport:ship_girl_contract", "piranport:richelieu_command_sword");
         register(helper, "deck5", PortScenes::skin_core_apply_skin, "piranport:skin_core_4", "piranport:skin_core_18");
@@ -534,29 +534,30 @@ final class PortScenes implements PonderPlugin {
     }
 
     private static void reload_facility_reload_layout(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("reload_facility_reload_layout", "Direction-Aware Four-Slot Layout");
+        scene.title("reload_facility_reload_layout", "Four Slots and Hopper Connections");
         scene.configureBasePlate(0, 0, 5);
+        scene.scaleSceneView(0.8f);
         scene.showBasePlate();
-        scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport:reload_facility")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
-        scene.overlay().showText(80).text("The Reload Facility has four slots, routed by side: top, sides, and bottom each feed a different lane.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
+        scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 2, 2), Direction.DOWN);
+        scene.idle(12);
+        var panel = new ReloadLayoutOverlay();
+        panel.show(scene, ReloadLayoutOverlay.Step.OVERVIEW);
+        scene.overlay().showText(80).text("From left to right: one launcher slot, two ammo slots and one output slot.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.world().setBlocks(util.select().fromTo(2, 2, 2, 2, 2, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:hopper")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 2, 2, 2, 2, 2), Direction.DOWN);
-        scene.overlay().showText(80).text("Hopper on top → launcher slot. Accepts torpedo launchers and reload-capable anti-ship missile launchers.").pointAt(new Vec3(2.5, 2.6, 2.5)).attachKeyFrame();
+        scene.world().showSection(util.select().fromTo(2, 3, 2, 2, 3, 2), Direction.DOWN);
+        panel.show(scene, ReloadLayoutOverlay.Step.TOP);
+        scene.overlay().showText(80).text("The top hopper feeds the left slot. It accepts torpedo launchers and reload-capable anti-ship missile launchers.").pointAt(new Vec3(2.5, 3.5, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.world().setBlocks(util.select().fromTo(3, 1, 2, 3, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:hopper")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(3, 1, 2, 3, 1, 2), Direction.DOWN);
-        scene.world().setBlocks(util.select().fromTo(1, 1, 2, 1, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:hopper")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(1, 1, 2, 1, 1, 2), Direction.DOWN);
-        scene.overlay().showText(80).text("Side hoppers → two ammo slots (torpedoes or missiles). Both slots' counts add up.").pointAt(new Vec3(3.5, 1.5, 2.5)).attachKeyFrame();
+        scene.world().showSection(util.select().fromTo(3, 2, 2, 3, 2, 2), Direction.WEST);
+        scene.world().showSection(util.select().fromTo(1, 2, 2, 1, 2, 2), Direction.EAST);
+        panel.show(scene, ReloadLayoutOverlay.Step.SIDES);
+        scene.overlay().showText(80).text("Side hoppers feed the two middle slots. Matching ammo in both slots counts toward the same reload.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.world().setBlocks(util.select().fromTo(2, 0, 2, 2, 0, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:hopper")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 0, 2, 2, 0, 2), Direction.DOWN);
-        scene.effects().indicateSuccess(new BlockPos(2, 0, 2));
-        scene.overlay().showText(80).text("Hopper below → output slot. Reload defaults to 6 seconds and can be adjusted in the debug terminal.").pointAt(new Vec3(2.5, 0.7, 2.5)).attachKeyFrame();
+        panel.show(scene, ReloadLayoutOverlay.Step.BOTTOM);
+        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        scene.overlay().showText(80).text("The bottom hopper collects the loaded launcher from the right slot. The default reload time is 6 seconds, adjustable in the debug terminal.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
         scene.idle(90);
+        scene.addInstruction(s -> panel.setVisible(false));
         scene.markAsFinished();
     }
 

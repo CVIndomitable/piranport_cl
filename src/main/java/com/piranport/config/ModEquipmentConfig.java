@@ -901,12 +901,7 @@ public final class ModEquipmentConfig {
     // ===== 损管 / 治疗道具（2026-10-05 下沉）=====
     // 键：global.<target>.*。
 
-    /** 损管冷却（tick，终端按秒显示）。默认 2400（120 秒）。
-     *  <p>灭火器是另一个独立消耗品（触发效果不同），不共用本参数，见 {@link #FIRE_EXTINGUISHER_USE_COOLDOWN}。</p> */
-    public static final TerminalConfigValue<Integer> DAMAGE_CONTROL_USE_COOLDOWN =
-            TerminalConfigValue.integer("equipment", "damage_control", "use_cooldown", 2400, 0, 120000);
-
-    /** 灭火器冷却（tick，终端按秒显示）。默认 2400（120 秒）。与损管拆开各自独立。 */
+    /** 灭火器冷却（tick，终端按秒显示）。默认 2400（120 秒）。 */
     public static final TerminalConfigValue<Integer> FIRE_EXTINGUISHER_USE_COOLDOWN =
             TerminalConfigValue.integer("equipment", "fire_extinguisher", "use_cooldown", 2400, 0, 120000);
 

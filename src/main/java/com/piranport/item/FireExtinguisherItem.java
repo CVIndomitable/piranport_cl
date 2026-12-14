@@ -20,16 +20,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * 独立灭火器物品（消耗品/02-灭火器设计）。
- * <p>右键使用：清除身上所有 HARMFUL 效果并灭火；冷却走本物品独立终端参数
- * {@code global.fire_extinguisher.use_cooldown}（默认 2400 tick = 120 秒），
- * 与损管的 {@code global.damage_control.use_cooldown} 是两套参数，不共用。
- * 与损管区别：不消耗"强化槽"概念，背包槽位消耗，配方原料不同。</p>
- *
- * <p>与损管共用同一套「超载效果保留」白名单：挖掘疲劳、虚弱、迟缓是舰装过载的
- * 安全警示，灭火器只清除其余 debuff（《舰装/03-武器弹药与消耗品》）。</p>
- */
+/** 右键灭火并清除有害效果，保留超载相关的挖掘疲劳、虚弱和迟缓。 */
 public class FireExtinguisherItem extends Item {
 
     /** 超载相关效果：不得被灭火器清除。2026-10-19 起 150% 档由中毒改为迟缓。 */

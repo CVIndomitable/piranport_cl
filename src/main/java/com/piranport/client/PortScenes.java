@@ -26,7 +26,7 @@ final class PortScenes implements PonderPlugin {
         register(helper, "deck5", PortScenes::aviation_servicing_sortie_supplies, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
         register(helper, "deck5", PortScenes::aviation_servicing_reload_bar, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
         register(helper, "deck5", PortScenes::cannon_cycle_aim_fire_reload, "piranport:single_small_gun");
-        register(helper, "deck5", PortScenes::damage_control_cover_and_repair, "piranport:smoke_candle", "piranport:flare_launcher", "piranport:damage_control", "piranport:fire_extinguisher", "piranport:quick_repair");
+        register(helper, "deck5", PortScenes::damage_control_cover_and_repair, "piranport:smoke_candle", "piranport:flare_launcher", "piranport:fire_extinguisher", "piranport:quick_repair");
         register(helper, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
         register(helper, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
         HarborLifeScenes.add(helper);
@@ -269,9 +269,8 @@ final class PortScenes implements PonderPlugin {
         scene.world().createItemEntity(new Vec3(2.5, 3.0, 2.5), Vec3.ZERO, item("piranport:flare_launcher"));
         scene.overlay().showText(100).text("Right-click with a flare launcher to illuminate a dark area. Flares are not cannon ammunition.").pointAt(new Vec3(2.5, 3.0, 2.5)).attachKeyFrame();
         scene.idle(110);
-        scene.world().createItemEntity(new Vec3(1.5, 3.0, 1.5), Vec3.ZERO, item("piranport:damage_control"));
-        scene.world().createItemEntity(new Vec3(3.5, 3.0, 1.5), Vec3.ZERO, item("piranport:fire_extinguisher"));
-        scene.overlay().showText(110).text("Right-click damage control or the extinguisher to clear fire and harmful effects. Mining fatigue, weakness and slowness are retained.").pointAt(new Vec3(2.5, 3.0, 1.5)).attachKeyFrame();
+        scene.world().createItemEntity(new Vec3(2.5, 3.0, 1.5), Vec3.ZERO, item("piranport:fire_extinguisher"));
+        scene.overlay().showText(110).text("Right-click with the fire extinguisher to clear fire and harmful effects. Mining fatigue, weakness and slowness are retained.").pointAt(new Vec3(2.5, 3.0, 1.5)).attachKeyFrame();
         scene.idle(120);
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:quick_repair"));
         scene.effects().indicateSuccess(new BlockPos(2, 1, 2));

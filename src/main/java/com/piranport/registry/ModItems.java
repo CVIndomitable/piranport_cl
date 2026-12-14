@@ -28,7 +28,6 @@ import com.piranport.item.MissileItem;
 import com.piranport.item.MissileLauncherItem;
 import com.piranport.item.FlareLauncherItem;
 import com.piranport.item.ConfigInspectorItem;
-import com.piranport.item.DamageControlItem;
 import com.piranport.item.KirinHeadbandItem;
 import com.piranport.item.FireExtinguisherItem;
 import com.piranport.item.RepairKitItem;
@@ -591,7 +590,6 @@ public class ModItems {
 
     // ===== 道具 (extracted to SpecialtyItems) =====
     public static final DeferredItem<Item> ELITE_DAMAGE_CONTROL = SpecialtyItems.ELITE_DAMAGE_CONTROL;
-    public static final DeferredItem<DamageControlItem> DAMAGE_CONTROL = SpecialtyItems.DAMAGE_CONTROL;
     public static final DeferredItem<FireExtinguisherItem> FIRE_EXTINGUISHER = SpecialtyItems.FIRE_EXTINGUISHER;
 
     // ===== Quick Repair (extracted to SpecialtyItems) =====

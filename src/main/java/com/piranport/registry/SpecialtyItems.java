@@ -1,9 +1,9 @@
 package com.piranport.registry;
 
+import com.piranport.PiranPort;
 import com.piranport.component.WeaponCategory;
 import com.piranport.item.CommandSwordItem;
 import com.piranport.item.ConfigInspectorItem;
-import com.piranport.item.DamageControlItem;
 import com.piranport.item.DeployMedalItem;
 import com.piranport.item.EugenShieldItem;
 import com.piranport.item.ExperienceShellItem;
@@ -188,9 +188,10 @@ public final class SpecialtyItems {
             ITEMS.register("elite_damage_control",
                     () -> new Item(new Item.Properties().stacksTo(1)));
 
-    public static final DeferredItem<DamageControlItem> DAMAGE_CONTROL =
-            ITEMS.register("damage_control",
-                    () -> new DamageControlItem(new Item.Properties().stacksTo(1)));
+    static {
+        // 旧存档中的普通损管沿用灭火器的主动净化功能。
+        ITEMS.addAlias(PiranPort.modId("damage_control"), PiranPort.modId("fire_extinguisher"));
+    }
 
     // ===== 灭火器 =====
     public static final DeferredItem<FireExtinguisherItem> FIRE_EXTINGUISHER =

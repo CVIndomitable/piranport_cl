@@ -2,16 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "A A",
     "ABA",
-    " B "
+    "BCB",
+    "ABA"
   ],
   "key": {
     "A": {
       "tag": "c:ingots/iron"
     },
     "B": {
-      "item": "minecraft:bucket"
+      "tag": "c:dusts/redstone"
+    },
+    "C": {
+      "item": "minecraft:brewing_stand"
     }
   },
   "result": {

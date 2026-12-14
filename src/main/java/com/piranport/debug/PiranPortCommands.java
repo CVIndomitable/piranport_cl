@@ -520,9 +520,9 @@ public final class PiranPortCommands {
         int stacks = 0;
         stacks += give(player, ModItems.BLUEPRINT_CHEST.get(), 1);
         stacks += give(player, ModItems.WEAPON_WORKBENCH.get(), 1);
-        stacks += give(player, ModItems.STANDARD_WEAPON_BLUEPRINT.get(), 1);
-        stacks += give(player, ModItems.IMPROVED_WEAPON_BLUEPRINT.get(), 1);
-        stacks += give(player, ModItems.ADVANCED_WEAPON_BLUEPRINT.get(), 1);
+        stacks += give(player, ModItems.SMALL_TYPE3_SHELL_BLUEPRINT.get(), 1);
+        stacks += give(player, ModItems.MEDIUM_TYPE3_SHELL_BLUEPRINT.get(), 1);
+        stacks += give(player, ModItems.SMALL_VT_SHELL_BLUEPRINT.get(), 1);
         stacks += give(player, ModItems.CREATIVE_BLUEPRINT.get(), 2);
         stacks += give(player, Items.PAPER, 32);
         return stacks;

@@ -54,7 +54,7 @@ class BlueprintChestMenuTest {
     }
 
     @Test
-    void dedicatedAmmoBlueprintsCanBeStoredAndCopiedButGenericOnesStayBlocked() {
+    void dedicatedAmmoBlueprintsCanBeStoredAndCopied() {
         var chest = newChest();
         var inventory = chest.getItemHandler();
         var menu = new BlueprintChestMenu(1, new Inventory(null), chest);
@@ -71,11 +71,6 @@ class BlueprintChestMenuTest {
         }
         assertTrue(inventory.getStackInSlot(BlueprintChestBlockEntity.PAPER_SLOT).isEmpty());
         assertTrue(chest.previewCopy(0).isEmpty());
-        for (var legacy : List.of(ModItems.STANDARD_WEAPON_BLUEPRINT, ModItems.IMPROVED_WEAPON_BLUEPRINT,
-                ModItems.ADVANCED_WEAPON_BLUEPRINT)) {
-            assertFalse(menu.slots.get(8).mayPlace(legacy.toStack()));
-            assertFalse(inventory.insertItem(8, legacy.toStack(), false).isEmpty());
-        }
     }
 
     @Test

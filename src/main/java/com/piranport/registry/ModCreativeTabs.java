@@ -564,9 +564,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.BLUEPRINT_CHEST.get());
                         output.accept(ModItems.DUNGEON_LECTERN.get());
                         output.accept(ModItems.FLOATING_TARGET.get());
-                        output.accept(ModItems.STANDARD_WEAPON_BLUEPRINT.get());
-                        output.accept(ModItems.IMPROVED_WEAPON_BLUEPRINT.get());
-                        output.accept(ModItems.ADVANCED_WEAPON_BLUEPRINT.get());
                         // 装备专属蓝图（数值/09）：创造栏按注册顺序列出，生存只从副本/结构箱获得。
                         WeaponItems.EQUIPMENT_BLUEPRINTS.values().forEach(b -> output.accept(b.get()));
                         output.accept(ModItems.SMALL_VT_SHELL_BLUEPRINT.get());

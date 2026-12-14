@@ -67,15 +67,12 @@ class WeaponWorkbenchRecipeRegistryTest {
     }
 
     @Test
-    void tierBlueprintModelsUseTheirOwnTextures() throws Exception {
+    void retiredTierBlueprintAssetsStayRemoved() throws Exception {
         for (String id : new String[] {
                 "standard_weapon_blueprint", "improved_weapon_blueprint", "advanced_weapon_blueprint"
         }) {
-            String model = Files.readString(ASSETS.resolve("models/item/" + id + ".json"));
-            assertTrue(model.contains("\"layer0\": \"piranport:item/" + id + "\""), id);
-            // f4c82ef9 已补上三档蓝图贴图；此前的“缺失贴图占位”断言已过期。
-            assertTrue(Files.exists(ASSETS.resolve("textures/item/" + id + ".png")),
-                    id + " 的物品贴图应已存在");
+            assertFalse(Files.exists(ASSETS.resolve("models/item/" + id + ".json")), id);
+            assertFalse(Files.exists(ASSETS.resolve("textures/item/" + id + ".png")), id);
         }
     }
 }

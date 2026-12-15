@@ -4,6 +4,8 @@ import com.piranport.PiranPort;
 import com.piranport.recipe.CookingPotRecipe;
 import com.piranport.recipe.CuttingBoardRecipe;
 import com.piranport.recipe.StoneMillRecipe;
+import com.piranport.recipe.FuelPackingRecipe;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -17,6 +19,9 @@ public class ModRecipeTypes {
 
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, PiranPort.MOD_ID);
+
+    public static final DeferredHolder<RecipeSerializer<?>, SimpleCraftingRecipeSerializer<FuelPackingRecipe>> FUEL_PACKING =
+            RECIPE_SERIALIZERS.register("fuel_packing", () -> new SimpleCraftingRecipeSerializer<>(FuelPackingRecipe::new));
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<StoneMillRecipe>> STONE_MILL_TYPE =
             RECIPE_TYPES.register("stone_mill", () -> new RecipeType<>() {

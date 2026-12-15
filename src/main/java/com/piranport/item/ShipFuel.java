@@ -47,6 +47,17 @@ public record ShipFuel(int points, int count, ItemStack remainder) {
         return furnace(input, ticks, space);
     }
 
+    /** 合成只接受标签内的整桶流体，不能用普通熔炉燃料替代。 */
+    public static ShipFuel packageBucket(ItemStack input) {
+        var handler = input.copyWithCount(1).getCapability(Capabilities.FluidHandler.ITEM);
+        if (handler == null) return BLOCKED;
+        for (int tank = 0; tank < handler.getTanks(); tank++) {
+            FluidStack fluid = handler.getFluidInTank(tank);
+            if (fluid.getAmount() >= 1000 && fluid.is(FUELS)) return drain(handler, fluid, 10);
+        }
+        return BLOCKED;
+    }
+
     static ShipFuel drain(IFluidHandlerItem handler, FluidStack fluid, int space) {
         int points = Math.min(space, fluid.getAmount() / MB_PER_POINT);
         if (points <= 0) return BLOCKED;

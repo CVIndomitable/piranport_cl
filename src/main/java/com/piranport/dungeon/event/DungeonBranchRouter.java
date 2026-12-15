@@ -6,6 +6,7 @@ import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.event.BranchDoors.Door;
 import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.NodeBattleField;
 import com.piranport.dungeon.network.BranchDoorsPayload;
@@ -126,7 +127,7 @@ public final class DungeonBranchRouter {
     }
 
     /**
-     * 玩家从已清分歧节点的门走入：按定格快照处理。亮门写入选择并送往目标节点；
+     * 玩家从已清分歧节点的门走入：按定格快照处理。亮门在玩家抵达目标节点后写入选择；
      * 暗门与隐藏门原地提示、不传送；已走过的门（即已选的目标）允许回走。
      *
      * @param targetNodeId 玩家走入的那扇门通往的节点；空串（旧存档单门）按 branchDefault 处理
@@ -176,12 +177,6 @@ public final class DungeonBranchRouter {
         // 推进规则（如别人正在打的节点未清）不允许时退回讲台
         if (!DungeonEntryRules.canEnter(instance, stage, target)) return false;
 
-        if (door.state() == BranchDoors.State.LIT) {
-            choose(player, instance, fromNode, target);
-            DungeonInstanceManager.get(player.serverLevel()).syncKey(instance, key);
-            DungeonEventHandler.markLecternChanged(instance, player.server);
-        }
-
         if (!instance.hasEnteredNode(target)
                 && !NodeBattleField.isTerrainReady(dungeonLevel, instance, targetNode)) {
             // 地形未就绪：不退本，原地推进建造；传送门每 10 tick 会再次调用本方法。
@@ -193,6 +188,12 @@ public final class DungeonBranchRouter {
             return true;
         }
         DungeonNodeRouter.enterNode(player.serverLevel(), instance, targetNode, stage, player, key);
+        // 以本人实际抵达为准。地形就绪或队友已经进入，都不能代替本次传送成功。
+        if (door.state() == BranchDoors.State.LIT && player.serverLevel() == dungeonLevel
+                && DungeonNodeBoundary.tile(player.blockPosition()) == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(target))) {
+            choose(player, instance, fromNode, target);
+            DungeonInstanceManager.get(player.serverLevel()).syncKey(instance, key);
+        }
         DungeonEventHandler.markLecternChanged(instance, player.server);
         // enterNode 某些分支（过路费不足等）不传送：让玩家继续站在门里，冷却结束后再试。
         return true;

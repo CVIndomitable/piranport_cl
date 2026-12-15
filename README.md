@@ -1,7 +1,7 @@
 # 皮兰港 (Piran Port) Mod
 
 > 基于战舰少女R世界观的 Minecraft 综合性模组（同人项目，All Rights Reserved）
-> NeoForge 21.1.265 for Minecraft 1.21.1 | 版本 **v1.1.67-dev**
+> NeoForge 21.1.265 for Minecraft 1.21.1 | 版本 **v1.1.68-dev**
 > 由 Claude Code (AI) 协助开发
 
 ---
@@ -36,7 +36,7 @@
 ## 安装
 
 1. 安装 **NeoForge 21.1.x**（对应 Minecraft 1.21.1）
-2. 将 `piranport-1.1.67-dev.jar` 放入 `mods/` 文件夹
+2. 将 `piranport-1.1.68-dev.jar` 放入 `mods/` 文件夹
 客户端必装原生 Ponder（思索，1.0.82 或更高的 1.x 版本，含此前置的机械动力可直接使用）。悬停对应物品并按住思索键查看教程。内测可能频繁更新或删档，不承诺旧存档兼容。
 4. 启动游戏
 
@@ -212,7 +212,7 @@
 ## 构建
 
 ```bash
-./gradlew build        # → build/libs/piranport-1.1.67-dev.jar
+./gradlew build        # → build/libs/piranport-1.1.68-dev.jar
 ./gradlew runClient    # 开发环境启动
 ./gradlew runData      # 数据生成
 ```

@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Map;
+import com.piranport.terminal.TerminalParameters;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -92,8 +93,38 @@ class RiggingLoadoutCodecTest {
         }
     }
 
+    private static void enableSpecialRigging() {
+        var values = Map.of("global.special_rigging.enabled", "true");
+        TerminalParameters.applyClient(values, values, List.of(), 1, "");
+    }
+
+    @org.junit.jupiter.api.AfterEach
+    void resetRiggingSettings() {
+        TerminalParameters.clearClient();
+    }
+
+    @Test
+    void defaultUsesFullGeneralLayoutAndRestoresItAfterSwitchingOff() {
+        Inventory inventory = new Inventory(null);
+        for (int slot = 0; slot < 3; slot++) inventory.items.set(slot, new ItemStack(testCannon));
+        var general = RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(), false, false, true);
+        assertEquals(3, general.mounts().size());
+        assertEquals(RiggingLoadout.HULL_DEFAULT, general.hullProfile());
+        assertEquals(RiggingLoadout.HULL_DEFAULT,
+                RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(), true).hullProfile());
+        enableSpecialRigging();
+        var special = RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(), false, false, true);
+        assertNotEquals(general.fingerprint(), special.fingerprint());
+        var off = Map.of("global.special_rigging.enabled", "false");
+        TerminalParameters.applyClient(off, off, List.of(), 2, "");
+        assertEquals(general.fingerprint(), RiggingLoadoutResolver.assign(inventory, 0, false, false,
+                List.of(), false, false, true).fingerprint());
+        assertEquals(RiggingLoadout.HULL_CARRIER, RiggingLoadoutResolver.assign(new Inventory(null), 0, true).hullProfile());
+    }
+
     @Test
     void airborneAircraftKeepsEmptyDeckUntilLastAircraftGone() {
+        enableSpecialRigging();
         var inventory = new net.minecraft.world.entity.player.Inventory(null);
         RiggingLoadout airborne = RiggingLoadoutResolver.assign(inventory, 0, true);
         assertTrue(airborne.hasAircraft());
@@ -122,6 +153,7 @@ class RiggingLoadoutCodecTest {
 
     @Test
     void coralSeaIgnoresOrdinaryItemsButNotMixedEquipment() {
+        enableSpecialRigging();
         Inventory inventory = new Inventory(null);
         inventory.items.set(1, new ItemStack(testAircraftA));
         inventory.items.set(2, new ItemStack(net.minecraft.world.item.Items.APPLE));
@@ -132,6 +164,7 @@ class RiggingLoadoutCodecTest {
 
     @Test
     void hoodRequiresLargeCoreAndOnlyCannons() {
+        enableSpecialRigging();
         Inventory inventory = new Inventory(null);
         int hood = RiggingLoadout.HULL_HOOD;
         assertNotEquals(hood, RiggingLoadoutResolver.assign(inventory, 0, false, false, List.of(), true).hullProfile());
@@ -145,6 +178,7 @@ class RiggingLoadoutCodecTest {
 
     @Test
     void mediumShowsOnlyFirstTwoCannonsEvenWhenThirdIsSelected() {
+        enableSpecialRigging();
         Inventory inventory = new Inventory(null);
         inventory.items.set(0, new ItemStack(testAircraftA));
         for (int i : List.of(1, 4, 7)) inventory.items.set(i, new ItemStack(testCannon));

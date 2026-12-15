@@ -2,6 +2,7 @@ package com.piranport.rigging;
 
 import com.piranport.aviation.AircraftIndex;
 import com.piranport.combat.TransformationManager;
+import com.piranport.config.ModEquipmentConfig;
 import com.piranport.entity.AircraftEntity;
 import com.piranport.item.AutoCIWSItem;
 import com.piranport.item.FireControlRadarItem;
@@ -125,6 +126,8 @@ public final class RiggingLoadoutResolver {
 
     static RiggingLoadout assign(Inventory inventory, int skinId, boolean airborne, boolean returning,
                                  List<ItemStack> enhancements, boolean largeCore, boolean smallCore, boolean mediumCore) {
+        // 专有舰装会提前筛掉部分挂点，关闭时必须从分配阶段就走通用布局。
+        boolean special = ModEquipmentConfig.SPECIAL_RIGGING_ENABLED.get();
         int selectedSlot = inventory.selected;
 
         List<Candidate> candidates = new ArrayList<>();
@@ -140,7 +143,7 @@ public final class RiggingLoadoutResolver {
         }
 
         // 1061 的外观按快捷栏顺序固定，不能让选中格重排左右舷。
-        if (mediumCore) {
+        if (special && mediumCore) {
             List<RiggingMount> visible = new ArrayList<>(2);
             for (Candidate candidate : candidates) {
                 if (candidate.category() != RiggingCategory.CANNON) continue;
@@ -161,7 +164,7 @@ public final class RiggingLoadoutResolver {
         }
 
         // 小型核心纯大口径外观。保留候选槽号，使客户端能把上一件选中物品收回背后。
-        if (smallCore && !hasAircraft && !returning && !candidates.isEmpty()
+        if (special && smallCore && !hasAircraft && !returning && !candidates.isEmpty()
                 && candidates.stream().allMatch(c -> {
                     if (c.category() != RiggingCategory.CANNON) return false;
                     String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(c.stack().getItem()).getPath();
@@ -176,7 +179,7 @@ public final class RiggingLoadoutResolver {
             }
             return new RiggingLoadout(stored, false, RiggingLoadout.HULL_SMALL_1063, selectedSlot, false);
         }
-        if (smallCore && candidates.stream().anyMatch(c -> c.category() == RiggingCategory.TORPEDO)) {
+        if (special && smallCore && candidates.stream().anyMatch(c -> c.category() == RiggingCategory.TORPEDO)) {
             // 选中格优先，仅在同类小型炮中选择；发射器仍按快捷栏顺序。
             for (Candidate c : candidates) {
                 if (c.category() != RiggingCategory.CANNON) continue;
@@ -229,9 +232,9 @@ public final class RiggingLoadoutResolver {
         }
 
         // 必须看全部候选：背位被强化件占满时，混装装备可能没有分到挂点。
-        boolean pureAir = hasAircraft && candidates.stream().allMatch(c -> c.category() == RiggingCategory.AIRCRAFT);
+        boolean pureAir = special && hasAircraft && candidates.stream().allMatch(c -> c.category() == RiggingCategory.AIRCRAFT);
         int hullProfile = pureAir ? RiggingLoadout.HULL_CORAL_SEA : hullProfileForSkin(skinId, hasAircraft);
-        if (largeCore && !hasAircraft && !returning && !candidates.isEmpty()
+        if (special && largeCore && !hasAircraft && !returning && !candidates.isEmpty()
                 && candidates.stream().allMatch(c -> c.category() == RiggingCategory.CANNON)) {
             hullProfile = RiggingLoadout.HULL_HOOD;
         }

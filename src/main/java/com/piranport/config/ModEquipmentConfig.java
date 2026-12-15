@@ -18,6 +18,10 @@ public final class ModEquipmentConfig {
             TerminalConfigValue.integer("equipment", "aircraft_landing", "roll_ticks", 8, 1, 100);
     public static final TerminalConfigValue<Integer> AIRCRAFT_LANDING_SETTLE_TICKS =
             TerminalConfigValue.integer("equipment", "aircraft_landing", "settle_ticks", 6, 1, 100);
+
+    public static final TerminalConfigValue<Boolean> SPECIAL_RIGGING_ENABLED =
+            TerminalConfigValue.bool("equipment", "special_rigging", "enabled", false);
+
     public static final TerminalConfigValue<Double> RIGGING_DECK_IDLE_PITCH =
             TerminalConfigValue.number("equipment", "rigging_deck", "idle_pitch", -45.0, -80.0, 0.0);
     public static final TerminalConfigValue<Double> RIGGING_DECK_LAUNCH_PITCH =

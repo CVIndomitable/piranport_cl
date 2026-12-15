@@ -181,6 +181,8 @@
   "gui.piranport.debug_terminal.property.flight_ticks": "离板过渡时长（tick）",
   "gui.piranport.debug_terminal.property.roll_ticks": "甲板滑跑时长（tick）",
   "gui.piranport.debug_terminal.target.equipment.aircraft_launch": "舰载机放飞动画",
+  "gui.piranport.debug_terminal.target.equipment.special_rigging": "专有舰装",
+  "gui.piranport.debug_terminal.description.global.special_rigging.enabled": "默认关闭，所有玩家使用通用舰装。开启后按核心和快捷栏搭配自动切换专有舰装。",
   "gui.piranport.debug_terminal.target.equipment.rigging_motion": "舰装呼吸浮动",
   "advancements.piranport.defeat_abyssal_flagship.description": "击败深海世界中的深海旗舰",
   "advancements.piranport.defeat_abyssal_flagship.title": "旗舰沉没",

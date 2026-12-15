@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "tag": "c:crops/walnut"
+    }
+  ],
+  "results": [
+    {
+      "id": "piranport:walnut_powder",
+      "count": 1
+    },
+    {
+      "id": "piranport:walnut_powder",
+      "count": 1,
+      "chance": 0.15
+    }
+  ],
+  "processing_time": 100
+}

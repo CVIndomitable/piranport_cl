@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "piranport:edible_oil",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "piranport:edible_oil",
+      "count": 1
+    }
+  ]
+}

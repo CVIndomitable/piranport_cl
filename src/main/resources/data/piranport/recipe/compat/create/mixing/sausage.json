@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "tag": "c:dusts/salt"
+    }
+  ],
+  "results": [
+    {
+      "id": "piranport:sausage",
+      "count": 1
+    }
+  ]
+}

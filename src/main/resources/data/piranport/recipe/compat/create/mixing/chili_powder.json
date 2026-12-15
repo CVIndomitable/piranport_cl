@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "tag": "c:crops/chili"
+    },
+    {
+      "tag": "c:dusts/salt"
+    }
+  ],
+  "results": [
+    {
+      "id": "piranport:chili_powder",
+      "count": 1
+    }
+  ]
+}

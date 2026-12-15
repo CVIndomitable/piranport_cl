@@ -22,6 +22,26 @@ public final class MaterialItems {
     /** 复用 ModItems 的 DeferredRegister，避免双注册。 */
     private static final DeferredRegister.Items ITEMS = ModItems.ITEMS;
 
+    // Registered independently of Create so saved stacks survive mod removal.
+    public static final DeferredItem<Item> ALUMINUM_NUGGET = ITEMS.registerSimpleItem("aluminum_nugget");
+    public static final DeferredItem<Item> ALUMINUM_SHEET = ITEMS.registerSimpleItem("aluminum_sheet");
+    public static final DeferredItem<Item> EMPTY_CAN = ITEMS.registerSimpleItem("empty_can");
+    public static final DeferredItem<Item> INCOMPLETE_AMERICAN_BURGER = ITEMS.registerSimpleItem("incomplete_american_burger");
+    public static final DeferredItem<Item> INCOMPLETE_DOUBLE_SHELL_AMERICAN_BURGER = ITEMS.registerSimpleItem("incomplete_double_shell_american_burger");
+    public static final DeferredItem<Item> INCOMPLETE_TRIPLE_SHELL_AMERICAN_BURGER = ITEMS.registerSimpleItem("incomplete_triple_shell_american_burger");
+    public static final DeferredItem<Item> INCOMPLETE_BACON_SANDWICH = ITEMS.registerSimpleItem("incomplete_bacon_sandwich");
+    public static final DeferredItem<Item> INCOMPLETE_EGG_SANDWICH = ITEMS.registerSimpleItem("incomplete_egg_sandwich");
+    public static final DeferredItem<Item> INCOMPLETE_BLACK_TEA_SANDWICH = ITEMS.registerSimpleItem("incomplete_black_tea_sandwich");
+    public static final DeferredItem<Item> INCOMPLETE_HOTDOG = ITEMS.registerSimpleItem("incomplete_hotdog");
+    public static final DeferredItem<Item> INCOMPLETE_EMBRYO_OF_APPLE_PIE = ITEMS.registerSimpleItem("incomplete_embryo_of_apple_pie");
+    public static final DeferredItem<Item> INCOMPLETE_EMBRYO_OF_SALAMI_PIZZA = ITEMS.registerSimpleItem("incomplete_embryo_of_salami_pizza");
+    public static final DeferredItem<Item> INCOMPLETE_ROYAL_NAVAL_SALTED_BEEF = ITEMS.registerSimpleItem("incomplete_royal_naval_salted_beef");
+    public static final DeferredItem<Item> INCOMPLETE_COOKING_POT_BOLOGNESE_LINGUINE = ITEMS.registerSimpleItem("incomplete_cooking_pot_bolognese_linguine");
+    public static final DeferredItem<Item> INCOMPLETE_BLACK_FOREST_GATEAU = ITEMS.registerSimpleItem("incomplete_black_forest_gateau");
+    public static final DeferredItem<Item> INCOMPLETE_SURSTROMMING = ITEMS.registerSimpleItem("incomplete_surstromming");
+    public static final DeferredItem<Item> INCOMPLETE_BEANS_CAN = ITEMS.registerSimpleItem("incomplete_beans_can");
+
+
     // ===== Block Items =====
     public static final DeferredItem<BlockItem> BAUXITE_ORE =
             ITEMS.registerSimpleBlockItem(ModBlocks.BAUXITE_ORE);

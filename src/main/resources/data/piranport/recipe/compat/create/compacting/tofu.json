@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "piranport:soybean_milk"
+    },
+    {
+      "item": "piranport:quicklime"
+    }
+  ],
+  "results": [
+    {
+      "id": "piranport:tofu",
+      "count": 1
+    }
+  ]
+}

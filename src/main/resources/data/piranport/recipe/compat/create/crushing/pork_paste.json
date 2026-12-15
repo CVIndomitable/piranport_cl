@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:porkchop"
+    }
+  ],
+  "results": [
+    {
+      "id": "piranport:pork_paste",
+      "count": 1
+    },
+    {
+      "id": "piranport:pork_paste",
+      "count": 1,
+      "chance": 0.15
+    }
+  ],
+  "processing_time": 100
+}

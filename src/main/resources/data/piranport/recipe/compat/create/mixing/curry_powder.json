@@ -1,0 +1,32 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "tag": "c:crops/ginger"
+    },
+    {
+      "tag": "c:crops/garlic"
+    },
+    {
+      "tag": "c:crops/onion"
+    },
+    {
+      "item": "piranport:edible_oil"
+    },
+    {
+      "tag": "c:crops/chili"
+    }
+  ],
+  "results": [
+    {
+      "id": "piranport:curry_powder",
+      "count": 1
+    }
+  ]
+}

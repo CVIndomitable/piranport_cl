@@ -3,6 +3,7 @@ package com.piranport.dungeon.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import com.piranport.PiranPort;
 import com.piranport.dungeon.data.BranchRule;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
@@ -11,51 +12,38 @@ import com.piranport.dungeon.event.BranchDoorText;
 import com.piranport.dungeon.event.BranchDoors;
 import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import com.piranport.dungeon.network.ClientDungeonData;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.AABB;
-import org.joml.Matrix4f;
+import net.neoforged.neoforge.client.NeoForgeRenderTypes;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * 副本出口传送门的实体渲染器：画一片漂浮在水面上的门面 + 门头的去向标签。
- *
- * <p><b>门体（《副本/26》2026-10-22 补充）：</b>出口是"一片式"——没有门框、没有平台、
- * 向上发出指引光柱。非分歧门面用原版末地门的渲染类型（{@code RenderType.endPortal()}，末地天空 +
- * 末地传送门的双贴图），紫黑漩涡的观感和下界门同源，且不需要我们额外准备贴图。</p>
- *
- * <p><b>为什么门面只绕 Y 轴转向镜头：</b>没有门框时，固定朝向的平面从侧面看会退化成
- * 一条线，玩家会以为门消失了。只绕 Y 轴转向镜头能把门面始终立在玩家眼前（保持竖直），
- * 又不会像完全公告板那样跟着俯仰歪倒；代价是不给实体加一个"朝向"同步字段。</p>
- *
- * <p>标签按本地玩家自己的快照着色：条件满足绿色、未满足红色；没有快照（尚未走近）时
- * 条件灰色、不表态。隐藏门不画标签，让玩家只看到确实可走的路线。</p>
- *
- * <p>环境粒子由客户端实体 tick 事件发出。</p>
- */
+/** 水上出口是一片无框的竖直门面。目标海域、潮光、地形采样与标签共用同一个朝向。 */
 public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     private static final ResourceLocation BEAM = ResourceLocation.withDefaultNamespace("textures/entity/beacon_beam.png");
-    private static final ResourceLocation WATER = ResourceLocation.withDefaultNamespace("textures/block/water_still.png");
+    private static final ResourceLocation SHEET = ResourceLocation.fromNamespaceAndPath(
+            PiranPort.MOD_ID, "textures/entity/dungeon_exit.png");
+    private static final int WIDTH = 32;
+    private static final int HEIGHT = 52;
+    private static final int FRAMES = 16;
+    private static final int DARK_ROW = 6;
 
     private static final int COLOR_TITLE = 0xFFFFFFFF;
-    private static final int COLOR_DIM = 0xFF888888;
-    private static final int COLOR_OBJECTIVE = 0xFFCCCCCC;
-    private static final int COLOR_NEUTRAL = 0xFFAAAAAA;
+    private static final int COLOR_DIM = 0xFFB3BFCC;
+    private static final int COLOR_OBJECTIVE = 0xFFE1F8FF;
+    private static final int COLOR_NEUTRAL = 0xFFC0CBDB;
     private static final int COLOR_MET = 0xFF55FF55;
-    private static final int COLOR_UNMET = 0xFFFF5555;
-    /** 标签行距（字体像素）；渲染缩放 0.025 下约为 0.25 格，门宽 4 格内可放下数行。 */
-    private static final int LINE_PIXELS = 10;
-    /** 门面半宽（格）：整片 2 格宽，与水上方的一格门面比例一致。 */
+    private static final int COLOR_UNMET = 0xFFFF8680;
     private static final float SHEET_HALF_WIDTH = 1.0F;
     /** 门面高度（格）：3 格。 */
     private static final int SHEET_HEIGHT = 3;
@@ -86,146 +74,122 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
 
     @Override
     public void render(DungeonPortalEntity entity, float entityYaw, float partialTick,
-                        PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+                       PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        String target = entity.getTargetNodeId();
+        StageData stage = ClientDungeonData.getStage(entity.getStageId());
+        NodeData source = stage == null ? null : stage.nodes().get(entity.getSourceNodeId());
+        BranchDoors.Door door = BranchDoorClientState.find(entity.getInstanceKey(), entity.getSourceNodeId(), target);
+        BranchDoors.State state = BranchDoorClientState.stateFor(source, target, door);
+        if (state == BranchDoors.State.HIDDEN) return;
+
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
-        if (BranchDoorClientState.isLit(entity)) {
+        boolean lit = state == BranchDoors.State.LIT;
+        long time = entity.level().getGameTime();
+        if (lit) {
             poseStack.pushPose();
             poseStack.translate(-0.5, 0, -0.5);
             BeaconRenderer.renderBeaconBeam(poseStack, buffer, BEAM, partialTick, 1,
-                    entity.level().getGameTime(), SHEET_HEIGHT, BEAM_HEIGHT, 0xFF66BBFF, 0.12f, GLOW_RADIUS);
+                    time, SHEET_HEIGHT, BEAM_HEIGHT, 0xFF66BBFF, 0.12f, GLOW_RADIUS);
             poseStack.popPose();
-            renderSheet(entity, poseStack, buffer);
         }
-        renderLabel(entity, poseStack, buffer);
-    }
 
-    /**
-     * 画一片竖直门面。
-     *
-     * <p>顶点顺序按原版 {@code TheEndPortalRenderer} 的正面绕序（左下→右下→右上→左上），
-     * 因为 {@code RenderType.endPortal()} 用的是默认的背面剔除。</p>
-     */
-    private void renderSheet(DungeonPortalEntity entity, PoseStack poseStack, MultiBufferSource buffer) {
-        float yaw = Minecraft.getInstance().gameRenderer.getMainCamera().getYRot();
+        // 只朝相机所在的水平位置转动。玩家原地环视时门不会跟着转，侧看也不会薄成一条线。
+        var eye = entityRenderDispatcher.camera.getPosition();
         poseStack.pushPose();
-        // 让门面的 +Z 法线指向镜头：镜头视线为 (-sinYaw, 0, cosYaw)，
-        // 绕 Y 轴转 (180 - yaw) 度后平面法线正好与之相反。
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-        Matrix4f pose = poseStack.last().pose();
-        var stage = ClientDungeonData.getStage(entity.getStageId());
-        var source = stage == null ? null : stage.nodes().get(entity.getSourceNodeId());
-        var destination = stage == null ? null : stage.nodes().get(entity.getTargetNodeId());
-        if (source != null && source.hasBranches() && destination != null) {
-            renderDestination(entity, destination, poseStack.last(), buffer);
-            poseStack.popPose();
-            return;
+        poseStack.mulPose(Axis.YP.rotation((float) Math.atan2(eye.x - entity.getX(), eye.z - entity.getZ())));
+        NodeData destination = stage == null ? null : stage.nodes().get(target);
+        renderSheet(entity, destination, lit, time, poseStack.last(), buffer);
+        if (!target.isBlank()) {
+            renderLabel(buildRows(entity, source, destination, door), poseStack, buffer);
         }
-        VertexConsumer consumer = buffer.getBuffer(RenderType.endPortal());
-        consumer.addVertex(pose, -SHEET_HALF_WIDTH, SHEET_BOTTOM, 0.0F);
-        consumer.addVertex(pose, SHEET_HALF_WIDTH, SHEET_BOTTOM, 0.0F);
-        consumer.addVertex(pose, SHEET_HALF_WIDTH, SHEET_HEIGHT, 0.0F);
-        consumer.addVertex(pose, -SHEET_HALF_WIDTH, SHEET_HEIGHT, 0.0F);
         poseStack.popPose();
     }
 
-    private static void renderDestination(DungeonPortalEntity entity, NodeData destination, PoseStack.Pose pose,
-                                          MultiBufferSource buffer) {
-        float horizon = 1.9f;
-        var scene = destination.scene() == null ? com.piranport.dungeon.data.SceneData.DAY : destination.scene();
-        int sky = switch (scene) {
-            case NIGHT -> 0xFF192D51;
-            case STORM -> 0xFF737D88;
-            case FOG -> 0xFFAAB8B8;
-            case HOT_SUN -> 0xFFE2CA9E;
-            default -> 0xFF91C9ED;
+    /** 图集每行一个场景，各行的 16 帧横排。回程用漩涡，熄灭的门只占末行第一帧。 */
+    static int sheetRow(boolean lit, NodeData destination) {
+        if (!lit) return DARK_ROW;
+        if (destination == null) return 5;
+        return switch (destination.scene()) {
+            case NIGHT -> 1;
+            case STORM -> 2;
+            case FOG -> 3;
+            case HOT_SUN -> 4;
+            case DAY, CLEAR -> 0;
+            case null -> 0;
         };
-        int sea = switch (scene) {
-            case NIGHT -> 0xFF326A90;
-            case STORM -> 0xFF446673;
-            case FOG -> 0xFF71979C;
-            default -> 0xFF489DCC;
-        };
-        VertexConsumer water = buffer.getBuffer(RenderType.entityTranslucentEmissive(WATER));
-        float frame = (entity.level().getGameTime() / 2 % 32) / 32f;
-        waterVertex(water, pose, -SHEET_HALF_WIDTH, SHEET_BOTTOM, 0, frame + 1f / 32, sea);
-        waterVertex(water, pose, SHEET_HALF_WIDTH, SHEET_BOTTOM, 1, frame + 1f / 32, sea);
-        waterVertex(water, pose, SHEET_HALF_WIDTH, horizon, 1, frame, sea);
-        waterVertex(water, pose, -SHEET_HALF_WIDTH, horizon, 0, frame, sea);
-        VertexConsumer colors = buffer.getBuffer(RenderType.debugQuads());
-        quad(colors, pose.pose(), -SHEET_HALF_WIDTH, horizon, SHEET_HALF_WIDTH, SHEET_HEIGHT, 0, sky);
-        String preview = entity.getSurfacePreview();
+    }
+
+    private static void renderSheet(DungeonPortalEntity entity, NodeData destination, boolean lit, long time,
+                                    PoseStack.Pose pose, MultiBufferSource buffer) {
+        int row = sheetRow(lit, destination);
+        int frame = lit ? Math.floorMod(time / 3, FRAMES) : 0;
+        // 同一张图集按门面、岛礁水线的次序绘制，禁止按各自中心距重排小面片。
+        VertexConsumer pixels = buffer.getBuffer(NeoForgeRenderTypes.getUnlitTranslucent(SHEET, false));
+        quad(pixels, pose, -SHEET_HALF_WIDTH, SHEET_BOTTOM, SHEET_HALF_WIDTH, SHEET_HEIGHT, 0,
+                frame * WIDTH, row * HEIGHT, WIDTH, HEIGHT);
+        if (lit && destination != null) renderSurface(entity.getSurfacePreview(), pixels, pose);
+    }
+
+    /** 只在门内海面画下一节点的实际采样。把同一排的连续采样并成一条带反光的水线。 */
+    private static void renderSurface(String preview, VertexConsumer pixels, PoseStack.Pose pose) {
         int columns = TerrainGenerationPipeline.PREVIEW_COLUMNS;
         int rows = TerrainGenerationPipeline.PREVIEW_ROWS;
         if (preview.length() != columns * rows) return;
         for (int row = rows - 1; row >= 0; row--) {
-            float y = SHEET_BOTTOM + (horizon - SHEET_BOTTOM) * row / rows;
-            for (int column = 0; column < columns; column++) {
-                char tile = preview.charAt(row * columns + column);
-                int color = switch (tile) {
-                    case '1' -> 0xFF477F86;
-                    case '2' -> 0xFF667B73;
-                    case '3' -> 0xFFCCBC8C;
-                    case '4' -> 0xFF967F64;
-                    default -> 0;
-                };
-                if (color == 0) continue;
-                float left = -SHEET_HALF_WIDTH + 2 * SHEET_HALF_WIDTH * column / columns;
-                float right = left + 2 * SHEET_HALF_WIDTH / columns;
-                quad(colors, pose.pose(), left, y, right, y + (tile == '1' ? 0.05f : 0.15f),
-                        0.006f + (rows - row) * 0.001f, color);
+            float distance = (float) row / rows;
+            float halfWidth = 0.62f - 0.18f * distance;
+            float y = 0.68f + 0.64f * distance;
+            for (int column = 0; column < columns;) {
+                int start = column++;
+                char tile = preview.charAt(row * columns + start);
+                if (tile < '1' || tile > '4') continue;
+                while (column < columns && preview.charAt(row * columns + column) == tile) column++;
+                float left = halfWidth * (2f * start / columns - 1);
+                float right = halfWidth * (2f * column / columns - 1);
+                // 图集末行紧接暗门的是四种地貌的颜色和倒影，保持与海面相同的像素尺度。
+                quad(pixels, pose, left, y, right, y + (tile == '1' ? 0.04f : 0.08f), 0.004f,
+                        WIDTH + tile - '1', DARK_ROW * HEIGHT, 1, 2);
             }
         }
     }
 
-    private static void quad(VertexConsumer consumer, Matrix4f pose, float left, float bottom,
-                             float right, float top, float depth, int color) {
-        consumer.addVertex(pose, left, bottom, depth).setColor(color);
-        consumer.addVertex(pose, right, bottom, depth).setColor(color);
-        consumer.addVertex(pose, right, top, depth).setColor(color);
-        consumer.addVertex(pose, left, top, depth).setColor(color);
+    private static void quad(VertexConsumer pixels, PoseStack.Pose pose, float left, float bottom,
+                             float right, float top, float depth, int x, int y, int width, int height) {
+        vertex(pixels, pose, left, bottom, depth, x, y + height);
+        vertex(pixels, pose, right, bottom, depth, x + width, y + height);
+        vertex(pixels, pose, right, top, depth, x + width, y);
+        vertex(pixels, pose, left, top, depth, x, y);
     }
 
-    private static void waterVertex(VertexConsumer water, PoseStack.Pose pose, float x, float y,
-                                    float u, float v, int tint) {
-        water.addVertex(pose.pose(), x, y, 0).setColor(tint).setUv(u, v)
-                .setOverlay(net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY)
-                .setLight(0xF000F0).setNormal(pose, 0, 0, 1);
+    private static void vertex(VertexConsumer pixels, PoseStack.Pose pose, float x, float y, float depth, int u, int v) {
+        pixels.addVertex(pose.pose(), x, y, depth).setColor(0xFFFFFFFF)
+                .setUv((float) u / (WIDTH * FRAMES), (float) v / (HEIGHT * (DARK_ROW + 1)))
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(LightTexture.FULL_BRIGHT).setNormal(pose, 0, 0, 1);
     }
 
-    /** 旧存档的单门 target 为空，不显示标签。 */
-    private void renderLabel(DungeonPortalEntity entity, PoseStack poseStack, MultiBufferSource buffer) {
-        String target = entity.getTargetNodeId();
-        if (target.isBlank()) return;
-        List<Row> rows = buildRows(entity, target);
-        if (rows.isEmpty()) return;
-
-        Font font = Minecraft.getInstance().font;
-        poseStack.pushPose();
-        // 标签放在门面正上方：门面高 3 格，再抬 0.4 格，离门顶留一点空隙。
-        poseStack.translate(0.0, SHEET_HEIGHT + 0.4, 0.0);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        poseStack.scale(-0.025f, -0.025f, 0.025f);
-        var pose = poseStack.last().pose();
+    private void renderLabel(List<Row> rows, PoseStack poseStack, MultiBufferSource buffer) {
+        Font font = getFont();
+        float y = 2.52f;
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
-            // 门内文字用满亮，夜间/水下也能看清每扇门的去向。
-            font.drawInBatch(row.text(), -font.width(row.text()) / 2.0f, i * LINE_PIXELS, row.color(),
-                    false, pose, buffer, Font.DisplayMode.NORMAL, 0, 0xF000F0);
+            int width = font.width(row.text());
+            // 与门共面，正向 X 保证文字绕序正确。长目标按可用宽度缩小，避免压住两侧潮光。
+            float scale = Math.min(i == 0 ? 0.026f : 0.021f, 1.36f / Math.max(1, width));
+            poseStack.pushPose();
+            poseStack.translate(0, y, 0.02);
+            poseStack.scale(scale, -scale, scale);
+            font.drawInBatch(row.text(), -width / 2.0f, 0, row.color(), true,
+                    poseStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
+            poseStack.popPose();
+            y -= (font.lineHeight + 2) * scale;
         }
-        poseStack.popPose();
     }
 
-    private static List<Row> buildRows(DungeonPortalEntity entity, String target) {
-        StageData stage = ClientDungeonData.getStage(entity.getStageId());
-        NodeData targetNode = stage == null ? null : stage.nodes().get(target);
-        if (targetNode == null) {
-            return List.of(new Row(Component.literal("→ " + target), COLOR_TITLE));
-        }
-
-        BranchDoors.Door door = BranchDoorClientState.find(
-                entity.getInstanceKey(), entity.getSourceNodeId(), target);
+    private static List<Row> buildRows(DungeonPortalEntity entity, NodeData source, NodeData targetNode,
+                                       BranchDoors.Door door) {
+        String target = entity.getTargetNodeId();
+        if (targetNode == null) return List.of(new Row(Component.literal("→ " + target), COLOR_TITLE));
         BranchDoors.State state = door == null ? null : door.state();
-        if (state == BranchDoors.State.HIDDEN) return List.of();
 
         List<Row> rows = new ArrayList<>();
         boolean cleared = state == BranchDoors.State.DARK && door.unmetMask() == 0;
@@ -241,12 +205,21 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
             return rows;
         }
 
-        String objective = entity.getObjectiveKey();
-        if (!objective.isBlank()) {
-            rows.add(new Row(Component.translatable(objective), COLOR_OBJECTIVE));
+        // 补给和付费节点抵达即结算，不能套用战斗字幕默认的“全歼敌人”。
+        if (targetNode.type() == NodeData.NodeType.RESOURCE) {
+            rows.add(new Row(Component.translatable("dungeon.piranport.branch.supply"), COLOR_OBJECTIVE));
+        } else if (targetNode.type() == NodeData.NodeType.COST) {
+            for (NodeData.CostEntry cost : targetNode.cost()) {
+                var item = cost.resolvedItem();
+                Component name = item == null ? Component.literal(cost.item()) : item.getDescription();
+                rows.add(new Row(Component.translatable("dungeon.piranport.branch.toll", name, cost.count()),
+                        COLOR_OBJECTIVE));
+            }
+        } else if (!entity.getObjectiveKey().isBlank()) {
+            rows.add(new Row(Component.translatable(entity.getObjectiveKey()), COLOR_OBJECTIVE));
         }
 
-        BranchRule rule = ruleFor(stage, entity.getSourceNodeId(), door, target);
+        BranchRule rule = ruleFor(source, door, target);
         if (rule != null) {
             for (BranchDoorText.Line line : BranchDoorText.conditions(rule)) {
                 int color;
@@ -260,8 +233,7 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     }
 
     /** 门对应的展示规则：优先用服务端定格的 ruleIndex，无快照时取第一条指向该目标的规则。 */
-    private static BranchRule ruleFor(StageData stage, String sourceNodeId, BranchDoors.Door door, String target) {
-        NodeData source = stage.nodes().get(sourceNodeId);
+    private static BranchRule ruleFor(NodeData source, BranchDoors.Door door, String target) {
         if (source == null) return null;
         List<BranchRule> rules = source.branches();
         if (door != null && door.ruleIndex() >= 0 && door.ruleIndex() < rules.size()) {
@@ -275,7 +247,7 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(DungeonPortalEntity entity) {
-        return ResourceLocation.withDefaultNamespace("textures/entity/end_portal.png");
+        return SHEET;
     }
 
     private record Row(Component text, int color) {}

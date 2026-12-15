@@ -2,6 +2,7 @@ package com.piranport.dungeon.instance;
 
 import com.piranport.PiranPort;
 import com.piranport.dungeon.event.DungeonEventHandler;
+import com.piranport.npc.ai.ShipMovement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -248,15 +249,9 @@ public final class DungeonFleetApproach extends SavedData {
         @Override
         public void tick() {
             BlockPos center = BlockPos.of(mob.getPersistentData().getLong(TARGET));
-            Vec3 direction = approachVelocity(mob.position(), center);
-            if (direction.equals(Vec3.ZERO)) {
-                mob.getPersistentData().remove(TARGET);
-                Vec3 velocity = mob.getDeltaMovement();
-                mob.setDeltaMovement(0, velocity.y, 0);
-                return;
-            }
-            Vec3 velocity = mob.getDeltaMovement();
-            mob.setDeltaMovement(direction.x, velocity.y, direction.z);
+            Vec3 velocity = approachVelocity(mob.position(), center);
+            ShipMovement.setHorizontalVelocity(mob, velocity);
+            if (velocity.equals(Vec3.ZERO)) mob.getPersistentData().remove(TARGET);
         }
     }
 }

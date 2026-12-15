@@ -4,6 +4,7 @@ import com.piranport.advancement.ModAdvancements;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.entity.AircraftEntity;
 import com.piranport.item.ShipGirlCoreItem;
+import com.piranport.npc.ai.ShipMovement;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.item.ShipFuel;
 import com.piranport.registry.ModItems;
@@ -756,7 +757,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         getNavigation().stop();
         var direction = target.subtract(position()).multiply(1, 0, 1).normalize();
         var movement = direction.scale(getAttributeValue(Attributes.MOVEMENT_SPEED) * speed);
-        setDeltaMovement(movement.x, getDeltaMovement().y, movement.z);
+        ShipMovement.setHorizontalVelocity(this, movement);
     }
 
     public void configureTemporary(UUID owner, float scale, int[] equipment) {

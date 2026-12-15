@@ -1,11 +1,14 @@
 package com.piranport.npc.ai.goal;
 
 import com.piranport.npc.ai.DeepOceanMovementPhysics;
+import com.piranport.npc.ai.ShipMovement;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+
+import static com.piranport.npc.ai.ShipMovement.yawToward;
 
 /** Shared heading-based movement for solo ships, fleet leaders, and fleet followers. */
 final class CombatSailingController {
@@ -74,10 +77,9 @@ final class CombatSailingController {
     }
 
     void matchLeader(AbstractDeepOceanEntity leader) {
-        ship.setYRot(leader.getYRot());
-        ship.setYBodyRot(leader.getYRot());
-        Vec3 leaderMovement = leader.getDeltaMovement();
-        DeepOceanMovementPhysics.steer(ship, leaderMovement);
+        // 从前方归队时僚舰还在减速，提前套用领舰朝向会让它倒着滑行。
+        DeepOceanMovementPhysics.steer(ship, leader.getDeltaMovement());
+        ShipMovement.faceMovement(ship);
     }
 
     static Vec3 formationDestination(AbstractDeepOceanEntity leader, Vec3 offset) {
@@ -158,9 +160,5 @@ final class CombatSailingController {
         float radians = yaw * Mth.DEG_TO_RAD;
         DeepOceanMovementPhysics.steer(ship,
                 new Vec3(-Mth.sin(radians) * speed, 0, Mth.cos(radians) * speed));
-    }
-
-    private static float yawToward(double x, double z) {
-        return (float) (Math.atan2(-x, z) * Mth.RAD_TO_DEG);
     }
 }

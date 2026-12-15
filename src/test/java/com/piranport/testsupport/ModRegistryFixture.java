@@ -8,8 +8,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.neoforged.fml.loading.LoadingModList;
+import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 import java.util.List;
 import java.util.Map;
@@ -32,6 +34,27 @@ public final class ModRegistryFixture {
         bindAll(ModItems.ITEMS);
         bindAll(ModMenuTypes.MENU_TYPES);
         ready = true;
+    }
+
+    /** 独立测试没有 FML 注册事件，构造生物还需要 NeoForge 的流体类型与属性。 */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static void bootstrapLivingEntities() throws ReflectiveOperationException {
+        bootstrap();
+        var fluids = NeoForgeRegistries.FLUID_TYPES;
+        if (!BuiltInRegistries.REGISTRY.containsKey(fluids.key().location())) {
+            var root = (MappedRegistry) BuiltInRegistries.REGISTRY;
+            root.unfreeze();
+            try {
+                Registry.register(root, fluids.key().location(), fluids);
+            } finally {
+                root.freeze();
+            }
+        }
+        for (String name : List.of("ATTRIBUTES", "VANILLA_FLUID_TYPES")) {
+            var field = NeoForgeMod.class.getDeclaredField(name);
+            field.setAccessible(true);
+            bindAll((DeferredRegister<?>) field.get(null));
+        }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})

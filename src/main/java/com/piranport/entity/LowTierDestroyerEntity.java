@@ -6,6 +6,7 @@ import com.piranport.combat.cannon.fire.CannonFireService;
 import com.piranport.combat.cannon.fire.CannonProjectileFactory;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.npc.ai.NpcCombatTuning;
+import com.piranport.npc.ai.ShipMovement;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
@@ -271,9 +272,7 @@ public class LowTierDestroyerEntity extends Monster {
                 }
             }
 
-            // Apply horizontal movement, keep vertical from physics
-            Vec3 current = mob.getDeltaMovement();
-            mob.setDeltaMovement(movement.x, current.y, movement.z);
+            ShipMovement.setHorizontalVelocity(mob, movement);
 
             // Fire when in range and cooldown ready
             if (dist <= ModEquipmentConfig.LOW_TIER_DESTROYER_DETECTION_RANGE.get() && mob.fireCooldown <= 0) {

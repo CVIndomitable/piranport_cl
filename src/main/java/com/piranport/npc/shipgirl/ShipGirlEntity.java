@@ -5,6 +5,7 @@ import com.piranport.config.ModEquipmentConfig;
 import com.piranport.entity.AircraftEntity;
 import com.piranport.item.ShipGirlCoreItem;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
+import com.piranport.item.ShipFuel;
 import com.piranport.registry.ModItems;
 import java.util.Collection;
 import java.util.Collections;
@@ -717,13 +718,20 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         } else if (held.is(Items.IRON_INGOT) || held.is(ModItems.ALUMINUM_INGOT.get())) {
             if (getHealth() >= getMaxHealth()) return InteractionResult.FAIL;
             heal(10);
-        } else if (level().dimension().equals(Level.OVERWORLD)
-                && (held.is(ModItems.FUEL.get()) || held.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING) >= 200)) {
-            int fuel = held.is(ModItems.FUEL.get()) ? 10 : held.getBurnTime(net.minecraft.world.item.crafting.RecipeType.SMELTING) / 200;
-            int current = growth.getInt("Fuel");
-            if (current + fuel > character.hull().fuelCapacity()) return InteractionResult.FAIL;
-            growth.putInt("Fuel", current + fuel);
         } else {
+            if (level().dimension().equals(Level.OVERWORLD)) {
+                int current = growth.getInt("Fuel");
+                ShipFuel refill = ShipFuel.plan(held.copyWithCount(1), character.hull().fuelCapacity() - current);
+                if (refill != null) {
+                    if (refill.points() == 0) return InteractionResult.FAIL;
+                    if (!player.getAbilities().instabuild && !refill.consume(held, player, remaining -> {
+                        player.setItemInHand(InteractionHand.MAIN_HAND, remaining);
+                        return true;
+                    })) return InteractionResult.FAIL;
+                    growth.putInt("Fuel", current + refill.points());
+                    return InteractionResult.SUCCESS;
+                }
+            }
             var food = held.getFoodProperties(player);
             if (food == null) return InteractionResult.PASS;
             addGrowthRapport(food.saturation() * 0.02);

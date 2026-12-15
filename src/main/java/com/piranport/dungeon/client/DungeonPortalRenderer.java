@@ -16,10 +16,12 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BeaconRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -56,7 +58,9 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     /** 门面半宽（格）：整片 2 格宽，与水上方的一格门面比例一致。 */
     private static final float SHEET_HALF_WIDTH = 1.0F;
     /** 门面高度（格）：3 格。 */
-    private static final float SHEET_HEIGHT = 3.0F;
+    private static final int SHEET_HEIGHT = 3;
+    private static final int BEAM_HEIGHT = 128;
+    private static final float GLOW_RADIUS = 0.17F;
     /** 门面下沿：略微沉进水里 0.25 格，看着才是"漂在水面上"而不是悬在水面上方。 */
     private static final float SHEET_BOTTOM = -0.25F;
 
@@ -67,6 +71,20 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     }
 
     @Override
+    public boolean shouldRender(DungeonPortalEntity portal, Frustum camera, double x, double y, double z) {
+        // 原版只对门体做视锥测试。抬头时单独检查亮门的光柱，保留原版距离限制和服务端触发范围。
+        return super.shouldRender(portal, camera, x, y, z)
+                || (portal.shouldRender(x, y, z) && BranchDoorClientState.isLit(portal)
+                && camera.isVisible(beamBounds(portal.getX(), portal.getY(), portal.getZ())));
+    }
+
+    static AABB beamBounds(double x, double y, double z) {
+        double bottom = y + SHEET_HEIGHT;
+        return new AABB(x - GLOW_RADIUS, bottom, z - GLOW_RADIUS,
+                x + GLOW_RADIUS, bottom + BEAM_HEIGHT, z + GLOW_RADIUS);
+    }
+
+    @Override
     public void render(DungeonPortalEntity entity, float entityYaw, float partialTick,
                         PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
@@ -74,7 +92,7 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
             poseStack.pushPose();
             poseStack.translate(-0.5, 0, -0.5);
             BeaconRenderer.renderBeaconBeam(poseStack, buffer, BEAM, partialTick, 1,
-                    entity.level().getGameTime(), 3, 128, 0xFF66BBFF, 0.12f, 0.17f);
+                    entity.level().getGameTime(), SHEET_HEIGHT, BEAM_HEIGHT, 0xFF66BBFF, 0.12f, GLOW_RADIUS);
             poseStack.popPose();
             renderSheet(entity, poseStack, buffer);
         }

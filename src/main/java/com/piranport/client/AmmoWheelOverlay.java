@@ -79,7 +79,7 @@ final class AmmoWheelOverlay extends PonderElementBase implements PonderOverlayE
             double angle = position * Math.PI / 2;
             // 光标沿格子内侧移动，避开右下角的数量。
             double distance = reach * (AmmoSelectOverlay.WHEEL_RADIUS - 16);
-            drawPointer(g, (int) Math.round(Math.sin(angle) * distance) - 4,
+            PonderActions.drawPointer(g, (int) Math.round(Math.sin(angle) * distance) - 4,
                     (int) Math.round(-Math.cos(angle) * distance) - 5);
         }
         g.pose().popPose();
@@ -112,22 +112,6 @@ final class AmmoWheelOverlay extends PonderElementBase implements PonderOverlayE
         g.fill(-13, y, 13, 9, 0xFF626268);
         g.fill(-13, y, 13, y + 15, pressed ? 0xFFFFD04A : 0xFFE8E8E8);
         g.drawString(Minecraft.getInstance().font, "Tab", -9, y + 4, 0xFF202028, false);
-    }
-
-    private static void drawPointer(GuiGraphics g, int x, int y) {
-        g.pose().pushPose();
-        g.pose().translate(x, y, 220);
-        // 像素箭头：先画一圈深色描边，再填白色箭头和柄。
-        for (int border = 1; border >= 0; border--) {
-            int color = border == 1 ? 0xFF101015 : 0xFFFFFFFF;
-            for (int row = 0; row < 8; row++) {
-                g.fill(-border, row - border, row + 1 + border, row + 1 + border, color);
-            }
-            g.fill(-border, 7 - border, 2 + border, 9 + border, color);
-            g.fill(3 - border, 7 - border, 5 + border, 9 + border, color);
-            g.fill(4 - border, 9 - border, 6 + border, 11 + border, color);
-        }
-        g.pose().popPose();
     }
 
     private static float ease(float t, float start, float end) {

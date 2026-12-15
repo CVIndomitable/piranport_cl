@@ -59,7 +59,7 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_wheel_limits, "piranport:single_small_gun", "piranport:small_he_shell", "piranport:small_ap_shell", "piranport:small_vt_shell", "piranport:small_type3_shell");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_categories, "piranport:ammo_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_automation, "piranport:ammo_workbench");
-        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::asw_defense_detect_and_attack, "piranport:standard_sonar", "piranport:swordfish_asw", "piranport:depth_charge_launcher", "piranport:depth_charge");
+        scenes.add(PortChapter.DEFENSE, "deck5", AswTutorialOverlay::story, "piranport:standard_sonar", "piranport:swordfish_asw", "piranport:depth_charge_launcher", "piranport:depth_charge");
         scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_sortie_supplies, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
         scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_reload_bar, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::cannon_cycle_aim_fire_reload, "piranport:single_small_gun");
@@ -77,11 +77,16 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DUNGEON, "lectern_center", PortScenes::dungeon_lectern_entry_lectern_details, entrances);
         scenes.add(PortChapter.DUNGEON, "lectern_left", PortScenes::dungeon_nodes_progression, entrances);
         HarborWorkshopScenes.add(scenes, entrances);
-        scenes.add(PortChapter.CORE, "deck5", PortScenes::enhancement_slot_install_enhancement, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
-        scenes.add(PortChapter.CORE, "deck5", PortScenes::enhancement_slot_fuel_drop, "piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine", "piranport:standard_sonar", "piranport:torpedo_reload");
+        String[] enhancements = {"piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine",
+                "piranport:standard_sonar", "piranport:torpedo_reload"};
+        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::install, enhancements);
+        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::remove, enhancements);
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_basic, "piranport:single_small_gun");
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_toggle, "piranport:single_small_gun");
-        scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_fuel_and_transform, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
+        String[] refueling = {"piranport:fuel", "piranport:small_ship_core", "piranport:medium_ship_core",
+                "piranport:large_ship_core", "piranport:submarine_ship_core"};
+        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::voyage, refueling);
+        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::fuel, refueling);
         scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_weight, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
         scenes.add(PortChapter.CORE, "deck5", RiggingAppearanceOverlay::story,
                 "piranport:small_ship_core", "piranport:medium_ship_core",
@@ -224,30 +229,6 @@ final class PortScenes implements PonderPlugin {
         scene.effects().indicateSuccess(new BlockPos(2, 0, 2));
         scene.overlay().showText(80).text("The output slot feeds a hopper below — pair it with chests or minecarts for an automated ammo supply.").pointAt(new Vec3(2.5, 0.8, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.markAsFinished();
-    }
-
-    private static void asw_defense_detect_and_attack(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("asw_defense_detect_and_attack", "Detect and Attack");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(0, 1, 0, 4, 1, 4), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:water")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(0, 1, 0, 4, 1, 4), Direction.DOWN);
-        spawn(scene, "minecraft:drowned", new Vec3(3.5, 1.0, 2.5), 90.0f);
-        scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranport:standard_sonar"));
-        scene.overlay().showText(110).text("Install sonar in a core enhancement slot and transform. Passive sonar marks nearby creatures; a contact is not necessarily an enemy.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(120);
-        scene.world().createItemEntity(new Vec3(2.5, 3.0, 2.5), Vec3.ZERO, item("piranport:swordfish_asw"));
-        scene.overlay().showText(110).text("Service and launch an ASW aircraft to find creatures in water. Yellow contacts do not identify friend or foe; check before attacking.").pointAt(new Vec3(3.5, 2.0, 2.5)).attachKeyFrame();
-        scene.idle(120);
-        scene.world().createItemEntity(new Vec3(1.5, 3.0, 1.5), Vec3.ZERO, item("piranport:depth_charge_launcher"));
-        scene.world().createItemEntity(new Vec3(2.5, 3.0, 1.5), Vec3.ZERO, item("piranport:depth_charge"));
-        scene.overlay().showText(100).text("Load a depth-charge launcher or use an ASW aircraft carrying depth charges against a confirmed underwater enemy.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        scene.effects().indicateSuccess(new BlockPos(3, 1, 2));
-        scene.overlay().showText(90).text("Detection alone does not deal damage: the attack must hit. The drowned here represents an underwater target.").pointAt(new Vec3(3.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(100);
         scene.markAsFinished();
     }
 
@@ -439,41 +420,6 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void enhancement_slot_install_enhancement(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("enhancement_slot_install_enhancement", "Drag-and-Drop Installation");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:medium_ship_core"));
-        scene.overlay().showText(80).text("Every ship core has enhancement slots: destroyer 2, cruiser 3, battleship 4, submarine 2. Everything installs by drag-and-drop inside your inventory — no machine needed.").pointAt(new Vec3(2.5, 2.6, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        PonderActions.core(scene, "medium_ship_core", "standard_engine", false, false);
-        scene.overlay().showText(90).text("In the inventory, pick up an enhancement (armor plate / engine / sonar / radar / torpedo reload / CIWS) and right-click it onto the core — it drops into the first free slot.").pointAt(new Vec3(2.5, 3.6, 2.5)).attachKeyFrame();
-        scene.idle(100);
-        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
-        PonderActions.core(scene, "medium_ship_core", "standard_engine", true, false);
-        scene.overlay().showText(80).text("Right-click the core with an empty cursor to pull the last-installed piece back out — last in, first out. Only whitelisted equipment fits; anything else is refused.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.markAsFinished();
-    }
-
-    private static void enhancement_slot_fuel_drop(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("enhancement_slot_fuel_drop", "By the Way: Fuel Drops In Too");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:medium_ship_core"));
-        scene.world().createItemEntity(new Vec3(3.5, 3.5, 2.5), Vec3.ZERO, item("piranport:fuel"));
-        PonderActions.core(scene, "medium_ship_core", "fuel", false, false);
-        scene.overlay().showText(90).text("Fuel skips the slots entirely: right-click ship fuel (or a lava bucket and other furnace fuels) onto the core to top up the tank.").pointAt(new Vec3(3.5, 3.4, 2.5)).attachKeyFrame();
-        scene.idle(100);
-        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
-        PonderActions.core(scene, "medium_ship_core", "fuel", false, true);
-        scene.overlay().showText(80).text("A full tank plays a refusal sound instead of eating your items. Enhancements and fuel share the same drag gesture — the item type decides where it goes.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.markAsFinished();
-    }
-
     private static void fire_control_scope_basic(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("fire_control_scope_basic", "Scope & Landing Indicator");
         scene.configureBasePlate(0, 0, 5);
@@ -500,25 +446,6 @@ final class PortScenes implements PonderPlugin {
         scene.idle(90);
         scene.overlay().showText(80).text("H toggles auto-mode (auto-launch fighters and auto-fire missiles). Mouse middle-click (sneak=single/clear) manages fire-control target locks.").pointAt(new Vec3(2.5, 3.0, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.markAsFinished();
-    }
-
-    private static void first_voyage_fuel_and_transform(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("first_voyage_fuel_and_transform", "Fuel and Transformation");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:small_ship_core"));
-        scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranport:fuel"));
-        scene.overlay().showControls(new Vec3(2.5, 2.0, 2.5), Pointing.DOWN, 80).rightClick().withItem(item("piranport:fuel"));
-        PonderActions.core(scene, "small_ship_core", "fuel", false, false);
-        scene.overlay().showText(100).text("Pick up fuel in your inventory and right-click the ship core to refuel it. The core needs fuel to transform.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        scene.overlay().showText(100).text("Place a fueled core in your offhand to transform. A core in the inventory alone does not transform you.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
-        scene.overlay().showText(100).text("Travel consumes core fuel. Removing the offhand core or running out of fuel ends transformation and recalls airborne aircraft.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
         scene.markAsFinished();
     }
 

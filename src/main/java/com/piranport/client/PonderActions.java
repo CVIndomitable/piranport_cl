@@ -149,28 +149,19 @@ final class PonderActions extends PonderElementBase implements PonderOverlayElem
         });
     }
 
-    static void core(SceneBuilder scene, String coreId, String partId, boolean remove, boolean full) {
-        var core = stack(coreId);
-        var part = stack(partId);
-        boolean fuel = partId.equals("fuel");
-        show(scene, 90, (g, tick) -> {
-            boolean moved = tick >= 40;
-            boolean returned = full && tick >= 65;
-            slot(g, 11, 14, (!remove && tick < 10) || returned ? part : ItemStack.EMPTY, 0);
-            slot(g, 58, 14, core, moved && full ? 0xffff6868 : GOLD);
-            if (fuel) {
-                int fill = full ? 100 : Math.clamp(15 + 3 * (tick - 40), 15, 100);
-                g.fill(14, 43, 118, 52, 0xff484848);
-                g.fill(16, 45, 16 + fill, 50, GREEN);
-            } else {
-                for (int i = 0; i < 3; i++) {
-                    boolean installed = i == 0 && (remove ? tick < 10 : moved);
-                    slot(g, 36 + i * 22, 40, installed ? part : ItemStack.EMPTY, installed ? GREEN : 0);
-                }
+    static void drawPointer(GuiGraphics g, int x, int y) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 220);
+        // 像素箭头：先画一圈深色描边，再填白色箭头和柄。
+        for (int border = 1; border >= 0; border--) {
+            int color = border == 1 ? 0xFF101015 : 0xFFFFFFFF;
+            for (int row = 0; row < 8; row++) {
+                g.fill(-border, row - border, row + 1 + border, row + 1 + border, color);
             }
-            if (remove && tick >= 40) slot(g, 11, 14, part, GREEN);
-            if (tick >= 10 && !moved) drag(g, part, remove ? 58 : 11, 14, remove ? 11 : 58, 14, (tick - 10) / 29f);
-            if (full && moved && !returned) drag(g, part, 58, 14, 11, 14, (tick - 40) / 24f);
-        });
+            g.fill(-border, 7 - border, 2 + border, 9 + border, color);
+            g.fill(3 - border, 7 - border, 5 + border, 9 + border, color);
+            g.fill(4 - border, 9 - border, 6 + border, 11 + border, color);
+        }
+        g.pose().popPose();
     }
 }

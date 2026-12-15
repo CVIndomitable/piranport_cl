@@ -6,6 +6,7 @@ import com.piranport.registry.ModAttachmentTypes;
 import com.piranport.rigging.RiggingLoadoutResolver;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.PlayerTeam;
@@ -20,11 +21,23 @@ final class RiggingPreviewPlayer extends RemotePlayer {
     private static final UUID PREVIEW_ID = UUID.nameUUIDFromBytes("piranport:rigging".getBytes(StandardCharsets.UTF_8));
     private final PlayerTeam previewTeam = new PlayerTeam(new Scoreboard(), "preview");
 
+    private final PlayerSkin previewSkin;
+
     RiggingPreviewPlayer(ClientLevel level) {
+        this(level, null);
+    }
+
+    RiggingPreviewPlayer(ClientLevel level, PlayerSkin skin) {
         super(level, new GameProfile(PREVIEW_ID, "Rigging"));
+        previewSkin = skin;
         previewTeam.setNameTagVisibility(Team.Visibility.NEVER);
         // 主手留空，让背负姿态和快捷栏顺序在任意回放位置都一致。
         getInventory().selected = RiggingLoadoutResolver.HOTBAR_SIZE - 1;
+    }
+
+    @Override
+    public PlayerSkin getSkin() {
+        return previewSkin == null ? super.getSkin() : previewSkin;
     }
 
     @Override

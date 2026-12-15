@@ -3,16 +3,17 @@ package com.piranport.dungeon.event;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.instance.NodeBattleField;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 
 /**
  * 已清节点出口传送门的推进逻辑。
@@ -21,9 +22,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * 应亮出通往下一节点的门。本类负责在玩家走进已清节点的出口时，直接把他送到节点图
  * 里的下一个节点。已通关实例允许通过原有节点门回访已清的后继。</p>
  *
- * <p>多后继节点（菱形图的 B/C 支路）当前按 edges 顺序取第一个未清理目标。
- * 带分支条件的节点仍交给 {@link DungeonBranchRouter}；真正的“多扇门由玩家选择”
- * 属于后续工作。</p>
+ * <p>分支门先由 {@link DungeonBranchRouter} 检查个人快照。普通门与分支门共用等待、
+ * 建造和传送流程，只有旧存档无目标的普通门才按连线顺序自动选路。</p>
  */
 public final class DungeonProgressionRouter {
     /** 推进失败（典型为过路费不足）后的重试间隔，避免传送门每 10 tick 重复刷提示。 */
@@ -69,11 +69,15 @@ public final class DungeonProgressionRouter {
             return DungeonBranchRouter.routeFromPortal(player, instance, stage, clearedNode, targetNodeId);
         }
 
-        String target = targetNodeId == null || targetNodeId.isBlank()
-                ? chooseNext(instance, stage, clearedNode.nodeId())
-                : targetNodeId;
+        String target = ordinaryTarget(instance, stage, clearedNode.nodeId(), targetNodeId);
         if (target == null) return false;
-        return advanceTo(player, instance, stage, target);
+        return advanceTo(player, instance, stage, target, key -> {});
+    }
+
+    static String ordinaryTarget(DungeonInstance instance, StageData stage, String from, String target) {
+        if (target == null || target.isBlank()) return chooseNext(instance, stage, from);
+        // 旧门保存的目标也必须是当前节点的后继，不能仅凭其他已清节点可达就跨线。
+        return stage.getReachableFrom(from).contains(target) ? target : null;
     }
 
     static String chooseRevisitTarget(DungeonInstance instance, StageData stage, String fromNode,
@@ -109,6 +113,9 @@ public final class DungeonProgressionRouter {
      * 玩家会被误判成“没有下一节点”而送回主世界。临时不可进入应当在门里等待。
      */
     private static String firstUncleared(DungeonInstance instance, StageData stage, String fromNode) {
+        // 分歧必须由玩家亲自走门。回退搜索同样不能代选默认门或未满足条件的门。
+        NodeData source = stage.nodes().get(fromNode);
+        if (source == null || source.hasBranches()) return null;
         for (StageData.EdgeData edge : stage.edges()) {
             if (!edge.from().equals(fromNode)) continue;
             String to = edge.to();
@@ -119,8 +126,9 @@ public final class DungeonProgressionRouter {
         return null;
     }
 
-    private static boolean advanceTo(ServerPlayer player, DungeonInstance instance,
-                                     StageData stage, String targetId) {
+    /** 返回值只表示已接管这次触碰。玩家本人确实到达目标海域后才允许提交个人选择。 */
+    static boolean advanceTo(ServerPlayer player, DungeonInstance instance, StageData stage,
+                             String targetId, Consumer<ItemStack> onArrival) {
         NodeData target = stage.nodes().get(targetId);
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (target == null || dungeonLevel == null) return false;
@@ -146,17 +154,18 @@ public final class DungeonProgressionRouter {
         Long lastFailed = LAST_FAILED_ATTEMPT.get(player.getUUID());
         if (lastFailed != null && now - lastFailed < RETRY_COOLDOWN_TICKS) return true;
 
-        Vec3 before = player.position();
         DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
-        DungeonEventHandler.markLecternChanged(instance, player.server);
-        if (player.position().distanceToSqr(before) > 1.0) {
+        if (player.serverLevel() == dungeonLevel && DungeonNodeBoundary.tile(player.blockPosition())
+                == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(targetId))) {
+            onArrival.accept(key);
             LAST_FAILED_ATTEMPT.remove(player.getUUID());
             LAST_BUILD_MESSAGE.remove(player.getUUID());
             LAST_BLOCKED_MESSAGE.remove(player.getUUID());
-            return true;
+        } else {
+            // enterNode 已给出原因（如过路费不足），保留原门组等待重试。
+            LAST_FAILED_ATTEMPT.put(player.getUUID(), now);
         }
-        // enterNode 已经给出具体原因（例如资源不足）；这里只记录失败，让玩家继续站在门里。
-        LAST_FAILED_ATTEMPT.put(player.getUUID(), now);
+        DungeonEventHandler.markLecternChanged(instance, player.server);
         return true;
     }
 

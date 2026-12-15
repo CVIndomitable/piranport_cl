@@ -1,5 +1,6 @@
 package com.piranport.dungeon.event;
 
+import com.piranport.dungeon.data.BranchRule;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.SceneData;
 import com.piranport.dungeon.data.StageData;
@@ -49,6 +50,32 @@ class DungeonProgressionRouterTest {
     }
 
     @Test
+    void oldSingleDoorCannotChooseAnotherNodesConditionalOrDefaultRoute() {
+        DungeonInstance instance = instance();
+        instance.addClearedNode("A");
+        instance.addClearedNode("B");
+        StageData stage = stageWithForkAtB();
+        // A 只连 B，B 的两个后继都要本人选门。旧的 A 门不能替玩家选 C 或默认 D。
+        assertNull(DungeonProgressionRouter.ordinaryTarget(instance, stage, "A", ""));
+        assertNull(DungeonProgressionRouter.ordinaryTarget(instance, stage, "A", "C"));
+        assertEquals("B", DungeonProgressionRouter.ordinaryTarget(instance, stage, "A", "B"));
+        instance.addClearedNode("C");
+        assertNull(DungeonProgressionRouter.ordinaryTarget(instance, stage, "A", ""));
+    }
+
+    @Test
+    void aTeammatesActiveBattleOnlyBlocksNewDestinationsUntilCleared() {
+        DungeonInstance instance = instance();
+        StageData stage = stageWithForkAtB();
+        instance.addClearedNode("B");
+        assertTrue(instance.beginNode("C"));
+        assertTrue(DungeonEntryRules.canEnter(instance, stage, "C"));
+        assertFalse(DungeonEntryRules.canEnter(instance, stage, "D"));
+        assertTrue(instance.clearNode("C"));
+        assertTrue(DungeonEntryRules.canEnter(instance, stage, "D"));
+    }
+
+    @Test
     void deadEndHasNoNextNode() {
         DungeonInstance instance = instance();
         instance.addClearedNode("D");
@@ -76,6 +103,18 @@ class DungeonProgressionRouterTest {
         DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "test", 0);
         instance.setState(DungeonInstance.State.ACTIVE);
         return instance;
+    }
+
+    private static StageData stageWithForkAtB() {
+        Map<String, NodeData> nodes = new LinkedHashMap<>(stage().nodes());
+        nodes.put("B", new NodeData("B", NodeData.NodeType.BATTLE, null, List.of(), List.of(), "", 0, 0,
+                null, TerrainType.T1_OCEAN, Set.of(), SceneData.DAY, 0.0, 1,
+                List.of(new BranchRule("small", null, null, null, null, "C")), "D",
+                null, null, null, 0, NodeData.Effect.NONE));
+        return new StageData("test", "chapter_1", "Test", nodes, List.of(
+                new StageData.EdgeData("A", "B"), new StageData.EdgeData("B", "C"),
+                new StageData.EdgeData("B", "D")), "A", List.of("D"),
+                List.of(), List.of(), Set.of(), SceneData.DAY, Set.of(), StageData.VictoryObjectives.EMPTY);
     }
 
     private static StageData stage() {

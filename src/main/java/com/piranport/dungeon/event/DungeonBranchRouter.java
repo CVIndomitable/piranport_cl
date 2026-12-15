@@ -6,9 +6,7 @@ import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.event.BranchDoors.Door;
 import com.piranport.dungeon.instance.DungeonInstance;
-import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
-import com.piranport.dungeon.instance.NodeBattleField;
 import com.piranport.dungeon.network.BranchDoorsPayload;
 import com.piranport.item.ShipCoreItem;
 import com.piranport.npc.follower.DungeonFollowerManager;
@@ -18,7 +16,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -159,9 +156,6 @@ public final class DungeonBranchRouter {
             case LIT, PASSED -> { }
         }
 
-        NodeData targetNode = stage.nodes().get(target);
-        ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
-        if (targetNode == null || dungeonLevel == null) return false;
         if (instance.getState() == DungeonInstance.State.COMPLETED) {
             if (instance.getClearedNodes().contains(target)) {
                 DungeonNodeRouter.teleportToNode(player, instance, target,
@@ -171,32 +165,12 @@ public final class DungeonBranchRouter {
             }
             return true;
         }
-        ItemStack key = DungeonEventHandler.readKeyFromLectern(instance, player.server);
-        if (key.isEmpty()) return false;
-
-        // 推进规则（如别人正在打的节点未清）不允许时退回讲台
-        if (!DungeonEntryRules.canEnter(instance, stage, target)) return false;
-
-        if (!instance.hasEnteredNode(target)
-                && !NodeBattleField.isTerrainReady(dungeonLevel, instance, targetNode)) {
-            // 地形未就绪：不退本，原地推进建造；传送门每 10 tick 会再次调用本方法。
-            NodeBattleField.tickTerrain(dungeonLevel, instance, targetNode);
-            double progress = com.piranport.dungeon.instance.TerrainGenerationPipeline.buildFraction(dungeonLevel, instance, targetNode);
-            player.displayClientMessage(Component.translatable("dungeon.piranport.advance_building", target)
-                    .append(" " + com.piranport.dungeon.instance.TerrainGenerationPipeline.progressBar(progress)
-                            + " " + (int) (progress * 100) + "%"), true);
-            return true;
-        }
-        DungeonNodeRouter.enterNode(player.serverLevel(), instance, targetNode, stage, player, key);
-        // 以本人实际抵达为准。地形就绪或队友已经进入，都不能代替本次传送成功。
-        if (door.state() == BranchDoors.State.LIT && player.serverLevel() == dungeonLevel
-                && DungeonNodeBoundary.tile(player.blockPosition()) == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(target))) {
-            choose(player, instance, fromNode, target);
-            DungeonInstanceManager.get(player.serverLevel()).syncKey(instance, key);
-        }
-        DungeonEventHandler.markLecternChanged(instance, player.server);
-        // enterNode 某些分支（过路费不足等）不传送：让玩家继续站在门里，冷却结束后再试。
-        return true;
+        return DungeonProgressionRouter.advanceTo(player, instance, stage, target, key -> {
+            if (door.state() == BranchDoors.State.LIT) {
+                choose(player, instance, fromNode, target);
+                DungeonInstanceManager.get(player.serverLevel()).syncKey(instance, key);
+            }
+        });
     }
 
     private static Door findDoor(List<Door> doors, String target) {

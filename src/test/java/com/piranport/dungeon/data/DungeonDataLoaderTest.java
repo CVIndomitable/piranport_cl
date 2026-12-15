@@ -2,6 +2,9 @@ package com.piranport.dungeon.data;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.piranport.dungeon.event.DungeonEntryRules;
+import com.piranport.dungeon.event.NodeCaption;
+import com.piranport.dungeon.instance.DungeonInstance;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -10,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,8 +25,7 @@ class DungeonDataLoaderTest {
         DungeonRegistry.INSTANCE.load(Map.of(), Map.of(), Map.of());
     }
 
-    @Test
-    void bundledDungeonDataFormsAValidCompleteSnapshot() throws Exception {
+    private void loadBundledData() throws Exception {
         Path root = Path.of("src/main/resources/data/piranport/dungeon");
         Map<ResourceLocation, JsonElement> resources = new HashMap<>();
         try (var paths = Files.walk(root)) {
@@ -33,6 +36,35 @@ class DungeonDataLoaderTest {
             }
         }
         loader.apply(resources, null, null);
+    }
+
+    @Test
+    void eitherEscortRouteConvergesOnTheSameArrivalObjective() throws Exception {
+        loadBundledData();
+        StageData stage = DungeonRegistry.INSTANCE.getStage("6-2");
+        NodeData detour = stage.nodes().get("C");
+        assertEquals(NodeData.NodeType.DETOUR, detour.type());
+        assertTrue(detour.completesByArrival());
+        assertEquals("hud.piranport.dungeon.objective.reach", NodeCaption.objectiveKey(stage, detour));
+        for (String route : java.util.List.of("A", "B")) {
+            DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "6-2", 0);
+            instance.setState(DungeonInstance.State.ACTIVE);
+            for (String id : java.util.List.of("S", route)) {
+                assertTrue(instance.beginNode(id));
+                assertTrue(instance.clearNode(id));
+            }
+            assertTrue(DungeonEntryRules.canEnter(instance, stage, "C"));
+            assertTrue(instance.beginNode("C"));
+            assertFalse(DungeonEntryRules.canEnter(instance, stage, "D"));
+            assertTrue(instance.clearNode("C"));
+            assertFalse(instance.clearNode("C"));
+            assertTrue(DungeonEntryRules.canEnter(instance, stage, "D"));
+        }
+    }
+
+    @Test
+    void bundledDungeonDataFormsAValidCompleteSnapshot() throws Exception {
+        loadBundledData();
         assertTrue(DungeonRegistry.INSTANCE.hasStage("1-1"));
         assertFalse(DungeonRegistry.INSTANCE.getSortedChapters().isEmpty());
         int branching = 0;

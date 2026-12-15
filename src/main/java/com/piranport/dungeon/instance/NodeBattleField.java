@@ -224,11 +224,7 @@ public final class NodeBattleField {
 
     // ===== 敌人生成 =====
 
-    /**
-     * Spawns enemies for a battle/boss node. Returns the list of spawned entities.
-     * If the configured entity types are missing or no enemies got spawned, immediately
-     * spawns a completion portal so players are never stranded on an empty node.
-     */
+    /** 生成节点敌人。只有依赖清场的节点才需要空场兜底出口。 */
     public static List<Entity> spawnEnemies(ServerLevel dungeonLevel, DungeonInstance instance,
                                              NodeData node) {
         return spawnEnemies(dungeonLevel, instance, node, null, 0.0);
@@ -243,7 +239,7 @@ public final class NodeBattleField {
         List<Entity> spawned = new ArrayList<>();
         if (node.enemies() == null) {
             TerrainGenerationProgress.onEnemiesSpawned(instance, node, 0, null);
-            spawnCompletionPortal(dungeonLevel, instance, node.nodeId());
+            recoverEmptyBattle(dungeonLevel, instance, node);
             return spawned;
         }
 
@@ -251,9 +247,9 @@ public final class NodeBattleField {
         EnemySetData enemySet = DungeonNodeOverrides.effective(instance.getStageId(), node.nodeId(),
                 DungeonRegistry.INSTANCE.getEnemySet(node.enemies()));
         if (enemySet == null) {
-            PiranPort.LOGGER.warn("Enemy set not found: {} — spawning completion portal", node.enemies());
+            PiranPort.LOGGER.warn("Enemy set not found: {}", node.enemies());
             TerrainGenerationProgress.onEnemiesSpawned(instance, node, 0, node.enemies());
-            spawnCompletionPortal(dungeonLevel, instance, node.nodeId());
+            recoverEmptyBattle(dungeonLevel, instance, node);
             return spawned;
         }
 
@@ -285,8 +281,8 @@ public final class NodeBattleField {
         }
 
         if (spawned.isEmpty()) {
-            PiranPort.LOGGER.warn("Node '{}' produced 0 entities — spawning recovery portal", node.nodeId());
-            spawnCompletionPortal(dungeonLevel, instance, node.nodeId());
+            PiranPort.LOGGER.warn("Node '{}' produced 0 entities", node.nodeId());
+            recoverEmptyBattle(dungeonLevel, instance, node);
         }
 
         if (firstBoss && stage != null && !spawned.isEmpty()) {
@@ -317,7 +313,7 @@ public final class NodeBattleField {
         instance.setNodeWave(node.nodeId(), wave + 1);
         DungeonInstanceManager.get(dungeonLevel).setDirty();
         List<Entity> spawned = spawnEnemies(dungeonLevel, instance, node);
-        // spawnEnemies 失败时已放了恢复传送门（节点即完成），这里仍算“已处理”
+        // 空场兜底由 spawnEnemies 处理，到达类节点继续等目标，不能再走清场结算。
         PiranPort.LOGGER.debug("Node {} wave {}/{} spawned {} entities", node.nodeId(), wave + 1, total, spawned.size());
         return true;
     }
@@ -598,11 +594,12 @@ public final class NodeBattleField {
         };
     }
 
-    private static void spawnCompletionPortal(ServerLevel dungeonLevel, DungeonInstance instance,
-                                                String nodeId) {
-        BlockPos spawn = instance.getNodeSpawnPos(nodeId);
+    private static void recoverEmptyBattle(ServerLevel dungeonLevel, DungeonInstance instance, NodeData node) {
+        // 迂回允许完全不配敌人。护航也只看运输船是否到达，空场不能代替目标完成。
+        if (node.completesByArrival()) return;
+        BlockPos spawn = instance.getNodeSpawnPos(node.nodeId());
         com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(
-                dungeonLevel, spawn.below(), instance.getInstanceId(), nodeId);
+                dungeonLevel, spawn.below(), instance.getInstanceId(), node.nodeId());
     }
 
     /**

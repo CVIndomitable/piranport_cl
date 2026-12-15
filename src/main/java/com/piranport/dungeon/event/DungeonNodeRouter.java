@@ -62,7 +62,8 @@ public final class DungeonNodeRouter {
         switch (node.type()) {
             case RESOURCE -> handleResourceNode(instance, node, player, keyStack, formation);
             case COST -> handleCostNode(instance, node, player, keyStack, formation);
-            case BATTLE, BOSS -> {
+            // 迂回也需要登记当前节点、传送和同步目标，抵达后由 VictoryEvaluator 统一结算。
+            case BATTLE, BOSS, DETOUR -> {
                 if (node.script() != null && !node.script().isEmpty()) {
                     handleScriptedBattleNode(level, instance, node, stage, player, keyStack, formation);
                 } else {

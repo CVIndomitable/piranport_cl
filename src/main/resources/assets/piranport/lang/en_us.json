@@ -416,6 +416,7 @@
   "dungeon.piranport.branch.cond.escorts_expr": "Escorts %s",
   "dungeon.piranport.branch.cond.escorts_min": "At least %s escorts",
   "dungeon.piranport.branch.cond.join": ", ",
+  "dungeon.piranport.branch.cond.open_until": "Open until %s is cleared",
   "dungeon.piranport.branch.cond.role": "Role: %s",
   "dungeon.piranport.branch.dark_title": "Requires: %s",
   "dungeon.piranport.branch.hull.large": "Large ship",

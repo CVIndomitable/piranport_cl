@@ -12,6 +12,11 @@ package com.piranport.dungeon.data;
  * @param to      满足时的目标节点
  */
 public record BranchRule(String hull, String escorts, String role, String carry, Double chance, String to) {
+    /** 沿用已有同步格式，但关航路引用的是区分大小写的节点 ID，不是随从职能。 */
+    public String openUntilCleared() {
+        return role != null && role.startsWith("open_until:") ? role.substring("open_until:".length()) : null;
+    }
+
     public boolean hasAnyCondition() {
         return hull != null || escorts != null || role != null || carry != null || chance != null;
     }

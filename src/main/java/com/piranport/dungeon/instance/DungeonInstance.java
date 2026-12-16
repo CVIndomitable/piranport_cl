@@ -72,7 +72,7 @@ public class DungeonInstance {
     private final Map<String, Integer> nodeWaveTotals = new HashMap<>();
     private final Map<String, Integer> nodeWaves = new HashMap<>();
     private final Map<UUID, Map<String, String>> branchChoices = new HashMap<>();
-    private final Map<UUID, Map<String, List<BranchDoors.Door>>> branchDoors = new HashMap<>();
+    private final Map<UUID, Map<String, BranchDoors.Snapshot>> branchDoors = new HashMap<>();
     /** 《副本/18》活动关形态（目前只有 ulan：supply / aviation）。首次进本锁定，存档保留。 */
     private String activityVariant;
     private BlockPos lecternPos; // the lectern block that opened this instance
@@ -143,12 +143,15 @@ public class DungeonInstance {
     Map<UUID, Map<String, String>> getBranchChoices() { return branchChoices; }
     /** 玩家抵达分歧门群时定格的亮灭快照；不持久化，重启后下次抵达按当前选择重算。 */
     public List<BranchDoors.Door> getBranchDoors(UUID player, String fromNode) {
-        Map<String, List<BranchDoors.Door>> m = branchDoors.get(player);
-        return m == null ? null : m.get(fromNode);
+        BranchDoors.Snapshot snapshot = getBranchSnapshot(player, fromNode);
+        return snapshot == null ? null : snapshot.doors();
     }
-    public void setBranchDoors(UUID player, String fromNode, List<BranchDoors.Door> doors) {
-        if (player == null || fromNode == null) return;
-        branchDoors.computeIfAbsent(player, k -> new HashMap<>()).put(fromNode, List.copyOf(doors));
+    public BranchDoors.Snapshot getBranchSnapshot(UUID player, String fromNode) {
+        var groups = branchDoors.get(player);
+        return groups == null ? null : groups.get(fromNode);
+    }
+    public void setBranchSnapshot(UUID player, String fromNode, BranchDoors.Snapshot snapshot) {
+        branchDoors.computeIfAbsent(player, k -> new HashMap<>()).put(fromNode, snapshot);
     }
 
     /** 未通关重进后，由玩家下次走近门群时按当时编成重新判定。返回是否有持久化选择需要同步。 */

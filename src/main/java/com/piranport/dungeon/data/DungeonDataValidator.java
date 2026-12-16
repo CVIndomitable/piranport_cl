@@ -109,6 +109,9 @@ final class DungeonDataValidator {
                     if (!isEdge) errors.add(nodeContext + " 分歧目标 " + to + " 不是本节点的出边");
                 }
                 for (BranchRule rule : node.branches()) {
+                    if (rule.openUntilCleared() != null) {
+                        checkNode(stage, rule.openUntilCleared(), nodeContext + " 关航路", errors);
+                    }
                     if (rule.carry() != null) {
                         ResourceLocation carryId = ResourceLocation.tryParse(rule.carry());
                         if (carryId == null || !isItemRegistered(carryId)) {

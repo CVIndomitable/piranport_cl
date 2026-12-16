@@ -30,7 +30,10 @@ public final class BranchDoorText {
                     : Component.translatable("dungeon.piranport.branch.cond.escorts_expr", expr);
             lines.add(new Line(BranchEvaluator.ESCORTS, text));
         }
-        if (rule.role() != null) {
+        if (rule.openUntilCleared() != null) {
+            lines.add(new Line(BranchEvaluator.ROLE, Component.translatable(
+                    "dungeon.piranport.branch.cond.open_until", rule.openUntilCleared())));
+        } else if (rule.role() != null) {
             lines.add(new Line(BranchEvaluator.ROLE,
                     Component.translatable("dungeon.piranport.branch.cond.role", rule.role())));
         }

@@ -38,7 +38,7 @@ public final class BranchEvaluator {
         if (rule.escorts() != null && !compare(ctx.escorts(), rule.escorts())) {
             mask |= ESCORTS;
         }
-        if (rule.role() != null && !(ctx.roles() != null
+        if (rule.role() != null && rule.openUntilCleared() == null && !(ctx.roles() != null
                 && ctx.roles().contains(rule.role().toLowerCase(Locale.ROOT)))) {
             mask |= ROLE;
         }

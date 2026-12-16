@@ -416,6 +416,7 @@
   "dungeon.piranport.branch.cond.escorts_expr": "随从 %s",
   "dungeon.piranport.branch.cond.escorts_min": "随从至少 %s",
   "dungeon.piranport.branch.cond.join": "、",
+  "dungeon.piranport.branch.cond.open_until": "仅在 %s 通关前开放",
   "dungeon.piranport.branch.cond.role": "带%s",
   "dungeon.piranport.branch.dark_title": "需要：%s",
   "dungeon.piranport.branch.hull.large": "大船",

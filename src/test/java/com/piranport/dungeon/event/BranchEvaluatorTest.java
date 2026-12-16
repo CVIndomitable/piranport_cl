@@ -190,6 +190,53 @@ class BranchEvaluatorTest {
     }
 
     @Test
+    void sharedClearClosesRouteWithoutRerollingOrChangingTheSquad() {
+        NodeData node = branchNode(List.of(
+                new BranchRule(null, null, "open_until:C", null, null, "D"),
+                new BranchRule("small", null, null, null, 0.5, "D"),
+                new BranchRule(null, null, null, null, 0.1, "F")), "E");
+        DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "t", 0);
+        instance.setState(DungeonInstance.State.ACTIVE);
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        for (UUID player : List.of(first, second)) {
+            var doors = DungeonBranchRouter.doorsFor(instance, player, node,
+                    () -> ctx(player.equals(first) ? "large" : "small", null, 0.25));
+            assertEquals(State.LIT, doorOf(doors, "D").state());
+            assertEquals(State.HIDDEN, doorOf(doors, "F").state());
+        }
+        instance.addClearedNode("C");
+        var closed = DungeonBranchRouter.doorsFor(instance, first, node, () -> fail("不应重读编成"));
+        assertEquals(State.DARK, doorOf(closed, "D").state());
+        assertEquals(State.LIT, doorOf(closed, "E").state());
+        assertEquals(State.HIDDEN, doorOf(closed, "F").state());
+        var alternate = DungeonBranchRouter.doorsFor(instance, second, node, () -> fail("不应重新掷骰"));
+        assertEquals(State.LIT, doorOf(alternate, "D").state());
+        assertEquals(1, doorOf(alternate, "D").ruleIndex());
+        instance.setBranchChoice(second, "A", "D");
+        instance.addClearedNode("D");
+        assertEquals(State.PASSED, doorOf(DungeonBranchRouter.doorsFor(instance, second, node,
+                () -> fail("保留已选路线")), "D").state());
+        assertEquals(0, doorOf(DungeonBranchRouter.doorsFor(instance, first, node,
+                () -> fail("只更新共享进度")), "D").unmetMask());
+    }
+
+    @Test
+    void teammatesClearUpdatesPreviouslyLitDoor() {
+        NodeData node = branchNode(List.of(new BranchRule("small", null, null, null, null, "B")), "C");
+        DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "t", 0);
+        instance.setState(DungeonInstance.State.ACTIVE);
+        UUID player = UUID.randomUUID();
+        var first = DungeonBranchRouter.doorsFor(instance, player, node, () -> ctx("small", null, 0));
+        assertEquals(State.LIT, doorOf(first, "B").state());
+        instance.addClearedNode("B");
+        var next = DungeonBranchRouter.doorsFor(instance, player, node, () -> fail("不应重读编成"));
+        assertEquals(State.DARK, doorOf(next, "B").state());
+        assertEquals(State.LIT, doorOf(next, "C").state());
+        assertNull(instance.getBranchChoice(player, "A"));
+    }
+
+    @Test
     void comparisonParsing() {
         assertTrue(BranchEvaluator.compare(2, ">=2"));
         assertFalse(BranchEvaluator.compare(1, ">=2"));

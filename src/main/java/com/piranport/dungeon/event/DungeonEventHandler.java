@@ -316,6 +316,9 @@ public class DungeonEventHandler {
             // 脚本调度器会收尾。钥匙、节点出口和战利品保留，供参与者自行离开和回访。
             refreshLecternStatus(instance, dungeonLevel.getServer());
         }
+        for (ServerPlayer member : manager.getPresentPlayers(instance, dungeonLevel.getServer())) {
+            DungeonBranchRouter.refreshSeenDoors(member, instance, stage);
+        }
     }
 
     /** 已完成节点的出口按玩家独立使用，不把其他成员从战场强制传走。 */

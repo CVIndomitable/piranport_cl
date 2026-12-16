@@ -61,10 +61,6 @@ public final class DungeonBranchRouter {
         for (ShipGirlEntity follower : followers) {
             roles.addAll(follower.getFollowerRoles());
         }
-        StageData stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
-        if (stage != null) for (String id : stage.nodes().keySet()) {
-            if (!instance.getClearedNodes().contains(id)) roles.add("open_until:" + id);
-        }
         return new BranchEvaluator.Context(hull, followers.size(), roles,
                 itemId -> carries(player, itemId), () -> player.getRandom().nextDouble());
     }
@@ -107,20 +103,34 @@ public final class DungeonBranchRouter {
 
     static List<Door> doorsFor(DungeonInstance instance, UUID player, NodeData fromNode,
                                Supplier<BranchEvaluator.Context> context) {
+        String id = fromNode.nodeId();
+        var previous = instance.getBranchSnapshot(player, id);
+        String chosen = instance.getBranchChoice(player, id);
+        List<Door> doors;
+        List<Integer> masks = previous == null ? List.of() : previous.masks();
         if (instance.getState() == DungeonInstance.State.COMPLETED) {
-            return BranchDoors.compute(fromNode, context.get(), ignored -> true, null).stream()
-                    .map(door -> new Door(door.target(), instance.getClearedNodes().contains(door.target())
-                            ? BranchDoors.State.PASSED : BranchDoors.State.HIDDEN, 0, -1))
-                    .toList();
+            doors = BranchDoors.revisit(fromNode, instance.getClearedNodes()::contains);
+        } else if (chosen == null && (previous == null || masks.size() != fromNode.branches().size())) {
+            var snapshot = BranchDoors.freeze(fromNode, context.get(), instance.getClearedNodes()::contains);
+            instance.setBranchSnapshot(player, id, snapshot);
+            return snapshot.doors();
+        } else {
+            doors = BranchDoors.resolve(fromNode, masks, instance.getClearedNodes()::contains, chosen);
         }
-        List<Door> doors = instance.getBranchDoors(player, fromNode.nodeId());
-        if (doors == null) {
-            String chosen = instance.getBranchChoice(player, fromNode.nodeId());
-            doors = BranchDoors.compute(fromNode, context.get(),
-                    instance.getClearedNodes()::contains, chosen);
-            instance.setBranchDoors(player, fromNode.nodeId(), doors);
-        }
+        if (previous != null && previous.doors().equals(doors)) return previous.doors();
+        instance.setBranchSnapshot(player, id, new BranchDoors.Snapshot(masks, doors));
         return doors;
+    }
+
+    /** 只更新已见过的门组，不能替还没走近的队友提前定格编成。 */
+    static void refreshSeenDoors(ServerPlayer player, DungeonInstance instance, StageData stage) {
+        for (NodeData source : stage.nodes().values()) {
+            if (!source.hasBranches()) continue;
+            var before = instance.getBranchDoors(player.getUUID(), source.nodeId());
+            if (before == null) continue;
+            var after = doorsFor(instance, player.getUUID(), source, () -> contextFor(player, instance));
+            if (!before.equals(after)) sendDoors(player, instance, source, after);
+        }
     }
 
     /**
@@ -182,9 +192,7 @@ public final class DungeonBranchRouter {
 
     private static void choose(ServerPlayer player, DungeonInstance instance, NodeData fromNode, String target) {
         instance.setBranchChoice(player.getUUID(), fromNode.nodeId(), target);
-        List<Door> doors = BranchDoors.compute(
-                fromNode, contextFor(player, instance), instance.getClearedNodes()::contains, target);
-        instance.setBranchDoors(player.getUUID(), fromNode.nodeId(), doors);
+        List<Door> doors = doorsFor(instance, player.getUUID(), fromNode, () -> contextFor(player, instance));
         sendDoors(player, instance, fromNode, doors);
         DungeonInstanceManager.get(player.serverLevel()).setDirty();
         player.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0f, 1.2f);

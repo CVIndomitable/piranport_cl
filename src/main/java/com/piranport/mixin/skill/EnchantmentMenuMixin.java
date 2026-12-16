@@ -39,7 +39,8 @@ abstract class EnchantmentMenuMixin {
         random.setSeed((long) enchantmentSeed.get() + slot);
         var candidates = access.registryOrThrow(Registries.ENCHANTMENT).getTag(SkillEnchantments.SKILLS).stream()
                 .flatMap(skills -> skills.stream());
-        result.setReturnValue(EnchantmentHelper.selectEnchantment(random, stack, cost, candidates));
+        result.setReturnValue(SkillEnchantments.singleOffer(
+                EnchantmentHelper.selectEnchantment(random, stack, cost, candidates)));
     }
 
     @Inject(method = "slotsChanged", at = @At("RETURN"))

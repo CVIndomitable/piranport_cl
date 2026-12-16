@@ -18,11 +18,17 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
+import java.util.List;
+
 public final class SkillEnchantments {
     public static final TagKey<Enchantment> SKILLS = TagKey.create(Registries.ENCHANTMENT,
             ResourceLocation.fromNamespaceAndPath("piranport", "skills"));
 
     private SkillEnchantments() {}
+
+    public static <T> List<T> singleOffer(List<T> selected) {
+        return selected.size() <= 1 ? selected : List.of(selected.getFirst());
+    }
 
     public static boolean isCarrier(ItemStack stack) {
         return stack.getItem() instanceof ShipCoreItem || stack.getItem() instanceof ShipGirlCoreItem;

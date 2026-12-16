@@ -10,6 +10,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SkillCompatibilityTest {
     @Test
+    void tableKeepsOnlyFirstRollWhenExternalSkillsLackExclusions() {
+        assertTrue(SkillEnchantments.singleOffer(List.of()).isEmpty());
+        assertEquals(List.of("native"), SkillEnchantments.singleOffer(List.of("native")));
+        var selected = List.of("external:z", "external:a");
+        assertEquals(List.of("external:z"), SkillEnchantments.singleOffer(selected));
+        assertEquals(2, selected.size());
+    }
+
+    @Test
     void formationIncludesBoundaryAndUsesRecipientBonus() {
         assertTrue(SkillCombatEvents.inFormationRange(4096));
         assertFalse(SkillCombatEvents.inFormationRange(4096.01));

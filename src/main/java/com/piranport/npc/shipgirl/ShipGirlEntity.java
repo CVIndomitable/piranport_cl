@@ -296,6 +296,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         character = ShipGirlRoster.byId(data.getString("Character"));
         if (character == null) return;
         growth = data.copy();
+        com.piranport.skill.SkillCooldowns.transfer(growth, getPersistentData(), level().getGameTime());
         entityData.set(DATA_OATH, growth.getBoolean("Oath"));
         growthEnchantments = enchantments;
         setUUID(data.getUUID("Identity"));
@@ -552,6 +553,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
     private CompoundTag growthSnapshot() {
         CompoundTag state = growth.copy();
+        com.piranport.skill.SkillCooldowns.transfer(getPersistentData(), state, level().getGameTime());
         state.putFloat("Health", getHealth());
         state.put("Cargo", cargo.saveSlots());
         return state;

@@ -31,7 +31,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 @EventBusSubscriber(modid = "piranport")
 public final class SkillCombatEvents {
     private static final ResourceLocation ARMOR = ResourceLocation.fromNamespaceAndPath("piranport", "skill_unwavering");
-    private static final String COOLDOWN_PREFIX = "PiranPortSkillCooldown_";
+    private static final String COOLDOWN_PREFIX = SkillCooldowns.PREFIX;
 
     private SkillCombatEvents() {}
 

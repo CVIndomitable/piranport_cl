@@ -345,4 +345,6 @@ public final class DungeonNodeSnapshotService {
         return new AABB(instance.getUsableMinX(), level.getMinBuildHeight(), instance.getUsableMinZ(),
                 instance.getUsableMaxX() + 1, level.getMaxBuildHeight(), instance.getUsableMaxZ() + 1);
     }
+
+    public static void clearSession() { PENDING.clear(); }
 }

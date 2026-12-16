@@ -136,4 +136,6 @@ public class TownScrollItem extends MapItem {
                                  List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.piranport.town_scroll.tooltip"));
     }
+
+    public static void clearSession() { PENDING.clear(); }
 }

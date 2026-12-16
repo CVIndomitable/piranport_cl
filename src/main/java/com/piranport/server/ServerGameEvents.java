@@ -296,6 +296,7 @@ public class ServerGameEvents {
         // 3. 再清理飞机索引（依赖玩家UUID）
         // 4. 最后清理玩家Tick缓存（独立数据，无依赖）
         PiranPortDebug.closeAll(PiranPortDebug.CloseReason.SERVER_STOP);
+        com.piranport.network.AmmoWorkbenchCraftPayload.clearSession();
         FireControlManager.clearAll();
         com.piranport.entity.ReconChunks.clear();
         ReconManager.clearAll();
@@ -310,6 +311,7 @@ public class ServerGameEvents {
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.piranport.network.AmmoWorkbenchCraftPayload.forgetPlayer(sp.getUUID());
             PiranPortDebug.closePlayer(sp.getUUID(), PiranPortDebug.CloseReason.LOGOUT);
         }
     }

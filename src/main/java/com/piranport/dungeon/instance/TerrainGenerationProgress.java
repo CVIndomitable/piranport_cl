@@ -154,4 +154,6 @@ public final class TerrainGenerationProgress {
         String raw = instanceId.toString();
         return raw.substring(0, 8);
     }
+
+    public static void clearSession() { TRACKS.clear(); }
 }

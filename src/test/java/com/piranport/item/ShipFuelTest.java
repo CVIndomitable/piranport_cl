@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@org.junit.jupiter.api.Tag("mc-bootstrap")
 class ShipFuelTest {
     @BeforeAll
     static void bootstrap() {

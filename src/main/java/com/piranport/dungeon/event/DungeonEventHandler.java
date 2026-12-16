@@ -236,6 +236,9 @@ public class DungeonEventHandler {
     @SubscribeEvent
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        DungeonProgressionRouter.forgetPlayer(player.getUUID());
+        DungeonBranchRouter.forgetPlayer(player.getUUID());
+        com.piranport.dungeon.item.TownScrollItem.clearIntent(player.getUUID());
         com.piranport.npc.follower.FollowerSummonPool.close(player);
 
         DungeonInstanceManager mgr = DungeonInstanceManager.get(player.server.overworld());
@@ -550,4 +553,16 @@ public class DungeonEventHandler {
                 player.getName().getString(), matched.id(), instance.getStageId());
     }
 
+
+    /** 整合服务器可在同一 JVM 重开，运行时队列不得跟随存档切换。 */
+    @SubscribeEvent
+    public static void onServerStopped(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        DungeonProgressionRouter.clearSession();
+        DungeonBranchRouter.clearSession();
+        DungeonBossBroadcast.clearSession();
+        com.piranport.dungeon.BossAntiStuckScheduler.clearSession();
+        com.piranport.dungeon.instance.DungeonNodeSnapshotService.clearSession();
+        com.piranport.dungeon.instance.TerrainGenerationProgress.clearSession();
+        com.piranport.dungeon.item.TownScrollItem.clearSession();
+    }
 }

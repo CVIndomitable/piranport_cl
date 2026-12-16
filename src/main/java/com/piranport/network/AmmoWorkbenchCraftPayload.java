@@ -56,7 +56,7 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
                 LAST_REQUEST_TICK.entrySet().removeIf(e -> now - e.getValue() > CLEANUP_INTERVAL_TICKS);
             }
             Long last = LAST_REQUEST_TICK.get(uuid);
-            if (last != null && now - last < MIN_TICKS_BETWEEN_REQUESTS) return;
+            if (last != null && now >= last && now - last < MIN_TICKS_BETWEEN_REQUESTS) return;
             LAST_REQUEST_TICK.put(uuid, now);
 
             BlockPos pos = payload.pos;
@@ -93,5 +93,12 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
 
             be.startCrafting(player, payload.recipeId, qty, taken);
         });
+    }
+
+    public static void forgetPlayer(UUID id) { LAST_REQUEST_TICK.remove(id); }
+
+    public static void clearSession() {
+        LAST_REQUEST_TICK.clear();
+        lastCleanupGameTick = 0;
     }
 }

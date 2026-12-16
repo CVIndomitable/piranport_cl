@@ -167,6 +167,7 @@ public class DungeonInstanceManager extends SavedData {
         if (inst != null && inst.getState() != DungeonInstance.State.COMPLETED
                 && inst.getState() != DungeonInstance.State.CLEANUP) {
             inst.setState(DungeonInstance.State.COMPLETED);
+            com.piranport.dungeon.BossAntiStuckScheduler.unregister(inst);
             inst.setEndTimeMillis(System.currentTimeMillis());
             setDirty();
             return true;
@@ -183,6 +184,7 @@ public class DungeonInstanceManager extends SavedData {
     void cleanupInstance(UUID instanceId) {
         DungeonInstance inst = instances.remove(instanceId);
         if (inst != null) {
+            com.piranport.dungeon.BossAntiStuckScheduler.unregister(inst);
             inst.setState(DungeonInstance.State.CLEANUP);
             setDirty();
             PiranPort.LOGGER.info("Cleaned up dungeon instance {}", instanceId);

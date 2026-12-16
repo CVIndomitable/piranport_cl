@@ -59,4 +59,6 @@ public final class BossAntiStuckScheduler {
             }
         }
     }
+
+    public static void clearSession() { BOSS_BY_INSTANCE.clear(); }
 }

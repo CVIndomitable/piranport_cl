@@ -152,15 +152,13 @@ public final class DungeonProgressionRouter {
         // 上一次 enterNode 没把人送走（典型：过路费不足）时，隔 40 tick 再试，避免刷屏。
         long now = player.server.getTickCount();
         Long lastFailed = LAST_FAILED_ATTEMPT.get(player.getUUID());
-        if (lastFailed != null && now - lastFailed < RETRY_COOLDOWN_TICKS) return true;
+        if (lastFailed != null && now >= lastFailed && now - lastFailed < RETRY_COOLDOWN_TICKS) return true;
 
         DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
         if (player.serverLevel() == dungeonLevel && DungeonNodeBoundary.tile(player.blockPosition())
                 == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(targetId))) {
             onArrival.accept(key);
-            LAST_FAILED_ATTEMPT.remove(player.getUUID());
-            LAST_BUILD_MESSAGE.remove(player.getUUID());
-            LAST_BLOCKED_MESSAGE.remove(player.getUUID());
+            forgetPlayer(player.getUUID());
         } else {
             // enterNode 已给出原因（如过路费不足），保留原门组等待重试。
             LAST_FAILED_ATTEMPT.put(player.getUUID(), now);
@@ -173,7 +171,7 @@ public final class DungeonProgressionRouter {
                                        DungeonInstance instance, NodeData node) {
         long now = player.server.getTickCount();
         Long last = LAST_BUILD_MESSAGE.get(player.getUUID());
-        if (last != null && now - last < BUILD_MESSAGE_INTERVAL) return;
+        if (last != null && now >= last && now - last < BUILD_MESSAGE_INTERVAL) return;
         LAST_BUILD_MESSAGE.put(player.getUUID(), now);
         double progress = com.piranport.dungeon.instance.TerrainGenerationPipeline.buildFraction(level, instance, node);
         player.displayClientMessage(
@@ -185,9 +183,21 @@ public final class DungeonProgressionRouter {
     private static void notifyBlocked(ServerPlayer player, String targetId) {
         long now = player.server.getTickCount();
         Long last = LAST_BLOCKED_MESSAGE.get(player.getUUID());
-        if (last != null && now - last < BUILD_MESSAGE_INTERVAL) return;
+        if (last != null && now >= last && now - last < BUILD_MESSAGE_INTERVAL) return;
         LAST_BLOCKED_MESSAGE.put(player.getUUID(), now);
         player.displayClientMessage(
                 Component.translatable("dungeon.piranport.advance_blocked", targetId), true);
+    }
+
+    static void forgetPlayer(UUID id) {
+        LAST_FAILED_ATTEMPT.remove(id);
+        LAST_BUILD_MESSAGE.remove(id);
+        LAST_BLOCKED_MESSAGE.remove(id);
+    }
+
+    static void clearSession() {
+        LAST_FAILED_ATTEMPT.clear();
+        LAST_BUILD_MESSAGE.clear();
+        LAST_BLOCKED_MESSAGE.clear();
     }
 }

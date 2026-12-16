@@ -188,4 +188,6 @@ public final class DungeonBossBroadcast {
             }
         }
     }
+
+    public static void clearSession() { BOSSES.clear(); }
 }

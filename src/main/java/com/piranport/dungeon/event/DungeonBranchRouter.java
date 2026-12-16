@@ -146,7 +146,7 @@ public final class DungeonBranchRouter {
         // 时会反复触发带路与提示。给每个玩家加冷却，避免每 10 tick 刷屏。
         long now = player.server.getTickCount();
         Long last = LAST_ROUTE_TICK.get(player.getUUID());
-        if (last != null && now - last < ROUTE_COOLDOWN_TICKS) return true;
+        if (last != null && now >= last && now - last < ROUTE_COOLDOWN_TICKS) return true;
         LAST_ROUTE_TICK.put(player.getUUID(), now);
 
         String target = targetNodeId == null || targetNodeId.isBlank() ? fromNode.branchDefault() : targetNodeId;
@@ -214,4 +214,8 @@ public final class DungeonBranchRouter {
                 Component.translatable("dungeon.piranport.branch.dark_title",
                         BranchDoorText.join(missing)).withStyle(ChatFormatting.RED)));
     }
+
+    public static void clearSession() { LAST_ROUTE_TICK.clear(); }
+
+    static void forgetPlayer(UUID id) { LAST_ROUTE_TICK.remove(id); }
 }

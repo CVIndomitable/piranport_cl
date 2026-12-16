@@ -3,7 +3,6 @@ package com.piranport.dungeon.event;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
-import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.instance.NodeBattleField;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -154,9 +153,8 @@ public final class DungeonProgressionRouter {
         Long lastFailed = LAST_FAILED_ATTEMPT.get(player.getUUID());
         if (lastFailed != null && now >= lastFailed && now - lastFailed < RETRY_COOLDOWN_TICKS) return true;
 
-        DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
-        if (player.serverLevel() == dungeonLevel && DungeonNodeBoundary.tile(player.blockPosition())
-                == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(targetId))) {
+        var result = DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
+        if (result == DungeonNodeRouter.EntryResult.ARRIVED) {
             onArrival.accept(key);
             forgetPlayer(player.getUUID());
         } else {

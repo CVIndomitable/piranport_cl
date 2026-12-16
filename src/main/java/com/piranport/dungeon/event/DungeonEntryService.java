@@ -194,8 +194,9 @@ public final class DungeonEntryService {
                     DungeonEntryRules.checkpointPosition(instance, checkpoint), yaw,
                     new DungeonNodeRouter.EntryFormation(followers, recruits, returnAnchor));
         } else {
-            DungeonNodeRouter.enterNode(player.serverLevel(), instance, stage.nodes().get(nodeId),
+            var result = DungeonNodeRouter.enterNode(player.serverLevel(), instance, stage.nodes().get(nodeId),
                     stage, player, key, new DungeonNodeRouter.EntryFormation(followers, recruits, returnAnchor));
+            if (result != DungeonNodeRouter.EntryResult.ARRIVED) return;
         }
         if (player.serverLevel() == dungeonLevel) {
             player.setData(com.piranport.registry.ModAttachmentTypes.DUNGEON_RETURN,

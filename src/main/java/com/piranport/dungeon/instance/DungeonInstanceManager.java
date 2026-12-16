@@ -21,6 +21,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BiPredicate;
@@ -41,6 +44,36 @@ public class DungeonInstanceManager extends SavedData {
     private final Map<UUID, DungeonInstance> instances = new HashMap<>();
     // 保留 65 版已经分配但尚未插入钥匙的区域，认领后即从迁移表移除。
     private final Map<String, DungeonInstance> legacyReservations = new HashMap<>();
+    // 区域永久分配，索引只在运行时维护。迭代快照允许胜利回调在本刻移除活跃实例。
+    private final Map<Long, DungeonInstance> regions = new HashMap<>();
+    private final Set<DungeonInstance> active = new HashSet<>();
+    private List<DungeonInstance> activeSnapshot;
+
+    private static long region(int x, int z) {
+        return net.minecraft.world.level.ChunkPos.asLong(Math.floorDiv(x, DungeonConstants.REGION_SIZE),
+                Math.floorDiv(z, DungeonConstants.REGION_SIZE));
+    }
+
+    private void index(DungeonInstance instance) {
+        instances.put(instance.getInstanceId(), instance);
+        regions.put(region(instance.getRegionOriginX(), instance.getRegionOriginZ()), instance);
+        if (instance.getState() == DungeonInstance.State.ACTIVE) active.add(instance);
+        activeSnapshot = null;
+    }
+
+    public List<DungeonInstance> activeInstances() {
+        if (activeSnapshot == null) activeSnapshot = List.copyOf(active);
+        return activeSnapshot;
+    }
+
+    private void transition(DungeonInstance instance, DungeonInstance.State state) {
+        instance.setState(state);
+        if (state == DungeonInstance.State.ACTIVE) active.add(instance);
+        else active.remove(instance);
+        activeSnapshot = null;
+        setDirty();
+    }
+
     private int nextIndex = 0;
 
     public DungeonInstanceManager() {}
@@ -59,7 +92,7 @@ public class DungeonInstanceManager extends SavedData {
         }
 
         DungeonInstance instance = claimForKey(stageId, lecternPos, lecternDimension);
-        instance.setState(DungeonInstance.State.ACTIVE);
+        transition(instance, DungeonInstance.State.ACTIVE);
         return instance;
     }
 
@@ -90,7 +123,7 @@ public class DungeonInstanceManager extends SavedData {
         instance.setLecternPos(lecternPos);
         instance.setLecternDimension(lecternDimension);
         instance.visit(System.currentTimeMillis());
-        instances.put(instance.getInstanceId(), instance);
+        index(instance);
         setDirty();
         return instance;
     }
@@ -143,8 +176,7 @@ public class DungeonInstanceManager extends SavedData {
     public void suspendInstance(UUID instanceId) {
         DungeonInstance inst = instances.get(instanceId);
         if (inst != null && inst.getState() == DungeonInstance.State.ACTIVE) {
-            inst.setState(DungeonInstance.State.SUSPENDED);
-            setDirty();
+            transition(inst, DungeonInstance.State.SUSPENDED);
         }
     }
 
@@ -154,8 +186,7 @@ public class DungeonInstanceManager extends SavedData {
     public void resumeInstance(UUID instanceId) {
         DungeonInstance inst = instances.get(instanceId);
         if (inst != null && inst.getState() == DungeonInstance.State.SUSPENDED) {
-            inst.setState(DungeonInstance.State.ACTIVE);
-            setDirty();
+            transition(inst, DungeonInstance.State.ACTIVE);
         }
     }
 
@@ -166,10 +197,9 @@ public class DungeonInstanceManager extends SavedData {
         DungeonInstance inst = instances.get(instanceId);
         if (inst != null && inst.getState() != DungeonInstance.State.COMPLETED
                 && inst.getState() != DungeonInstance.State.CLEANUP) {
-            inst.setState(DungeonInstance.State.COMPLETED);
+            transition(inst, DungeonInstance.State.COMPLETED);
             com.piranport.dungeon.BossAntiStuckScheduler.unregister(inst);
             inst.setEndTimeMillis(System.currentTimeMillis());
-            setDirty();
             return true;
         }
         return false;
@@ -185,8 +215,8 @@ public class DungeonInstanceManager extends SavedData {
         DungeonInstance inst = instances.remove(instanceId);
         if (inst != null) {
             com.piranport.dungeon.BossAntiStuckScheduler.unregister(inst);
-            inst.setState(DungeonInstance.State.CLEANUP);
-            setDirty();
+            regions.remove(region(inst.getRegionOriginX(), inst.getRegionOriginZ()), inst);
+            transition(inst, DungeonInstance.State.CLEANUP);
             PiranPort.LOGGER.info("Cleaned up dungeon instance {}", instanceId);
         }
     }
@@ -260,7 +290,7 @@ public class DungeonInstanceManager extends SavedData {
         for (int i = 0; i < list.size(); i++) {
             DungeonInstance inst = DungeonInstance.load(list.getCompound(i));
             if (list.getCompound(i).getLong("LastVisit") <= 0) mgr.setDirty();
-            mgr.instances.put(inst.getInstanceId(), inst);
+            mgr.index(inst);
         }
         ListTag reservations = tag.getList("ReservedRegions", Tag.TAG_COMPOUND);
         for (int i = 0; i < reservations.size(); i++) {
@@ -282,7 +312,7 @@ public class DungeonInstanceManager extends SavedData {
      * 脚本调度前也会调用，覆盖外部传送、同维度跨实例移动及服务器重启后的恢复。
      */
     public void refreshPlayerPresence(MinecraftServer server) {
-        refreshPlayerPresence(null, (instance, uuid) -> isPlayerPresent(server, instance, uuid));
+        refreshOnline(server, null);
     }
 
     /** 登出事件触发时玩家可能仍在 PlayerList，必须明确排除正在离开的玩家。 */
@@ -291,19 +321,36 @@ public class DungeonInstanceManager extends SavedData {
         if (instance != null) {
             touch(instance);
         }
-        refreshPlayerPresence(player.getUUID(), (candidate, uuid) -> isPlayerPresent(player.server, candidate, uuid));
+        refreshOnline(player.server, player.getUUID());
     }
 
     /** 按实际位置找当前实例，历史参与记录不能把玩家归入另一个区域的副本。 */
     public DungeonInstance getInstanceForPlayer(ServerPlayer player) {
-        for (DungeonInstance inst : instances.values()) {
-            if (inst.getState() == DungeonInstance.State.CLEANUP) continue;
-            if (inst.getPlayerUuids().contains(player.getUUID())
-                    && isInsideInstance(inst, player.level().dimension(), player.blockPosition())) {
-                return inst;
-            }
+        return memberAt(player.getUUID(), player.level().dimension(), player.blockPosition());
+    }
+
+    DungeonInstance memberAt(UUID id, ResourceKey<Level> dimension, BlockPos pos) {
+        if (!DungeonEventHandler.DUNGEON_DIMENSION.equals(dimension)) return null;
+        DungeonInstance instance = regions.get(region(pos.getX(), pos.getZ()));
+        return instance != null && instance.getState() != DungeonInstance.State.CLEANUP
+                && instance.getPlayerUuids().contains(id) ? instance : null;
+    }
+
+    private void refreshOnline(MinecraftServer server, UUID departing) {
+        Set<DungeonInstance> present = new HashSet<>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (player.getUUID().equals(departing)) continue;
+            DungeonInstance instance = getInstanceForPlayer(player);
+            if (instance != null) present.add(instance);
         }
-        return null;
+        reconcile(present);
+    }
+
+    void reconcile(Set<DungeonInstance> present) {
+        for (DungeonInstance instance : activeInstances()) {
+            if (!present.contains(instance)) suspendInstance(instance.getInstanceId());
+        }
+        for (DungeonInstance instance : present) resumeInstance(instance.getInstanceId());
     }
 
     private static boolean isPlayerPresent(MinecraftServer server, DungeonInstance instance, UUID uuid) {
@@ -332,17 +379,15 @@ public class DungeonInstanceManager extends SavedData {
 
     /** 以在线位置查询为依赖边界，便于验证多人退出而无需构造完整 MinecraftServer。 */
     void refreshPlayerPresence(UUID departingPlayer, BiPredicate<DungeonInstance, UUID> isPresent) {
+        Set<DungeonInstance> present = new HashSet<>();
         for (DungeonInstance instance : instances.values()) {
             if (instance.getState() != DungeonInstance.State.ACTIVE
                     && instance.getState() != DungeonInstance.State.SUSPENDED) continue;
 
             boolean anyPresent = instance.getPlayerUuids().stream()
                     .anyMatch(uuid -> !uuid.equals(departingPlayer) && isPresent.test(instance, uuid));
-            if (anyPresent) {
-                resumeInstance(instance.getInstanceId());
-            } else {
-                suspendInstance(instance.getInstanceId());
-            }
+            if (anyPresent) present.add(instance);
         }
+        reconcile(present);
     }
 }

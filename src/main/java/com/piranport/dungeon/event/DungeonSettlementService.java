@@ -47,12 +47,14 @@ public final class DungeonSettlementService {
         DungeonSettlementData.get(level).captureFollowers(instance.getInstanceId(), node.nodeId(), ids);
     }
 
-    public static boolean settleNode(ServerLevel l, DungeonInstance i, StageData s, NodeData n,
+    public enum SettlementResult { NOT_CLEARED, ALREADY_SETTLED, SETTLED }
+
+    public static SettlementResult settleNode(ServerLevel l, DungeonInstance i, StageData s, NodeData n,
                                      boolean completes, BlockPos exitAnchor) {
         DungeonSettlementData d = DungeonSettlementData.get(l);
-        if (!i.getClearedNodes().contains(n.nodeId())
-                || !d.claimSettlement(i.getInstanceId(), n.nodeId())) {
-            return false;
+        if (!i.getClearedNodes().contains(n.nodeId())) return SettlementResult.NOT_CLEARED;
+        if (!d.claimSettlement(i.getInstanceId(), n.nodeId())) {
+            return SettlementResult.ALREADY_SETTLED;
         }
         DungeonInstanceManager m = DungeonInstanceManager.get(l);
         DungeonSavedData first = DungeonSavedData.get(l);
@@ -94,7 +96,7 @@ public final class DungeonSettlementService {
             PacketDistributor.sendToPlayer(p, new NodeClearedToastPayload(
                     s.displayName(), n.label(), firstClear));
         }
-        return true;
+        return SettlementResult.SETTLED;
     }
 
     static boolean participated(boolean completes, long finalTile, long playerTile) {

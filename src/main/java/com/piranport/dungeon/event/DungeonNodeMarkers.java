@@ -47,7 +47,7 @@ public final class DungeonNodeMarkers {
 
     public static void tick(MinecraftServer server, ServerLevel dungeonLevel) {
         DungeonInstanceManager mgr = DungeonInstanceManager.get(dungeonLevel);
-        for (DungeonInstance instance : mgr.getAllInstances()) {
+        for (DungeonInstance instance : mgr.activeInstances()) {
             if (instance.getState() != DungeonInstance.State.ACTIVE) continue;
             StageData stage = stageOf(instance);
             String nodeId = instance.getCurrentNode();

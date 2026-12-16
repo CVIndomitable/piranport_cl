@@ -314,7 +314,8 @@ public class DungeonEventHandler {
             completes = node.type() == NodeData.NodeType.BOSS
                     && stage.bossNodes().stream().allMatch(instance.getClearedNodes()::contains);
         }
-        DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes, exitAnchor);
+        var settlement = DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes, exitAnchor);
+        if (settlement == DungeonSettlementService.SettlementResult.NOT_CLEARED) return;
         if (completes && manager.completeInstance(instance.getInstanceId())) {
             // 脚本调度器会收尾。钥匙、节点出口和战利品保留，供参与者自行离开和回访。
             refreshLecternStatus(instance, dungeonLevel.getServer());

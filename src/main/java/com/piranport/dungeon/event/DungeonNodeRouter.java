@@ -9,6 +9,7 @@ import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.NodeBattleField;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import com.piranport.dungeon.network.DungeonStatePayload;
 import com.piranport.dungeon.weather.WeatherRuntime;
@@ -44,49 +45,52 @@ public final class DungeonNodeRouter {
     record EntryFormation(List<com.piranport.npc.shipgirl.ShipGirlEntity> followers, List<Integer> recruits,
                           net.minecraft.core.GlobalPos anchor) {}
 
-    public static void enterNode(ServerLevel level, DungeonInstance instance,
+    public enum EntryResult { ARRIVED, UNAVAILABLE, BUILDING, INSUFFICIENT_COST, REJECTED, NOT_ARRIVED }
+
+    public static EntryResult enterNode(ServerLevel level, DungeonInstance instance,
                                   NodeData node, StageData stage,
                                   ServerPlayer player, ItemStack keyStack) {
-        enterNode(level, instance, node, stage, player, keyStack, null);
+        return enterNode(level, instance, node, stage, player, keyStack, null);
     }
 
-    static void enterNode(ServerLevel level, DungeonInstance instance, NodeData node, StageData stage,
+    static EntryResult enterNode(ServerLevel level, DungeonInstance instance, NodeData node, StageData stage,
                           ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
-        if (dungeonLevel == null || (!instance.hasEnteredNode(node.nodeId())
-                && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, node))) return;
+        if (dungeonLevel == null) return EntryResult.UNAVAILABLE;
         if (instance.hasEnteredNode(node.nodeId())) {
             teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
-            return;
+        } else {
+            if (!TerrainGenerationPipeline.isReady(dungeonLevel, instance, node)) return EntryResult.BUILDING;
+            EntryResult result = switch (node.type()) {
+                case RESOURCE -> handleResourceNode(instance, node, player, keyStack, formation);
+                case COST -> handleCostNode(instance, node, player, keyStack, formation);
+                case BATTLE, BOSS, DETOUR -> node.script() != null && !node.script().isEmpty()
+                        ? handleScriptedBattleNode(level, instance, node, stage, player, keyStack, formation)
+                        : handleBattleNode(level, instance, node, player, keyStack, formation);
+            };
+            if (result != EntryResult.ARRIVED) return result;
         }
-        switch (node.type()) {
-            case RESOURCE -> handleResourceNode(instance, node, player, keyStack, formation);
-            case COST -> handleCostNode(instance, node, player, keyStack, formation);
-            // 迂回也需要登记当前节点、传送和同步目标，抵达后由 VictoryEvaluator 统一结算。
-            case BATTLE, BOSS, DETOUR -> {
-                if (node.script() != null && !node.script().isEmpty()) {
-                    handleScriptedBattleNode(level, instance, node, stage, player, keyStack, formation);
-                } else {
-                    handleBattleNode(level, instance, node, player, keyStack, formation);
-                }
-            }
-        }
+        // 传送可能被其他模组中止。只有实际抵达目标节点才能提交分歧选择。
+        return player.serverLevel() == dungeonLevel && DungeonNodeBoundary.tile(player.blockPosition())
+                == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()))
+                ? EntryResult.ARRIVED : EntryResult.NOT_ARRIVED;
     }
 
-    private static void handleResourceNode(DungeonInstance instance, NodeData node,
+    private static EntryResult handleResourceNode(DungeonInstance instance, NodeData node,
                                             ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) player.level());
         if (!mgr.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) {
-            return;
+            return EntryResult.REJECTED;
         }
         // 先进入节点，再统一结算，使领取者是实际在场玩家。
         player.sendSystemMessage(Component.translatable("dungeon.piranport.resource_collected"));
         prepareNonBattleTerrain(instance, node, player, formation);
         DungeonSettlementService.captureStartingFollowers(player.serverLevel(), instance, node);
         finishNonBattleNode(instance, node, player);
+        return EntryResult.ARRIVED;
     }
 
-    private static void handleCostNode(DungeonInstance instance, NodeData node,
+    private static EntryResult handleCostNode(DungeonInstance instance, NodeData node,
                                         ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         for (NodeData.CostEntry cost : node.cost()) {
             Item item = cost.resolvedItem();
@@ -95,12 +99,12 @@ public final class DungeonNodeRouter {
             if (count < cost.count()) {
                 player.sendSystemMessage(Component.translatable("dungeon.piranport.insufficient_cost",
                         cost.count(), item.getDescription()));
-                return;
+                return EntryResult.INSUFFICIENT_COST;
             }
         }
         DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) player.level());
         if (!mgr.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) {
-            return;
+            return EntryResult.REJECTED;
         }
         for (NodeData.CostEntry cost : node.cost()) {
             Item item = cost.resolvedItem();
@@ -113,6 +117,7 @@ public final class DungeonNodeRouter {
         if (!node.costMessage().isEmpty()) {
             player.sendSystemMessage(Component.literal(node.costMessage()));
         }
+        return EntryResult.ARRIVED;
     }
 
     /** 首次进入时生成战场；重返只传送当前玩家，不重复登记或生成。 */
@@ -241,19 +246,20 @@ public final class DungeonNodeRouter {
                 Blocks.AIR.defaultBlockState(), 2 | 16 | 64);
     }
 
-    private static void handleBattleNode(ServerLevel level, DungeonInstance instance,
+    private static EntryResult handleBattleNode(ServerLevel level, DungeonInstance instance,
                                           NodeData node, ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         BattleSetup setup = prepareBattleNode(level, instance, node, player, keyStack, formation);
-        if (setup == null) return; // 已通关节点，setup 返回 null
+        if (setup == null) return EntryResult.REJECTED;
         NodeBattleField.spawnEnemies(setup.dungeonLevel(), instance, node);
         com.piranport.dungeon.escort.EscortRuntime.spawnTransport(setup.dungeonLevel(), instance, node);
+        return EntryResult.ARRIVED;
     }
 
-    private static void handleScriptedBattleNode(ServerLevel level, DungeonInstance instance,
+    private static EntryResult handleScriptedBattleNode(ServerLevel level, DungeonInstance instance,
                                                    NodeData node, StageData stage,
                                                    ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         BattleSetup setup = prepareBattleNode(level, instance, node, player, keyStack, formation);
-        if (setup == null) return;
+        if (setup == null) return EntryResult.REJECTED;
 
         StageData stageData = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
         String displayName = stageData != null ? stageData.displayName() : instance.getStageId();
@@ -285,6 +291,7 @@ public final class DungeonNodeRouter {
                 PiranPort.LOGGER.warn("Unknown script: {}", node.script());
                 NodeBattleField.spawnEnemies(setup.dungeonLevel(), instance, node);
             }
+        return EntryResult.ARRIVED;
     }
 
     /** 玩家背包（含副手栏，Inventory.items 为主栏）是否已持有回城卷轴。 */

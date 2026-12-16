@@ -26,7 +26,7 @@ public final class DungeonCheckpointBeacon {
 
     public static void tick(MinecraftServer server, ServerLevel dungeonLevel) {
         DungeonInstanceManager mgr = DungeonInstanceManager.get(dungeonLevel);
-        for (DungeonInstance instance : mgr.getAllInstances()) {
+        for (DungeonInstance instance : mgr.activeInstances()) {
             if (instance.getState() != DungeonInstance.State.ACTIVE) continue;
             StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
             if (stage == null || stage.checkpoints().isEmpty()) continue;

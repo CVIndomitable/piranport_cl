@@ -98,6 +98,7 @@ public final class SkillCombatEvents {
         LivingEntity target = event.getEntity();
         if (!(target.level() instanceof ServerLevel level) || event.getNewDamage() <= 0) return;
         LivingEntity protector = target instanceof OwnableEntity pet ? pet.getOwner() : null;
+        if (protector == null) protector = GolemBuilder.resolve(level, target);
         if (target instanceof ShipGirlEntity girl && girl.getFollowerOwner() != null
                 && level.getEntity(girl.getFollowerOwner()) instanceof LivingEntity owner) protector = owner;
         if (!REDIRECTING.contains(event.getSource()) && protector != null && protector != target && DungeonNodeBoundary.sameNode(protector, target)

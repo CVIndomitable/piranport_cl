@@ -42,7 +42,9 @@ public final class SkillEnchantments {
             return false;
         }
         ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranport", "skill_" + skill);
-        return enchantments.keySet().stream().anyMatch(holder -> holder.is(id));
+        return enchantments.keySet().stream().filter(holder -> holder.is(SKILLS))
+                .flatMap(holder -> holder.unwrapKey().stream()).map(key -> key.location())
+                .min(ResourceLocation::compareTo).filter(id::equals).isPresent();
     }
 
     public static ItemStack rollBook(RegistryAccess registries, RandomSource random) {

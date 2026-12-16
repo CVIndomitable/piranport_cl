@@ -63,6 +63,7 @@ public final class FriendlyFireHelper {
      * @return true 表示应拦截（目标为友方）
      */
     public static boolean shouldBlockHit(Entity target, Entity owner) {
+        if (GolemProtection.blocks(target, owner)) return true;
         // 0. 玩家手动火控锁定优先于内部防呆：玩家明确锁定的目标，即使是自己飞机/女仆，
         //    也允许命中。否则会出现「锁了友方目标，飞机追上去但子弹全被吃掉」的怪现象。
         //    只认玩家锁定，自主飞机/AI 没有手动锁定，仍受下面的防呆保护。

@@ -27,11 +27,20 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 @EventBusSubscriber(modid = "piranport")
 public final class SkillCombatEvents {
     private static final ResourceLocation ARMOR = ResourceLocation.fromNamespaceAndPath("piranport", "skill_unwavering");
     private static final String COOLDOWN_PREFIX = SkillCooldowns.PREFIX;
+    private static final java.util.Set<DamageSource> REDIRECTING = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+
+    @SubscribeEvent
+    public static void onClone(PlayerEvent.Clone event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            SkillCooldowns.transfer(event.getOriginal().getPersistentData(), player.getPersistentData(), player.level().getGameTime());
+        }
+    }
 
     private SkillCombatEvents() {}
 
@@ -49,7 +58,7 @@ public final class SkillCombatEvents {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
-        if (target.level().isClientSide()) return;
+        if (target.level().isClientSide() || REDIRECTING.contains(event.getSource())) return;
         event.setAmount(outgoingDamage(target, event.getSource(), event.getAmount()));
     }
 
@@ -64,11 +73,16 @@ public final class SkillCombatEvents {
                 && SkillEnchantments.has(attacker, "sub_ambush") && unaware(target, attacker)) {
             damage *= 1.15F;
         }
-        if ((aircraft != null && aircraft.isStrikeAircraft() && source.is(net.minecraft.world.damagesource.DamageTypes.THROWN)
+        boolean guaranteed = (aircraft != null && aircraft.isStrikeAircraft() && source.is(net.minecraft.world.damagesource.DamageTypes.THROWN)
                 || direct instanceof AerialBombEntity
                 || direct instanceof TorpedoEntity torpedo && torpedo.isAerialTorpedo())
-                && SkillEnchantments.has(attacker, "long_range_raid")) {
-            damage *= 1.5F;
+                && SkillEnchantments.has(attacker, "long_range_raid");
+        float bonus = 0;
+        if (attacker instanceof ServerPlayer player && formationHas(player, "royal_glory")) {
+            bonus = royalBonus(SkinManager.getActiveSkin(player));
+        }
+        if (guaranteed || bonus > 0 && attacker.getRandom().nextFloat() < bonus) {
+            damage *= 1.5F + bonus;
         }
         return damage;
     }
@@ -86,18 +100,21 @@ public final class SkillCombatEvents {
         LivingEntity protector = target instanceof OwnableEntity pet ? pet.getOwner() : null;
         if (target instanceof ShipGirlEntity girl && girl.getFollowerOwner() != null
                 && level.getEntity(girl.getFollowerOwner()) instanceof LivingEntity owner) protector = owner;
-        if (protector != null && protector != target && DungeonNodeBoundary.sameNode(protector, target)
+        if (!REDIRECTING.contains(event.getSource()) && protector != null && protector != target && DungeonNodeBoundary.sameNode(protector, target)
                 && ready(protector, "bonds") && !protector.isInvulnerableTo(event.getSource())) {
-            startCooldown(protector, "bonds", 2400);
-            if (protector.hurt(event.getSource(), event.getOriginalDamage() * 0.5F)) {
-                event.setNewDamage(0);
-                return;
+            REDIRECTING.add(event.getSource());
+            try {
+                if (protector.hurt(event.getSource(), event.getOriginalDamage() * 0.5F)) {
+                    startCooldown(protector, "bonds", 2400);
+                    event.setNewDamage(0);
+                    return;
+                }
+            } finally {
+                REDIRECTING.remove(event.getSource());
             }
-            protector.getPersistentData().remove(COOLDOWN_PREFIX + "bonds");
         }
         if (event.getNewDamage() >= target.getHealth() + target.getAbsorptionAmount() && ready(target, "lucky_e")) {
             event.setNewDamage(0);
-            target.setHealth(Math.max(1, target.getHealth()));
             startCooldown(target, "lucky_e", 2400);
         }
     }
@@ -137,6 +154,17 @@ public final class SkillCombatEvents {
         entity.getPersistentData().putLong(COOLDOWN_PREFIX + skill, entity.level().getGameTime() + ticks);
     }
 
+    public static float royalBonus(int skin) {
+        return switch (skin) {
+            case 18, 22, 23 -> 0.20F;
+            default -> 0.10F;
+        };
+    }
+
+    static boolean inFormationRange(double distanceSquared) {
+        return distanceSquared <= 64 * 64;
+    }
+
     public static boolean formationHas(LivingEntity entity, String skill) {
         if (SkillEnchantments.has(entity, skill)) return true;
         ServerPlayer owner;
@@ -148,13 +176,18 @@ public final class SkillCombatEvents {
         } else {
             return false;
         }
-        if (!DungeonNodeBoundary.sameNode(owner, entity)) return false;
+        if (!owner.isAlive() || owner.isSpectator() || !DungeonNodeBoundary.sameNode(owner, entity)) return false;
+        boolean dungeon = DungeonNodeBoundary.applies(owner.level());
+        if (entity instanceof ShipGirlEntity girl && (DungeonFollowerManager.isHeavilyDamaged(girl)
+                || !dungeon && (!girl.isFollowingOrder() || !inFormationRange(girl.distanceToSqr(owner))))) return false;
+        var instance = dungeon ? com.piranport.dungeon.instance.DungeonInstanceManager.get(owner.serverLevel()).getInstanceForPlayer(owner) : null;
+        if (dungeon && (instance == null || entity instanceof ShipGirlEntity girl
+                && !instance.getInstanceId().equals(girl.getFollowerInstance()))) return false;
         if (SkillEnchantments.has(owner, skill)) return true;
-        var instance = com.piranport.dungeon.instance.DungeonInstanceManager.get(owner.serverLevel()).getInstanceForPlayer(owner);
-        var followers = instance == null ? DungeonFollowerManager.ownedOutsideDungeon(owner)
+        var followers = instance == null ? DungeonFollowerManager.ownedOutsideDungeon(owner, 64)
                 : DungeonFollowerManager.getFollowers(owner.serverLevel(), instance.getInstanceId(), owner.getUUID());
         return followers.stream().anyMatch(girl -> DungeonNodeBoundary.sameNode(entity, girl)
-                && SkillEnchantments.has(girl, skill));
+                && !DungeonFollowerManager.isHeavilyDamaged(girl) && SkillEnchantments.has(girl, skill));
     }
 
     private static void updateArmor(LivingEntity entity) {

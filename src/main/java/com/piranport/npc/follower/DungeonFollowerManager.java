@@ -34,10 +34,14 @@ public final class DungeonFollowerManager {
     }
 
     public static List<ShipGirlEntity> ownedOutsideDungeon(ServerPlayer player) {
+        return ownedOutsideDungeon(player, 32);
+    }
+
+    public static List<ShipGirlEntity> ownedOutsideDungeon(ServerPlayer player, int radius) {
         return List.copyOf(player.serverLevel().getEntities(ModEntityTypes.SHIP_GIRL.get(), girl ->
                 girl.isAlive() && girl.isRaisedFollower() && girl.getFollowerInstance() == null
                         && girl.isFollowingOrder() && player.getUUID().equals(girl.getFollowerOwner())
-                        && girl.distanceToSqr(player) <= 32 * 32 && !isHeavilyDamaged(girl)));
+                        && girl.distanceToSqr(player) <= radius * radius && !isHeavilyDamaged(girl)));
     }
 
     public static void moveToNode(ServerLevel dungeon, DungeonInstance instance,

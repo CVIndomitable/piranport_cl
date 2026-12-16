@@ -10,6 +10,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SkillCompatibilityTest {
     @Test
+    void formationIncludesBoundaryAndUsesRecipientBonus() {
+        assertTrue(SkillCombatEvents.inFormationRange(4096));
+        assertFalse(SkillCombatEvents.inFormationRange(4096.01));
+        assertEquals(0.20F, SkillCombatEvents.royalBonus(18));
+        assertEquals(0.10F, SkillCombatEvents.royalBonus(1));
+    }
+
+    @Test
     void recallPreservesDeadlineAndIgnoresExpiredEntries() {
         String skill = SkillCooldowns.PREFIX + "lucky_e";
         CompoundTag entity = new CompoundTag();

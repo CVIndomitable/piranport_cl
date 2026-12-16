@@ -58,7 +58,7 @@ public class ShipGirlCombatGoal extends Goal {
         // 对空优先：飞机不是 LivingEntity，无法进入原版 targetSelector/getTarget
         if (findHostileAircraft() != null) return true;
         LivingEntity target = shipGirl.getTarget();
-        if (target == null || !target.isAlive()) return false;
+        if (target == null || !target.isAlive() || com.piranport.combat.GolemProtection.blocks(target, shipGirl)) return false;
         double dist = shipGirl.distanceTo(target);
         return dist <= shipGirl.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
     }
@@ -88,7 +88,7 @@ public class ShipGirlCombatGoal extends Goal {
         }
 
         LivingEntity target = shipGirl.getTarget();
-        if (target == null || !target.isAlive()) return;
+        if (target == null || !target.isAlive() || com.piranport.combat.GolemProtection.blocks(target, shipGirl)) return;
 
         fireCannon(target, false, legacyDamage(), true);
         fireCooldown = ModEquipmentConfig.FOLLOW_COMBAT_FIRE_COOLDOWN.get();

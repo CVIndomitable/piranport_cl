@@ -357,10 +357,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         double chance = growth == null ? 0 : growth.getDouble("Affection") / 1000;
         float multiplier = 1.5F;
         if (com.piranport.skill.SkillCombatEvents.formationHas(this, "royal_glory")) {
-            float bonus = switch (getSkinVariant()) {
-                case 18, 22, 23 -> 0.20F;
-                default -> 0.10F;
-            };
+            float bonus = com.piranport.skill.SkillCombatEvents.royalBonus(getSkinVariant());
             chance += bonus;
             multiplier += bonus;
         }

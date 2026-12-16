@@ -12,7 +12,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -46,7 +45,6 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.Merchant;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
@@ -88,7 +86,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             BRANCH_ALLIANCE_SUPPLY
     };
 
-    private enum OrderMode {
+    enum OrderMode {
         PATROL("message.piranport.ship_girl_order_mode_patrol"),
         FOLLOW("message.piranport.ship_girl_order_mode_follow"),
         HOLD_POSITION("message.piranport.ship_girl_order_mode_hold");
@@ -100,7 +98,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         }
     }
 
-    private enum QuestStage {
+    enum QuestStage {
         INTEL("message.piranport.ship_girl_quest_stage_intel"),
         PREPARATION("message.piranport.ship_girl_quest_stage_preparation"),
         CALIBRATION("message.piranport.ship_girl_quest_stage_calibration"),
@@ -113,7 +111,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         }
     }
 
-    private enum FollowUpStage {
+    enum FollowUpStage {
         FLAGSHIP_DEBRIEF("message.piranport.ship_girl_followup_stage_flagship"),
         BEACON_STABILIZATION("message.piranport.ship_girl_followup_stage_beacon"),
         ALLIANCE_CONTACT("message.piranport.ship_girl_followup_stage_alliance"),
@@ -125,111 +123,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             this.translationKey = translationKey;
         }
     }
-
-    private static final String[] DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_greet",
-            "message.piranport.ship_girl_patrol",
-            "message.piranport.ship_girl_abyssal",
-            "message.piranport.ship_girl_supplies"
-    };
-
-    private static final String[] INTEL_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_intel_1",
-            "message.piranport.ship_girl_dialogue_intel_2"
-    };
-
-    private static final String[] PREPARATION_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_preparation_1",
-            "message.piranport.ship_girl_dialogue_preparation_2"
-    };
-
-    private static final String[] CALIBRATION_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_calibration_1",
-            "message.piranport.ship_girl_dialogue_calibration_2"
-    };
-
-    private static final String[] COMPLETE_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_complete_1",
-            "message.piranport.ship_girl_dialogue_complete_2"
-    };
-
-    private static final String[] FOLLOWUP_FLAGSHIP_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_followup_flagship_1",
-            "message.piranport.ship_girl_dialogue_followup_flagship_2",
-            "message.piranport.ship_girl_dialogue_followup_flagship_3"
-    };
-
-    private static final String[] FOLLOWUP_BEACON_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_followup_shard_1",
-            "message.piranport.ship_girl_dialogue_followup_shard_2",
-            "message.piranport.ship_girl_dialogue_followup_shard_3"
-    };
-
-    private static final String[] FOLLOWUP_ALLIANCE_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_followup_alliance_1",
-            "message.piranport.ship_girl_dialogue_followup_alliance_2",
-            "message.piranport.ship_girl_dialogue_followup_alliance_3"
-    };
-
-    private static final String[] BRANCH_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_branch_1",
-            "message.piranport.ship_girl_dialogue_branch_2",
-            "message.piranport.ship_girl_dialogue_branch_3",
-            "message.piranport.ship_girl_dialogue_branch_4"
-    };
-
-    private static final String[] BRANCH_COMPLETE_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_branch_complete_1",
-            "message.piranport.ship_girl_dialogue_branch_complete_2"
-    };
-
-    private static final String[] HIGH_RAPPORT_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_rapport_1",
-            "message.piranport.ship_girl_dialogue_rapport_2",
-            "message.piranport.ship_girl_dialogue_rapport_3"
-    };
-
-    private static final String[] FACTION_J_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_faction_j_1",
-            "message.piranport.ship_girl_dialogue_faction_j_2",
-            "message.piranport.ship_girl_dialogue_faction_j_3"
-    };
-
-    private static final String[] FACTION_C_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_faction_c_1",
-            "message.piranport.ship_girl_dialogue_faction_c_2",
-            "message.piranport.ship_girl_dialogue_faction_c_3"
-    };
-
-    private static final String[] FACTION_G_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_faction_g_1",
-            "message.piranport.ship_girl_dialogue_faction_g_2",
-            "message.piranport.ship_girl_dialogue_faction_g_3"
-    };
-
-    private static final String[] FACTION_I_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_faction_i_1",
-            "message.piranport.ship_girl_dialogue_faction_i_2",
-            "message.piranport.ship_girl_dialogue_faction_i_3"
-    };
-
-    private static final String[] FACTION_E_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_faction_e_1",
-            "message.piranport.ship_girl_dialogue_faction_e_2",
-            "message.piranport.ship_girl_dialogue_faction_e_3"
-    };
-
-    private static final String[] FACTION_F_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_faction_f_1",
-            "message.piranport.ship_girl_dialogue_faction_f_2",
-            "message.piranport.ship_girl_dialogue_faction_f_3"
-    };
-
-    private static final String[] FACTION_U_DIALOGUE_KEYS = {
-            "message.piranport.ship_girl_dialogue_faction_u_1",
-            "message.piranport.ship_girl_dialogue_faction_u_2",
-            "message.piranport.ship_girl_dialogue_faction_u_3"
-    };
 
     private boolean combatAiEnabled = true;
     private OrderMode orderMode = OrderMode.PATROL;
@@ -934,7 +827,8 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             } else if (held.is(ModItems.FUEL.get())) {
                 acceptSupply(player, held);
             } else {
-                sendDialogue(player);
+                ShipGirlDialogue.send(player, random, combatAiEnabled, orderMode, rapport, getSkinVariant(),
+                        questStage, followUpStage, completedBranchCount() >= BRANCH_FLAGS.length);
                 sendStatus(player);
                 sendQuestHint(player);
                 setTradingPlayer(player);
@@ -968,76 +862,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
         player.sendSystemMessage(Component.translatable(
                 "message.piranport.ship_girl_order_set", orderModeName()));
-    }
-
-    private void sendDialogue(Player player) {
-        String key;
-        if (!combatAiEnabled) {
-            key = "message.piranport.ship_girl_dialogue_combat_off";
-        } else if (orderMode == OrderMode.FOLLOW) {
-            key = "message.piranport.ship_girl_dialogue_follow";
-        } else if (orderMode == OrderMode.HOLD_POSITION) {
-            key = "message.piranport.ship_girl_dialogue_hold";
-        } else {
-            String[] narrativeDialogues = narrativeDialogueKeys(player);
-            String[] skinDialogues = skinFactionDialogueKeys();
-            if (rapport >= 80 && random.nextFloat() < 0.24f) {
-                key = pick(HIGH_RAPPORT_DIALOGUE_KEYS);
-            } else if (skinDialogues.length > 0 && random.nextFloat() < 0.30f) {
-                key = pick(skinDialogues);
-            } else if (random.nextFloat() < 0.72f) {
-                key = pick(narrativeDialogues);
-            } else {
-                key = pick(DIALOGUE_KEYS);
-            }
-        }
-        player.sendSystemMessage(Component.translatable(key));
-    }
-
-    private String[] narrativeDialogueKeys(Player player) {
-        if (questStage != QuestStage.COMPLETE) {
-            return switch (questStage) {
-                case INTEL -> INTEL_DIALOGUE_KEYS;
-                case PREPARATION -> PREPARATION_DIALOGUE_KEYS;
-                case CALIBRATION -> CALIBRATION_DIALOGUE_KEYS;
-                case COMPLETE -> COMPLETE_DIALOGUE_KEYS;
-            };
-        }
-
-        if (followUpStage == FollowUpStage.FLAGSHIP_DEBRIEF) {
-            if (player instanceof ServerPlayer serverPlayer
-                    && ModAdvancements.has(serverPlayer, "story/defeat_abyssal_flagship")) {
-                return FOLLOWUP_FLAGSHIP_DIALOGUE_KEYS;
-            }
-            return COMPLETE_DIALOGUE_KEYS;
-        }
-        if (followUpStage == FollowUpStage.BEACON_STABILIZATION) {
-            return FOLLOWUP_BEACON_DIALOGUE_KEYS;
-        }
-        if (followUpStage == FollowUpStage.ALLIANCE_CONTACT) {
-            return FOLLOWUP_ALLIANCE_DIALOGUE_KEYS;
-        }
-        if (completedBranchCount() >= BRANCH_FLAGS.length) {
-            return BRANCH_COMPLETE_DIALOGUE_KEYS;
-        }
-        return BRANCH_DIALOGUE_KEYS;
-    }
-
-    private String[] skinFactionDialogueKeys() {
-        return switch (getSkinVariant()) {
-            case 4, 8, 9, 11, 13 -> FACTION_J_DIALOGUE_KEYS;
-            case 5, 6, 7, 14, 15 -> FACTION_C_DIALOGUE_KEYS;
-            case 12, 17 -> FACTION_G_DIALOGUE_KEYS;
-            case 10, 16 -> FACTION_I_DIALOGUE_KEYS;
-            case 18, 22 -> FACTION_E_DIALOGUE_KEYS;
-            case 19 -> FACTION_F_DIALOGUE_KEYS;
-            case 20, 21 -> FACTION_U_DIALOGUE_KEYS;
-            default -> new String[0];
-        };
-    }
-
-    private String pick(String[] keys) {
-        return keys[random.nextInt(keys.length)];
     }
 
     private void sendStatus(Player player) {
@@ -1500,7 +1324,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     @Override
     public MerchantOffers getOffers() {
         if (offers == null) {
-            offers = createOffers();
+            offers = ShipGirlTrades.createOffers(rapport);
         }
         return offers;
     }
@@ -1547,55 +1371,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
     @Override
     public boolean isClientSide() {
         return level().isClientSide();
-    }
-
-    private MerchantOffers createOffers() {
-        MerchantOffers result = new MerchantOffers();
-        result.add(new MerchantOffer(
-                new ItemCost(Items.BOOK, 1),
-                new ItemStack(ModItems.EXP_SHELL.get(), 1),
-                16, 4, 0.05f));
-        result.add(new MerchantOffer(
-                new ItemCost(ModItems.RAW_ALUMINUM.get(), 8),
-                Optional.of(new ItemCost(Items.BOOK, 1)),
-                new ItemStack(ModItems.REPAIR_KIT.get(), 1),
-                6, 8, 0.05f));
-        result.add(new MerchantOffer(
-                new ItemCost(ModItems.FUEL.get(), 3),
-                new ItemStack(ModItems.FUEL.get(), 2),
-                12, 3, 0.05f));
-        result.add(new MerchantOffer(
-                new ItemCost(Items.PAPER, 12),
-                Optional.of(new ItemCost(Items.BOOK, 1)),
-                new ItemStack(ModItems.FLAG_J.get(), 1),
-                4, 6, 0.05f));
-        result.add(new MerchantOffer(
-                new ItemCost(ModItems.stageDungeonKey("1-1"), 1),
-                Optional.of(new ItemCost(Items.BOOK, 1)),
-                new ItemStack(ModItems.SHIP_GIRL_CONTRACT.get(), 1),
-                2, 12, 0.05f));
-        if (rapport >= 20) {
-            result.add(new MerchantOffer(
-                    new ItemCost(Items.BOOK, 1),
-                    Optional.of(new ItemCost(ModItems.RAW_ALUMINUM.get(), 6)),
-                    new ItemStack(ModItems.FUEL.get(), 4),
-                    8, 6, 0.05f));
-        }
-        if (rapport >= 50) {
-            result.add(new MerchantOffer(
-                    new ItemCost(ModItems.EXP_SHELL.get(), 1),
-                    Optional.of(new ItemCost(ModItems.RAW_ALUMINUM.get(), 8)),
-                    new ItemStack(ModItems.REPAIR_KIT.get(), 2),
-                    6, 8, 0.05f));
-        }
-        if (rapport >= 80) {
-            result.add(new MerchantOffer(
-                    new ItemCost(Items.BOOK, 2),
-                    Optional.of(new ItemCost(ModItems.FLAG_J.get(), 1)),
-                    new ItemStack(ModItems.SHIP_GIRL_CONTRACT.get(), 1),
-                    2, 16, 0.05f));
-        }
-        return result;
     }
 
     // --- Don't retaliate against players ---

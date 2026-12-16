@@ -233,6 +233,6 @@ public class DungeonLecternBlock extends BaseEntityBlock {
             player.displayClientMessage(message, true);
             return;
         }
-        com.piranport.npc.follower.FollowerFormation.openLectern(player, pos);
+        com.piranport.dungeon.event.DungeonFormationController.openLectern(player, pos);
     }
 }

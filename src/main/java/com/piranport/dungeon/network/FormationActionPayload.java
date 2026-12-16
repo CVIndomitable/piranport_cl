@@ -1,6 +1,6 @@
 package com.piranport.dungeon.network;
 
-import com.piranport.npc.follower.FollowerFormation;
+import com.piranport.dungeon.event.DungeonFormationController;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -29,7 +29,7 @@ public record FormationActionPayload(BlockPos pos, String action, String node, L
 
     public static void handle(FormationActionPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) FollowerFormation.handle(player, payload);
+            if (context.player() instanceof ServerPlayer player) DungeonFormationController.handle(player, payload);
         });
     }
 }

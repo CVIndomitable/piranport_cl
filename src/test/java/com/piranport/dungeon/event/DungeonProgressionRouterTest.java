@@ -133,4 +133,22 @@ class DungeonProgressionRouterTest {
                 List.of(), List.of(), Set.of(), SceneData.DAY, Set.of(),
                 StageData.VictoryObjectives.EMPTY);
     }
+
+    @Test
+    void retryStateFollowsPlayerAndServerLifetime() {
+        var id = java.util.UUID.randomUUID();
+        DungeonProgressionRouter.recordFailure(id, 100000);
+        try {
+            org.junit.jupiter.api.Assertions.assertTrue(DungeonProgressionRouter.waitingForRetry(id, 100039));
+            org.junit.jupiter.api.Assertions.assertFalse(DungeonProgressionRouter.waitingForRetry(id, 100040));
+            org.junit.jupiter.api.Assertions.assertFalse(DungeonProgressionRouter.waitingForRetry(id, 1));
+            DungeonProgressionRouter.forgetPlayer(id);
+            org.junit.jupiter.api.Assertions.assertFalse(DungeonProgressionRouter.waitingForRetry(id, 100001));
+            DungeonProgressionRouter.recordFailure(id, 50);
+            DungeonEventHandler.onServerStopped(null);
+            org.junit.jupiter.api.Assertions.assertFalse(DungeonProgressionRouter.waitingForRetry(id, 51));
+        } finally {
+            DungeonProgressionRouter.clearSession();
+        }
+    }
 }

@@ -32,7 +32,8 @@ public final class AircraftDefinitionSyncEvents {
     }
 
     private static void send(ServerPlayer player) {
-        if (AircraftDefinitionService.snapshot().isEmpty()) return;
+        // 本地连接与整合服务器共用只读快照，避免网络回写覆盖新一轮重载。
+        if (player.connection.getConnection().isMemoryConnection()) return;
         PacketDistributor.sendToPlayer(player,
                 AircraftDefinitionSyncPayload.fromDefinitions(AircraftDefinitionService.all()));
     }

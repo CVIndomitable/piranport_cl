@@ -47,17 +47,7 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
 
-            // 频率限制
-            long now = player.level().getGameTime();
-            UUID uuid = player.getUUID();
-            // 定期清理过期条目
-            if (now - lastCleanupGameTick > CLEANUP_INTERVAL_TICKS) {
-                lastCleanupGameTick = now;
-                LAST_REQUEST_TICK.entrySet().removeIf(e -> now - e.getValue() > CLEANUP_INTERVAL_TICKS);
-            }
-            Long last = LAST_REQUEST_TICK.get(uuid);
-            if (last != null && now >= last && now - last < MIN_TICKS_BETWEEN_REQUESTS) return;
-            LAST_REQUEST_TICK.put(uuid, now);
+            if (!acceptRequest(player.getUUID(), player.level().getGameTime())) return;
 
             BlockPos pos = payload.pos;
             if (!player.level().isLoaded(pos)) return;
@@ -100,5 +90,18 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
     public static void clearSession() {
         LAST_REQUEST_TICK.clear();
         lastCleanupGameTick = 0;
+    }
+
+    static boolean acceptRequest(UUID uuid, long now) {
+        // 频率限制
+        // 定期清理过期条目
+        if (now - lastCleanupGameTick > CLEANUP_INTERVAL_TICKS) {
+            lastCleanupGameTick = now;
+            LAST_REQUEST_TICK.entrySet().removeIf(e -> now - e.getValue() > CLEANUP_INTERVAL_TICKS);
+        }
+        Long last = LAST_REQUEST_TICK.get(uuid);
+        if (last != null && now >= last && now - last < MIN_TICKS_BETWEEN_REQUESTS) return false;
+        LAST_REQUEST_TICK.put(uuid, now);
+        return true;
     }
 }

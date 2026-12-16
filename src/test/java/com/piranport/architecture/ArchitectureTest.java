@@ -268,4 +268,14 @@ class ArchitectureTest {
                 .because("Crafting recipes are server-side; must not depend on client")
                 .check(CLASSES);
     }
+
+    @Test
+    void formationSelectionMustNotDriveDungeonEntry() {
+        noClasses().that().haveFullyQualifiedName("com.piranport.npc.follower.FollowerFormation")
+                .should().dependOnClassesThat().resideInAPackage("com.piranport.dungeon..")
+                .check(CLASSES);
+        noClasses().that().resideInAPackage("com.piranport.npc..")
+                .should().dependOnClassesThat().haveFullyQualifiedName("com.piranport.dungeon.event.DungeonEntryService")
+                .check(CLASSES);
+    }
 }

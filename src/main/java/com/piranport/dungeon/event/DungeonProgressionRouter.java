@@ -150,8 +150,7 @@ public final class DungeonProgressionRouter {
 
         // 上一次 enterNode 没把人送走（典型：过路费不足）时，隔 40 tick 再试，避免刷屏。
         long now = player.server.getTickCount();
-        Long lastFailed = LAST_FAILED_ATTEMPT.get(player.getUUID());
-        if (lastFailed != null && now >= lastFailed && now - lastFailed < RETRY_COOLDOWN_TICKS) return true;
+        if (waitingForRetry(player.getUUID(), now)) return true;
 
         var result = DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
         if (result == DungeonNodeRouter.EntryResult.ARRIVED) {
@@ -159,7 +158,7 @@ public final class DungeonProgressionRouter {
             forgetPlayer(player.getUUID());
         } else {
             // enterNode 已给出原因（如过路费不足），保留原门组等待重试。
-            LAST_FAILED_ATTEMPT.put(player.getUUID(), now);
+            recordFailure(player.getUUID(), now);
         }
         DungeonEventHandler.markLecternChanged(instance, player.server);
         return true;
@@ -198,4 +197,11 @@ public final class DungeonProgressionRouter {
         LAST_BUILD_MESSAGE.clear();
         LAST_BLOCKED_MESSAGE.clear();
     }
+
+    static boolean waitingForRetry(UUID id, long now) {
+        Long last = LAST_FAILED_ATTEMPT.get(id);
+        return last != null && now >= last && now - last < RETRY_COOLDOWN_TICKS;
+    }
+
+    static void recordFailure(UUID id, long now) { LAST_FAILED_ATTEMPT.put(id, now); }
 }

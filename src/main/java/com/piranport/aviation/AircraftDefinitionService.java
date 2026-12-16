@@ -17,6 +17,7 @@ import java.util.Objects;
  * 找不到定义就是数据错误，由 {@link AircraftCatalog} 在加载阶段硬校验。
  */
 public final class AircraftDefinitionService {
+    public static final int MAX_DEFINITIONS = 256;
     private static volatile Map<ResourceLocation, AircraftDefinition> definitions = Map.of();
 
     private AircraftDefinitionService() {}

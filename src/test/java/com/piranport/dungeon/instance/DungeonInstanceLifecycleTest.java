@@ -128,6 +128,68 @@ class DungeonInstanceLifecycleTest {
         assertEquals(source.getInstanceIndex(), completed.getInstanceIndex());
     }
 
+    @Test
+    void multiplayerRevisitAcrossSaveAndCleanup() {
+        UUID a = UUID.randomUUID(), b = UUID.randomUUID();
+        var source = instance(9, a, b);
+        var other = instance(1, a);
+        var mgr = manager(source, other);
+        var dimension = DungeonEventHandler.DUNGEON_DIMENSION;
+        var pos = new BlockPos(source.getRegionOriginX(), 64, source.getRegionOriginZ());
+        var current = mgr.memberAt(a, dimension, pos);
+        assertSame(mgr.getInstance(source.getInstanceId()), current);
+        assertSame(current, mgr.memberAt(b, dimension, pos));
+        assertNull(mgr.memberAt(a, Level.OVERWORLD, pos));
+        assertNull(mgr.memberAt(UUID.randomUUID(), dimension, pos));
+        var previous = mgr.activeInstances();
+        mgr.reconcile(java.util.Set.of(current));
+        assertEquals(2, previous.size());
+        assertEquals(java.util.List.of(current), mgr.activeInstances());
+        mgr.reconcile(java.util.Set.of());
+        assertTrue(mgr.activeInstances().isEmpty());
+        mgr.reconcile(java.util.Set.of(mgr.memberAt(b, dimension, pos)));
+        assertEquals(DungeonInstance.State.ACTIVE, current.getState());
+        assertTrue(mgr.completeInstance(current.getInstanceId()));
+        var restored = DungeonInstanceManager.load(mgr.save(new CompoundTag(), null), null);
+        var revisit = restored.memberAt(a, dimension, pos);
+        restored.reconcile(java.util.Set.of(revisit));
+        assertEquals(DungeonInstance.State.COMPLETED, revisit.getState());
+        assertTrue(restored.activeInstances().isEmpty());
+        restored.cleanupInstance(current.getInstanceId());
+        assertNull(restored.memberAt(b, dimension, pos));
+    }
+
+    @Test
+    void historicalRegionLookupBaseline() {
+        // 只断言结果和快照复用，耗时留给同机比较，避免不同机器上的脆弱阈值。
+        UUID owner = UUID.randomUUID();
+        for (int count : new int[]{16, 1024}) {
+            var history = new DungeonInstance[count];
+            var positions = new BlockPos[count];
+            for (int i = 0; i < count; i++) {
+                history[i] = instance(i, owner);
+                history[i].setState(DungeonInstance.State.SUSPENDED);
+                positions[i] = new BlockPos(history[i].getRegionOriginX(), 64, history[i].getRegionOriginZ());
+            }
+            var mgr = manager(history);
+            mgr.resumeInstance(history[0].getInstanceId());
+            var snapshot = mgr.activeInstances();
+            assertEquals(1, snapshot.size());
+            long start = 0;
+            int hits = 0;
+            for (int i = 0; i < 120000; i++) {
+                if (i == 20000) start = System.nanoTime();
+                int index = i % count;
+                var found = mgr.memberAt(owner, DungeonEventHandler.DUNGEON_DIMENSION, positions[index]);
+                if (found != null && found.getInstanceIndex() == index) hits++;
+            }
+            long elapsed = System.nanoTime() - start;
+            assertEquals(120000, hits);
+            assertSame(snapshot, mgr.activeInstances());
+            System.out.printf("regions=%d lookups=100000 elapsed_ns=%d%n", count, elapsed);
+        }
+    }
+
     private static DungeonInstance instance(int index, UUID... players) {
         DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "test_stage", index);
         instance.setState(DungeonInstance.State.ACTIVE);

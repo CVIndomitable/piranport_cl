@@ -54,6 +54,9 @@ public final class AircraftDefinitionReloadListener
                 errors.add("failed to load " + resourceId + ": " + exception.getMessage());
             }
         }
+        if (result.size() > AircraftDefinitionService.MAX_DEFINITIONS) {
+            errors.add("Aircraft definitions exceed sync limit: " + result.size());
+        }
         if (!errors.isEmpty()) {
             throw new IllegalStateException("aircraft definition load failed:\n - "
                     + String.join("\n - ", errors));

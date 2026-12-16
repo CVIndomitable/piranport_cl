@@ -14,6 +14,9 @@ public final class TerminalClientEvents {
 
     @SubscribeEvent
     public static void disconnected(ClientPlayerNetworkEvent.LoggingOut event) {
+        if (event.getConnection() != null && !event.getConnection().isMemoryConnection()) {
+            com.piranport.aviation.AircraftDefinitionService.clear();
+        }
         TerminalParameters.clearClient();
         com.piranport.artillery.config.ArtilleryConfig.replaceClientData(java.util.Map.of());
     }

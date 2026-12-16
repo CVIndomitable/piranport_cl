@@ -360,4 +360,40 @@ class PayloadCodecRoundtripTest {
         assertNotNull(AircraftLaunchPosePayload.class);
         assertNotNull(CannonImpactEffectPayload.class);
     }
+
+    @Test
+    void requestWindowResetsOnClockRollbackLogoutAndStop() {
+        var id = UUID.randomUUID();
+        try {
+            assertTrue(AmmoWorkbenchCraftPayload.acceptRequest(id, 100000));
+            org.junit.jupiter.api.Assertions.assertFalse(AmmoWorkbenchCraftPayload.acceptRequest(id, 100009));
+            assertTrue(AmmoWorkbenchCraftPayload.acceptRequest(id, 100010));
+            assertTrue(AmmoWorkbenchCraftPayload.acceptRequest(id, 10));
+            AmmoWorkbenchCraftPayload.forgetPlayer(id);
+            assertTrue(AmmoWorkbenchCraftPayload.acceptRequest(id, 11));
+            AmmoWorkbenchCraftPayload.clearSession();
+            assertTrue(AmmoWorkbenchCraftPayload.acceptRequest(id, 12));
+        } finally {
+            AmmoWorkbenchCraftPayload.clearSession();
+        }
+    }
+
+    @Test
+    void aircraftSnapshotIsBoundedAndAtomic() {
+        var entry = new AircraftDefinitionSyncPayload.Entry("piranport:test", "{}");
+        var full = new AircraftDefinitionSyncPayload(java.util.Collections.nCopies(256, entry));
+        assertEquals(full, roundtrip(AircraftDefinitionSyncPayload.STREAM_CODEC, full));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> new AircraftDefinitionSyncPayload(java.util.Collections.nCopies(257, entry)));
+        var before = com.piranport.aviation.AircraftDefinitionService.snapshot();
+        try {
+            org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
+                    () -> AircraftDefinitionSyncPayload.applySnapshot(full));
+            org.junit.jupiter.api.Assertions.assertSame(before, com.piranport.aviation.AircraftDefinitionService.snapshot());
+            AircraftDefinitionSyncPayload.applySnapshot(new AircraftDefinitionSyncPayload(List.of()));
+            assertTrue(com.piranport.aviation.AircraftDefinitionService.all().isEmpty());
+        } finally {
+            com.piranport.aviation.AircraftDefinitionService.replaceAll(before);
+        }
+    }
 }

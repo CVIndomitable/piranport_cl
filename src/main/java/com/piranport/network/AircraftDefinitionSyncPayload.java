@@ -28,14 +28,19 @@ import java.util.Map;
  * 实体渲染使用同步过来的 {@code visual_id}，不依赖这份定义。
  */
 public record AircraftDefinitionSyncPayload(List<Entry> definitions) implements CustomPacketPayload {
-    private static final int MAX_DEFINITIONS = 256;
+    private static final int MAX_DEFINITIONS = AircraftDefinitionService.MAX_DEFINITIONS;
+
+    public AircraftDefinitionSyncPayload {
+        if (definitions.size() > MAX_DEFINITIONS) throw new IllegalArgumentException("Too many aircraft definitions");
+        definitions = List.copyOf(definitions);
+    }
 
     public static final Type<AircraftDefinitionSyncPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "aircraft_definitions"));
 
     public static final StreamCodec<ByteBuf, AircraftDefinitionSyncPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> {
-                int size = Math.min(payload.definitions.size(), MAX_DEFINITIONS);
+                int size = payload.definitions.size();
                 ByteBufCodecs.VAR_INT.encode(buffer, size);
                 for (int i = 0; i < size; i++) {
                     Entry entry = payload.definitions.get(i);
@@ -45,7 +50,7 @@ public record AircraftDefinitionSyncPayload(List<Entry> definitions) implements 
             },
             buffer -> {
                 int size = ByteBufCodecs.VAR_INT.decode(buffer);
-                if (size < 0 || size > MAX_DEFINITIONS) size = 0;
+                if (size < 0 || size > MAX_DEFINITIONS) throw new IllegalArgumentException("Invalid aircraft count: " + size);
                 List<Entry> entries = new ArrayList<>(size);
                 for (int i = 0; i < size; i++) {
                     entries.add(new Entry(ByteBufCodecs.STRING_UTF8.decode(buffer),
@@ -76,21 +81,23 @@ public record AircraftDefinitionSyncPayload(List<Entry> definitions) implements 
 
     public static void handle(AircraftDefinitionSyncPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
-            Map<ResourceLocation, AircraftDefinition> definitions = new HashMap<>();
-            for (Entry entry : payload.definitions()) {
-                ResourceLocation id = ResourceLocation.tryParse(entry.id());
-                if (id == null) continue;
-                try {
-                    JsonElement json = JsonParser.parseString(entry.json());
-                    AircraftDefinition.JsonDefinition.CODEC.parse(JsonOps.INSTANCE, json)
-                            .result()
-                            .ifPresent(definition -> definitions.put(id, definition.withId(id)));
-                } catch (RuntimeException exception) {
-                    PiranPort.LOGGER.error("Failed to decode synced aircraft definition {}", id,
-                            exception);
-                }
+            try {
+                applySnapshot(payload);
+            } catch (RuntimeException exception) {
+                PiranPort.LOGGER.error("Rejected aircraft snapshot, retaining previous definitions", exception);
             }
-            AircraftDefinitionService.replaceAll(definitions);
         });
+    }
+
+    static void applySnapshot(AircraftDefinitionSyncPayload payload) {
+        Map<ResourceLocation, AircraftDefinition> definitions = new HashMap<>();
+        for (Entry entry : payload.definitions()) {
+            ResourceLocation id = ResourceLocation.parse(entry.id());
+            JsonElement json = JsonParser.parseString(entry.json());
+            var definition = AircraftDefinition.JsonDefinition.CODEC.parse(JsonOps.INSTANCE, json)
+                    .getOrThrow().withId(id);
+            if (definitions.put(id, definition) != null) throw new IllegalArgumentException("Duplicate aircraft: " + id);
+        }
+        AircraftDefinitionService.replaceAll(definitions);
     }
 }

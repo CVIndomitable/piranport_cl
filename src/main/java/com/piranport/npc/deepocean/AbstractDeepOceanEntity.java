@@ -13,6 +13,8 @@ import com.piranport.npc.ai.ProjectileThreatPredictor;
 import com.piranport.npc.ai.goal.AntiAircraftAttackGoal;
 import com.piranport.npc.ai.goal.EscortTransportTargetGoal;
 import com.piranport.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -335,8 +338,30 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         return data != null && data.advancedAi();
     }
 
+    // 用船体中心判定，避免碰撞箱边缘仍沾水时沿岸爬行。水面整格边界取脚下方块。
+    private boolean hasWaterAtKeel(double x, double z) {
+        BlockPos feet = BlockPos.containing(x, getY(), z);
+        return level().getFluidState(feet).is(FluidTags.WATER)
+                || (getY() - feet.getY() < 1.0E-5
+                    && level().getFluidState(feet.below()).is(FluidTags.WATER));
+    }
+
+    @Override
+    public void move(MoverType type, Vec3 movement) {
+        boolean afloat = hasWaterAtKeel(getX(), getZ());
+        boolean grounded = !afloat && onGround();
+        if (!afloat || (movement.horizontalDistanceSqr() > 0
+                && !hasWaterAtKeel(getX() + movement.x, getZ() + movement.z))) {
+            // 在碰撞和自动上台阶之前截停；离水后仍允许规避跳跃落下和沉没。
+            double vy = getDeltaMovement().y;
+            setDeltaMovement(0, grounded ? Math.min(0, vy) : vy, 0);
+            movement = new Vec3(0, grounded ? Math.min(0, movement.y) : movement.y, 0);
+        }
+        super.move(type, movement);
+    }
+
     private void tryEvasiveJump() {
-        if (!hasAdvancedAI() || !isAlive() || isSinking || !isInWater()) return;
+        if (!hasAdvancedAI() || !isAlive() || isSinking || !isInWater() || !hasWaterAtKeel(getX(), getZ())) return;
 
         AABB scanBox = getBoundingBox().inflate(EVASION_SCAN_RANGE);
         for (Projectile projectile : level().getEntitiesOfClass(Projectile.class, scanBox)) {

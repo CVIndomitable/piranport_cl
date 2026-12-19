@@ -1,6 +1,9 @@
 package com.piranport.npc.ai.goal;
 
 import com.piranport.npc.ai.DeepOceanMovementPhysics;
+import com.piranport.npc.ai.DeepOceanGunnery;
+import com.piranport.npc.deepocean.DeepOceanBossEntity;
+import com.piranport.npc.deepocean.DeepOceanBattleshipEntity;
 import com.piranport.npc.ai.ShipMovement;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import net.minecraft.core.BlockPos;
@@ -46,7 +49,10 @@ final class CombatSailingController {
         double orbitDistance = ship.getOrbitDistance();
         float desiredYaw;
 
-        if (orbitDistance <= 0.0 || horizontalDistance > orbitDistance * 1.2) {
+        // 大型炮舰的巡航带可能在弹道极限之外；航母仍按航空交战距离巡航。
+        boolean closeForGuns = (ship instanceof DeepOceanBossEntity || ship instanceof DeepOceanBattleshipEntity)
+                && !Double.isFinite(DeepOceanGunnery.elevation(horizontalDistance, target.getEyeY() - ship.getEyeY() + 0.1));
+        if (closeForGuns || orbitDistance <= 0.0 || horizontalDistance > orbitDistance * 1.2) {
             desiredYaw = yawToward(toTarget.x, toTarget.z);
         } else if (horizontalDistance < orbitDistance * 0.7) {
             Vec3 awayFromTarget = ship.position().subtract(target.position());

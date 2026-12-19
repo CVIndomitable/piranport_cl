@@ -5,6 +5,7 @@ import com.piranport.combat.cannon.fire.CannonFireRequest;
 import com.piranport.combat.cannon.fire.CannonFireService;
 import com.piranport.combat.cannon.fire.CannonProjectileFactory;
 import com.piranport.config.ModEquipmentConfig;
+import com.piranport.npc.ai.DeepOceanGunnery;
 import com.piranport.npc.ai.NpcCombatTuning;
 import com.piranport.npc.ai.ShipMovement;
 import com.piranport.registry.ModEntityTypes;
@@ -134,8 +135,13 @@ public class LowTierDestroyerEntity extends Monster {
 
     // --- Firing ---
 
-    private void fireAtTarget(LivingEntity target) {
-        if (level().isClientSide()) return;
+    private boolean fireAtTarget(LivingEntity target) {
+        if (level().isClientSide()) return false;
+        Vec3 aim = target.getEyePosition().subtract(getEyePosition());
+        float shellSpeed = NpcCombatTuning.shellSpeed();
+        float drag = 0.015f, gravity = 9.8f;
+        double y = DeepOceanGunnery.solve(aim.horizontalDistance(), aim.y, shellSpeed, gravity / 196.0, drag, 200);
+        if (!Double.isFinite(y)) return false;
 
         shotsFired++;
         boolean tracking = (shotsFired >= nextTrackingShotAt);
@@ -143,30 +149,25 @@ public class LowTierDestroyerEntity extends Monster {
             nextTrackingShotAt = shotsFired + rollTrackingShotThreshold();
         }
 
-        // Aim: direction to target with arc compensation for gravity
-        Vec3 aim = target.getEyePosition().subtract(getEyePosition());
-        double hDist = aim.horizontalDistance();
-        double arcY = hDist * 0.05; // rough upward compensation for parabolic drop
         float shellDamage = (float) (double) ModEquipmentConfig.LOW_TIER_DESTROYER_SHELL_DAMAGE.get();
         float explosionPower = (float) (double) ModEquipmentConfig.LOW_TIER_DESTROYER_EXPLOSION_POWER.get();
-        float shellSpeed = NpcCombatTuning.shellSpeed();
         float shellInaccuracy = NpcCombatTuning.shellInaccuracy();
         ItemStack weapon = new ItemStack(ModItems.SINGLE_SMALL_GUN.get());
         ItemStack shellStack = new ItemStack(ModItems.SMALL_HE_SHELL.get());
         CannonFireRequest request = CannonFireService.request(
                 level(), this, weapon, shellStack, shellDamage, explosionPower,
-                shellSpeed, 0.015f, 9.8f, shellInaccuracy, shellInaccuracy,
+                shellSpeed, drag, gravity, shellInaccuracy, shellInaccuracy,
                 4, true, false,
                 new CannonAim.DirectAim(target.getBoundingBox().getCenter()), getEyePosition());
-        if (!CannonFireService.isValid(request)) return;
+        if (!CannonFireService.isValid(request)) return false;
         var shell = CannonProjectileFactory.create(request);
-        shell.shoot(aim.x, aim.y + arcY, aim.z, shellSpeed, shellInaccuracy);
+        shell.shoot(aim.x, y, aim.z, shellSpeed, shellInaccuracy);
 
         if (tracking) {
             shell.setTracking(target.getId());
         }
 
-        level().addFreshEntity(shell);
+        return level().addFreshEntity(shell);
     }
 
     // --- Rendering / Dungeon behaviour ---
@@ -274,8 +275,8 @@ public class LowTierDestroyerEntity extends Monster {
             ShipMovement.setHorizontalVelocity(mob, movement);
 
             // Fire when in range and cooldown ready
-            if (dist <= ModEquipmentConfig.LOW_TIER_DESTROYER_DETECTION_RANGE.get() && mob.fireCooldown <= 0) {
-                mob.fireAtTarget(target);
+            if (dist <= ModEquipmentConfig.LOW_TIER_DESTROYER_DETECTION_RANGE.get() && mob.fireCooldown <= 0
+                    && mob.fireAtTarget(target)) {
                 mob.fireCooldown = ModEquipmentConfig.LOW_TIER_DESTROYER_FIRE_INTERVAL_TICKS.get();
             }
         }

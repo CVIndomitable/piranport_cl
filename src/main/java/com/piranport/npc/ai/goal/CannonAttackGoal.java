@@ -1,6 +1,7 @@
 package com.piranport.npc.ai.goal;
 
 import com.piranport.entity.DeepOceanProjectileEntity;
+import com.piranport.npc.ai.DeepOceanGunnery;
 import com.piranport.npc.ai.NpcCombatTuning;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,11 +63,15 @@ public class CannonAttackGoal extends Goal {
     @Override
     public void tick() {
         LivingEntity target = mob.getTarget();
-        if (target == null || !target.isAlive()) return;
-        if (followUpTicks > 0 && --followUpTicks == 0) fireAtTarget(target);
-        if (fireCooldown > 0 && --fireCooldown > 0) return;
-
-        fireAtTarget(target);
+        if (target == null || !target.isAlive() || !canUse()) return;
+        boolean followUp = followUpTicks > 0 && --followUpTicks == 0;
+        if (fireCooldown > 0) fireCooldown--;
+        if (!followUp && fireCooldown > 0) return;
+        Vec3 aim = target.getEyePosition().subtract(mob.getEyePosition());
+        double y = DeepOceanGunnery.elevation(aim.horizontalDistance(), aim.y + 0.1);
+        if (!Double.isFinite(y)) return;
+        fireAtTarget(target, new Vec3(aim.x, y, aim.z));
+        if (followUp) return;
         fireCooldown = secondary ? 80 : mob.getFireInterval();
         if (mob instanceof com.piranport.npc.deepocean.DeepOceanDestroyerEntity
                 || mob instanceof com.piranport.npc.deepocean.DeepOceanAirDefenseDestroyerEntity) {
@@ -74,7 +79,7 @@ public class CannonAttackGoal extends Goal {
         }
     }
 
-    private void fireAtTarget(LivingEntity target) {
+    private void fireAtTarget(LivingEntity target, Vec3 aim) {
         if (mob.level().isClientSide()) return;
 
         shotsFired++;
@@ -103,11 +108,7 @@ public class CannonAttackGoal extends Goal {
             shell.setTrackingTarget(target);
         }
 
-        // Aim with arc compensation
-        Vec3 aim = target.getEyePosition().subtract(mob.getEyePosition());
-        double hDist = aim.horizontalDistance();
-        double arcY = hDist * 0.05;
-        shell.shoot(aim.x, aim.y + arcY, aim.z,
+        shell.shoot(aim.x, aim.y, aim.z,
                 NpcCombatTuning.shellSpeed(), NpcCombatTuning.shellInaccuracy());
 
         mob.level().addFreshEntity(shell);

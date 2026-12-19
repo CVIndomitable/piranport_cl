@@ -194,20 +194,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "piranport:fighter_ammo",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "min": 4,
-                "max": 16,
-                "type": "minecraft:uniform"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
           "name": "piranport:type96_fighter"
         },
         {

@@ -421,7 +421,6 @@ public class ModItems {
     // 深水炸弹
     public static final DeferredItem<Item> DEPTH_CHARGE = AmmoItems.DEPTH_CHARGE;
     // Fighter ammo (子弹)
-    public static final DeferredItem<Item> FIGHTER_AMMO = AmmoItems.FIGHTER_AMMO;
 
     // 弹丸渲染用隐藏物品（不加入创造模式标签页）
     public static final DeferredItem<Item> PROJECTILE_BULLET = AmmoItems.PROJECTILE_BULLET;

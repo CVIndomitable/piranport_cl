@@ -325,9 +325,6 @@ public class AmmoRecipeRegistry {
         add("aerial_torpedo", AmmoCategory.AERIAL, "航空鱼雷", "标准",
                 () -> ModItems.AERIAL_TORPEDO.get(), 4, 60,
                 mat(iron, 3), mat(gp, 2), mat(fuel, 1));
-        add("fighter_ammo", AmmoCategory.AERIAL, "机枪弹", "标准",
-                () -> ModItems.FIGHTER_AMMO.get(), 16, 40,
-                mat(iron, 1), mat(gp, 1));
         // 核航弹（副本/08、数值/09）：不查蓝图，材料含 7-5 掉落的机密货物。
         add("aerial_nuclear", AmmoCategory.AERIAL, "核航弹", "标准",
                 () -> ModItems.NUCLEAR_AERIAL_BOMB.get(), 1, 200,

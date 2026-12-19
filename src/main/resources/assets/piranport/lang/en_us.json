@@ -2700,7 +2700,7 @@
   "piranport.ponder.torpedo_choices_guidance_choices.text_1": "Standard torpedoes run straight. Against a moving target, lead it based on its heading and the torpedo's travel time.",
   "piranport.ponder.torpedo_choices_guidance_choices.text_2": "Magnetic torpedoes can detonate near a target, but still need a well-aimed course and lead.",
   "piranport.ponder.torpedo_choices_guidance_choices.text_3": "Acoustic torpedoes search for and turn toward targets, but detection and turning are limited. Sneaking targets are harder to detect.",
-  "piranport.ponder.torpedo_choices_guidance_choices.text_4": "Guide a wire-guided torpedo from its own view; V exits guidance by default. Beyond the wire limit it disconnects and continues straight.",
+  "piranport.ponder.torpedo_choices_guidance_choices.text_4": "Guide a wire-guided torpedo from its own view; right-click exits guidance. Beyond the wire limit it disconnects and continues straight.",
   "piranport.ponder.torpedo_choices_guidance_choices.text_5": "Choose a suitable type and load it into a matching-caliber launcher. The zombie here only represents a target.",
   "piranport.ponder.torpedo_manual_reload_manual_load.header": "Drag Torpedoes onto the Launcher",
   "piranport.ponder.torpedo_manual_reload_manual_load.text_1": "No Reload Facility? You can still load torpedoes — as long as your transformed ship core carries a Torpedo Reload enhancement.",

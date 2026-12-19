@@ -282,9 +282,17 @@ public class ClientGameEvents {
      */
     @SubscribeEvent
     public static void onInteractionKeyMapping(InputEvent.InteractionKeyMappingTriggered event) {
-        if (!event.isAttack()) return;
-
         Minecraft mc = Minecraft.getInstance();
+        if (event.isUseItem() && mc.player != null
+                && com.piranport.client.ClientTorpedoGuidance.isActive()) {
+            event.setCanceled(true);
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
+                    new com.piranport.network.TorpedoGuidanceExitPayload());
+            com.piranport.client.ClientTorpedoGuidance.handleEnd();
+            return;
+        }
+
+        if (!event.isAttack()) return;
         if (mc.player == null) return;
 
         ItemStack mainHand = mc.player.getMainHandItem();

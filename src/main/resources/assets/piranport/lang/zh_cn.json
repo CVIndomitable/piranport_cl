@@ -2700,7 +2700,7 @@
   "piranport.ponder.torpedo_choices_guidance_choices.text_1": "标准鱼雷沿发射方向直航。面对移动目标，先估计目标航向和鱼雷航行时间。",
   "piranport.ponder.torpedo_choices_guidance_choices.text_2": "磁性鱼雷靠近目标时可近炸，但仍需瞄准航路；近炸范围不能替代提前量。",
   "piranport.ponder.torpedo_choices_guidance_choices.text_3": "声导鱼雷能搜索并转向目标，但转向和探测范围有限；潜行目标更难被发现。",
-  "piranport.ponder.torpedo_choices_guidance_choices.text_4": "线导鱼雷使用鱼雷视角操纵；退出制导键默认为 V。导线超出长度后断开，鱼雷继续直航。",
+  "piranport.ponder.torpedo_choices_guidance_choices.text_4": "线导鱼雷使用鱼雷视角操纵；右键退出制导。导线超出长度后断开，鱼雷继续直航。",
   "piranport.ponder.torpedo_choices_guidance_choices.text_5": "选好适合目标的型号，用同口径发射器装填后发射。这里的僵尸仅代表目标。",
   "piranport.ponder.torpedo_manual_reload_manual_load.header": "拖鱼雷到发射器上",
   "piranport.ponder.torpedo_manual_reload_manual_load.text_1": "没有装填设施也能装鱼雷：前提是变身用的舰装核心里装着鱼雷再装填强化件。",

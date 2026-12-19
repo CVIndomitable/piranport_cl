@@ -738,7 +738,7 @@ final class PortScenes implements PonderPlugin {
         scene.overlay().showText(110).text("Acoustic torpedoes search for and turn toward targets, but detection and turning are limited. Sneaking targets are harder to detect.").pointAt(new Vec3(2.5, 3.0, 1.5)).attachKeyFrame();
         scene.idle(120);
         scene.world().createItemEntity(new Vec3(3.5, 3.0, 1.5), Vec3.ZERO, item("piranport:wire_guided_torpedo_533mm"));
-        scene.overlay().showText(110).text("Guide a wire-guided torpedo from its own view; V exits guidance by default. Beyond the wire limit it disconnects and continues straight.").pointAt(new Vec3(3.5, 3.0, 1.5)).attachKeyFrame();
+        scene.overlay().showText(110).text("Guide a wire-guided torpedo from its own view; right-click exits guidance. Beyond the wire limit it disconnects and continues straight.").pointAt(new Vec3(3.5, 3.0, 1.5)).attachKeyFrame();
         scene.idle(120);
         scene.effects().indicateSuccess(new BlockPos(3, 1, 2));
         scene.overlay().showText(100).text("Choose a suitable type and load it into a matching-caliber launcher. The zombie here only represents a target.").pointAt(new Vec3(3.5, 1.5, 2.5)).attachKeyFrame();

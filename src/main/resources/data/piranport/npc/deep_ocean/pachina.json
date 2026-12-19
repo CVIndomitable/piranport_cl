@@ -3,7 +3,7 @@
   "advanced_ai": true,
   "max_health": 666.0,
   "movement_speed": 0.0,
-  "follow_range": 128.0,
+  "follow_range": 192.0,
   "attack_damage": 8.0,
   "knockback_resistance": 0.8,
   "armor": 30.0,

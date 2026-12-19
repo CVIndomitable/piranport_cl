@@ -18,9 +18,8 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import com.piranport.npc.ai.goal.DeepOceanPlayerTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -85,7 +84,7 @@ public class LowTierDestroyerEntity extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new OrbitAndShootGoal(this));
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(1, new DeepOceanPlayerTargetGoal(this));
         this.targetSelector.addGoal(2, new HurtByTargetGoal(this, LowTierDestroyerEntity.class));
     }
 

@@ -722,7 +722,7 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         DeepOceanEntityData data = getJsonData();
         float aaDamage = data != null ? data.aaDamage() : MINIMAL_AA_DAMAGE;
         int aaFireInterval = data != null ? data.aaFireInterval() : MINIMAL_AA_FIRE_INTERVAL;
-        // 保底防空只覆盖自卫距离，不跟随 FOLLOW_RANGE（航母/Boss 是 128 格对海索敌距离）。
+        // 保底防空只覆盖自卫距离，不跟随 FOLLOW_RANGE（航母/Boss 是 192 格对海索敌距离）。
         this.goalSelector.addGoal(2, new AntiAircraftAttackGoal(
                 this, aaDamage, aaFireInterval, false, ModEquipmentConfig.AA_MINIMAL_RANGE.get()));
     }

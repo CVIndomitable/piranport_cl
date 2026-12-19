@@ -2,7 +2,7 @@
   "entity_type": "piranport:deep_ocean_submarine",
   "max_health": 30.0,
   "movement_speed": 0.2,
-  "follow_range": 48.0,
+  "follow_range": 64.0,
   "attack_damage": 3.0,
   "knockback_resistance": 0.2,
   "armor": 4.0,

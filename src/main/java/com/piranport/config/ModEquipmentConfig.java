@@ -964,9 +964,9 @@ public final class ModEquipmentConfig {
     // surface_speed 单位为格/tick；speed/inaccuracy 复用既有的 global.shell.*（见 ModProjectilesConfig）。
 
     // ---- 低阶驱逐舰（target=low_tier_destroyer）----
-    /** 侦测/开火距离（格）。默认 30.0。 */
+    /** 侦测/开火距离（格）。默认 128.0。 */
     public static final TerminalConfigValue<Double> LOW_TIER_DESTROYER_DETECTION_RANGE =
-            TerminalConfigValue.number("deep_ocean", "low_tier_destroyer_ai", "detection_range", 30.0, 1.0, 256.0);
+            TerminalConfigValue.number("deep_ocean", "low_tier_destroyer_ai", "detection_range", 128.0, 1.0, 256.0);
     /** 环绕目标的偏好距离（格）。默认 15.0。 */
     public static final TerminalConfigValue<Double> LOW_TIER_DESTROYER_ORBIT_DISTANCE =
             TerminalConfigValue.number("deep_ocean", "low_tier_destroyer_ai", "orbit_distance", 15.0, 0.0, 256.0);

@@ -191,8 +191,10 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         applyJsonFollowRange();
         if (spawnType == MobSpawnType.SPAWN_EGG) {
             // Entities placed by a player with a spawn egg must remain available
-            // after the player walks away.  The custom removeWhenFarAway() below
-            // intentionally treats untagged entities as natural spawns.
+            // after the player walks away.  Mark the entity through the vanilla
+            // persistence flag so Mob.checkDespawn() skips distance cleanup, and
+            // keep a tag for the custom peaceful/scenario rule and saved identity.
+            setPersistenceRequired();
             addTag("piranport_spawn_egg");
         }
         return data;

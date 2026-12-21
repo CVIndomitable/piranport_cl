@@ -1,0 +1,14 @@
+{
+  "parent": "piranport:guide/stage/5-4",
+  "display": {
+    "icon": {"id": "piranport:deploy_medal_ch5"},
+    "title": {"translate": "advancements.piranport.guide.stage.5-5.title"},
+    "description": {"translate": "advancements.piranport.guide.stage.5-5.description"},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:impossible"}
+  }
+}

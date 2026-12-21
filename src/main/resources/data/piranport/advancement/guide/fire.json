@@ -1,0 +1,14 @@
+{
+  "parent": "piranport:guide/cannon",
+  "display": {
+    "icon": {"id": "minecraft:target"},
+    "title": {"translate": "advancements.piranport.guide.fire.title"},
+    "description": {"translate": "advancements.piranport.guide.fire.description", "with": [{"keybind": "key.use"}, {"keybind": "key.attack"}]},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:impossible"}
+  }
+}

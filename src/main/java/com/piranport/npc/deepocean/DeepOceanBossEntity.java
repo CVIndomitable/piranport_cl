@@ -63,8 +63,8 @@ public class DeepOceanBossEntity extends AbstractDeepOceanEntity {
     }
 
     @Override
-    protected boolean hasAdvancedAI() {
-        return !isStationaryFortress() && super.hasAdvancedAI();
+    protected boolean canDodgeJump() {
+        return !isStationaryFortress() && super.canDodgeJump();
     }
 
     @Override

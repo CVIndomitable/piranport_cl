@@ -8,6 +8,7 @@ import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.network.NodeClearedToastPayload;
 import com.piranport.dungeon.saved.DungeonSavedData;
 import com.piranport.dungeon.saved.DungeonSettlementData;
+import com.piranport.registry.DungeonKeyItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -90,7 +91,10 @@ public final class DungeonSettlementService {
                 firstClear = !first.hasFirstCleared(s.stageId(), id);
                 if (firstClear) first.markFirstCleared(s.stageId(), id);
                 ModAdvancements.award(p, "dungeon/first_clear");
-
+                // 沿用个人最终战资格，不看谁领走了共享竹筏，也不把活动关当成主线。
+                if (DungeonKeyItems.ALL_STAGES.contains(s.stageId())) {
+                    ModAdvancements.awardGuide(p, "stage/" + s.stageId());
+                }
             }
 
             PacketDistributor.sendToPlayer(p, new NodeClearedToastPayload(

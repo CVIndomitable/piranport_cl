@@ -117,6 +117,8 @@ public class PiranPort {
         com.piranport.event.listener.TransformationAttributeListener.register();
         com.piranport.event.listener.TransformationMessageListener.register();
         com.piranport.event.listener.TransformationParticleListener.register();
+        com.piranport.event.EventBus.getInstance().subscribe(com.piranport.event.TransformationEvent.class,
+                com.piranport.advancement.ModAdvancements::onTransformation);
 
         LOGGER.info("Piran Port mod initialized!");
     }

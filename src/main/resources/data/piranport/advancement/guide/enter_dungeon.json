@@ -1,0 +1,14 @@
+{
+  "parent": "piranport:guide/first_key",
+  "display": {
+    "icon": {"id": "minecraft:oak_boat"},
+    "title": {"translate": "advancements.piranport.guide.enter_dungeon.title"},
+    "description": {"translate": "advancements.piranport.guide.enter_dungeon.description", "with": [{"keybind": "key.use"}]},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:impossible"}
+  }
+}

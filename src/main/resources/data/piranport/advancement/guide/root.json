@@ -1,0 +1,16 @@
+{
+  "display": {
+    "icon": { "id": "piranport:navigation_compass" },
+    "title": { "translate": "advancements.piranport.guide.root.title" },
+    "description": {
+      "translate": "advancements.piranport.guide.root.description",
+      "with": [{ "keybind": "key.ponder.ponder" }]
+    },
+    "background": "minecraft:textures/gui/advancements/backgrounds/adventure.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": { "trigger": "minecraft:impossible" }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "parent": "piranport:guide/stage/5-3",
+  "display": {
+    "icon": {"id": "piranport:dungeon_key_5_4"},
+    "title": {"translate": "advancements.piranport.guide.stage.5-4.title"},
+    "description": {"translate": "advancements.piranport.guide.stage.5-4.description"},
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:impossible"}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "parent": "piranport:guide/aluminum",
+  "display": {
+    "icon": {"id": "piranport:ammo_workbench"},
+    "title": {"translate": "advancements.piranport.guide.ammo_workbench.title"},
+    "description": {"translate": "advancements.piranport.guide.ammo_workbench.description"},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "piranport:ammo_workbench"}]}}
+  }
+}

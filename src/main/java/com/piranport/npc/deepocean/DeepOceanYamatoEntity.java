@@ -31,7 +31,7 @@ public final class DeepOceanYamatoEntity extends DeepOceanBattleshipEntity {
     }
 
     @Override
-    protected boolean hasAdvancedAI() {
+    protected boolean canDodgeJump() {
         return true;
     }
 

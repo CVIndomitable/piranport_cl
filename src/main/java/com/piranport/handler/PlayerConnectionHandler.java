@@ -3,6 +3,7 @@ package com.piranport.handler;
 import java.util.UUID;
 
 import com.piranport.PiranPort;
+import com.piranport.advancement.ModAdvancements;
 import com.piranport.aviation.AircraftIndex;
 import com.piranport.aviation.FireControlManager;
 import com.piranport.aviation.ReconManager;
@@ -13,6 +14,8 @@ import com.piranport.entitycore.EntityCoreState;
 import com.piranport.network.RecallAllAircraftPayload;
 import com.piranport.registry.ModItems;
 import com.piranport.skin.SkinManager;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -93,13 +96,20 @@ public class PlayerConnectionHandler {
         PlayerAircraftHelper.recallAircraftForPlayer(player);
     }
 
-    /** 登录时同步皮肤、发放指南书、同步地牢注册表、清除残留减速 */
+    /** 登录时同步玩家状态与副本数据，首次登录时提示进度和思索入口。 */
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer joiner)) return;
         SkinManager.syncAllSkinsToPlayer(joiner);
         EntityCoreState.syncAllEntityCoresToPlayer(joiner);
         PacketDistributor.sendToPlayer(joiner, DungeonRegistrySyncPayload.fromRegistry());
+
+        if (ModAdvancements.awardGuide(joiner, "root")) {
+            // 发送按键组件，交给客户端按自己的绑定显示；专服不加载思索或客户端类。
+            joiner.sendSystemMessage(Component.translatable("message.piranport.guide.welcome",
+                    Component.keybind("key.advancements").withStyle(ChatFormatting.GOLD),
+                    Component.keybind("key.ponder.ponder").withStyle(ChatFormatting.GOLD)));
+        }
 
         var slowness = joiner.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
         if (slowness != null && slowness.getAmplifier() >= 9) {

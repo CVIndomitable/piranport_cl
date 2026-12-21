@@ -1,0 +1,13 @@
+{
+  "parent": "piranport:guide/aluminum",
+  "display": {
+    "icon": {"id": "piranport:small_ship_core"},
+    "title": {"translate": "advancements.piranport.guide.core.title"},
+    "description": {"translate": "advancements.piranport.guide.core.description"},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core"]}]}}
+  }
+}

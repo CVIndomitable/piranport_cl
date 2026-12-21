@@ -1,0 +1,13 @@
+{
+  "parent": "piranport:guide/root",
+  "display": {
+    "icon": {"id": "piranport:bauxite_ore"},
+    "title": {"translate": "advancements.piranport.guide.bauxite.title"},
+    "description": {"translate": "advancements.piranport.guide.bauxite.description"},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": ["piranport:raw_aluminum", "piranport:bauxite_ore"]}]}}
+  }
+}

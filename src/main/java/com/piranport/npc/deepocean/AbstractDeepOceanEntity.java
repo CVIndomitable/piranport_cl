@@ -338,10 +338,10 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         return false;
     }
 
-    /** Advanced variants are marked in their data JSON. Named Boss classes may override this. */
-    protected boolean hasAdvancedAI() {
+    /** 跳跃规避由舰船配置控制，专属实体可覆写。 */
+    protected boolean canDodgeJump() {
         DeepOceanEntityData data = getJsonData();
-        return data != null && data.advancedAi();
+        return data != null && data.canDodgeJump();
     }
 
     // 用船体中心判定，避免碰撞箱边缘仍沾水时沿岸爬行。水面整格边界取脚下方块。
@@ -367,7 +367,7 @@ public abstract class AbstractDeepOceanEntity extends Monster {
     }
 
     private void tryEvasiveJump() {
-        if (!hasAdvancedAI() || !isAlive() || isSinking || !isInWater() || !hasWaterAtKeel(getX(), getZ())) return;
+        if (!canDodgeJump() || !isAlive() || isSinking || !isInWater() || !hasWaterAtKeel(getX(), getZ())) return;
 
         AABB scanBox = getBoundingBox().inflate(EVASION_SCAN_RANGE);
         for (Projectile projectile : level().getEntitiesOfClass(Projectile.class, scanBox)) {

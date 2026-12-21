@@ -1,0 +1,14 @@
+{
+  "parent": "piranport:guide/core",
+  "display": {
+    "icon": {"id": "piranport:medium_ship_core"},
+    "title": {"translate": "advancements.piranport.guide.transform.title"},
+    "description": {"translate": "advancements.piranport.guide.transform.description", "with": [{"keybind": "key.ponder.ponder"}]},
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:impossible"}
+  }
+}

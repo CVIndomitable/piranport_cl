@@ -1,0 +1,16 @@
+{
+  "parent": "piranport:guide/ammo_workbench",
+  "display": {
+    "icon": {"id": "piranport:small_he_shell"},
+    "title": {"translate": "advancements.piranport.guide.shells.title"},
+    "description": {"translate": "advancements.piranport.guide.shells.description"},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "small": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "#piranport:small_shells"}]}},
+    "medium": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "#piranport:medium_shells"}]}},
+    "large": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "#piranport:large_shells"}]}}
+  },
+  "requirements": [["small", "medium", "large"]]
+}

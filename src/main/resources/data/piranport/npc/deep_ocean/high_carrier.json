@@ -1,6 +1,6 @@
 {
   "entity_type": "piranport:deep_ocean_high_carrier",
-  "advanced_ai": true,
+  "can_dodge_jump": true,
   "max_health": 166.0,
   "movement_speed": 0.18,
   "follow_range": 192.0,

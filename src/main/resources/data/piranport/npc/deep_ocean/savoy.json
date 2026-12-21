@@ -1,6 +1,6 @@
 {
   "entity_type": "piranport:deep_ocean_savoy",
-  "advanced_ai": true,
+  "can_dodge_jump": true,
   "max_health": 450.0,
   "movement_speed": 0.0,
   "follow_range": 192.0,

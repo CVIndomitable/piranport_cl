@@ -1,9 +1,11 @@
 package com.piranport.combat.cannon;
 
+import com.piranport.advancement.ModAdvancements;
 import com.piranport.combat.data.WeaponState;
 import com.piranport.component.LoadedAmmo;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -62,6 +64,11 @@ public final class CannonFiring {
 
         // 决策/数值/05 §定稿修订 #3：大口径主炮开火触发 5 秒防空静默窗口
         com.piranport.combat.AASilenceManager.onCannonFire(player, shellForRender);
+
+        // 此处已确认至少一发成功入场并扣弹；空膛、损坏或弹体限额拒绝均不计入。
+        if (player instanceof ServerPlayer serverPlayer) {
+            ModAdvancements.awardGuide(serverPlayer, "fire");
+        }
 
         // 开火后由服务端 tick 启动下一轮装填。
         com.piranport.debug.PiranPortDebug.event(

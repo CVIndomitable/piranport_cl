@@ -1,0 +1,13 @@
+{
+  "parent": "piranport:guide/core",
+  "display": {
+    "icon": {"id": "piranport:fuel"},
+    "title": {"translate": "advancements.piranport.guide.fuel.title"},
+    "description": {"translate": "advancements.piranport.guide.fuel.description"},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "piranport:fuel"}]}}
+  }
+}

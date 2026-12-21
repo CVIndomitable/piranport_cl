@@ -282,7 +282,7 @@ final class PortScenes implements PonderPlugin {
         scene.overlay().showText(100).text("Hold right-click for the scope and left-click to fire. Observe the impact and correct your aim.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(110);
         scene.effects().indicateSuccess(new BlockPos(4, 1, 2));
-        scene.overlay().showText(110).text("Once the reload finishes and a shell is chambered, fire again. Automatic guns reload themselves; manual guns can start reloading with the reload key (R by default).").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
+        scene.overlay().showText(110).text("Guns reload automatically when you have enough matching shells. Wait for the reload bar to finish before firing again.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
         scene.idle(120);
         scene.markAsFinished();
     }

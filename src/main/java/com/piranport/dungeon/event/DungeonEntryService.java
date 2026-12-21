@@ -1,5 +1,6 @@
 package com.piranport.dungeon.event;
 
+import com.piranport.advancement.ModAdvancements;
 import com.piranport.dungeon.block.DungeonLecternBlockEntity;
 import com.piranport.dungeon.data.CheckpointData;
 import com.piranport.dungeon.data.DungeonRegistry;
@@ -8,6 +9,7 @@ import com.piranport.dungeon.data.NodeData;
 import net.minecraft.server.level.ServerLevel;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.instance.TerrainEntryQueue;
 import com.piranport.dungeon.instance.TerrainGenerationPipeline;
 import com.piranport.dungeon.key.DungeonKeyItem;
@@ -201,6 +203,11 @@ public final class DungeonEntryService {
         if (player.serverLevel() == dungeonLevel) {
             player.setData(com.piranport.registry.ModAttachmentTypes.DUNGEON_RETURN,
                     java.util.Optional.of(returnAnchor));
+            // 记录点续关也要确认抵达目标节点；排队建造、取消传送都不算进本。
+            if (DungeonNodeBoundary.tile(player.blockPosition())
+                    == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(nodeId))) {
+                ModAdvancements.awardGuide(player, "enter_dungeon");
+            }
         }
         markEntered(player);
         lectern.setChanged();

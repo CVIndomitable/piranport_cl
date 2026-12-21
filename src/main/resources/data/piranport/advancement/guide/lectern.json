@@ -1,0 +1,13 @@
+{
+  "parent": "piranport:guide/transform",
+  "display": {
+    "icon": {"id": "piranport:dungeon_lectern"},
+    "title": {"translate": "advancements.piranport.guide.lectern.title"},
+    "description": {"translate": "advancements.piranport.guide.lectern.description"},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "piranport:dungeon_lectern"}]}}
+  }
+}

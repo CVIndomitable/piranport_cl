@@ -36,7 +36,7 @@ public record DeepOceanEntityData(
         /** 防空发射间隔（tick）；仅防空类实体读取。 */
         int aaFireInterval,
         /** 是否启用对来袭炮弹和鱼雷的主动跳跃规避。 */
-        boolean advancedAi
+        boolean canDodgeJump
 ) {
     public static DeepOceanEntityData fromJson(JsonObject obj) {
         return new DeepOceanEntityData(
@@ -61,7 +61,8 @@ public record DeepOceanEntityData(
                 optInt(obj, "max_aircraft", 0),
                 optFloat(obj, "aa_damage", 6.0f),
                 optInt(obj, "aa_fire_interval", 80),
-                optBool(obj, "advanced_ai", false)
+                // 兼容旧数据包；新字段显式关闭时不再读取旧值。
+                optBool(obj, obj.has("can_dodge_jump") ? "can_dodge_jump" : "advanced_ai", false)
         );
     }
 

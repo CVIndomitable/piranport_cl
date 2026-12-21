@@ -2729,5 +2729,13 @@
   "piranport.ponder.weapon_workbench_weapon_synthesis.text_3": "完成后产物进入输出槽。和弹药工作台一样，材料不会从漏斗自动消耗。",
   "piranport.ponder.weapon_workbench_weapon_in_use.header": "占用保护与破坏归还",
   "piranport.ponder.weapon_workbench_weapon_in_use.text_1": "工作台在合成中处于占用状态，其他玩家右键打开会失败并提示“工作台使用中”。",
-  "piranport.ponder.weapon_workbench_weapon_in_use.text_2": "破坏方块会强制取消当前合成，槽内材料与已完成产物作为掉落物返回世界，不会丢失。"
+  "piranport.ponder.weapon_workbench_weapon_in_use.text_2": "破坏方块会强制取消当前合成，槽内材料与已完成产物作为掉落物返回世界，不会丢失。",
+  "piranport.ponder.damage_control_fire_extinguisher.header": "灭火器",
+  "piranport.ponder.damage_control_fire_extinguisher.text_1": "手持灭火器右键，清除火焰和有害效果。超载相关的挖掘疲劳、虚弱与迟缓不会被清除。",
+  "piranport.ponder.damage_control_quick_repair.header": "快速维修",
+  "piranport.ponder.damage_control_quick_repair.text_1": "血量不足时使用快速维修恢复生命，确认状态稳定后再重返战斗。",
+  "piranport.ponder.damage_control_flare_launcher.header": "照明弹发射器",
+  "piranport.ponder.damage_control_flare_launcher.text_1": "手持照明弹发射器右键，照亮黑暗区域。照明弹不是火炮弹种。",
+  "piranport.ponder.damage_control_smoke_candle.header": "发烟筒",
+  "piranport.ponder.damage_control_smoke_candle.text_1": "遭遇威胁时手持发烟筒右键制造烟幕，争取撤离或重新部署的时间。"
 }

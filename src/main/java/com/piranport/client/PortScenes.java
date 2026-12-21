@@ -63,7 +63,10 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_sortie_supplies, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
         scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_reload_bar, "piranport:f4f_wildcat", "piranport:fuel", "piranport:aerial_bomb", "piranport:aerial_torpedo");
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::cannon_cycle_aim_fire_reload, "piranport:single_small_gun");
-        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_cover_and_repair, "piranport:smoke_candle", "piranport:flare_launcher", "piranport:fire_extinguisher", "piranport:quick_repair");
+        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_fire_extinguisher, "piranport:fire_extinguisher");
+        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_quick_repair, "piranport:quick_repair");
+        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_flare_launcher, "piranport:flare_launcher");
+        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_smoke_candle, "piranport:smoke_candle");
         scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
         scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
         HarborLifeScenes.add(scenes);
@@ -287,25 +290,51 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void damage_control_cover_and_repair(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("damage_control_cover_and_repair", "Cover, Illumination and Damage Control");
+    private static void damage_control_fire_extinguisher(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("damage_control_fire_extinguisher", "Fire Extinguisher");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
         spawn(scene, "minecraft:zombie", new Vec3(3.5, 2.0, 2.5), 90.0f);
-        scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranport:smoke_candle"));
-        scene.overlay().showText(110).text("When threatened, hold the smoke candle and right-click to create cover for withdrawal or repositioning.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(120);
-        scene.world().createItemEntity(new Vec3(2.5, 3.0, 2.5), Vec3.ZERO, item("piranport:flare_launcher"));
-        scene.overlay().showText(100).text("Right-click with a flare launcher to illuminate a dark area. Flares are not cannon ammunition.").pointAt(new Vec3(2.5, 3.0, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        scene.world().createItemEntity(new Vec3(2.5, 3.0, 1.5), Vec3.ZERO, item("piranport:fire_extinguisher"));
-        scene.overlay().showText(110).text("Right-click with the fire extinguisher to clear fire and harmful effects. Mining fatigue, weakness and slowness are retained.").pointAt(new Vec3(2.5, 3.0, 1.5)).attachKeyFrame();
-        scene.idle(120);
+        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:fire_extinguisher"));
+        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        scene.overlay().showText(120).text("Right-click with the fire extinguisher to clear fire and harmful effects. Mining fatigue, weakness and slowness are retained.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
+        scene.idle(130);
+        scene.markAsFinished();
+    }
+
+    private static void damage_control_quick_repair(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("damage_control_quick_repair", "Quick Repair");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        scene.idle(20);
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:quick_repair"));
         scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
-        scene.overlay().showText(100).text("Use quick repair to restore health when needed, then check your condition before re-engaging.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
+        scene.overlay().showText(120).text("Use quick repair to restore health when needed, then check your condition before re-engaging.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
+        scene.idle(130);
+        scene.markAsFinished();
+    }
+
+    private static void damage_control_flare_launcher(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("damage_control_flare_launcher", "Flare Launcher");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        scene.idle(20);
+        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:flare_launcher"));
+        scene.overlay().showText(120).text("Right-click with a flare launcher to illuminate a dark area. Flares are not cannon ammunition.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
+        scene.idle(130);
+        scene.markAsFinished();
+    }
+
+    private static void damage_control_smoke_candle(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("damage_control_smoke_candle", "Smoke Candle");
+        scene.configureBasePlate(0, 0, 5);
+        scene.showBasePlate();
+        scene.idle(20);
+        spawn(scene, "minecraft:zombie", new Vec3(3.5, 2.0, 2.5), 90.0f);
+        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:smoke_candle"));
+        scene.overlay().showText(120).text("When threatened, hold the smoke candle and right-click to create cover for withdrawal or repositioning.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
+        scene.idle(130);
         scene.markAsFinished();
     }
 

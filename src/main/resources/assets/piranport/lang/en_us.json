@@ -2729,5 +2729,13 @@
   "piranport.ponder.weapon_workbench_weapon_synthesis.text_3": "The finished weapon lands in the output slot. Same as the ammo workbench: hoppers do not feed ingredients.",
   "piranport.ponder.weapon_workbench_weapon_in_use.header": "In-Use Lock and Break Refund",
   "piranport.ponder.weapon_workbench_weapon_in_use.text_1": "While a craft is running the bench is locked. Other players get a “workbench in use” message and cannot open it.",
-  "piranport.ponder.weapon_workbench_weapon_in_use.text_2": "Breaking the block cancels the active craft. All stored materials and any finished product drop to the world — nothing is lost."
+  "piranport.ponder.weapon_workbench_weapon_in_use.text_2": "Breaking the block cancels the active craft. All stored materials and any finished product drop to the world — nothing is lost.",
+  "piranport.ponder.damage_control_fire_extinguisher.header": "Fire Extinguisher",
+  "piranport.ponder.damage_control_fire_extinguisher.text_1": "Right-click with the fire extinguisher to clear fire and harmful effects. Mining fatigue, weakness and slowness are retained.",
+  "piranport.ponder.damage_control_quick_repair.header": "Quick Repair",
+  "piranport.ponder.damage_control_quick_repair.text_1": "Use quick repair to restore health when needed, then check your condition before re-engaging.",
+  "piranport.ponder.damage_control_flare_launcher.header": "Flare Launcher",
+  "piranport.ponder.damage_control_flare_launcher.text_1": "Right-click with a flare launcher to illuminate a dark area. Flares are not cannon ammunition.",
+  "piranport.ponder.damage_control_smoke_candle.header": "Smoke Candle",
+  "piranport.ponder.damage_control_smoke_candle.text_1": "When threatened, hold the smoke candle and right-click to create cover for withdrawal or repositioning."
 }

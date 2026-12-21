@@ -1,6 +1,10 @@
 package com.piranport.client;
 
 import com.piranport.component.LoadedAmmo;
+import com.piranport.aviation.AircraftDefinition;
+import com.piranport.aviation.AircraftDefinitionService;
+import com.piranport.aviation.AircraftStatsService;
+import com.piranport.component.AircraftState;
 import com.piranport.npc.deepocean.DeepOceanSubmarineEntity;
 import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModEntityTypes;
@@ -28,7 +32,7 @@ final class AswTutorialOverlay extends TutorialOverlay {
     private final ItemStack launcher = PonderActions.stack("depth_charge_launcher");
     private final ItemStack empty = launcher.copy();
     private final ItemStack charge = PonderActions.stack("depth_charge");
-    private final ItemStack plane = PonderActions.stack("swordfish_asw");
+    private final ItemStack plane = armedSwordfish();
     private static final PlayerSkin SKIN = new PlayerSkin(ResourceLocation.fromNamespaceAndPath("piranport",
             "textures/entity/follower/normal/skin_8.png"), null, null, null, PlayerSkin.Model.SLIM, false);
     private RiggingPreviewPlayer ready, spent;
@@ -37,6 +41,17 @@ final class AswTutorialOverlay extends TutorialOverlay {
     private AswTutorialOverlay() {
         super("asw_defense_detect_and_attack", 80, 75, 85, 75, 80);
         launcher.set(ModDataComponents.LOADED_AMMO.get(), new LoadedAmmo(1, "piranport:depth_charge"));
+    }
+
+    private static ItemStack armedSwordfish() {
+        ItemStack stack = PonderActions.stack("swordfish_asw");
+        AircraftDefinition definition = AircraftDefinitionService.resolve(stack);
+        int fullFuel = definition == null ? 32768 : AircraftStatsService.resolve(definition).fuelCapacity();
+        AircraftState state = AircraftDefinitionService.stateOf(stack)
+                .withCurrentFuel(fullFuel)
+                .withPayloadLoaded(true);
+        stack.set(ModDataComponents.AIRCRAFT_STATE.get(), state);
+        return stack;
     }
 
     static void story(SceneBuilder scene, SceneBuildingUtil util) {

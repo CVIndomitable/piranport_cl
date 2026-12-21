@@ -118,11 +118,16 @@ final class PonderActions extends PonderElementBase implements PonderOverlayElem
     }
 
     static void recipe(SceneBuilder scene, Layout layout, String result, int count, String... ingredients) {
-        recipe(scene, layout, stack(result).copyWithCount(count), ItemStack.EMPTY, ingredients);
+        ItemStack[] inputs = Arrays.stream(ingredients).map(PonderActions::stack).toArray(ItemStack[]::new);
+        recipe(scene, layout, stack(result).copyWithCount(count), ItemStack.EMPTY, inputs);
     }
 
     static void recipe(SceneBuilder scene, Layout layout, ItemStack result, ItemStack returned, String... ingredients) {
-        var inputs = Arrays.stream(ingredients).map(PonderActions::stack).toArray(ItemStack[]::new);
+        ItemStack[] inputs = Arrays.stream(ingredients).map(PonderActions::stack).toArray(ItemStack[]::new);
+        recipe(scene, layout, result, returned, inputs);
+    }
+
+    static void recipe(SceneBuilder scene, Layout layout, ItemStack result, ItemStack returned, ItemStack... inputs) {
         int step = Math.min(16, 42 / inputs.length);
         int filled = step * inputs.length;
         show(scene, 90, (g, tick) -> {

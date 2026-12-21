@@ -189,6 +189,12 @@ public abstract class AbstractDeepOceanEntity extends Monster {
                                         MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData);
         applyJsonFollowRange();
+        if (spawnType == MobSpawnType.SPAWN_EGG) {
+            // Entities placed by a player with a spawn egg must remain available
+            // after the player walks away.  The custom removeWhenFarAway() below
+            // intentionally treats untagged entities as natural spawns.
+            addTag("piranport_spawn_egg");
+        }
         return data;
     }
 
@@ -793,6 +799,7 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         return getTags().contains("piranport_dungeon")
                 || getTags().contains("piranport_structure_persistent")
                 || getTags().contains("piranport_command_spawn")
+                || getTags().contains("piranport_spawn_egg")
                 || getTags().stream().anyMatch(tag -> tag.startsWith("dungeon_instance_"));
     }
 

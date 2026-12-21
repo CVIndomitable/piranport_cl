@@ -66,6 +66,7 @@ public final class MaidWeaponFirer {
         WeaponCooldown cd = stack.get(ModDataComponents.WEAPON_COOLDOWN.get());
         if (cd != null && cd.isOnCooldown(now)) return;
         if (!h.hasAmmo(maid, stack)) return;
+        if (!h.canFireAtTarget(maid, target, stack)) return;
         try {
             h.fire(maid, target, stack);
             MaidCombatStats.recordShot(maid);

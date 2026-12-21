@@ -45,6 +45,7 @@ public class PlayerConnectionHandler {
     public static void onEliteDamageControl(LivingDeathEvent event) {
         if (event.isCanceled()) return;
         if (event.getEntity().level().isClientSide()) return;
+
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
         // 按背包槽位序号扫描，消耗最先命中的精英损管

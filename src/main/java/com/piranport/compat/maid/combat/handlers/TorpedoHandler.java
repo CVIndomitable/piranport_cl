@@ -80,7 +80,11 @@ public class TorpedoHandler implements WeaponHandler {
             torp.setDamage(damage);
             torp.setSpeed(speed);
             torp.setLifetime(lifetime);
-            torp.setPos(origin.x, origin.y, origin.z);
+            // 离开发射者碰撞箱后再生成，避免鱼雷第一 tick 反撞女仆。
+            Vec3 direction = new Vec3(-Math.sin(Math.toRadians(yaw)), 0,
+                    Math.cos(Math.toRadians(yaw)));
+            Vec3 spawn = origin.add(direction.scale(0.6));
+            torp.setPos(spawn.x, spawn.y, spawn.z);
             torp.shootFromRotation(maid, 0f, yaw, 0f, speed, 0.5f);
             level.addFreshEntity(torp);
         }

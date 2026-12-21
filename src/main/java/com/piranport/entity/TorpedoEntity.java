@@ -767,9 +767,8 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         double bestDistSq = Double.MAX_VALUE;
         for (Entity e : level().getEntities(this, scanBox, e -> {
             if (!e.isAlive() || !e.isPickable()) return false;
-            // 发射者可以被主动命中扫描命中；其他内部友伤规则仍由统一辅助类处理。
-            return e == getOwner()
-                    || !com.piranport.combat.FriendlyFireHelper.shouldBlockHit(e, getOwner());
+            // 发射者始终受友伤保护；其他内部友伤规则仍由统一辅助类处理。
+            return !com.piranport.combat.FriendlyFireHelper.shouldBlockHit(e, getOwner());
         })) {
             double d = distanceToSqr(e);
             if (d < bestDistSq) {
@@ -785,9 +784,8 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         AABB searchBox = getBoundingBox().inflate(detonateDist);
         java.util.List<Entity> nearby = level().getEntities(this, searchBox, e -> {
             if (!e.isAlive() || !e.isPickable()) return false;
-            // 发射者可以触发磁性近炸；其他内部友伤规则仍由统一辅助类处理。
-            return e == getOwner()
-                    || !com.piranport.combat.FriendlyFireHelper.shouldBlockHit(e, getOwner());
+            // 发射者始终受友伤保护；其他内部友伤规则仍由统一辅助类处理。
+            return !com.piranport.combat.FriendlyFireHelper.shouldBlockHit(e, getOwner());
         });
 
         for (Entity entity : nearby) {
@@ -931,10 +929,8 @@ public class TorpedoEntity extends ThrowableItemProjectile {
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        // 普通投射物碰撞允许伤害发射者。扫描器也在解锁后允许发射者作为目标；这里只保留
-        // 对其他目标的内部防呆规则（深海互伤、女仆/飞机归属保护等）。
-        if (target != getOwner()
-                && com.piranport.combat.FriendlyFireHelper.shouldBlockHit(target, getOwner())) return false;
+        // 发射者、同主人女仆和其他内部友方目标都受统一友伤保护。
+        if (com.piranport.combat.FriendlyFireHelper.shouldBlockHit(target, getOwner())) return false;
         return super.canHitEntity(target);
     }
 

@@ -41,11 +41,11 @@ public class DepthChargeHandler implements WeaponHandler {
         // 就会出现「深弹已扣掉却一枚未投」的净损失。
         Vec3 origin = maid.getEyePosition();
         Vec3 predictedPoint = com.piranport.compat.maid.combat.MaidAimPrediction.predict(target, origin, 1.6);
-        Vec3 aim = predictedPoint.subtract(origin);
-        if (aim.lengthSqr() < 1.0E-6) return;
-        aim = aim.normalize();
-        float yaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
-        float pitch = (float) Math.toDegrees(-Math.asin(clampUnit(aim.y)));
+        Vec3 horizontal = new Vec3(predictedPoint.x - origin.x, 0, predictedPoint.z - origin.z);
+        if (horizontal.lengthSqr() < 1.0E-6) return;
+        float yaw = (float) Math.toDegrees(Math.atan2(-horizontal.x, horizontal.z));
+        float pitch = ballisticPitchDegrees(origin, predictedPoint, 1.6,
+                (float) (double) ModProjectilesConfig.DEPTH_CHARGE_GRAVITY.get());
 
         Player owner = AmmoConsumer.ownerPlayer(maid);
         int requested = Math.max(1, launcher.getChargeCount());
@@ -60,10 +60,42 @@ public class DepthChargeHandler implements WeaponHandler {
         for (int i = 0; i < loaded; i++) {
             DepthChargeEntity dc = new DepthChargeEntity(level, maid, damage, explosion);
             dc.setPos(origin.x, origin.y, origin.z);
-            float offsetPitch = pitch + (i - (loaded - 1) / 2f) * 4f;
-            dc.shootFromRotation(maid, offsetPitch, yaw, 0f, 1.6f, 1.0f);
+            float spread = (i - (loaded - 1) / 2f) * 4f;
+            float offsetYaw = yaw;
+            float offsetPitch = pitch;
+            if (launcher.getSpreadPattern() == DepthChargeLauncherItem.SpreadPattern.TRIANGLE) {
+                offsetYaw += spread;
+            } else if (launcher.getSpreadPattern() == DepthChargeLauncherItem.SpreadPattern.FRONT_BACK) {
+                offsetPitch += i == 0 ? -2f : 2f;
+            }
+            dc.shootFromRotation(maid, offsetPitch, offsetYaw, 0f, 1.6f, 1.0f);
             level.addFreshEntity(dc);
         }
+    }
+
+
+    /**
+     * 估算带重力抛体的低弹道俯角，避免把深弹当作直线炮弹瞄准。
+     * Minecraft 的 xRot 正值向下，因此返回值取负的数学仰角。
+     */
+    private static float ballisticPitchDegrees(Vec3 origin, Vec3 target, double speed, double gravity) {
+        double distance = Math.sqrt(Math.pow(target.x - origin.x, 2) + Math.pow(target.z - origin.z, 2));
+        if (distance < 1.0E-6 || gravity <= 1.0E-6) {
+            return (float) Math.toDegrees(-Math.atan2(target.y - origin.y, Math.max(distance, 1.0E-6)));
+        }
+        double dy = target.y - origin.y;
+        double v2 = speed * speed;
+        double discriminant = v2 * v2 - gravity * (gravity * distance * distance + 2.0 * dy * v2);
+        double tanAngle;
+        if (discriminant >= 0.0) {
+            double root = Math.sqrt(discriminant);
+            tanAngle = (v2 - root) / (gravity * distance);
+        } else {
+            // 超出理论射程时用接近最大射程的 45 度低弹道，保证仍朝目标方向投掷。
+            tanAngle = 1.0;
+        }
+        double angle = Math.atan(tanAngle);
+        return (float) Math.toDegrees(-angle);
     }
 
     /** 把方向向量的 y 分量夹到 asin 定义域内，防浮点误差产生 NaN 俯仰角。 */

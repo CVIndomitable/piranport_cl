@@ -247,12 +247,18 @@ final class AircraftFlight {
         // - 火箭机、轰炸机、鱼雷机、俯冲轰炸机、反潜机一律把水面玩家本体作为对海目标。
         //   玩家飞机是 AircraftEntity（非 LivingEntity），不会被这里的 Player 扫描误选。
         if (!craft.getResolvedDefinition().isGunFighter()) {
-            LivingEntity target = nearestSurfacePlayer(craft);
+            // 女仆/其他外部载体创建的飞机已有明确目标时保持该目标；
+            // 深海自主飞机没有绑定目标时才使用最近玩家规则。
+            LivingEntity target = craft.autonomousTarget();
+            if (target == null || !target.isAlive() || target.isRemoved()
+                    || target.level() != craft.level()) {
+                target = nearestSurfacePlayer(craft);
+                craft.autonomousTarget = target;
+            }
             if (target == null) {
                 craft.setState(AircraftEntity.FlightState.CRUISING);
                 return;
             }
-            craft.autonomousTarget = target;
         }
         AircraftCombatService.tickAutonomousAttacking(craft);
     }
@@ -402,6 +408,16 @@ final class AircraftFlight {
         if (!craft.usesBulletAttack() && !craft.requiresPayload()) return false;
         ServerLevel serverLevel = craft.level() instanceof ServerLevel level ? level : null;
         if (serverLevel == null) return false;
+
+        // 兼容女仆等外部载体：创建时绑定的目标优先于深海自主机的默认索敌。
+        // 否则女仆放出的飞机会把“传入目标”丢掉，改去寻找最近玩家或空中中立生物。
+        LivingEntity explicitTarget = craft.autonomousTarget();
+        if (explicitTarget != null && explicitTarget.level() == craft.level()
+                && explicitTarget.isAlive() && !explicitTarget.isRemoved()) {
+            craft.setState(AircraftEntity.FlightState.ATTACKING);
+            return true;
+        }
+
         boolean hasTarget;
         if (craft.getResolvedDefinition().isGunFighter()) {
             // 只有 GUN 战斗机争夺制空：64 格内的玩家飞机与中立生物

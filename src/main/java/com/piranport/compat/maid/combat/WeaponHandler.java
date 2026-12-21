@@ -10,6 +10,11 @@ public interface WeaponHandler {
 
     void fire(EntityMaid maid, LivingEntity target, ItemStack stack);
 
+    /** Target-side validation that must happen before cooldown is committed. */
+    default boolean canFireAtTarget(EntityMaid maid, LivingEntity target, ItemStack stack) {
+        return target != null && target.isAlive() && !target.isRemoved();
+    }
+
     int cooldownTicks(ItemStack stack);
 
     /** Resolves cooldown with the firing world available for runtime overrides. */

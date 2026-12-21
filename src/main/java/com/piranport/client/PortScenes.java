@@ -67,8 +67,8 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_quick_repair, "piranport:quick_repair");
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_flare_launcher, "piranport:flare_launcher");
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_smoke_candle, "piranport:smoke_candle");
-        scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
-        scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_fire_control_radar", "piranport:standard_sonar");
+        scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_sonar");
+        scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_fire_control_radar");
         HarborLifeScenes.add(scenes);
         HarborAddonScenes.add(scenes);
         String[] entrances = java.util.stream.Stream.concat(
@@ -80,16 +80,16 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DUNGEON, "lectern_center", PortScenes::dungeon_lectern_entry_lectern_details, entrances);
         scenes.add(PortChapter.DUNGEON, "lectern_left", PortScenes::dungeon_nodes_progression, entrances);
         HarborWorkshopScenes.add(scenes, entrances);
-        String[] enhancements = {"piranport:medium_ship_core", "piranport:small_armor_plate", "piranport:standard_engine",
+        String[] enhancements = {"piranport:small_armor_plate", "piranport:standard_engine",
                 "piranport:standard_sonar", "piranport:torpedo_reload"};
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::install, enhancements);
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::remove, enhancements);
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_basic, "piranport:single_small_gun");
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_toggle, "piranport:single_small_gun");
-        String[] refueling = {"piranport:fuel", "piranport:small_ship_core", "piranport:medium_ship_core",
+        String[] cores = {"piranport:small_ship_core", "piranport:medium_ship_core",
                 "piranport:large_ship_core", "piranport:submarine_ship_core"};
-        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::voyage, refueling);
-        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::fuel, refueling);
+        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::voyage, cores);
+        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::fuel, "piranport:fuel");
         scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_weight, "piranport:small_ship_core", "piranport:medium_ship_core", "piranport:large_ship_core", "piranport:submarine_ship_core");
         scenes.add(PortChapter.CORE, "deck5", RiggingAppearanceOverlay::story,
                 "piranport:small_ship_core", "piranport:medium_ship_core",

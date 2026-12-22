@@ -63,12 +63,12 @@ public class CannonHandler implements WeaponHandler {
     }
 
     @Override
-    public void fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
-        if (!(stack.getItem() instanceof ArtilleryItem ai)) return;
+    public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
+        if (!(stack.getItem() instanceof ArtilleryItem ai)) return false;
         Level level = maid.level();
         if (level.isClientSide() || !maid.isAlive() || target == null || !target.isAlive()
                 || target.level() != level || new WeaponState(stack).isOnCooldown(level.getGameTime())
-                || stack.isDamageableItem() && stack.getDamageValue() >= ai.getEffectiveData(level).durability() - 1) return;
+                || stack.isDamageableItem() && stack.getDamageValue() >= ai.getEffectiveData(level).durability() - 1) return false;
 
         // 使用有效数据（考虑配置覆盖）
         var effectiveData = ai.getEffectiveData(maid.level());
@@ -84,12 +84,12 @@ public class CannonHandler implements WeaponHandler {
         Vec3 aimPoint = com.piranport.compat.maid.combat.MaidAimPrediction.predict(
                 target, origin, Math.max(0.02, velocity));
         Vec3 aim = aimPoint.subtract(origin);
-        if (aim.lengthSqr() < 1.0E-6) return;
+        if (aim.lengthSqr() < 1.0E-6) return false;
         aim = aim.normalize();
         // 射线方向除以长度后 y 必落在 [-1,1]；此处显式夹紧只为防浮点误差让 asin 返回 NaN
 
         Player owner = AmmoConsumer.ownerPlayer(maid);
-        if (owner == null) return;
+        if (owner == null) return false;
         List<Item> candidates = shellsFor(maid.level(), stack);
 
         // 先按「副手优先、否则候选表顺序」取偏好弹种，再逐类取弹。
@@ -109,7 +109,7 @@ public class CannonHandler implements WeaponHandler {
                     AmmoConsumer.countItem(owner, shell) - already);
             for (int i = 0; i < n; i++) shotShells.add(shell);
         }
-        if (shotShells.size() != barrels) return;
+        if (shotShells.size() != barrels) return false;
         int sourceCaliber = effectiveData.caliber();
         List<CannonFireService.Shot> shots = new ArrayList<>(barrels);
         for (Item shell : shotShells) {
@@ -134,10 +134,10 @@ public class CannonHandler implements WeaponHandler {
                         new CannonAim.DirectAim(aimPoint), spawnPos);
                 shots.add(new CannonFireService.Shot(request, aim, CannonAmmoRules.isType3Shell(shellStack)));
             } catch (IllegalArgumentException invalid) {
-                return;
+                return false;
             }
         }
-        if (!CannonFireService.validatePlan(shots).isEmpty()) return;
+        if (!CannonFireService.validatePlan(shots).isEmpty()) return false;
         var result = CannonFireService.emit(shots);
         for (int index = 0; index < result.shots(); index++) {
             Item shell = shotShells.get(index);
@@ -145,6 +145,7 @@ public class CannonHandler implements WeaponHandler {
         }
         if (result.shots() > 0 && stack.isDamageableItem()) stack.setDamageValue(stack.getDamageValue() + 1);
         if (result.shots() > 0) CannonSounds.playCannonFireSound(level, maid, stack);
+        return result.shots() > 0;
     }
 
     /** 把方向向量的 y 分量夹到 asin 定义域内。 */

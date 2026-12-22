@@ -328,7 +328,10 @@ public class ClientGameEvents {
 
     @SubscribeEvent
     public static void onWorldUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof ClientLevel oldLevel) clearWorldVisuals(oldLevel);
+        if (event.getLevel() instanceof ClientLevel oldLevel) {
+            clearWorldVisuals(oldLevel);
+            com.piranport.compat.maid.combat.ClientMaidCombatStats.clear();
+        }
     }
 
     // 同维度重生会复用世界，按旧玩家清理，保留其他玩家尚在播放的动画。
@@ -348,6 +351,7 @@ public class ClientGameEvents {
     @SubscribeEvent
     public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientFireControlData.clear();
+        com.piranport.compat.maid.combat.ClientMaidCombatStats.clear();
         ClientReconData.clearRecon();
         ClientInputCoordinator.resetClientState();
         ClientSkinData.clear();

@@ -34,21 +34,24 @@ public class AircraftHandler implements WeaponHandler {
     }
 
     @Override
-    public void fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
+    public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
         Player owner = AmmoConsumer.ownerPlayer(maid);
-        if (AmmoConsumer.consumeItem(owner, ModItems.FUEL.get(), FUEL_PER_LAUNCH) < FUEL_PER_LAUNCH) {
-            return;
-        }
+        if (!AmmoConsumer.hasItem(owner, ModItems.FUEL.get(), FUEL_PER_LAUNCH)) return false;
 
         Level level = maid.level();
         Vec3 spawn = maid.position().add(0, 2.0, 0);
         try {
             var plane = AircraftLaunchService.createAutonomous(level, spawn, stack, target, null);
-            if (plane != null) {
-                level.addFreshEntity(plane);
-            }
+            if (plane == null || AmmoConsumer.consumeItem(owner, ModItems.FUEL.get(), FUEL_PER_LAUNCH)
+                    < FUEL_PER_LAUNCH) return false;
+            if (level.addFreshEntity(plane)) return true;
+
+            // Restore the fuel if the level refuses the entity after the preflight checks.
+            ItemStack fuel = new ItemStack(ModItems.FUEL.get(), FUEL_PER_LAUNCH);
+            if (!owner.getInventory().add(fuel)) owner.drop(fuel, false);
         } catch (Throwable t) {
             PiranPort.LOGGER.warn("[Compat/Maid] Aircraft autonomous launch failed: {}", t.toString());
         }
+        return false;
     }
 }

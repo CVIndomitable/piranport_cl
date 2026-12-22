@@ -33,8 +33,8 @@ public class DepthChargeHandler implements WeaponHandler {
     }
 
     @Override
-    public void fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
-        if (!(stack.getItem() instanceof DepthChargeLauncherItem launcher)) return;
+    public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
+        if (!(stack.getItem() instanceof DepthChargeLauncherItem launcher)) return false;
 
         // 弹道判定先于扣弹药：目标位置与发射点重合时 aim 退化为零向量，
         // 且 Math.asin 在 |y| > 1 时返回 NaN。判定若放在消耗之后，
@@ -42,7 +42,7 @@ public class DepthChargeHandler implements WeaponHandler {
         Vec3 origin = maid.getEyePosition();
         Vec3 predictedPoint = com.piranport.compat.maid.combat.MaidAimPrediction.predict(target, origin, 1.6);
         Vec3 horizontal = new Vec3(predictedPoint.x - origin.x, 0, predictedPoint.z - origin.z);
-        if (horizontal.lengthSqr() < 1.0E-6) return;
+        if (horizontal.lengthSqr() < 1.0E-6) return false;
         float yaw = (float) Math.toDegrees(Math.atan2(-horizontal.x, horizontal.z));
         float pitch = ballisticPitchDegrees(origin, predictedPoint, 1.6,
                 (float) (double) ModProjectilesConfig.DEPTH_CHARGE_GRAVITY.get());
@@ -50,13 +50,14 @@ public class DepthChargeHandler implements WeaponHandler {
         Player owner = AmmoConsumer.ownerPlayer(maid);
         int requested = Math.max(1, launcher.getChargeCount());
         int loaded = AmmoConsumer.consumeItem(owner, ModItems.DEPTH_CHARGE.get(), requested);
-        if (loaded <= 0) return;
+        if (loaded <= 0) return false;
 
         Level level = maid.level();
 
         // 基础伤害/威力与玩家发射路径同源（global.depth_charge.*）
         float damage = (float) (double) ModProjectilesConfig.DEPTH_CHARGE_DAMAGE.get();
         float explosion = (float) (double) ModProjectilesConfig.DEPTH_CHARGE_EXPLOSION_POWER.get();
+        int emitted = 0;
         for (int i = 0; i < loaded; i++) {
             DepthChargeEntity dc = new DepthChargeEntity(level, maid, damage, explosion);
             dc.setPos(origin.x, origin.y, origin.z);
@@ -69,8 +70,9 @@ public class DepthChargeHandler implements WeaponHandler {
                 offsetPitch += i == 0 ? -2f : 2f;
             }
             dc.shootFromRotation(maid, offsetPitch, offsetYaw, 0f, 1.6f, 1.0f);
-            level.addFreshEntity(dc);
+            if (level.addFreshEntity(dc)) emitted++;
         }
+        return emitted > 0;
     }
 
 

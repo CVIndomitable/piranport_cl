@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 public interface WeaponHandler {
     boolean handles(Item item);
 
-    void fire(EntityMaid maid, LivingEntity target, ItemStack stack);
+    boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack);
 
     /** Target-side validation that must happen before cooldown is committed. */
     default boolean canFireAtTarget(EntityMaid maid, LivingEntity target, ItemStack stack) {

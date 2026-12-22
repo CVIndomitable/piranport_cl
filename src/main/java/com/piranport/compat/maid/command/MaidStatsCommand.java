@@ -61,6 +61,7 @@ public class MaidStatsCommand {
             }
 
             MaidCombatStats.reset(maid);
+            com.piranport.compat.maid.combat.MaidCombatEvents.syncStats(maid);
             String name = maid.hasCustomName() ? maid.getCustomName().getString() : "女仆";
 
             context.getSource().sendSuccess(() ->

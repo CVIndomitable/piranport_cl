@@ -67,15 +67,23 @@ public final class MaidWeaponFirer {
         if (cd != null && cd.isOnCooldown(now)) return;
         if (!h.hasAmmo(maid, stack)) return;
         if (!h.canFireAtTarget(maid, target, stack)) return;
+        boolean fired = false;
+        boolean failed = false;
         try {
-            h.fire(maid, target, stack);
-            MaidCombatStats.recordShot(maid);
+            fired = h.fire(maid, target, stack);
+            if (fired) {
+                MaidCombatStats.recordShot(maid);
+                MaidCombatEvents.syncStats(maid);
+            }
         } catch (Throwable t) {
+            failed = true;
             PiranPort.LOGGER.error("[Compat/Maid] Weapon fire failed for {}", stack.getItem(), t);
         } finally {
-            int ticks = h.cooldownTicks(maid, stack);
-            if (ticks > 0) {
-                stack.set(ModDataComponents.WEAPON_COOLDOWN.get(), WeaponCooldown.of(now + ticks, ticks));
+            if (fired || failed) {
+                int ticks = h.cooldownTicks(maid, stack);
+                if (ticks > 0) {
+                    stack.set(ModDataComponents.WEAPON_COOLDOWN.get(), WeaponCooldown.of(now + ticks, ticks));
+                }
             }
         }
     }

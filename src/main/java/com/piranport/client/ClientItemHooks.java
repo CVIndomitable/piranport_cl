@@ -145,6 +145,11 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
     }
 
     @Override
+    public void updateMaidCombatStats(UUID maidId, int kills, float damage, int shots) {
+        com.piranport.compat.maid.combat.ClientMaidCombatStats.update(maidId, kills, damage, shots);
+    }
+
+    @Override
     public void displayClientMessage(Component message) {
         displayClientMessage(message, true);
     }

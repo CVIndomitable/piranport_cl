@@ -3,19 +3,29 @@ package com.piranport.compat.maid.combat;
 import com.github.tartaricacid.touhoulittlemaid.api.event.MaidTickEvent;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.piranport.compat.maid.task.TaskInjector;
+import com.piranport.network.MaidCombatStatsPayload;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.player.Inventory;
+import com.piranport.registry.ModItems;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import com.piranport.registry.ModItems;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class MaidCombatEvents {
+    private static final Map<UUID, Long> LAST_SYNCED_REVISION = new ConcurrentHashMap<>();
+
     private MaidCombatEvents() {}
 
     @SubscribeEvent
@@ -24,6 +34,16 @@ public final class MaidCombatEvents {
         if (maid.level().isClientSide) return;
         if (maid.tickCount % 20 != 0) return;
         if (!TaskInjector.isInjected()) TaskInjector.tryInject();
+        syncStatsIfChanged(maid);
+    }
+
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof EntityMaid maid && event.getEntity() instanceof ServerPlayer player) {
+            MaidCombatStats.Stats stats = MaidCombatStats.get(maid);
+            PacketDistributor.sendToPlayer(player, new MaidCombatStatsPayload(
+                    maid.getUUID(), stats.kills, stats.totalDamage, stats.shotsFired));
+        }
     }
 
     @SubscribeEvent
@@ -31,6 +51,7 @@ public final class MaidCombatEvents {
         if (event.getLevel().isClientSide) return;
         if (event.getEntity() instanceof EntityMaid maid) {
             MaidCombatStats.remove(maid.getUUID());
+            LAST_SYNCED_REVISION.remove(maid.getUUID());
         }
     }
 
@@ -59,6 +80,7 @@ public final class MaidCombatEvents {
 
     @SubscribeEvent
     public static void onLivingDamage(LivingDamageEvent.Pre event) {
+        if (event.getEntity().level().isClientSide()) return;
         EntityMaid attacker = resolveMaidAttacker(event.getSource());
         if (attacker != null) {
             MaidCombatStats.recordDamage(attacker, event.getNewDamage());
@@ -67,10 +89,30 @@ public final class MaidCombatEvents {
 
     @SubscribeEvent
     public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getEntity().level().isClientSide()) return;
         EntityMaid attacker = resolveMaidAttacker(event.getSource());
         if (attacker != null) {
             MaidCombatStats.recordKill(attacker);
+            syncStats(attacker);
         }
+    }
+
+    private static void syncStatsIfChanged(EntityMaid maid) {
+        MaidCombatStats.Stats stats = MaidCombatStats.get(maid);
+        if (LAST_SYNCED_REVISION.getOrDefault(maid.getUUID(), -1L) != stats.revision) {
+            syncStats(maid);
+        }
+    }
+
+    public static void syncStats(EntityMaid maid) {
+        MaidCombatStats.Stats stats = MaidCombatStats.get(maid);
+        LAST_SYNCED_REVISION.put(maid.getUUID(), stats.revision);
+        MaidCombatStatsPayload payload = new MaidCombatStatsPayload(
+                maid.getUUID(), stats.kills, stats.totalDamage, stats.shotsFired);
+        if (maid.getOwner() instanceof ServerPlayer owner) {
+            PacketDistributor.sendToPlayer(owner, payload);
+        }
+        PacketDistributor.sendToPlayersTrackingEntity(maid, payload);
     }
 
     private static EntityMaid resolveMaidAttacker(DamageSource source) {

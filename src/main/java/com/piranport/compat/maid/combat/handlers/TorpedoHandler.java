@@ -38,8 +38,8 @@ public class TorpedoHandler implements WeaponHandler {
     }
 
     @Override
-    public void fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
-        if (!(stack.getItem() instanceof TorpedoLauncherItem launcher)) return;
+    public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
+        if (!(stack.getItem() instanceof TorpedoLauncherItem launcher)) return false;
         Player owner = AmmoConsumer.ownerPlayer(maid);
         int tubes = Math.max(1, launcher.getTubeCount());
         int caliber = launcher.getCaliber();
@@ -55,7 +55,7 @@ public class TorpedoHandler implements WeaponHandler {
         Vec3 predicted = com.piranport.compat.maid.combat.MaidAimPrediction.predict(target, origin, speed);
         Vec3 aim = predicted.subtract(origin);
         aim = new Vec3(aim.x, 0, aim.z);
-        if (aim.lengthSqr() < 1.0E-6) return;
+        if (aim.lengthSqr() < 1.0E-6) return false;
         aim = aim.normalize();
         float baseYaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
 
@@ -66,7 +66,7 @@ public class TorpedoHandler implements WeaponHandler {
             loaded = tubes;
         } else {
             loaded = AmmoConsumer.consume(owner, caliberMatcher(caliber), tubes);
-            if (loaded <= 0) return;
+            if (loaded <= 0) return false;
         }
 
         Level level = maid.level();
@@ -74,6 +74,7 @@ public class TorpedoHandler implements WeaponHandler {
         int lifetime = reference != null ? reference.getLifetimeTicks() : 360;
 
         float[] offsets = spreadOffsets(loaded);
+        int emitted = 0;
         for (int i = 0; i < loaded; i++) {
             float yaw = baseYaw + offsets[i];
             TorpedoEntity torp = new TorpedoEntity(level, maid, caliber);
@@ -86,8 +87,9 @@ public class TorpedoHandler implements WeaponHandler {
             Vec3 spawn = origin.add(direction.scale(0.6));
             torp.setPos(spawn.x, spawn.y, spawn.z);
             torp.shootFromRotation(maid, 0f, yaw, 0f, speed, 0.5f);
-            level.addFreshEntity(torp);
+            if (level.addFreshEntity(torp)) emitted++;
         }
+        return emitted > 0;
     }
 
     private static Predicate<ItemStack> caliberMatcher(int caliber) {

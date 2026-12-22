@@ -6,18 +6,30 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class MaidCombatStats {
+public final class MaidCombatStats {
     private static final Map<UUID, Stats> STATS_MAP = new ConcurrentHashMap<>();
 
-    public static class Stats {
-        public int kills = 0;
-        public float totalDamage = 0f;
-        public int shotsFired = 0;
+    private MaidCombatStats() {}
+
+    public static final class Stats {
+        public int kills;
+        public float totalDamage;
+        public int shotsFired;
+        public long revision;
+
+        public Stats() {}
+
+        public Stats(int kills, float totalDamage, int shotsFired) {
+            this.kills = kills;
+            this.totalDamage = totalDamage;
+            this.shotsFired = shotsFired;
+        }
 
         public void reset() {
             kills = 0;
             totalDamage = 0f;
             shotsFired = 0;
+            revision++;
         }
     }
 
@@ -26,15 +38,21 @@ public class MaidCombatStats {
     }
 
     public static void recordKill(LivingEntity maid) {
-        get(maid).kills++;
+        Stats stats = get(maid);
+        stats.kills++;
+        stats.revision++;
     }
 
     public static void recordDamage(LivingEntity maid, float damage) {
-        get(maid).totalDamage += damage;
+        Stats stats = get(maid);
+        stats.totalDamage += damage;
+        stats.revision++;
     }
 
     public static void recordShot(LivingEntity maid) {
-        get(maid).shotsFired++;
+        Stats stats = get(maid);
+        stats.shotsFired++;
+        stats.revision++;
     }
 
     public static void reset(LivingEntity maid) {

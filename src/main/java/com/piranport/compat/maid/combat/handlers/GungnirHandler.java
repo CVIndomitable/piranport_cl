@@ -23,11 +23,11 @@ public class GungnirHandler implements WeaponHandler {
     }
 
     @Override
-    public void fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
+    public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
         Level level = maid.level();
         Vec3 origin = maid.getEyePosition();
         Vec3 aim = com.piranport.compat.maid.combat.MaidAimPrediction.predict(target, origin, 1.2).subtract(origin);
-        if (aim.lengthSqr() < 1.0E-6) return;
+        if (aim.lengthSqr() < 1.0E-6) return false;
         aim = aim.normalize();
         float yaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
         float pitch = (float) Math.toDegrees(-Math.asin(aim.y));
@@ -35,7 +35,9 @@ public class GungnirHandler implements WeaponHandler {
         GungnirEntity proj = new GungnirEntity(level, maid, stack.copy());
         proj.setPos(origin.x, origin.y, origin.z);
         proj.shootFromRotation(maid, pitch, yaw, 0f, 2.5f, 0.5f);
-        level.addFreshEntity(proj);
+        boolean added = level.addFreshEntity(proj);
+
+        if (!added) return false;
 
         // WHY: 玩家路径（GungnirItem.use）是「清空手持 + 实体返还时按耐久扣 1 并入背包」，
         // 枪本体在投掷瞬间就离开了玩家。女仆没有玩家背包，若照抄「清空手持」则枪会消失；
@@ -52,5 +54,6 @@ public class GungnirHandler implements WeaponHandler {
         if (stack.isEmpty()) {
             maid.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         }
+        return added;
     }
 }

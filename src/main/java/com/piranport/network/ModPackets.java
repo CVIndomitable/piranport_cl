@@ -20,6 +20,8 @@ public class ModPackets {
                 com.piranport.dungeon.network.ChooseFollowerPayload.STREAM_CODEC,
                 com.piranport.dungeon.network.ChooseFollowerPayload::handle);
         registrar.playToClient(HarpPerformancePayload.TYPE, HarpPerformancePayload.STREAM_CODEC, HarpPerformancePayload::handle);
+        registrar.playToClient(MaidCombatStatsPayload.TYPE, MaidCombatStatsPayload.STREAM_CODEC,
+                MaidCombatStatsPayload::handle);
         registrar.playToClient(AircraftLaunchVisualPayload.TYPE, AircraftLaunchVisualPayload.STREAM_CODEC,
                 AircraftLaunchVisualPayload::handle);
         registrar.playToClient(AircraftLandingVisualPayload.TYPE, AircraftLandingVisualPayload.STREAM_CODEC,

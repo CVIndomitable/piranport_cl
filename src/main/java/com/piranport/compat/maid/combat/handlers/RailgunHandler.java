@@ -22,11 +22,11 @@ public class RailgunHandler implements WeaponHandler {
     }
 
     @Override
-    public void fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
+    public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
         Level level = maid.level();
         Vec3 origin = maid.getEyePosition();
         Vec3 aim = com.piranport.compat.maid.combat.MaidAimPrediction.predict(target, origin, 2.0).subtract(origin);
-        if (aim.lengthSqr() < 1.0E-6) return;
+        if (aim.lengthSqr() < 1.0E-6) return false;
         aim = aim.normalize();
         float yaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
         float pitch = (float) Math.toDegrees(-Math.asin(aim.y));
@@ -34,6 +34,7 @@ public class RailgunHandler implements WeaponHandler {
         RailgunProjectileEntity proj = new RailgunProjectileEntity(level, maid);
         proj.setPos(origin.x, origin.y, origin.z);
         proj.shootFromRotation(maid, pitch, yaw, 0f, 4.0f, 0.1f);
-        level.addFreshEntity(proj);
+        boolean added = level.addFreshEntity(proj);
+        return added;
     }
 }

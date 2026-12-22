@@ -48,14 +48,14 @@ public class MissileHandler implements WeaponHandler {
     }
 
     @Override
-    public void fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
-        if (!(stack.getItem() instanceof MissileLauncherItem launcher)) return;
+    public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
+        if (!(stack.getItem() instanceof MissileLauncherItem launcher)) return false;
 
         // 防空导弹目标预检查
         if (launcher.getMissileType() == MissileEntity.MissileType.ANTI_AIR) {
             if (target.onGround() || target.isInWater()) {
                 // 防空导弹无法攻击地面/水中目标，静默跳过
-                return;
+                return false;
             }
         }
 
@@ -65,7 +65,7 @@ public class MissileHandler implements WeaponHandler {
         Vec3 origin = maid.getEyePosition();
         Vec3 predictedPoint = com.piranport.compat.maid.combat.MaidAimPrediction.predict(target, origin, 0.5);
         Vec3 aim = predictedPoint.subtract(origin);
-        if (aim.lengthSqr() < 1.0E-6) return;
+        if (aim.lengthSqr() < 1.0E-6) return false;
         aim = aim.normalize();
         float yaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
         float pitch = (float) Math.toDegrees(-Math.asin(clampUnit(aim.y)));
@@ -74,7 +74,7 @@ public class MissileHandler implements WeaponHandler {
         int burst = Math.max(1, launcher.getBurstCount());
         Item ammo = launcher.getAmmoItem();
         int loaded = ammo == null ? burst : AmmoConsumer.consumeItem(owner, ammo, burst);
-        if (loaded <= 0) return;
+        if (loaded <= 0) return false;
 
         Level level = maid.level();
         float damage = launcher.getDamage();
@@ -82,14 +82,16 @@ public class MissileHandler implements WeaponHandler {
         float explosion = launcher.getExplosionPower();
         String ammoId = ammo != null ? BuiltInRegistries.ITEM.getKey(ammo).toString() : "";
 
+        int emitted = 0;
         for (int i = 0; i < loaded; i++) {
             MissileEntity missile = new MissileEntity(level, launcher.getMissileType(), damage, armorPen, explosion, ammoId);
             missile.setOwner(maid);
             missile.setPos(origin.x, origin.y, origin.z);
             missile.setTrackedTarget(target);
             missile.shootFromRotation(maid, pitch, yaw, 0f, 0.5f, 1.5f);
-            level.addFreshEntity(missile);
+            if (level.addFreshEntity(missile)) emitted++;
         }
+        return emitted > 0;
     }
 
     /** 把方向向量的 y 分量夹到 asin 定义域内，防浮点误差产生 NaN 俯仰角。 */

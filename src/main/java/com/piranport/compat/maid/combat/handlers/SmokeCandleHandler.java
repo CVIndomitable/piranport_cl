@@ -28,19 +28,21 @@ public class SmokeCandleHandler implements WeaponHandler {
     }
 
     @Override
-    public void fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
+    public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
         Level level = maid.level();
         BlockState smoke = ModBlocks.SMOKE_SCREEN.get().defaultBlockState();
         BlockPos center = maid.blockPosition();
+        boolean placed = false;
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 for (int dy = 0; dy <= 1; dy++) {
                     BlockPos pos = center.offset(dx, dy, dz);
                     if (level.getBlockState(pos).isAir()) {
-                        level.setBlock(pos, smoke, 3);
+                        placed |= level.setBlock(pos, smoke, 3);
                     }
                 }
             }
         }
+        return placed;
     }
 }

@@ -102,6 +102,10 @@ public final class ClientHooks {
         bridge.setFireControlTargets(targetUUIDs);
     }
 
+    public static void updateMaidCombatStats(UUID maidId, int kills, float damage, int shots) {
+        bridge.updateMaidCombatStats(maidId, kills, damage, shots);
+    }
+
     public static void displayClientMessage(Component message) {
         bridge.displayClientMessage(message);
     }

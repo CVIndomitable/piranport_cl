@@ -52,6 +52,8 @@ public interface ClientBridge {
 
     void setFireControlTargets(List<UUID> targetUUIDs);
 
+    default void updateMaidCombatStats(UUID maidId, int kills, float damage, int shots) {}
+
     void displayClientMessage(Component message);
 
     void displayClientMessage(Component message, boolean overlay);

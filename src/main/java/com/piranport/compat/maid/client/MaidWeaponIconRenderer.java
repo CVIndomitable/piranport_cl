@@ -2,6 +2,7 @@ package com.piranport.compat.maid.client;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.piranport.compat.maid.combat.ClientMaidCombatStats;
 import com.piranport.compat.maid.combat.MaidCombatStats;
 import com.piranport.compat.maid.combat.MaidWeaponFirer;
 import net.minecraft.client.Minecraft;
@@ -38,7 +39,7 @@ public class MaidWeaponIconRenderer {
                 LightTexture.FULL_BRIGHT, poseStack, buffer, maid.level(), 0);
         poseStack.popPose();
 
-        MaidCombatStats.Stats stats = MaidCombatStats.get(maid);
+        MaidCombatStats.Stats stats = ClientMaidCombatStats.get(maid.getUUID());
         if (stats.kills > 0 || stats.shotsFired > 0) {
             poseStack.pushPose();
             poseStack.translate(0, -12, 0);

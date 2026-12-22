@@ -24,7 +24,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.grower.TreeGrower;
@@ -117,11 +116,6 @@ public class ModBlocks {
                 ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, name));
     }
 
-    private static DeferredBlock<RotatedPillarBlock> registerTreeLog(String name) {
-        return BLOCKS.register(name, () -> new RotatedPillarBlock(
-                BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG)));
-    }
-
     private static DeferredBlock<LeavesBlock> registerTreeLeaves(String name) {
         return BLOCKS.register(name, () -> new LeavesBlock(
                 BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LEAVES)));
@@ -143,9 +137,6 @@ public class ModBlocks {
             ResourceKey.create(Registries.CONFIGURED_FEATURE,
                     ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "peach_tree"));
 
-    public static final DeferredBlock<RotatedPillarBlock> PEACH_LOG =
-            BLOCKS.register("peach_log", () -> new RotatedPillarBlock(
-                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_LOG)));
 
     public static final DeferredBlock<LeavesBlock> PEACH_LEAVES =
             registerTreeLeaves("peach_leaves");
@@ -160,8 +151,6 @@ public class ModBlocks {
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> MAIDENHAIR_TREE_FEATURE_KEY =
             treeFeatureKey("maidenhair_tree");
-    public static final DeferredBlock<RotatedPillarBlock> MAIDENHAIR_LOG =
-            registerTreeLog("maidenhair_log");
     public static final DeferredBlock<LeavesBlock> MAIDENHAIR_LEAVES =
             registerTreeLeaves("maidenhair_leaves");
     public static final DeferredBlock<SaplingBlock> MAIDENHAIR_SAPLING =
@@ -169,8 +158,6 @@ public class ModBlocks {
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> SAGO_PALM_TREE_FEATURE_KEY =
             treeFeatureKey("sago_palm_tree");
-    public static final DeferredBlock<RotatedPillarBlock> SAGO_PALM_LOG =
-            registerTreeLog("sago_palm_log");
     public static final DeferredBlock<LeavesBlock> SAGO_PALM_LEAVES =
             registerTreeLeaves("sago_palm_leaves");
     public static final DeferredBlock<SaplingBlock> SAGO_PALM_SAPLING =
@@ -178,8 +165,6 @@ public class ModBlocks {
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> GARDENIA_TREE_FEATURE_KEY =
             treeFeatureKey("gardenia_tree");
-    public static final DeferredBlock<RotatedPillarBlock> GARDENIA_LOG =
-            registerTreeLog("gardenia_log");
     public static final DeferredBlock<LeavesBlock> GARDENIA_LEAVES =
             registerTreeLeaves("gardenia_leaves");
     public static final DeferredBlock<SaplingBlock> GARDENIA_SAPLING =
@@ -187,8 +172,6 @@ public class ModBlocks {
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> CHINESE_PLUM_TREE_FEATURE_KEY =
             treeFeatureKey("chinese_plum_tree");
-    public static final DeferredBlock<RotatedPillarBlock> CHINESE_PLUM_LOG =
-            registerTreeLog("chinese_plum_log");
     public static final DeferredBlock<LeavesBlock> CHINESE_PLUM_LEAVES =
             registerTreeLeaves("chinese_plum_leaves");
     public static final DeferredBlock<SaplingBlock> CHINESE_PLUM_SAPLING =
@@ -196,8 +179,6 @@ public class ModBlocks {
 
     public static final ResourceKey<ConfiguredFeature<?, ?>> MAPPLE_TREE_FEATURE_KEY =
             treeFeatureKey("mapple_tree");
-    public static final DeferredBlock<RotatedPillarBlock> MAPPLE_LOG =
-            registerTreeLog("mapple_log");
     public static final DeferredBlock<LeavesBlock> MAPPLE_LEAVES =
             registerTreeLeaves("mapple_leaves");
     public static final DeferredBlock<SaplingBlock> MAPPLE_SAPLING =

@@ -430,43 +430,31 @@ public final class FoodItems {
                     ModBlocks.RYE_CROP.get(), new Item.Properties()));
 
     // ===== Phase 28: Fruit/Tree block items =====
-    public static final DeferredItem<BlockItem> PEACH_LOG =
-            ITEMS.registerSimpleBlockItem(ModBlocks.PEACH_LOG);
     public static final DeferredItem<BlockItem> PEACH_LEAVES =
             ITEMS.registerSimpleBlockItem(ModBlocks.PEACH_LEAVES);
     public static final DeferredItem<BlockItem> PEACH_SAPLING =
             ITEMS.registerSimpleBlockItem(ModBlocks.PEACH_SAPLING);
 
-    public static final DeferredItem<BlockItem> MAIDENHAIR_LOG =
-            ITEMS.registerSimpleBlockItem(ModBlocks.MAIDENHAIR_LOG);
     public static final DeferredItem<BlockItem> MAIDENHAIR_LEAVES =
             ITEMS.registerSimpleBlockItem(ModBlocks.MAIDENHAIR_LEAVES);
     public static final DeferredItem<BlockItem> MAIDENHAIR_SAPLING =
             ITEMS.registerSimpleBlockItem(ModBlocks.MAIDENHAIR_SAPLING);
 
-    public static final DeferredItem<BlockItem> SAGO_PALM_LOG =
-            ITEMS.registerSimpleBlockItem(ModBlocks.SAGO_PALM_LOG);
     public static final DeferredItem<BlockItem> SAGO_PALM_LEAVES =
             ITEMS.registerSimpleBlockItem(ModBlocks.SAGO_PALM_LEAVES);
     public static final DeferredItem<BlockItem> SAGO_PALM_SAPLING =
             ITEMS.registerSimpleBlockItem(ModBlocks.SAGO_PALM_SAPLING);
 
-    public static final DeferredItem<BlockItem> GARDENIA_LOG =
-            ITEMS.registerSimpleBlockItem(ModBlocks.GARDENIA_LOG);
     public static final DeferredItem<BlockItem> GARDENIA_LEAVES =
             ITEMS.registerSimpleBlockItem(ModBlocks.GARDENIA_LEAVES);
     public static final DeferredItem<BlockItem> GARDENIA_SAPLING =
             ITEMS.registerSimpleBlockItem(ModBlocks.GARDENIA_SAPLING);
 
-    public static final DeferredItem<BlockItem> CHINESE_PLUM_LOG =
-            ITEMS.registerSimpleBlockItem(ModBlocks.CHINESE_PLUM_LOG);
     public static final DeferredItem<BlockItem> CHINESE_PLUM_LEAVES =
             ITEMS.registerSimpleBlockItem(ModBlocks.CHINESE_PLUM_LEAVES);
     public static final DeferredItem<BlockItem> CHINESE_PLUM_SAPLING =
             ITEMS.registerSimpleBlockItem(ModBlocks.CHINESE_PLUM_SAPLING);
 
-    public static final DeferredItem<BlockItem> MAPPLE_LOG =
-            ITEMS.registerSimpleBlockItem(ModBlocks.MAPPLE_LOG);
     public static final DeferredItem<BlockItem> MAPPLE_LEAVES =
             ITEMS.registerSimpleBlockItem(ModBlocks.MAPPLE_LEAVES);
     public static final DeferredItem<BlockItem> MAPPLE_SAPLING =

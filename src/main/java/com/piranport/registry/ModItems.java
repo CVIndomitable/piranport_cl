@@ -689,27 +689,21 @@ public class ModItems {
     public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> RYE_SEEDS = FoodItems.RYE_SEEDS;
 
     // ===== Phase 28: Fruit/Tree block items (extracted to FoodItems) =====
-    public static final DeferredItem<BlockItem> PEACH_LOG = FoodItems.PEACH_LOG;
     public static final DeferredItem<BlockItem> PEACH_LEAVES = FoodItems.PEACH_LEAVES;
     public static final DeferredItem<BlockItem> PEACH_SAPLING = FoodItems.PEACH_SAPLING;
 
-    public static final DeferredItem<BlockItem> MAIDENHAIR_LOG = FoodItems.MAIDENHAIR_LOG;
     public static final DeferredItem<BlockItem> MAIDENHAIR_LEAVES = FoodItems.MAIDENHAIR_LEAVES;
     public static final DeferredItem<BlockItem> MAIDENHAIR_SAPLING = FoodItems.MAIDENHAIR_SAPLING;
 
-    public static final DeferredItem<BlockItem> SAGO_PALM_LOG = FoodItems.SAGO_PALM_LOG;
     public static final DeferredItem<BlockItem> SAGO_PALM_LEAVES = FoodItems.SAGO_PALM_LEAVES;
     public static final DeferredItem<BlockItem> SAGO_PALM_SAPLING = FoodItems.SAGO_PALM_SAPLING;
 
-    public static final DeferredItem<BlockItem> GARDENIA_LOG = FoodItems.GARDENIA_LOG;
     public static final DeferredItem<BlockItem> GARDENIA_LEAVES = FoodItems.GARDENIA_LEAVES;
     public static final DeferredItem<BlockItem> GARDENIA_SAPLING = FoodItems.GARDENIA_SAPLING;
 
-    public static final DeferredItem<BlockItem> CHINESE_PLUM_LOG = FoodItems.CHINESE_PLUM_LOG;
     public static final DeferredItem<BlockItem> CHINESE_PLUM_LEAVES = FoodItems.CHINESE_PLUM_LEAVES;
     public static final DeferredItem<BlockItem> CHINESE_PLUM_SAPLING = FoodItems.CHINESE_PLUM_SAPLING;
 
-    public static final DeferredItem<BlockItem> MAPPLE_LOG = FoodItems.MAPPLE_LOG;
     public static final DeferredItem<BlockItem> MAPPLE_LEAVES = FoodItems.MAPPLE_LEAVES;
     public static final DeferredItem<BlockItem> MAPPLE_SAPLING = FoodItems.MAPPLE_SAPLING;
 

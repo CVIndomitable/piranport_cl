@@ -603,12 +603,13 @@ public final class PiranPortCommands {
         int stacks = 0;
         stacks += give(player, Items.BONE_MEAL, 64);
         stacks += giveCropSeeds(player);
-        stacks += giveTreeSet(player, ModItems.PEACH_LOG.get(), ModItems.PEACH_LEAVES.get(), ModItems.PEACH_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.MAIDENHAIR_LOG.get(), ModItems.MAIDENHAIR_LEAVES.get(), ModItems.MAIDENHAIR_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.SAGO_PALM_LOG.get(), ModItems.SAGO_PALM_LEAVES.get(), ModItems.SAGO_PALM_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.GARDENIA_LOG.get(), ModItems.GARDENIA_LEAVES.get(), ModItems.GARDENIA_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.CHINESE_PLUM_LOG.get(), ModItems.CHINESE_PLUM_LEAVES.get(), ModItems.CHINESE_PLUM_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.MAPPLE_LOG.get(), ModItems.MAPPLE_LEAVES.get(), ModItems.MAPPLE_SAPLING.get());
+        stacks += give(player, Items.OAK_LOG, 8);
+        stacks += giveTreeSet(player, ModItems.PEACH_LEAVES.get(), ModItems.PEACH_SAPLING.get());
+        stacks += giveTreeSet(player, ModItems.MAIDENHAIR_LEAVES.get(), ModItems.MAIDENHAIR_SAPLING.get());
+        stacks += giveTreeSet(player, ModItems.SAGO_PALM_LEAVES.get(), ModItems.SAGO_PALM_SAPLING.get());
+        stacks += giveTreeSet(player, ModItems.GARDENIA_LEAVES.get(), ModItems.GARDENIA_SAPLING.get());
+        stacks += giveTreeSet(player, ModItems.CHINESE_PLUM_LEAVES.get(), ModItems.CHINESE_PLUM_SAPLING.get());
+        stacks += giveTreeSet(player, ModItems.MAPPLE_LEAVES.get(), ModItems.MAPPLE_SAPLING.get());
         return stacks;
     }
 
@@ -629,9 +630,8 @@ public final class PiranPortCommands {
         return stacks;
     }
 
-    private static int giveTreeSet(ServerPlayer player, ItemLike log, ItemLike leaves, ItemLike sapling) {
+    private static int giveTreeSet(ServerPlayer player, ItemLike leaves, ItemLike sapling) {
         int stacks = 0;
-        stacks += give(player, log, 8);
         stacks += give(player, leaves, 8);
         stacks += give(player, sapling, 4);
         return stacks;

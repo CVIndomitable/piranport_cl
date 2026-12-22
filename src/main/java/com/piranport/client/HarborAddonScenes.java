@@ -47,9 +47,9 @@ final class HarborAddonScenes {
         }
         if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(TREES + "chorus_tree_sapling"))) {
             scenes.add(PortChapter.RESOURCES, "deck5", HarborAddonScenes::resourceCanopy,
-                    "piranport_resources:chorus_tree_sapling", "piranport_resources:chorus_tree_log", "piranport_resources:chorus_tree_leaves",
-                    "piranport_resources:slime_tree_sapling", "piranport_resources:slime_tree_log", "piranport_resources:slime_tree_leaves",
-                    "piranport_resources:lava_slime_tree_sapling", "piranport_resources:lava_slime_tree_log", "piranport_resources:lava_slime_tree_leaves");
+                    "piranport_resources:chorus_tree_sapling", "piranport_resources:chorus_tree_leaves",
+                    "piranport_resources:slime_tree_sapling", "piranport_resources:slime_tree_leaves",
+                    "piranport_resources:lava_slime_tree_sapling", "piranport_resources:lava_slime_tree_leaves");
             scenes.add(PortChapter.RESOURCES, "deck5", HarborAddonScenes::resourceHarvest,
                     "piranport_resources:chorus_tree_leaves", "piranport_resources:chorus_tree_sapling", "piranport_resources:slime_tree_leaves",
                     "piranport_resources:slime_tree_sapling", "piranport_resources:lava_slime_tree_leaves", "piranport_resources:lava_slime_tree_sapling");
@@ -194,8 +194,8 @@ final class HarborAddonScenes {
         deck.place(2, 2, block(TREES + "slime_tree_sapling"));
         deck.explain(2, 2, "Plant a slime tree sapling on dirt. Leave room for the canopy.");
         deck.use(2, "minecraft:bone_meal");
-        deck.change(2, 2, block(TREES + "slime_tree_log"));
-        deck.place(2, 3, block(TREES + "slime_tree_log"));
+        deck.change(2, 2, block("minecraft:oak_log"));
+        deck.place(2, 3, block("minecraft:oak_log"));
         for (int x = 1; x <= 3; x++) deck.place(x, 4, block(TREES + "slime_tree_leaves"));
         deck.explain(2, 3, "Bone meal can speed up growth. Look for resources in the leaves.");
         deck.breakBlock(1, 4);
@@ -207,15 +207,13 @@ final class HarborAddonScenes {
     private static void resourceHarvest(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("resource_harvest", "Three leaves, three possible drops");
         Deck deck = Deck.open(scene, util);
-        deck.place(2, 1, block(TREES + "chorus_tree_log"));
+        deck.place(2, 1, block("minecraft:oak_log"));
         deck.place(2, 2, block(TREES + "chorus_tree_leaves"));
         possibleDrop(scene, "chorus_tree_leaves", "minecraft:chorus_fruit");
         deck.explain(2, 2, "Chorus tree leaves can drop chorus fruit.");
-        deck.change(2, 1, block(TREES + "slime_tree_log"));
         deck.change(2, 2, block(TREES + "slime_tree_leaves"));
         possibleDrop(scene, "slime_tree_leaves", "minecraft:slime_ball");
         deck.explain(2, 2, "Slime tree leaves can drop a slimeball.");
-        deck.change(2, 1, block(TREES + "lava_slime_tree_log"));
         deck.change(2, 2, block(TREES + "lava_slime_tree_leaves"));
         possibleDrop(scene, "lava_slime_tree_leaves", "minecraft:magma_cream");
         deck.explain(2, 2, "Lava slime tree leaves can drop magma cream.");
@@ -225,7 +223,7 @@ final class HarborAddonScenes {
     private static void resourceSeasons(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("resource_seasons", "Four seasons in the canopy");
         Deck deck = Deck.open(scene, util);
-        deck.place(2, 1, block(TREES + "chorus_tree_log"));
+        deck.place(2, 1, block("minecraft:oak_log"));
         for (int x = 1; x <= 3; x++) deck.place(x, 2, seasonal("spring"));
         deck.explain(2, 2, "With seasonal colors enabled, natural leaves change over time.");
         for (String season : new String[]{"summer", "autumn", "winter"}) {

@@ -259,23 +259,17 @@ public class ModCreativeTabs {
                         output.accept(ModItems.RYE.get());
                         output.accept(ModItems.PEACH.get());
 
-                        // 树木：原木、树叶、树苗
-                        output.accept(ModItems.PEACH_LOG.get());
+                        // 树木：树叶、树苗
                         output.accept(ModItems.PEACH_LEAVES.get());
                         output.accept(ModItems.PEACH_SAPLING.get());
-                        output.accept(ModItems.MAIDENHAIR_LOG.get());
                         output.accept(ModItems.MAIDENHAIR_LEAVES.get());
                         output.accept(ModItems.MAIDENHAIR_SAPLING.get());
-                        output.accept(ModItems.SAGO_PALM_LOG.get());
                         output.accept(ModItems.SAGO_PALM_LEAVES.get());
                         output.accept(ModItems.SAGO_PALM_SAPLING.get());
-                        output.accept(ModItems.GARDENIA_LOG.get());
                         output.accept(ModItems.GARDENIA_LEAVES.get());
                         output.accept(ModItems.GARDENIA_SAPLING.get());
-                        output.accept(ModItems.CHINESE_PLUM_LOG.get());
                         output.accept(ModItems.CHINESE_PLUM_LEAVES.get());
                         output.accept(ModItems.CHINESE_PLUM_SAPLING.get());
-                        output.accept(ModItems.MAPPLE_LOG.get());
                         output.accept(ModItems.MAPPLE_LEAVES.get());
                         output.accept(ModItems.MAPPLE_SAPLING.get());
 

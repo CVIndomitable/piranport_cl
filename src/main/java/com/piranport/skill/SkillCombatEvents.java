@@ -9,7 +9,10 @@ import com.piranport.entity.TorpedoEntity;
 import com.piranport.npc.follower.DungeonFollowerManager;
 import com.piranport.npc.shipgirl.ShipGirlEntity;
 import com.piranport.skin.SkinManager;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -35,6 +38,30 @@ public final class SkillCombatEvents {
     private static final String COOLDOWN_PREFIX = SkillCooldowns.PREFIX;
     private static final java.util.Set<DamageSource> REDIRECTING = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
+    // 同一伤害源可能被多次使用。按单次伤害容器记录倍率，未进入 Pre 的命中也能被回收。
+    private static final Map<DamageContainer, Float> ATTACK_BONUSES = new WeakHashMap<>();
+    private static final Map<ServerPlayer, RamSample> LAST_POSITION = new WeakHashMap<>();
+
+    public static void resetRam(ServerPlayer player) {
+        LAST_POSITION.remove(player);
+    }
+
+    record RamSample(long tick, double x, double z) {
+        boolean fastEnough(RamSample previous) {
+            return previous != null && tick == previous.tick + 1
+                    && Math.hypot(x - previous.x, z - previous.z) >= 0.25;
+        }
+    }
+
+    private static boolean movingFastEnough(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) {
+            return Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo) >= 0.25;
+        }
+        // 玩家移动包在实体 tick 外处理，原版 xo 此时已经重置。
+        var sample = new RamSample(player.level().getGameTime(), player.getX(), player.getZ());
+        return sample.fastEnough(LAST_POSITION.put(player, sample));
+    }
+
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         if (event.getEntity() instanceof ServerPlayer player) {
@@ -59,7 +86,11 @@ public final class SkillCombatEvents {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
         if (target.level().isClientSide() || REDIRECTING.contains(event.getSource())) return;
-        event.setAmount(outgoingDamage(target, event.getSource(), event.getAmount()));
+        float multiplier = outgoingDamage(target, event.getSource(), 1F);
+        if (multiplier != 1F) {
+            ATTACK_BONUSES.put(event.getContainer(), multiplier);
+            event.setAmount(event.getAmount() * multiplier);
+        }
     }
 
     public static float outgoingDamage(Entity target, DamageSource source, float damage) {
@@ -77,26 +108,38 @@ public final class SkillCombatEvents {
                 || direct instanceof AerialBombEntity
                 || direct instanceof TorpedoEntity torpedo && torpedo.isAerialTorpedo())
                 && SkillEnchantments.has(attacker, "long_range_raid");
-        float bonus = 0;
-        if (attacker instanceof ServerPlayer player && formationHas(player, "royal_glory")) {
-            bonus = royalBonus(SkinManager.getActiveSkin(player));
-        }
-        if (guaranteed || bonus > 0 && attacker.getRandom().nextFloat() < bonus) {
-            damage *= 1.5F + bonus;
-        }
-        return damage;
+        // 玩家武器暴击尚未定稿。随从皇家荣耀在 growthDamage 中只结算一次。
+        return guaranteed ? damage * 1.5F : damage;
+    }
+
+    static boolean detected(boolean locked, boolean recentAttacker, boolean visible, double distanceSq, double range) {
+        return locked || recentAttacker || visible && distanceSq <= range * range;
     }
 
     private static boolean unaware(Entity target, Entity attacker) {
-        if (target instanceof Mob mob && (mob.getTarget() == attacker || mob.getLastHurtByMob() == attacker
-                || mob.getSensing().hasLineOfSight(attacker))) return false;
-        return !(target instanceof Player player) || !FireControlManager.isLocked(player.getUUID(), attacker.getUUID());
+        if (!(attacker instanceof LivingEntity living)) return false;
+        if (target instanceof Mob mob) {
+            double range = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+            return !detected(mob.getTarget() == attacker, mob.getLastHurtByMob() == attacker,
+                    mob.getSensing().hasLineOfSight(attacker), mob.distanceToSqr(attacker), range);
+        }
+        if (target instanceof Player player) {
+            return !FireControlManager.isLocked(player.getUUID(), attacker.getUUID())
+                    && player.getLastHurtByMob() != attacker
+                    && !com.piranport.handler.PlayerDetectionTick.detects(player, living);
+        }
+        return true;
+    }
+
+    static float transferredDamage(float original, float skillMultiplier) {
+        return original * skillMultiplier * 0.5F;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDamage(LivingDamageEvent.Pre event) {
         LivingEntity target = event.getEntity();
         if (!(target.level() instanceof ServerLevel level) || event.getNewDamage() <= 0) return;
+        Float multiplier = ATTACK_BONUSES.remove(event.getContainer());
         LivingEntity protector = target instanceof OwnableEntity pet ? pet.getOwner() : null;
         if (protector == null) protector = GolemBuilder.resolve(level, target);
         if (target instanceof ShipGirlEntity girl && girl.getFollowerOwner() != null
@@ -105,7 +148,7 @@ public final class SkillCombatEvents {
                 && ready(protector, "bonds") && !protector.isInvulnerableTo(event.getSource())) {
             REDIRECTING.add(event.getSource());
             try {
-                if (protector.hurt(event.getSource(), event.getOriginalDamage() * 0.5F)) {
+                if (protector.hurt(event.getSource(), transferredDamage(event.getOriginalDamage(), multiplier == null ? 1F : multiplier))) {
                     startCooldown(protector, "bonds", 2400);
                     event.setNewDamage(0);
                     return;
@@ -125,8 +168,11 @@ public final class SkillCombatEvents {
         if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide()
                 || !(entity instanceof ServerPlayer || entity instanceof ShipGirlEntity)) return;
         updateArmor(entity);
-        if (!ready(entity, "fearless_ram") || entity.isPassenger() || entity.getArmorValue() <= 0
-                || Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo) < 0.25) return;
+        if (entity.isPassenger() || !ready(entity, "fearless_ram") || entity.getArmorValue() <= 0) {
+            if (entity instanceof ServerPlayer player) resetRam(player);
+            return;
+        }
+        if (!movingFastEnough(entity)) return;
         boolean hit = false;
         for (LivingEntity target : entity.level().getEntitiesOfClass(LivingEntity.class,
                 entity.getBoundingBox().inflate(0.06), other -> other != entity && other.isAlive()

@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EnchantmentMenuMixin",
-    "SkillBookLootMixin"
+    "SkillBookLootMixin",
+    "RamTeleportMixin",
+    "FollowerExperienceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

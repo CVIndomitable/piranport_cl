@@ -261,6 +261,11 @@ public class ServerGameEvents {
         }
     }
 
+    public static boolean hasExperienceBoost(Player player) {
+        return player != null && (player.hasEffect(ModMobEffects.EXPERIENCE_BOOST)
+                || com.piranport.skill.SkillEnchantments.has(player, "four_guardians"));
+    }
+
     /**
      * 经验提升 Buff：按策划 §7.7 表，按等级缩放。
      * <ul>
@@ -273,8 +278,7 @@ public class ServerGameEvents {
     @SubscribeEvent
     public static void onXpDrop(LivingExperienceDropEvent event) {
         Player attacker = event.getAttackingPlayer();
-        if (attacker != null && (attacker.hasEffect(ModMobEffects.EXPERIENCE_BOOST)
-                || com.piranport.skill.SkillEnchantments.has(attacker, "four_guardians"))) {
+        if (hasExperienceBoost(attacker)) {
             var effect = attacker.getEffect(ModMobEffects.EXPERIENCE_BOOST);
             int amp = effect == null ? 0 : effect.getAmplifier();
             double multiplier = com.piranport.effect.CombatEffectRules.experienceMultiplier(amp);

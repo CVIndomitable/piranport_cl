@@ -24,12 +24,6 @@ public final class ModAdvancements {
         }
     }
 
-    public static boolean has(ServerPlayer player, String path) {
-        AdvancementHolder advancement = player.server.getAdvancements().get(PiranPort.modId(path));
-        return advancement != null
-                && player.getAdvancements().getOrStartProgress(advancement).isDone();
-    }
-
     // 引导页不能连带点亮旧的剧情根节点，否则新玩家会提前看见其他分支。
     // 原版按玩家持久保存进度，只有首次授予时返回 true。
     public static boolean awardGuide(ServerPlayer player, String step) {

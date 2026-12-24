@@ -101,7 +101,7 @@ public final class ShipGirlCoreItem extends Item {
         girl.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), 0);
         girl.loadGrowth(data, stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
         if (!level.noCollision(girl) || !level.addFreshEntity(girl)) {
-            player.displayClientMessage(Component.translatable("message.piranport.ship_girl_contract_no_space"), true);
+            player.displayClientMessage(Component.translatable("message.piranport.shipgirl_core_no_space"), true);
             return false;
         }
         deployed.update(girl);

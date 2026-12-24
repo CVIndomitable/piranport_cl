@@ -15,7 +15,6 @@ import com.piranport.item.KirinHeadbandItem;
 import com.piranport.item.MysteriousWeaponItem;
 import com.piranport.item.NavigationCompassItem;
 import com.piranport.item.RepairKitItem;
-import com.piranport.item.ShipGirlContractItem;
 import com.piranport.item.ShoukakuScytheItem;
 import com.piranport.item.SkinCoreItem;
 import com.piranport.item.SmokeCandleItem;
@@ -33,7 +32,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * 特殊物品注册表（鱼雷装填强化 / 副本系统 / 皮肤核心 / 燃料 / 工具 / 道具 /
  * 快速维修 / 调试终端 / 烟幕蜡烛 / 信号弹发射器 / 修理包 / 麒麟头带 /
- * 神秘武器 / 黎塞留指挥剑 / 舰娘契约 / 大凤伞 / 欧根盾 / 翔鹤镰刀 / 道具栏图标 /
+ * 神秘武器 / 黎塞留指挥剑 / 舰娘核心 / 大凤伞 / 欧根盾 / 翔鹤镰刀 / 道具栏图标 /
  * 足球巨星套装 / 初雪主炮 / 冈格尼尔 / 深海遗迹奖励 / 深海生成蛋）。
  *
  * <p>共享 {@link ModItems#ITEMS} 同一个 DeferredRegister，避免重复注册。
@@ -238,16 +237,11 @@ public final class SpecialtyItems {
             ITEMS.register("richelieu_command_sword",
                     () -> new CommandSwordItem(new Item.Properties().stacksTo(1)));
 
-    // ===== Ship Girl Contract =====
+    // ===== Ship Girl Core =====
     public static final DeferredItem<com.piranport.item.ShipGirlCoreItem> SHIPGIRL_CORE = ITEMS.register("shipgirl_core",
             () -> new com.piranport.item.ShipGirlCoreItem(new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<Item> OATH_RING = ITEMS.registerSimpleItem("oath_ring");
-
-    public static final DeferredItem<ShipGirlContractItem> SHIP_GIRL_CONTRACT =
-            ITEMS.register("ship_girl_contract",
-                    () -> new ShipGirlContractItem(new Item.Properties().stacksTo(1),
-                            "tooltip.piranport.ship_girl_contract"));
 
     // ===== Taihou's Umbrella (Shield) =====
     public static final DeferredItem<TaihouUmbrellaItem> TAIHOU_UMBRELLA =
@@ -433,8 +427,4 @@ public final class SpecialtyItems {
             ITEMS.register("deep_ocean_zuikaku_spawn_egg",
                     () -> new DeferredSpawnEggItem(ModEntityTypes.DEEP_OCEAN_ZUIKAKU,
                             0x2D2D3D, 0xE0A040, new Item.Properties()));
-    public static final DeferredItem<SpawnEggItem> SHIP_GIRL_SPAWN_EGG =
-            ITEMS.register("ship_girl_spawn_egg",
-                    () -> new DeferredSpawnEggItem(ModEntityTypes.SHIP_GIRL,
-                            0xFFDDCC, 0x4488FF, new Item.Properties()));
 }

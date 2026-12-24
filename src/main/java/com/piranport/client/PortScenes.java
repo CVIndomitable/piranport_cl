@@ -101,7 +101,6 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_cutting_board, "piranport:stone_mill", "piranport:cooking_pot", "piranport:cutting_board");
         scenes.add(PortChapter.SUPPLY, "reload_layout", PortScenes::reload_facility_reload_layout, "piranport:reload_facility");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::reload_facility_reload_rules, "piranport:reload_facility");
-        scenes.add(PortChapter.CORE, "deck5", PortScenes::shipgirl_orders_recruit_and_order, "piranport:ship_girl_contract", "piranport:richelieu_command_sword");
         scenes.add(PortChapter.CORE, "deck5", PortScenes::skin_core_apply_skin, "piranport:skin_core_4", "piranport:skin_core_18");
         scenes.add(PortChapter.CORE, "deck5", PortScenes::skin_core_skin_notes, "piranport:skin_core_4", "piranport:skin_core_18");
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::smoke_candle_smoke_place, "piranport:smoke_candle");
@@ -701,27 +700,6 @@ final class PortScenes implements PonderPlugin {
         scene.effects().indicateSuccess(new BlockPos(2, 1, 3));
         scene.overlay().showText(80).text("Outputs a redstone comparator signal — 15 when the output slot has a launcher, 0 when empty. Use this to chain restocks.").pointAt(new Vec3(2.5, 1.8, 3.5)).attachKeyFrame();
         scene.idle(90);
-        scene.markAsFinished();
-    }
-
-    private static void shipgirl_orders_recruit_and_order(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("shipgirl_orders_recruit_and_order", "Recruitment and Orders");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranport:ship_girl_contract"));
-        scene.overlay().showControls(new Vec3(2.5, 1.5, 2.5), Pointing.DOWN, 80).rightClick().withItem(item("piranport:ship_girl_contract"));
-        scene.overlay().showText(100).text("Hold a ship-girl contract and right-click a block with enough free space to summon a ship girl.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        spawn(scene, "piranport:ship_girl", new Vec3(3.5, 2.0, 2.5), 90.0f);
-        scene.overlay().showText(100).text("Interact with the ship girl to see status, dialogue and trades. Sneak-interact to toggle her combat AI.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranport:richelieu_command_sword"));
-        scene.overlay().showText(110).text("Without sneaking, right-click her with Richelieu's command sword to cycle follow, hold position and patrol. Check chat for the current order.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(120);
-        scene.effects().indicateSuccess(new BlockPos(3, 1, 2));
-        scene.overlay().showText(100).text("On a follow order the ship girl moves toward the player who issued it; on hold she stays near her current position.").pointAt(new Vec3(3.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
         scene.markAsFinished();
     }
 

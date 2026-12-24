@@ -1,6 +1,5 @@
 package com.piranport.npc.shipgirl;
 
-import com.piranport.advancement.ModAdvancements;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.entity.AircraftEntity;
 import com.piranport.item.ShipGirlCoreItem;
@@ -9,13 +8,11 @@ import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.item.ShipFuel;
 import com.piranport.registry.ModItems;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -24,13 +21,8 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -40,23 +32,16 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.trading.Merchant;
-import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Friendly ship girl NPC. Can be interacted with for basic status dialog.
- * Optionally fights deep ocean enemies when combat AI is enabled.
- */
-public class ShipGirlEntity extends PathfinderMob implements Merchant {
+/** Shared by raised followers and temporary dungeon followers. */
+public class ShipGirlEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_SKIN_VARIANT =
             SynchedEntityData.defineId(ShipGirlEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_RAPPORT =
@@ -70,22 +55,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
             KITCHEN_GODDESS_VARIANT
     };
-    private static final int MAX_RAPPORT = 100;
-    private static final int BRANCH_RECON = 1;
-    private static final int BRANCH_MAINTENANCE = 1 << 1;
-    private static final int BRANCH_DRILL = 1 << 2;
-    private static final int BRANCH_AIR_COVER = 1 << 3;
-    private static final int BRANCH_BEACON_RESEARCH = 1 << 4;
-    private static final int BRANCH_ALLIANCE_SUPPLY = 1 << 5;
-    private static final int[] BRANCH_FLAGS = {
-            BRANCH_RECON,
-            BRANCH_MAINTENANCE,
-            BRANCH_DRILL,
-            BRANCH_AIR_COVER,
-            BRANCH_BEACON_RESEARCH,
-            BRANCH_ALLIANCE_SUPPLY
-    };
-
     enum OrderMode {
         PATROL("message.piranport.ship_girl_order_mode_patrol"),
         FOLLOW("message.piranport.ship_girl_order_mode_follow"),
@@ -98,43 +67,9 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         }
     }
 
-    enum QuestStage {
-        INTEL("message.piranport.ship_girl_quest_stage_intel"),
-        PREPARATION("message.piranport.ship_girl_quest_stage_preparation"),
-        CALIBRATION("message.piranport.ship_girl_quest_stage_calibration"),
-        COMPLETE("message.piranport.ship_girl_quest_stage_complete");
-
-        private final String translationKey;
-
-        QuestStage(String translationKey) {
-            this.translationKey = translationKey;
-        }
-    }
-
-    enum FollowUpStage {
-        FLAGSHIP_DEBRIEF("message.piranport.ship_girl_followup_stage_flagship"),
-        BEACON_STABILIZATION("message.piranport.ship_girl_followup_stage_beacon"),
-        ALLIANCE_CONTACT("message.piranport.ship_girl_followup_stage_alliance"),
-        COMPLETE("message.piranport.ship_girl_followup_stage_complete");
-
-        private final String translationKey;
-
-        FollowUpStage(String translationKey) {
-            this.translationKey = translationKey;
-        }
-    }
-
-    private boolean combatAiEnabled = true;
     private OrderMode orderMode = OrderMode.PATROL;
     private UUID orderPlayerUuid = null;
     private BlockPos orderHomePos = null;
-    private Player tradingPlayer = null;
-    private MerchantOffers offers = null;
-    private int tradeXp = 0;
-    private QuestStage questStage = QuestStage.INTEL;
-    private FollowUpStage followUpStage = FollowUpStage.FLAGSHIP_DEBRIEF;
-    private int rapport = 0;
-    private int branchMask = 0;
     private final Set<String> followerRoles = new HashSet<>();
     private int[] equipmentSlots = new int[3];
     private UUID followerOwner;
@@ -180,24 +115,33 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         this.goalSelector.addGoal(2, new FollowOrderGoal(this, 1.05, 4.0f, 12.0f));
         this.goalSelector.addGoal(3, new HoldPositionGoal(this, 0.9));
         this.goalSelector.addGoal(4, new ShipGirlCombatGoal(this));
-        this.goalSelector.addGoal(5, new PatrolStrollGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0f));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
-        // Target deep ocean enemies — runtime-gated by combatAiEnabled
+        // Dungeon targeting is managed separately.
         this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(
                 this, LivingEntity.class, 10, true, false,
                 e -> e instanceof AbstractDeepOceanEntity) {
             @Override
             public boolean canUse() {
-                return followerInstance == null && isCombatAiEnabled() && super.canUse();
+                return followerInstance == null && super.canUse();
             }
 
             @Override
             public boolean canContinueToUse() {
-                return followerInstance == null && isCombatAiEnabled() && super.canContinueToUse();
+                return followerInstance == null && super.canContinueToUse();
             }
         });
+    }
+
+    @Override
+    public void tick() {
+        // Older saves also used this entity type for standalone NPCs.
+        if (!level().isClientSide() && growth == null && !temporaryFollower) {
+            discard();
+            return;
+        }
+        super.tick();
     }
 
     @Override
@@ -305,7 +249,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         orderMode = OrderMode.FOLLOW;
         setSkinVariant(character.skin());
         setCustomName(Component.translatable("shipgirl.piranport." + character.id()));
-        setCombatAiEnabled(true);
         loadGrowthCargo();
         syncGrowthAttributes();
         setHealth(Math.clamp(data.getFloat("Health"), 1, getMaxHealth()));
@@ -740,10 +683,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         return skinVariant;
     }
 
-    public boolean isCombatAiEnabled() {
-        return combatAiEnabled;
-    }
-
     /**
      * 对空索敌入口：返回范围内最近的敌方（深海自主）飞机。
      *
@@ -754,7 +693,7 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
      */
     @Nullable
     public AircraftEntity findHostileAircraft(double range) {
-        if (!combatAiEnabled || level().isClientSide()) return null;
+        if (level().isClientSide()) return null;
         return level().getEntitiesOfClass(AircraftEntity.class,
                         getBoundingBox().inflate(range),
                         aircraft -> aircraft.isAlive() && aircraft.isAutonomous() && !aircraft.isFollowerAircraft()
@@ -763,10 +702,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
                 .stream()
                 .min(java.util.Comparator.comparingDouble(this::distanceTo))
                 .orElse(null);
-    }
-
-    public void setCombatAiEnabled(boolean enabled) {
-        this.combatAiEnabled = enabled;
     }
 
     public boolean isFollowingOrder() {
@@ -796,46 +731,10 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        if (temporaryFollower || getFollowerOwner() != null && !player.getUUID().equals(getFollowerOwner())) {
-            return InteractionResult.CONSUME;
-        }
-        if (!level().isClientSide() && hand == InteractionHand.MAIN_HAND) {
-            ItemStack held = player.getItemInHand(hand);
-            if (growth != null) return interactRaisedFollower(player, held);
-            if (player.isShiftKeyDown()) {
-                setCombatAiEnabled(!isCombatAiEnabled());
-                player.sendSystemMessage(Component.translatable(isCombatAiEnabled()
-                        ? "message.piranport.ship_girl_combat_on"
-                        : "message.piranport.ship_girl_combat_off"));
-            } else if (held.is(ModItems.RICHELIEU_COMMAND_SWORD.get())) {
-                cycleOrder(player);
-            } else if (held.is(Items.BOOK)) {
-                handleAbyssalReport(player, held);
-            } else if (held.is(ModItems.REPAIR_KIT.get())) {
-                handleRepairKit(player, held);
-            } else if (held.getItem() instanceof com.piranport.dungeon.key.DungeonKeyItem) {
-                handleDungeonKey(player, held);
-            } else if (held.is(ModItems.EXP_SHELL.get())) {
-                handleDrillBranch(player, held);
-            } else if (held.is(ModItems.FUEL.get())) {
-                handleAirCoverBranch(player, held);
-            } else if (isRawAluminum(held) && expectsRawAluminum()) {
-                handleRawAluminum(player, held);
-            } else if (isNationalFlag(held)) {
-                handleNationalFlag(player, held);
-            } else if (held.is(ModItems.FUEL.get())) {
-                acceptSupply(player, held);
-            } else {
-                ShipGirlDialogue.send(player, random, combatAiEnabled, orderMode, rapport, getSkinVariant(),
-                        questStage, followUpStage, completedBranchCount() >= BRANCH_FLAGS.length);
-                sendStatus(player);
-                sendQuestHint(player);
-                setTradingPlayer(player);
-                openTradingScreen(player, Component.translatable("entity.piranport.ship_girl"), 1);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return InteractionResult.sidedSuccess(level().isClientSide());
+        if (level().isClientSide()) return InteractionResult.SUCCESS;
+        if (hand != InteractionHand.MAIN_HAND || temporaryFollower || !isRaisedFollower()
+                || !player.getUUID().equals(getFollowerOwner())) return InteractionResult.CONSUME;
+        return interactRaisedFollower(player, player.getItemInHand(hand));
     }
 
     private void cycleOrder(Player player) {
@@ -861,515 +760,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
 
         player.sendSystemMessage(Component.translatable(
                 "message.piranport.ship_girl_order_set", orderModeName()));
-    }
-
-    private void sendStatus(Player player) {
-        player.sendSystemMessage(Component.translatable(
-                "message.piranport.ship_girl_status",
-                orderModeName(),
-                Component.translatable(isCombatAiEnabled()
-                        ? "message.piranport.ship_girl_status_combat_on"
-                        : "message.piranport.ship_girl_status_combat_off"),
-                Math.round(getHealth()),
-                Math.round(getMaxHealth()),
-                rapport,
-                rapportTierName()));
-    }
-
-    private void sendQuestHint(Player player) {
-        if (questStage == QuestStage.COMPLETE) {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_followup_status",
-                    Component.translatable(followUpStage.translationKey)));
-            if (isBranchReady()) {
-                player.sendSystemMessage(Component.translatable(
-                        "message.piranport.ship_girl_branch_status",
-                        completedBranchCount(),
-                        BRANCH_FLAGS.length));
-            }
-        } else {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_quest_status",
-                    Component.translatable(questStage.translationKey)));
-        }
-    }
-
-    private void handleAbyssalReport(Player player, ItemStack held) {
-        if (questStage == QuestStage.INTEL) {
-            consumeOne(player, held);
-            giveOrDrop(player, new ItemStack(ModItems.EXP_SHELL.get(), 1));
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 120, 0));
-            questStage = QuestStage.PREPARATION;
-            if (player instanceof ServerPlayer serverPlayer) {
-                ModAdvancements.award(serverPlayer, "story/turn_in_intel");
-                ModAdvancements.award(serverPlayer, "story/ship_girl_story_intel");
-            }
-            addRapport(player, 10);
-            player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_quest_intel_done"));
-            playQuestFeedback(player, ParticleTypes.ENCHANT, 24, 1.15f);
-            return;
-        }
-        if (questStage == QuestStage.COMPLETE && followUpStage == FollowUpStage.FLAGSHIP_DEBRIEF) {
-            handleFlagshipDebrief(player, held);
-            return;
-        }
-        if (isBranchReady()) {
-            handleReconBranch(player, held);
-            return;
-        }
-        completeIntelTurnIn(player, held);
-    }
-
-    private void handleRepairKit(Player player, ItemStack held) {
-        if (isBranchReady()) {
-            handleMaintenanceBranch(player, held);
-            return;
-        }
-        if (questStage != QuestStage.PREPARATION) {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_quest_not_ready",
-                    Component.translatable(questStage.translationKey)));
-            playNoSound(player);
-            return;
-        }
-
-        consumeOne(player, held);
-        heal(18.0f);
-        addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 8, 1));
-        giveOrDrop(player, new ItemStack(ModItems.FUEL.get(), 3));
-        questStage = QuestStage.CALIBRATION;
-        addRapport(player, 10);
-        if (player instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, "story/ship_girl_story_preparation");
-        }
-        player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_quest_preparation_done"));
-        playQuestFeedback(player, ParticleTypes.HAPPY_VILLAGER, 18, 1.25f);
-    }
-
-    /**
-     * 交付副本钥匙完成校准：QuestStage 状态机里唯一把 {@code questStage} 推到 COMPLETE 的入口，
-     * 也是所有 FollowUpStage 分支的闸门（见 isReadyForFollowUp）。消耗品口径为副本钥匙。
-     */
-    private void handleDungeonKey(Player player, ItemStack held) {
-        if (questStage != QuestStage.CALIBRATION) {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_quest_not_ready",
-                    Component.translatable(questStage.translationKey)));
-            playNoSound(player);
-            return;
-        }
-
-        consumeOne(player, held);
-        giveOrDrop(player, new ItemStack(ModItems.SHIP_GIRL_CONTRACT.get(), 1));
-        giveOrDrop(player, new ItemStack(ModItems.EXP_SHELL.get(), 2));
-        giveOrDrop(player, new ItemStack(ModItems.FLAG_J.get(), 1));
-        player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 20 * 90, 0));
-        questStage = QuestStage.COMPLETE;
-        addRapport(player, 15);
-        if (player instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, "story/ship_girl_story_complete");
-        }
-        player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_quest_complete"));
-        playQuestFeedback(player, ParticleTypes.FIREWORK, 36, 1.45f);
-    }
-
-    private void handleFlagshipDebrief(Player player, ItemStack held) {
-        if (player instanceof ServerPlayer serverPlayer
-                && !ModAdvancements.has(serverPlayer, "story/defeat_abyssal_flagship")) {
-            player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_followup_need_flagship"));
-            playNoSound(player);
-            return;
-        }
-
-        consumeOne(player, held);
-        giveOrDrop(player, new ItemStack(ModItems.EXP_SHELL.get(), 2));
-        giveOrDrop(player, new ItemStack(ModItems.FUEL.get(), 4));
-        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 180, 0));
-        followUpStage = FollowUpStage.BEACON_STABILIZATION;
-        addRapport(player, 12);
-        if (player instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, "story/ship_girl_story_flagship_debrief");
-        }
-        player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_followup_flagship_done"));
-        playQuestFeedback(player, ParticleTypes.SOUL_FIRE_FLAME, 30, 1.2f);
-    }
-
-    private void handleRawAluminum(Player player, ItemStack held) {
-        if (isBranchReady()) {
-            handleBeaconResearchBranch(player, held);
-            return;
-        }
-        if (!isReadyForFollowUp(player, FollowUpStage.BEACON_STABILIZATION)) {
-            return;
-        }
-
-        consumeOne(player, held);
-        giveOrDrop(player, new ItemStack(ModItems.REPAIR_KIT.get(), 1));
-        giveOrDrop(player, new ItemStack(ModItems.EXP_SHELL.get(), 2));
-        player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 20 * 120, 0));
-        followUpStage = FollowUpStage.ALLIANCE_CONTACT;
-        addRapport(player, 12);
-        if (player instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, "story/ship_girl_story_shard_stabilization");
-        }
-        player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_followup_shard_done"));
-        playQuestFeedback(player, ParticleTypes.REVERSE_PORTAL, 34, 0.9f);
-    }
-
-    private void handleNationalFlag(Player player, ItemStack held) {
-        if (isBranchReady()) {
-            handleAllianceSupplyBranch(player, held);
-            return;
-        }
-        if (!isReadyForFollowUp(player, FollowUpStage.ALLIANCE_CONTACT)) {
-            return;
-        }
-
-        consumeOne(player, held);
-        giveOrDrop(player, new ItemStack(ModItems.SHIP_GIRL_CONTRACT.get(), 1));
-        giveOrDrop(player, new ItemStack(ModItems.EXP_SHELL.get(), 3));
-        giveOrDrop(player, new ItemStack(ModItems.FUEL.get(), 6));
-        player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 20 * 120, 0));
-        followUpStage = FollowUpStage.COMPLETE;
-        addRapport(player, 15);
-        if (player instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, "story/ship_girl_story_alliance");
-        }
-        player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_followup_alliance_done"));
-        playQuestFeedback(player, ParticleTypes.FIREWORK, 42, 1.55f);
-    }
-
-    private boolean isReadyForFollowUp(Player player, FollowUpStage expectedStage) {
-        if (questStage != QuestStage.COMPLETE) {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_quest_not_ready",
-                    Component.translatable(questStage.translationKey)));
-            playNoSound(player);
-            return false;
-        }
-        if (followUpStage != expectedStage) {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_followup_not_ready",
-                    Component.translatable(followUpStage.translationKey)));
-            playNoSound(player);
-            return false;
-        }
-        return true;
-    }
-
-    private boolean isBranchReady() {
-        return questStage == QuestStage.COMPLETE && followUpStage == FollowUpStage.COMPLETE;
-    }
-
-    /**
-     * 生铝现在是很常见的材料，不能像碎片那样一持有就拦截右键交互。
-     * 只有定标阶段或信标研究分支真正需要交付时才拦截；其余情况回落普通对话/交易。
-     */
-    private boolean expectsRawAluminum() {
-        return isBranchReady()
-                || (questStage == QuestStage.COMPLETE
-                    && followUpStage == FollowUpStage.BEACON_STABILIZATION);
-    }
-
-    private void handleReconBranch(Player player, ItemStack held) {
-        boolean first = markBranchCompleted(BRANCH_RECON);
-        consumeOne(player, held);
-        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 180, 0));
-        player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 20 * 60, 0));
-        addRapport(player, first ? 12 : 2);
-        awardBranchAdvancement(player, "story/ship_girl_branch_recon", first);
-        player.sendSystemMessage(Component.translatable(first
-                ? "message.piranport.ship_girl_branch_recon_done"
-                : "message.piranport.ship_girl_branch_recon_repeat"));
-        playQuestFeedback(player, ParticleTypes.ENCHANT, first ? 28 : 14, 1.25f);
-    }
-
-    private void handleMaintenanceBranch(Player player, ItemStack held) {
-        boolean first = markBranchCompleted(BRANCH_MAINTENANCE);
-        consumeOne(player, held);
-        heal(first ? 24.0f : 10.0f);
-        addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 10, 1));
-        player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 12, 0));
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 0));
-        giveOrDrop(player, new ItemStack(ModItems.EXP_SHELL.get(), first ? 2 : 1));
-        addRapport(player, first ? 10 : 2);
-        awardBranchAdvancement(player, "story/ship_girl_branch_maintenance", first);
-        player.sendSystemMessage(Component.translatable(first
-                ? "message.piranport.ship_girl_branch_maintenance_done"
-                : "message.piranport.ship_girl_branch_maintenance_repeat"));
-        playQuestFeedback(player, ParticleTypes.HEART, first ? 24 : 10, 1.35f);
-    }
-
-    private void handleDrillBranch(Player player, ItemStack held) {
-        if (!isBranchReady()) {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_branch_locked",
-                    Component.translatable(followUpStage.translationKey)));
-            playNoSound(player);
-            return;
-        }
-        boolean first = markBranchCompleted(BRANCH_DRILL);
-        consumeOne(player, held);
-        player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 90, 0));
-        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 90, 0));
-        giveOrDrop(player, new ItemStack(ModItems.RAW_ALUMINUM.get(), first ? 10 : 4));
-        addRapport(player, first ? 10 : 2);
-        awardBranchAdvancement(player, "story/ship_girl_branch_drill", first);
-        player.sendSystemMessage(Component.translatable(first
-                ? "message.piranport.ship_girl_branch_drill_done"
-                : "message.piranport.ship_girl_branch_drill_repeat"));
-        playQuestFeedback(player, ParticleTypes.CRIT, first ? 26 : 12, 1.45f);
-    }
-
-    private void handleAirCoverBranch(Player player, ItemStack held) {
-        if (!isBranchReady()) {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_branch_locked",
-                    Component.translatable(followUpStage.translationKey)));
-            playNoSound(player);
-            return;
-        }
-        boolean first = markBranchCompleted(BRANCH_AIR_COVER);
-        consumeOne(player, held);
-        player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 120, 0));
-        player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 20 * 90, 0));
-        if (first) {
-            giveOrDrop(player, new ItemStack(Items.BOOK, 1));
-        }
-        addRapport(player, first ? 10 : 2);
-        awardBranchAdvancement(player, "story/ship_girl_branch_air_cover", first);
-        player.sendSystemMessage(Component.translatable(first
-                ? "message.piranport.ship_girl_branch_air_cover_done"
-                : "message.piranport.ship_girl_branch_air_cover_repeat"));
-        playQuestFeedback(player, ParticleTypes.CLOUD, first ? 30 : 12, 1.55f);
-    }
-
-    private void handleBeaconResearchBranch(Player player, ItemStack held) {
-        boolean first = markBranchCompleted(BRANCH_BEACON_RESEARCH);
-        consumeOne(player, held);
-        giveOrDrop(player, new ItemStack(ModItems.RAW_ALUMINUM.get(), first ? 16 : 6));
-        giveOrDrop(player, new ItemStack(ModItems.EXP_SHELL.get(), first ? 2 : 1));
-        player.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 20 * 150, 0));
-        addRapport(player, first ? 12 : 2);
-        awardBranchAdvancement(player, "story/ship_girl_branch_shard_research", first);
-        player.sendSystemMessage(Component.translatable(first
-                ? "message.piranport.ship_girl_branch_shard_done"
-                : "message.piranport.ship_girl_branch_shard_repeat"));
-        playQuestFeedback(player, ParticleTypes.REVERSE_PORTAL, first ? 32 : 14, 0.95f);
-    }
-
-    private void handleAllianceSupplyBranch(Player player, ItemStack held) {
-        boolean first = markBranchCompleted(BRANCH_ALLIANCE_SUPPLY);
-        consumeOne(player, held);
-        giveOrDrop(player, new ItemStack(ModItems.FUEL.get(), first ? 8 : 3));
-        giveOrDrop(player, new ItemStack(ModItems.REPAIR_KIT.get(), first ? 2 : 1));
-        if (first) {
-            giveOrDrop(player, new ItemStack(ModItems.SHIP_GIRL_CONTRACT.get(), 1));
-        }
-        player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 20 * 150, 0));
-        addRapport(player, first ? 12 : 2);
-        awardBranchAdvancement(player, "story/ship_girl_branch_alliance_supply", first);
-        player.sendSystemMessage(Component.translatable(first
-                ? "message.piranport.ship_girl_branch_alliance_done"
-                : "message.piranport.ship_girl_branch_alliance_repeat"));
-        playQuestFeedback(player, ParticleTypes.FIREWORK, first ? 36 : 16, 1.65f);
-    }
-
-    private void awardBranchAdvancement(Player player, String path, boolean firstCompletion) {
-        if (firstCompletion && player instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, path);
-        }
-    }
-
-    private boolean markBranchCompleted(int branchFlag) {
-        if ((branchMask & branchFlag) != 0) {
-            return false;
-        }
-        branchMask |= branchFlag;
-        return true;
-    }
-
-    private int completedBranchCount() {
-        int count = 0;
-        for (int branchFlag : BRANCH_FLAGS) {
-            if ((branchMask & branchFlag) != 0) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    private void addRapport(Player player, int amount) {
-        addRapport(player, amount, true);
-    }
-
-    private void addRapport(Player player, int amount, boolean notify) {
-        int previous = rapport;
-        rapport = Math.max(0, Math.min(MAX_RAPPORT, rapport + amount));
-        entityData.set(DATA_RAPPORT, rapport);
-        if (rapport <= previous) {
-            return;
-        }
-        offers = null;
-        if (notify) {
-            player.sendSystemMessage(Component.translatable(
-                    "message.piranport.ship_girl_rapport_gain",
-                    rapport,
-                    rapportTierName()));
-        }
-        if (rapport >= 80 && player instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, "story/ship_girl_high_rapport");
-        }
-    }
-
-    private Component rapportTierName() {
-        String key;
-        if (rapport >= 80) {
-            key = "message.piranport.ship_girl_rapport_tier_core";
-        } else if (rapport >= 50) {
-            key = "message.piranport.ship_girl_rapport_tier_comrade";
-        } else if (rapport >= 20) {
-            key = "message.piranport.ship_girl_rapport_tier_trusted";
-        } else {
-            key = "message.piranport.ship_girl_rapport_tier_contact";
-        }
-        return Component.translatable(key);
-    }
-
-    /**
-     * 判断手持物是否为生铝。
-     *
-     * <p>钥匙碎片体系已整体删除，定标阶段与信标研究分支统一改为交付生铝。</p>
-     */
-    private boolean isRawAluminum(ItemStack stack) {
-        return stack.is(ModItems.RAW_ALUMINUM.get());
-    }
-
-    private boolean isNationalFlag(ItemStack stack) {
-        return stack.is(ModItems.FLAG_J.get())
-                || stack.is(ModItems.FLAG_E.get())
-                || stack.is(ModItems.FLAG_U.get())
-                || stack.is(ModItems.FLAG_G.get())
-                || stack.is(ModItems.FLAG_F.get())
-                || stack.is(ModItems.FLAG_I.get())
-                || stack.is(ModItems.FLAG_C.get());
-    }
-
-    private void completeIntelTurnIn(Player player, ItemStack held) {
-        consumeOne(player, held);
-        giveOrDrop(player, new ItemStack(ModItems.EXP_SHELL.get(), 1));
-        player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 20 * 120, 0));
-        if (player instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, "story/turn_in_intel");
-        }
-        addRapport(player, 3);
-        player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_intel_turn_in"));
-    }
-
-    private void acceptSupply(Player player, ItemStack held) {
-        if (getHealth() >= getMaxHealth()) {
-            player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_supply_full"));
-            return;
-        }
-        if (!player.getAbilities().instabuild) {
-            held.shrink(1);
-        }
-        heal(12.0f);
-        addEffect(new MobEffectInstance(MobEffects.REGENERATION, 20 * 5, 0));
-        addRapport(player, 2);
-        player.sendSystemMessage(Component.translatable("message.piranport.ship_girl_supply_accept"));
-    }
-
-    private void consumeOne(Player player, ItemStack stack) {
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
-    }
-
-    private void giveOrDrop(Player player, ItemStack stack) {
-        if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
-        }
-    }
-
-    private void playNoSound(Player player) {
-        level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.45f, 1.0f);
-    }
-
-    private void playQuestFeedback(Player player, net.minecraft.core.particles.ParticleOptions particle,
-                                   int count, float pitch) {
-        level().playSound(null, blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL,
-                0.7f, pitch);
-        if (level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(particle,
-                    getX(), getY() + 1.1, getZ(),
-                    count, 0.45, 0.45, 0.45, 0.03);
-        }
-    }
-
-    // --- Trading ---
-
-    @Override
-    public void setTradingPlayer(Player player) {
-        this.tradingPlayer = player;
-    }
-
-    @Override
-    public Player getTradingPlayer() {
-        return tradingPlayer;
-    }
-
-    @Override
-    public MerchantOffers getOffers() {
-        if (offers == null) {
-            offers = ShipGirlTrades.createOffers(rapport);
-        }
-        return offers;
-    }
-
-    @Override
-    public void overrideOffers(MerchantOffers offers) {
-        this.offers = offers;
-    }
-
-    @Override
-    public void notifyTrade(MerchantOffer offer) {
-        tradeXp += offer.getXp();
-        if (tradingPlayer instanceof ServerPlayer serverPlayer) {
-            ModAdvancements.award(serverPlayer, "story/trade_with_ship_girl");
-            addRapport(serverPlayer, 1, false);
-        }
-        playSound(getNotifyTradeSound(), 0.6f, 1.0f + random.nextFloat() * 0.2f);
-    }
-
-    @Override
-    public void notifyTradeUpdated(ItemStack stack) {
-    }
-
-    @Override
-    public int getVillagerXp() {
-        return tradeXp;
-    }
-
-    @Override
-    public void overrideXp(int xp) {
-        tradeXp = Math.max(0, xp);
-    }
-
-    @Override
-    public boolean showProgressBar() {
-        return false;
-    }
-
-    @Override
-    public SoundEvent getNotifyTradeSound() {
-        return SoundEvents.VILLAGER_YES;
-    }
-
-    @Override
-    public boolean isClientSide() {
-        return level().isClientSide();
     }
 
     // --- Don't retaliate against players ---
@@ -1413,14 +803,8 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         tag.putLong("FollowerLastPresent", followerLastPresent);
         tag.putBoolean("TemporaryFollower", temporaryFollower);
         tag.putFloat("FollowerDamageScale", followerDamageScale);
-        tag.putBoolean("CombatAi", combatAiEnabled);
         tag.putString("OrderMode", orderMode.name());
-        tag.putString("QuestStage", questStage.name());
-        tag.putString("FollowUpStage", followUpStage.name());
         tag.putInt("SkinVariant", getSkinVariant());
-        tag.putInt("TradeXp", tradeXp);
-        tag.putInt("Rapport", rapport);
-        tag.putInt("BranchMask", branchMask);
         net.minecraft.nbt.ListTag roleList = new net.minecraft.nbt.ListTag();
         for (String role : followerRoles) {
             roleList.add(net.minecraft.nbt.StringTag.valueOf(role));
@@ -1464,9 +848,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
         followerLastPresent = tag.getLong("FollowerLastPresent");
         temporaryFollower = tag.getBoolean("TemporaryFollower");
         followerDamageScale = tag.contains("FollowerDamageScale") ? tag.getFloat("FollowerDamageScale") : 1;
-        if (tag.contains("CombatAi")) {
-            combatAiEnabled = tag.getBoolean("CombatAi");
-        }
         if (tag.contains("OrderMode")) {
             try {
                 orderMode = OrderMode.valueOf(tag.getString("OrderMode"));
@@ -1474,27 +855,9 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
                 orderMode = OrderMode.PATROL;
             }
         }
-        if (tag.contains("QuestStage")) {
-            try {
-                questStage = QuestStage.valueOf(tag.getString("QuestStage"));
-            } catch (IllegalArgumentException ignored) {
-                questStage = QuestStage.INTEL;
-            }
-        }
-        if (tag.contains("FollowUpStage")) {
-            try {
-                followUpStage = FollowUpStage.valueOf(tag.getString("FollowUpStage"));
-            } catch (IllegalArgumentException ignored) {
-                followUpStage = FollowUpStage.FLAGSHIP_DEBRIEF;
-            }
-        }
         if (tag.contains("SkinVariant")) {
             setSkinVariant(tag.getInt("SkinVariant"));
         }
-        tradeXp = tag.getInt("TradeXp");
-        rapport = Math.max(0, Math.min(MAX_RAPPORT, tag.getInt("Rapport")));
-        entityData.set(DATA_RAPPORT, rapport);
-        branchMask = tag.getInt("BranchMask");
         followerRoles.clear();
         if (tag.contains("FollowerRoles", Tag.TAG_LIST)) {
             net.minecraft.nbt.ListTag roleList = tag.getList("FollowerRoles", Tag.TAG_STRING);
@@ -1523,25 +886,6 @@ public class ShipGirlEntity extends PathfinderMob implements Merchant {
             loadGrowthCargo();
             syncGrowthAttributes();
             addGrowthRapport(0);
-        }
-    }
-
-    private static class PatrolStrollGoal extends RandomStrollGoal {
-        private final ShipGirlEntity shipGirl;
-
-        PatrolStrollGoal(ShipGirlEntity shipGirl, double speedModifier) {
-            super(shipGirl, speedModifier);
-            this.shipGirl = shipGirl;
-        }
-
-        @Override
-        public boolean canUse() {
-            return !shipGirl.isRaisedFollower() && shipGirl.isPatrolOrder() && super.canUse();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return !shipGirl.isRaisedFollower() && shipGirl.isPatrolOrder() && super.canContinueToUse();
         }
     }
 

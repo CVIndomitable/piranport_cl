@@ -4,7 +4,6 @@ package com.piranport.registry;
 import com.piranport.PiranPort;
 import com.piranport.item.AircraftItem;
 import com.piranport.item.CreativeAmmoCacheItem;
-import com.piranport.item.AmmoItem;
 import com.piranport.item.ArmorPlateItem;
 import com.piranport.item.FloatingTargetItem;
 import com.piranport.item.AutoCIWSItem;
@@ -12,7 +11,6 @@ import com.piranport.item.BottleFoodItem;
 import com.piranport.item.ModFoodItem;
 import com.piranport.item.NavigationCompassItem;
 import com.piranport.item.ShipCoreItem;
-import com.piranport.item.ShipGirlContractItem;
 import com.piranport.item.SkinCoreItem;
 import com.piranport.item.SonarItem;
 import com.piranport.item.FireControlRadarItem;
@@ -611,8 +609,7 @@ public class ModItems {
     // ===== Richelieu's Command Sword (extracted to SpecialtyItems) =====
     public static final DeferredItem<CommandSwordItem> RICHELIEU_COMMAND_SWORD = SpecialtyItems.RICHELIEU_COMMAND_SWORD;
 
-    // ===== Ship Girl Contract (extracted to SpecialtyItems) =====
-    public static final DeferredItem<ShipGirlContractItem> SHIP_GIRL_CONTRACT = SpecialtyItems.SHIP_GIRL_CONTRACT;
+    // ===== Ship Girl Core (extracted to SpecialtyItems) =====
     public static final DeferredItem<com.piranport.item.ShipGirlCoreItem> SHIPGIRL_CORE = SpecialtyItems.SHIPGIRL_CORE;
     public static final DeferredItem<Item> OATH_RING = SpecialtyItems.OATH_RING;
 
@@ -672,7 +669,6 @@ public class ModItems {
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_TAIHOU_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_TAIHOU_SPAWN_EGG;
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_SHINANO_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_SHINANO_SPAWN_EGG;
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_ZUIKAKU_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_ZUIKAKU_SPAWN_EGG;
-    public static final DeferredItem<SpawnEggItem> SHIP_GIRL_SPAWN_EGG = SpecialtyItems.SHIP_GIRL_SPAWN_EGG;
 
     // ===== Phase 28: Shipgirl Food Expansion — Crops (produce) (extracted to FoodItems) =====
     public static final DeferredItem<Item> LABLAB_BEAN = FoodItems.LABLAB_BEAN;

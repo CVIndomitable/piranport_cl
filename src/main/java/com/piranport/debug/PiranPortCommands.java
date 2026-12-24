@@ -7,8 +7,6 @@ import com.piranport.aviation.AircraftLaunchService;
 import com.piranport.entity.FloatingTargetEntity;
 import com.piranport.entity.MissileEntity;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
-import com.piranport.npc.shipgirl.ShipGirlEntity;
-import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import com.piranport.worldgen.LootChestProcessor;
 import com.piranport.worldgen.RuinDegradationProcessor;
@@ -23,7 +21,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -86,21 +83,6 @@ public final class PiranPortCommands {
                                         .executes(ctx -> spawnAbyssal(ctx.getSource(),
                                                 StringArgumentType.getString(ctx, "entity_type"),
                                                 IntegerArgumentType.getInteger(ctx, "count"))))))
-
-                // /ppd spawn_ship_girl <variant>
-                .then(Commands.literal("spawn_ship_girl")
-                        .then(Commands.argument("variant", StringArgumentType.word())
-                                .suggests((ctx, builder) -> {
-                                    builder.suggest("random");
-                                    builder.suggest("fubuki");
-                                    builder.suggest("fubuki_g");
-                                    builder.suggest("unicorn");
-                                    builder.suggest("kitchen_goddess");
-                                    builder.suggest("hood");
-                                    return builder.buildFuture();
-                                })
-                                .executes(ctx -> spawnShipGirl(ctx.getSource(),
-                                        StringArgumentType.getString(ctx, "variant")))))
 
                 // /ppd target_fire
                 .then(Commands.literal("target_fire")
@@ -187,51 +169,6 @@ public final class PiranPortCommands {
     private static long tpsSampleTick = -1L;
     private static long tpsSampleNanos = -1L;
     private static final long TPS_SAMPLE_INTERVAL_NS = 5_000_000_000L; // 每 5 秒重采样
-
-    private static int spawnShipGirl(CommandSourceStack source, String variant) {
-        ServerPlayer player = source.getPlayer();
-        if (player == null) {
-            source.sendFailure(Component.literal("Must be run by a player"));
-            return 0;
-        }
-
-        int skinId = switch (variant) {
-            case "random" -> 0;
-            case "fubuki" -> 8;
-            case "fubuki_g" -> 9;
-            case "unicorn" -> 18;
-            case "kitchen_goddess" -> ShipGirlEntity.KITCHEN_GODDESS_VARIANT;
-            case "hood" -> 23;
-            default -> {
-                source.sendFailure(Component.literal("Unknown ship girl variant: " + variant
-                        + ". Use: random, fubuki, fubuki_g, unicorn, kitchen_goddess, hood"));
-                yield -1;
-            }
-        };
-        if (skinId < 0) {
-            return 0;
-        }
-
-        ServerLevel level = player.serverLevel();
-        ShipGirlEntity shipGirl = ModEntityTypes.SHIP_GIRL.get().create(level);
-        if (shipGirl == null) {
-            source.sendFailure(Component.literal("Failed to create ship girl"));
-            return 0;
-        }
-        BlockPos pos = player.blockPosition().relative(player.getDirection(), 2);
-        shipGirl.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
-                player.getYRot() + 180.0F, 0.0F);
-        if (skinId > 0) {
-            shipGirl.setSkinVariant(skinId);
-        }
-        if (!level.noCollision(shipGirl)) {
-            source.sendFailure(Component.literal("No room to spawn ship girl"));
-            return 0;
-        }
-        level.addFreshEntity(shipGirl);
-        source.sendSuccess(() -> Component.literal("Spawned ship girl variant " + variant), false);
-        return 1;
-    }
 
     private static int spawnRuin(CommandSourceStack source, String type) {
         ServerPlayer player = source.getPlayer();
@@ -585,15 +522,6 @@ public final class PiranPortCommands {
 
     private static int giveShipGirlKit(ServerPlayer player) {
         int stacks = 0;
-        stacks += give(player, ModItems.SHIP_GIRL_SPAWN_EGG.get(), 2);
-        stacks += give(player, ModItems.SHIP_GIRL_CONTRACT.get(), 2);
-        stacks += give(player, ModItems.RICHELIEU_COMMAND_SWORD.get(), 1);
-        stacks += give(player, Items.BOOK, 16);
-        stacks += give(player, ModItems.REPAIR_KIT.get(), 3);
-        stacks += give(player, ModItems.EXP_SHELL.get(), 16);
-        stacks += give(player, ModItems.FUEL.get(), 16);
-        // 舰娘定标/信标研究现在收生铝，验收套件同步补一份，避免还要单独去挖。
-        stacks += give(player, ModItems.RAW_ALUMINUM.get(), 16);
         stacks += giveFlags(player);
         stacks += giveSkinCores(player);
         return stacks;

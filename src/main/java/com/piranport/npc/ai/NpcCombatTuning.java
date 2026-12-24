@@ -54,11 +54,6 @@ public final class NpcCombatTuning {
         return ModProjectilesConfig.NPC_TORPEDO_PREP_TICKS.get();
     }
 
-    /** 舰娘随从每次炮击后触发雷击的判定分母（1/N 概率）。默认 200。 */
-    public static int torpedoTriggerRollBound() {
-        return ModProjectilesConfig.NPC_TORPEDO_TRIGGER_ROLL_BOUND.get();
-    }
-
     // ===== 炮弹 =====
 
     /** 炮弹初速（格/tick）。默认 1.5。 */

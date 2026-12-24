@@ -511,7 +511,6 @@ public class ModCreativeTabs {
                         output.accept(ModItems.REPAIR_KIT.get());
                         output.accept(ModItems.MYSTERIOUS_WEAPON.get());
                         output.accept(ModItems.RICHELIEU_COMMAND_SWORD.get());
-                        output.accept(ModItems.SHIP_GIRL_CONTRACT.get());
                         output.accept(ModItems.SHIPGIRL_CORE.get());
                         output.accept(ModItems.OATH_RING.get());
                         output.accept(ModItems.TAIHOU_UMBRELLA.get());
@@ -606,7 +605,7 @@ public class ModCreativeTabs {
             CREATIVE_TABS.register("spawn_eggs_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.piranport.spawn_eggs"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("ruins_tab")))  // 链式排序：紧接 ruins_tab
-                    .icon(() -> ModItems.SHIP_GIRL_SPAWN_EGG.get().getDefaultInstance())
+                    .icon(() -> ModItems.DEEP_OCEAN_NU_SPAWN_EGG.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         // Deep Ocean Spawn Eggs
                         output.accept(ModItems.DEEP_OCEAN_NU_SPAWN_EGG.get());
@@ -630,6 +629,5 @@ public class ModCreativeTabs {
                         output.accept(ModItems.DEEP_OCEAN_TAIHOU_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_SHINANO_SPAWN_EGG.get());
                         output.accept(ModItems.DEEP_OCEAN_ZUIKAKU_SPAWN_EGG.get());
-                        output.accept(ModItems.SHIP_GIRL_SPAWN_EGG.get());
                     }).build());
 }

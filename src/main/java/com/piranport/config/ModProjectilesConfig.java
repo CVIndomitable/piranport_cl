@@ -122,11 +122,6 @@ public final class ModProjectilesConfig {
     public static final TerminalConfigValue<Integer> NPC_TORPEDO_PREP_TICKS =
             TerminalConfigValue.integer("projectiles", "torpedo_salvo", "prep_ticks", 40, 0, 1200);
 
-    /** 舰娘随从每次炮击后触发雷击的判定分母（1/N 概率）。默认 200。
-     *  WHY 与 salvo_cooldown 分开：舰娘版是「每轮炮击 1/N 概率放雷」而非固定冷却，语义不同不可合并。 */
-    public static final TerminalConfigValue<Integer> NPC_TORPEDO_TRIGGER_ROLL_BOUND =
-            TerminalConfigValue.integer("projectiles", "torpedo_salvo", "trigger_roll_bound", 200, 1, 100000);
-
     // ===== NPC 炮弹（CannonAttackGoal / ShipGirlCombatGoal 共用）=====
     // 键：global.shell.*。默认值 = 两处写死的 1.5 / 2.0。
 

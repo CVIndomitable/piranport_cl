@@ -32,7 +32,6 @@ import java.util.EnumSet;
  */
 public class ShipGirlCombatGoal extends Goal {
     private final ShipGirlEntity shipGirl;
-    private int fireCooldown = 0;
     private int shotsFired = 0;
     private int nextTrackingShotAt;
     private final java.util.IdentityHashMap<ArtilleryItem, Long> cannonReadyAt = new java.util.IdentityHashMap<>();
@@ -52,15 +51,8 @@ public class ShipGirlCombatGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!shipGirl.isCombatAiEnabled()) return false;
-        if (shipGirl.isRaisedFollower() && shipGirl.isPatrolOrder()) return false;
-        if (shipGirl.getFollowerInstance() != null || shipGirl.isRaisedFollower()) return true;
-        // 对空优先：飞机不是 LivingEntity，无法进入原版 targetSelector/getTarget
-        if (findHostileAircraft() != null) return true;
-        LivingEntity target = shipGirl.getTarget();
-        if (target == null || !target.isAlive() || com.piranport.combat.GolemProtection.blocks(target, shipGirl)) return false;
-        double dist = shipGirl.distanceTo(target);
-        return dist <= shipGirl.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        return shipGirl.isRaisedFollower() ? !shipGirl.isPatrolOrder()
+                : shipGirl.isTemporaryFollower() && shipGirl.getFollowerInstance() != null;
     }
 
     @Override
@@ -70,47 +62,6 @@ public class ShipGirlCombatGoal extends Goal {
 
     @Override
     public void tick() {
-        if (shipGirl.getFollowerInstance() != null || shipGirl.isRaisedFollower()) {
-            tickFollowerCombat();
-            return;
-        }
-        if (fireCooldown > 0) {
-            fireCooldown--;
-            return;
-        }
-
-        // 防空分支：敌方飞机独立于 LivingEntity 目标系统，复用现有舰炮（强制追踪）
-        AircraftEntity airTarget = findHostileAircraft();
-        if (airTarget != null) {
-            fireCannon(airTarget, true, legacyDamage(), true);
-            fireCooldown = ModEquipmentConfig.FOLLOW_COMBAT_FIRE_COOLDOWN.get();
-            return;
-        }
-
-        LivingEntity target = shipGirl.getTarget();
-        if (target == null || !target.isAlive() || com.piranport.combat.GolemProtection.blocks(target, shipGirl)) return;
-
-        fireCannon(target, false, legacyDamage(), true);
-        fireCooldown = ModEquipmentConfig.FOLLOW_COMBAT_FIRE_COOLDOWN.get();
-
-        // 雷击冷却独立计算：每轮炮击有 1/N 概率放雷（N 走终端，默认 200）
-        if (shipGirl.distanceTo(target) <= NpcCombatTuning.torpedoRange()
-                && shipGirl.getRandom().nextInt(NpcCombatTuning.torpedoTriggerRollBound()) == 0) {
-            fireTorpedoSalvo(target, NpcCombatTuning.torpedoesPerSalvo(), legacyDamage());
-        }
-    }
-
-    /** 对空时会强制使用追踪弹道；对海仍按原有射速抽样。 */
-    private AircraftEntity findHostileAircraft() {
-        return shipGirl.findHostileAircraft(
-                shipGirl.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE));
-    }
-
-    private float legacyDamage() {
-        return (float) shipGirl.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
-    }
-
-    private void tickFollowerCombat() {
         if (!(shipGirl.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
         if (sortieCooldown > 0) sortieCooldown--;
         if (depthChargeCooldown > 0) depthChargeCooldown--;
@@ -185,7 +136,7 @@ public class ShipGirlCombatGoal extends Goal {
                             ammo, weapon, level), barrels)) continue;
                     for (int i = 0; i < barrels; i++) {
                         fireCannon(target, target instanceof AircraftEntity, gun.getDamage()
-                                * shipGirl.getFollowerDamageScale(), false);
+                                * shipGirl.getFollowerDamageScale());
                     }
                     if (CannonAmmoRules.familyForWeapon(weapon, level) == CannonAmmoRules.CaliberFamily.LARGE) {
                         shipGirl.silenceAntiAir();
@@ -232,7 +183,7 @@ public class ShipGirlCombatGoal extends Goal {
                         stack -> CannonAmmoRules.matchesCaliber(stack, weapon, level));
                 if (ammo.isEmpty()) continue;
                 for (int i = 0; i < data.barrels(); i++) {
-                    fireCannon(cannonTarget, cannonTarget instanceof AircraftEntity, data.damage(), false);
+                    fireCannon(cannonTarget, cannonTarget instanceof AircraftEntity, data.damage());
                 }
                 if (ammo.is(com.piranport.item.ShipCoreItem.LARGE_SHELLS)) shipGirl.silenceAntiAir();
             } else if (weapon.getItem() instanceof TorpedoLauncherItem launcher && surface != null
@@ -253,7 +204,7 @@ public class ShipGirlCombatGoal extends Goal {
     @Override
     public boolean requiresUpdateEveryTick() { return true; }
 
-    private void fireCannon(Entity target, boolean forceTracking, float damage, boolean legacy) {
+    private void fireCannon(Entity target, boolean forceTracking, float damage) {
         if (shipGirl.level().isClientSide()) return;
 
         shotsFired++;
@@ -268,10 +219,8 @@ public class ShipGirlCombatGoal extends Goal {
                 ? DeepOceanProjectileEntity.BallisticType.PARABOLIC_TRACKING
                 : DeepOceanProjectileEntity.BallisticType.PARABOLIC;
 
-        // 爆炸威力与深海炮弹共用同一终端参数，避免两处各写一份 1.5f 后改一处漏一处。
-        float explosionPower = legacy ? ModEquipmentConfig.DEEP_OCEAN_PROJECTILE_EXPLOSION_POWER.get().floatValue() : 0;
         DeepOceanProjectileEntity shell = new DeepOceanProjectileEntity(
-                shipGirl.level(), shipGirl, shipGirl.growthDamage(damage), explosionPower, ballistic);
+                shipGirl.level(), shipGirl, shipGirl.growthDamage(damage), 0, ballistic);
 
         if (tracking) {
             shell.setTrackingTarget(target);

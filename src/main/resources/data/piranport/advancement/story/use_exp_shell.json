@@ -1,5 +1,5 @@
 {
-  "parent": "piranport:story/turn_in_intel",
+  "parent": "piranport:root",
   "display": {
     "icon": {
       "count": 1,

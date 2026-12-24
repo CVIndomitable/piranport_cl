@@ -842,9 +842,6 @@ public final class ModEquipmentConfig {
     /** 随从 DPS 上限系数：归一化攻击 = 基础攻击 × 难度 × 该值。默认 0.7，随从的总强度闸。 */
     public static final TerminalConfigValue<Double> FOLLOW_COMBAT_DPS_CAP =
             TerminalConfigValue.number("ship_girl", "follower_combat", "dps_cap", 0.7, 0.0, 10.0);
-    /** 舰娘随从每次炮击后的开火冷却（tick，终端按秒显示）。默认 80（4 秒）。 */
-    public static final TerminalConfigValue<Integer> FOLLOW_COMBAT_FIRE_COOLDOWN =
-            TerminalConfigValue.integer("ship_girl", "follower_combat", "fire_cooldown", 80, 1, 6000);
     /** 炮击抛弧抬升系数：垂直瞄准补偿 = 水平距离 × 该值。默认 0.05。 */
     public static final TerminalConfigValue<Double> FOLLOW_COMBAT_SHELL_ARC_FACTOR =
             TerminalConfigValue.number("ship_girl", "follower_combat", "shell_arc_factor", 0.05, 0.0, 10.0);

@@ -31,6 +31,10 @@ import java.util.UUID;
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
 public class PlayerTickHandler {
 
+    public static boolean detects(Player player, net.minecraft.world.entity.LivingEntity attacker) {
+        return PlayerDetectionTick.detects(player, attacker);
+    }
+
     /** 清理所有缓存（服务器关闭时调用）*/
     public static void clearCaches() {
         PlayerLoadoutTick.clear();

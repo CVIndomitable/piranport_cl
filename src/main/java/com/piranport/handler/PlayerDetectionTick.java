@@ -22,13 +22,13 @@ import java.util.List;
  * 舰装声呐/雷达扫描，仅在服务端主线程执行。
  * 保留40 tick错峰、模拟距离钳制与目标分层；不负责自动开火。
  */
-public final class PlayerDetectionTick {
+final class PlayerDetectionTick {
     private PlayerDetectionTick() {}
 
     private static final int SONAR_SCAN_INTERVAL = 40;
 
     /** 潜行突袭只查询受击者自己的设备，不使用其他玩家施加的全局发光。 */
-    public static boolean detects(Player player, LivingEntity attacker) {
+    static boolean detects(Player player, LivingEntity attacker) {
         ItemStack core = TransformationManager.findTransformedCore(player);
         if (core.isEmpty() || !(player.level() instanceof ServerLevel level)) return false;
         double limit = level.getServer().getPlayerList().getSimulationDistance() * 16.0 - 8.0;

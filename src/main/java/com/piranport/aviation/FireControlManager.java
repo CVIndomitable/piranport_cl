@@ -87,6 +87,12 @@ public class FireControlManager {
         return list != null && list.contains(targetUUID);
     }
 
+    /** 集火与远洋破袭共用列表首位，追加锁定不扩大压制范围。 */
+    public static boolean isPrimaryTarget(UUID player, UUID target) {
+        List<UUID> targets = LOCKED_TARGETS.get(player);
+        return targets != null && !targets.isEmpty() && targets.getFirst().equals(target);
+    }
+
     /** Remove all state (call on server stop / world unload). */
     public static void clearAll() {
         LOCKED_TARGETS.clear();

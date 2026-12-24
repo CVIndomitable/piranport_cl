@@ -39,18 +39,21 @@ public final class SkillEnchantments {
     }
 
     public static boolean has(Entity entity, String skill) {
+        return ResourceLocation.fromNamespaceAndPath("piranport", "skill_" + skill).equals(activeSkill(entity));
+    }
+
+    static ResourceLocation activeSkill(Entity entity) {
         ItemEnchantments enchantments;
         if (entity instanceof Player player && player.isAlive() && !player.isSpectator()) {
             enchantments = TransformationManager.findTransformedCore(player).getEnchantments();
         } else if (entity instanceof ShipGirlEntity girl && girl.isAlive()) {
             enchantments = girl.growthEnchantments();
         } else {
-            return false;
+            return null;
         }
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranport", "skill_" + skill);
         return enchantments.keySet().stream().filter(holder -> holder.is(SKILLS))
                 .flatMap(holder -> holder.unwrapKey().stream()).map(key -> key.location())
-                .min(ResourceLocation::compareTo).filter(id::equals).isPresent();
+                .min(ResourceLocation::compareTo).orElse(null);
     }
 
     public static ItemStack rollBook(RegistryAccess registries, RandomSource random) {

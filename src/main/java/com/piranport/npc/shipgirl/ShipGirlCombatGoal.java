@@ -76,20 +76,16 @@ public class ShipGirlCombatGoal extends Goal {
         }
         if (!shipGirl.canFireGrowthWeapons()) return;
         if (shipGirl.tickCount % 10 != 0) return;
-        double range = shipGirl.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
-        if (com.piranport.skill.SkillEnchantments.has(shipGirl, "cold_war_vanguard")) {
-            var radars = shipGirl.equipment(com.piranport.item.RadarItem.class).toList();
-            double surfaceRadarRange = radars.isEmpty() ? 16 : radars.stream()
-                    .filter(radar -> radar.getTarget() == com.piranport.item.RadarItem.RadarTarget.SURFACE)
-                    .mapToInt(radar -> radar.getRange() + 16).max().orElse(0);
-            range = Math.max(range, surfaceRadarRange);
-        }
-        double scanRange = range;
+        double baseRange = shipGirl.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+        var radar = shipGirl.currentRadar();
+        double range = Math.max(baseRange, radar.surface());
+        double airRange = Math.max(baseRange, radar.air());
         var enemyList = level.getEntitiesOfClass(AbstractDeepOceanEntity.class,
                 shipGirl.getBoundingBox().inflate(range),
                 enemy -> enemy.isAlive()
                         && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(shipGirl, enemy)
-                        && shipGirl.distanceToSqr(enemy) <= scanRange * scanRange);
+                        && shipGirl.distanceToSqr(enemy) <= (enemy.isUnderWater()
+                                ? baseRange * baseRange : range * range));
         var distance = java.util.Comparator.<AbstractDeepOceanEntity>comparingDouble(shipGirl::distanceToSqr);
         var asw = shipGirl.equipment(com.piranport.item.SonarItem.class).findAny().isEmpty() ? null
                 : shipGirl.equipment(DepthChargeLauncherItem.class).findFirst().orElse(null);
@@ -115,11 +111,11 @@ public class ShipGirlCombatGoal extends Goal {
             }
         }
 
-        Entity cannonTarget = shipGirl.isSmallEscort() ? shipGirl.findHostileAircraft(Math.min(range, 32)) : null;
+        Entity cannonTarget = shipGirl.isSmallEscort() ? shipGirl.findHostileAircraft(Math.min(airRange, 32)) : null;
         if (cannonTarget == null && submarine == null) cannonTarget = surface;
         if (shipGirl.isRaisedFollower()) {
             fireGrowthWeapons(level, cannonTarget, submarine == null ? surface : null);
-            if (sortieCooldown == 0 && (surface != null || shipGirl.findHostileAircraft(range) != null)
+            if (sortieCooldown == 0 && (surface != null || shipGirl.findHostileAircraft(airRange) != null)
                     && shipGirl.launchGrowthAircraft(level, surface)) sortieCooldown = 400;
             return;
         }
@@ -159,7 +155,7 @@ public class ShipGirlCombatGoal extends Goal {
                 torpedoReadyAt.put(launcher, now + (long) Math.ceil(ticks * reload));
             }
         }
-        if (sortieCooldown == 0 && (surface != null || shipGirl.findHostileAircraft(range) != null)) {
+        if (sortieCooldown == 0 && (surface != null || shipGirl.findHostileAircraft(airRange) != null)) {
             for (var plane : shipGirl.equipment(AircraftItem.class).toList()) {
                 var stack = new ItemStack(plane);
                 var definition = com.piranport.aviation.AircraftDefinitionService.resolve(stack);

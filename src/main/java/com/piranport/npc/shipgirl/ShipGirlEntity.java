@@ -144,6 +144,10 @@ public class ShipGirlEntity extends PathfinderMob {
         super.tick();
     }
 
+    private FollowerRadar radar = new FollowerRadar(0, 0);
+
+    FollowerRadar currentRadar() { return radar; }
+
     @Override
     public void aiStep() {
         if (growth != null && !level().isClientSide() && tickCount % 24000 == 0) addGrowthRapport(0.01);
@@ -151,6 +155,10 @@ public class ShipGirlEntity extends PathfinderMob {
             com.piranport.npc.follower.DungeonFollowerManager.tickFollower(this, serverLevel);
             if (isRemoved()) return;
             if (temporaryFollower && tickCount % 5 == 0) collectForOwner(serverLevel);
+        }
+        // 巡逻或暂时不能开火时也保留被动探测。
+        if (level() instanceof ServerLevel server && tickCount % 10 == 0) {
+            radar = FollowerRadar.scan(this, server);
         }
         var priorPosition = position();
         super.aiStep();

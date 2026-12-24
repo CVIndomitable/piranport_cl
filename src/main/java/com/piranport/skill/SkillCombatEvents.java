@@ -9,14 +9,19 @@ import com.piranport.entity.TorpedoEntity;
 import com.piranport.npc.follower.DungeonFollowerManager;
 import com.piranport.npc.shipgirl.ShipGirlEntity;
 import com.piranport.skin.SkinManager;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
@@ -26,14 +31,19 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 @EventBusSubscriber(modid = "piranport")
 public final class SkillCombatEvents {
+    private static final TagKey<EntityType<?>> RAID_TARGETS = TagKey.create(Registries.ENTITY_TYPE,
+            ResourceLocation.fromNamespaceAndPath("piranport", "long_range_raid_targets"));
     private static final ResourceLocation ARMOR = ResourceLocation.fromNamespaceAndPath("piranport", "skill_unwavering");
     private static final String COOLDOWN_PREFIX = SkillCooldowns.PREFIX;
     private static final java.util.Set<DamageSource> REDIRECTING = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
@@ -126,7 +136,7 @@ public final class SkillCombatEvents {
         if (target instanceof Player player) {
             return !FireControlManager.isLocked(player.getUUID(), attacker.getUUID())
                     && player.getLastHurtByMob() != attacker
-                    && !com.piranport.handler.PlayerDetectionTick.detects(player, living);
+                    && !com.piranport.handler.PlayerTickHandler.detects(player, living);
         }
         return true;
     }
@@ -231,10 +241,44 @@ public final class SkillCombatEvents {
         if (dungeon && (instance == null || entity instanceof ShipGirlEntity girl
                 && !instance.getInstanceId().equals(girl.getFollowerInstance()))) return false;
         if (SkillEnchantments.has(owner, skill)) return true;
-        var followers = instance == null ? DungeonFollowerManager.ownedOutsideDungeon(owner, 64)
-                : DungeonFollowerManager.getFollowers(owner.serverLevel(), instance.getInstanceId(), owner.getUUID());
-        return followers.stream().anyMatch(girl -> DungeonNodeBoundary.sameNode(entity, girl)
-                && !DungeonFollowerManager.isHeavilyDamaged(girl) && SkillEnchantments.has(girl, skill));
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranport", "skill_" + skill);
+        for (ShipGirlEntity girl : FORMATIONS.computeIfAbsent(owner.serverLevel(), SkillCombatEvents::indexFollowers)
+                .getOrDefault(owner.getUUID(), Map.of()).getOrDefault(id, List.of())) {
+            // 索引只筛候选，收回、大破、换节点和离队必须立即停止共享。
+            if (!girl.isAlive() || girl.level() != owner.level() || !owner.getUUID().equals(girl.getFollowerOwner())
+                    || DungeonFollowerManager.isHeavilyDamaged(girl) || !DungeonNodeBoundary.sameNode(entity, girl)) continue;
+            if (instance != null ? instance.getInstanceId().equals(girl.getFollowerInstance())
+                    : girl.isRaisedFollower() && girl.getFollowerInstance() == null && girl.isFollowingOrder()
+                    && inFormationRange(girl.distanceToSqr(owner))) return true;
+        }
+        return false;
+    }
+
+    // 每个维度每刻最多遍历一次，按主人、技能分组。无技能的随从不进入查询列表。
+    private static final Map<ServerLevel, Map<UUID, Map<ResourceLocation, List<ShipGirlEntity>>>> FORMATIONS = new HashMap<>();
+
+    private static Map<UUID, Map<ResourceLocation, List<ShipGirlEntity>>> indexFollowers(ServerLevel level) {
+        Map<UUID, Map<ResourceLocation, List<ShipGirlEntity>>> index = new HashMap<>();
+        for (var girl : level.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(),
+                candidate -> candidate.isAlive() && candidate.getFollowerOwner() != null)) {
+            var active = SkillEnchantments.activeSkill(girl);
+            if (active != null) index.computeIfAbsent(girl.getFollowerOwner(), ignored -> new HashMap<>())
+                    .computeIfAbsent(active, ignored -> new java.util.ArrayList<>()).add(girl);
+        }
+        return index;
+    }
+
+    @SubscribeEvent
+    public static void clearFormationIndex(ServerTickEvent.Pre event) {
+        FORMATIONS.clear();
+    }
+
+    @SubscribeEvent
+    public static void onStop(ServerStoppedEvent event) {
+        FORMATIONS.clear();
+        LAST_POSITION.clear();
+        ATTACK_BONUSES.clear();
+        REDIRECTING.clear();
     }
 
     private static void updateArmor(LivingEntity entity) {
@@ -260,9 +304,9 @@ public final class SkillCombatEvents {
     }
 
     public static boolean suppressesAntiAircraft(Mob target) {
-        if (!(target.level() instanceof ServerLevel level)) return false;
+        if (!(target.level() instanceof ServerLevel level) || !target.getType().is(RAID_TARGETS)) return false;
         return level.players().stream().anyMatch(player -> DungeonNodeBoundary.sameNode(player, target)
                 && SkillEnchantments.has(player, "long_range_raid")
-                && FireControlManager.isLocked(player.getUUID(), target.getUUID()));
+                && FireControlManager.isPrimaryTarget(player.getUUID(), target.getUUID()));
     }
 }

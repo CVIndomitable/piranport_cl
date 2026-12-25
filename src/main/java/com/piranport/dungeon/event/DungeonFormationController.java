@@ -172,7 +172,7 @@ public final class DungeonFormationController {
         FollowerSummonPool.close(player);
         var members = checkpoint.followers().stream().map(girl -> girl.isRaisedFollower()
                 ? member(girl.deploymentEntry(), "raised", roles(girl))
-                : new Member(girl.getUUID(), "shipgirl_" + girl.getSkinVariant(), 0, 0, (int) Math.ceil(girl.getHealth()),
+                : new Member(girl.getUUID(), "shipgirl_" + girl.identitySkin(), 0, 0, (int) Math.ceil(girl.getHealth()),
                         "temporary", roles(girl))).toList();
         send(player, pos, true, members, checkpoint.stage());
     }

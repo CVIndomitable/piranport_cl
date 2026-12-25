@@ -238,7 +238,7 @@ public class ShipGirlCombatGoal extends Goal {
     private void fireTorpedoSalvo(LivingEntity target, int count, float damage, TorpedoItem ammo) {
         if (shipGirl.level().isClientSide()) return;
 
-        ShipGirlRoster character = ShipGirlRoster.bySkin(shipGirl.getSkinVariant());
+        ShipGirlRoster character = ShipGirlRoster.bySkin(shipGirl.identitySkin());
         boolean submarineLaunch = character != null
                 && character.hull() == ShipGirlRoster.Hull.SUBMARINE;
         Vec3 aim = target.position().subtract(shipGirl.position()).normalize();

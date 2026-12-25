@@ -136,6 +136,8 @@
   "menu.piranport.shipgirl.attributes": "Stats",
   "menu.piranport.shipgirl.equipment": "Gear",
   "menu.piranport.shipgirl.affection": "Affinity",
+  "menu.piranport.shipgirl.appearance": "Style",
+  "menu.piranport.shipgirl.change": "Switch unlocked style",
   "menu.piranport.shipgirl.recall": "Recall",
   "menu.piranport.shipgirl.level": "Level %s  XP %s",
   "menu.piranport.shipgirl.health": "Health %s/%s  Armor %s",

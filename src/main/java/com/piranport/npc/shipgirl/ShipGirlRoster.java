@@ -23,6 +23,16 @@ public enum ShipGirlRoster {
         this.hull = hull;
     }
 
+    public int alternative() {
+        return switch (this) {
+            case CHANGCHUN -> 15;
+            case DANYANG -> 7;
+            case FUBUKI -> 9;
+            case KUMANO -> 11;
+            default -> 0;
+        };
+    }
+
     public int skin() { return skin; }
     public String id() { return "shipgirl_" + skin; }
     public Hull hull() { return hull; }

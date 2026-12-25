@@ -245,16 +245,12 @@ public class DungeonEventHandler {
         mgr.handlePlayerDisconnect(player);
     }
 
-    /** 重连后按当前区域恢复；仍在副本里的玩家下次走近门群时重新判定。 */
+    /** 重连先回个人书台，不撤走仍在队友场内作战的随从。 */
     @SubscribeEvent
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         DungeonInstanceManager manager = DungeonInstanceManager.get(player.serverLevel());
-        DungeonInstance instance = manager.getInstanceForPlayer(player);
-        if (instance != null) {
-            manager.touch(instance);
-            DungeonBranchRouter.onReentry(player, instance);
-        } else if (isInDungeon(player)) {
+        if (isInDungeon(player)) {
             // 玩家离线期间管理员可能已清理原实例，保留的个人回程锚点仍可使用。
             teleportToLectern(player, null);
         }

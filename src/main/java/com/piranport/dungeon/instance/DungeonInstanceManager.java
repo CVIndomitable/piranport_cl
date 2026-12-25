@@ -339,7 +339,7 @@ public class DungeonInstanceManager extends SavedData {
     private void refreshOnline(MinecraftServer server, UUID departing) {
         Set<DungeonInstance> present = new HashSet<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            if (player.getUUID().equals(departing)) continue;
+            if (player.isSpectator() || player.getUUID().equals(departing)) continue;
             DungeonInstance instance = getInstanceForPlayer(player);
             if (instance != null) present.add(instance);
         }
@@ -355,7 +355,7 @@ public class DungeonInstanceManager extends SavedData {
 
     private static boolean isPlayerPresent(MinecraftServer server, DungeonInstance instance, UUID uuid) {
         ServerPlayer player = server.getPlayerList().getPlayer(uuid);
-        return player != null
+        return player != null && !player.isSpectator()
                 && isInsideInstance(instance, player.level().dimension(), player.blockPosition());
     }
 

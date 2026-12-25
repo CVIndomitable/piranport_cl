@@ -19,7 +19,6 @@ import java.util.UUID;
 
 public final class DungeonFollowerManager {
     public static final int PRIVATE_SLOTS = 5;
-    private static final int DISCONNECT_GRACE = 6000;
     private static final float HEAVY_DAMAGE = 0.25f;
 
     private DungeonFollowerManager() {}
@@ -79,8 +78,7 @@ public final class DungeonFollowerManager {
         boolean damaged = isHeavilyDamaged(girl);
         if (damaged || instance == null || instance.getState() == DungeonInstance.State.COMPLETED
                 || instance.getState() == DungeonInstance.State.CLEANUP
-                || owner != null && !present || now - girl.getFollowerLastPresent() >= DISCONNECT_GRACE
-                || (!girl.isTemporaryFollower() && instance.getState() == DungeonInstance.State.SUSPENDED)) {
+                || instance.getState() == DungeonInstance.State.SUSPENDED) {
             if (damaged && owner != null) {
                 owner.sendSystemMessage(Component.translatable("message.piranport.follower_heavy_damage"));
             }

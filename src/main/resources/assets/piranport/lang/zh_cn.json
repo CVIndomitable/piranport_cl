@@ -136,6 +136,8 @@
   "menu.piranport.shipgirl.attributes": "属性",
   "menu.piranport.shipgirl.equipment": "装备",
   "menu.piranport.shipgirl.affection": "好感",
+  "menu.piranport.shipgirl.appearance": "外观",
+  "menu.piranport.shipgirl.change": "切换已解锁外观",
   "menu.piranport.shipgirl.recall": "收起",
   "menu.piranport.shipgirl.level": "等级 %s  经验 %s",
   "menu.piranport.shipgirl.health": "生命 %s/%s  护甲 %s",

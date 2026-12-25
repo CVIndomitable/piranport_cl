@@ -255,7 +255,7 @@ public class ShipGirlEntity extends PathfinderMob {
         followerOwner = data.getUUID("Owner");
         orderPlayerUuid = followerOwner;
         orderMode = OrderMode.FOLLOW;
-        setSkinVariant(character.skin());
+        restoreAppearance();
         setCustomName(Component.translatable("shipgirl.piranport." + character.id()));
         loadGrowthCargo();
         syncGrowthAttributes();
@@ -308,7 +308,7 @@ public class ShipGirlEntity extends PathfinderMob {
         double chance = growth == null ? 0 : growth.getDouble("Affection") / 1000;
         float multiplier = 1.5F;
         if (com.piranport.skill.SkillCombatEvents.formationHas(this, "royal_glory")) {
-            float bonus = com.piranport.skill.SkillCombatEvents.royalBonus(getSkinVariant());
+            float bonus = com.piranport.skill.SkillCombatEvents.royalBonus(identitySkin());
             chance += bonus;
             multiplier += bonus;
         }
@@ -448,6 +448,29 @@ public class ShipGirlEntity extends PathfinderMob {
                 .mapToInt(com.piranport.combat.TransformationManager::getItemLoad).sum();
     }
 
+    // 战斗与编队使用本体身份，外观只提供渲染变体。
+    public int identitySkin() {
+        return character == null ? getSkinVariant() : character.skin();
+    }
+
+    private boolean unlocked(int skin) {
+        return skin > 0 && (skin == character.skin() || skin == character.alternative()
+                && java.util.Arrays.stream(growth.getIntArray("UnlockedSkins")).anyMatch(id -> id == skin));
+    }
+
+    private void restoreAppearance() {
+        int skin = growth.getInt("Appearance");
+        setSkinVariant(unlocked(skin) ? skin : character.skin());
+    }
+
+    boolean switchAppearance() {
+        if (character == null || !unlocked(character.alternative())) return false;
+        int next = getSkinVariant() == character.skin() ? character.alternative() : character.skin();
+        growth.putInt("Appearance", next);
+        setSkinVariant(next);
+        return true;
+    }
+
     int panelStat(int index) {
         return switch (index) {
             case 0 -> growth.getInt("Level");
@@ -463,6 +486,8 @@ public class ShipGirlEntity extends PathfinderMob {
             case 10 -> getArmorValue();
             case 11 -> character.hull().weaponSlots();
             case 12 -> character.hull().enhancementSlots();
+            case 13 -> getSkinVariant();
+            case 14 -> unlocked(character.alternative()) ? 1 : 0;
             default -> 0;
         };
     }
@@ -555,7 +580,12 @@ public class ShipGirlEntity extends PathfinderMob {
                     buf -> {});
             return InteractionResult.SUCCESS;
         }
-        if (held.is(ModItems.OATH_RING.get())) {
+        if (held.getItem() instanceof com.piranport.item.SkinCoreItem core) {
+            int id = core.getSkinId();
+            if (id <= 0 || id != character.alternative() || unlocked(id)) return InteractionResult.FAIL;
+            growth.putIntArray("UnlockedSkins", new int[]{character.skin(), id});
+            switchAppearance();
+        } else if (held.is(ModItems.OATH_RING.get())) {
             if (growth.getBoolean("Oath") || growth.getDouble("Affection") < 100) return InteractionResult.FAIL;
             growth.putBoolean("Oath", true);
             entityData.set(DATA_OATH, true);
@@ -892,6 +922,7 @@ public class ShipGirlEntity extends PathfinderMob {
             orderHomePos = null;
         }
         if (character != null) {
+            restoreAppearance();
             loadGrowthCargo();
             syncGrowthAttributes();
             addGrowthRapport(0);

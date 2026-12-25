@@ -15,11 +15,13 @@ public final class ShipGirlMenu extends AbstractContainerMenu {
     public static final int ATTRIBUTES = 0;
     public static final int EQUIPMENT = 1;
     public static final int AFFECTION = 2;
-    public static final int RECALL = 3;
+    public static final int RECALL = 4;
+    public static final int APPEARANCE = 3;
+    public static final int SWITCH = 5;
     private final Container cargo;
     private final ShipGirlEntity girl;
     private final DataSlot page = DataSlot.standalone();
-    private final int[] stats = new int[13];
+    private final int[] stats = new int[15];
 
     public static ShipGirlMenu fromNetwork(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
         return new ShipGirlMenu(id, inventory, new SimpleContainer(25), null);
@@ -67,10 +69,11 @@ public final class ShipGirlMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int button) {
         if (!stillValid(player)) return false;
-        if (button >= ATTRIBUTES && button <= AFFECTION) {
+        if (button >= ATTRIBUTES && button <= APPEARANCE) {
             selectPage(button);
             return true;
         }
+        if (button == SWITCH && page() == APPEARANCE && girl != null) return girl.switchAppearance();
         if (button == RECALL && girl != null && player instanceof net.minecraft.server.level.ServerPlayer owner
                 && girl.recall(owner)) {
             owner.closeContainer();

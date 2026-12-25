@@ -286,7 +286,7 @@ public final class SkillCombatEvents {
         var toughness = entity.getAttribute(Attributes.ARMOR_TOUGHNESS);
         if (armor == null || toughness == null) return;
         int skin = entity instanceof Player player ? SkinManager.getActiveSkin(player)
-                : ((ShipGirlEntity) entity).getSkinVariant();
+                : ((ShipGirlEntity) entity).identitySkin();
         int bonus = !formationHas(entity, "unwavering") ? 0 : switch (skin) {
             case 1, 5, 6, 14 -> 3;
             default -> 1;

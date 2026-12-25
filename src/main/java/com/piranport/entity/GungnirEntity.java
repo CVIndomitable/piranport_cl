@@ -138,7 +138,7 @@ public class GungnirEntity extends ThrowableItemProjectile {
     private void breakLeavesAtPosition() {
         net.minecraft.core.BlockPos pos = blockPosition();
         BlockState state = level().getBlockState(pos);
-        if (state.is(BlockTags.LEAVES)) {
+        if (state.is(BlockTags.LEAVES) && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())) {
             level().destroyBlock(pos, false);
         }
     }
@@ -147,7 +147,7 @@ public class GungnirEntity extends ThrowableItemProjectile {
     protected void onHitBlock(BlockHitResult result) {
         if (!level().isClientSide()) {
             BlockState state = level().getBlockState(result.getBlockPos());
-            if (state.is(BlockTags.LEAVES)) {
+            if (state.is(BlockTags.LEAVES) && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())) {
                 // Destroy leaf and keep flying
                 level().destroyBlock(result.getBlockPos(), false);
             } else {

@@ -8,21 +8,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class DungeonScalingTest {
 
     @Test
-    void waveCountIsCeilOfBaseTimesOnePlusPointTwoPerExtraPlayer() {
-        // base=1: 1, ceil(1.2)=2, ceil(1.4)=2, ceil(1.6)=2
-        assertEquals(1, DungeonScaling.waveCount(1, 1));
-        assertEquals(2, DungeonScaling.waveCount(1, 2));
-        assertEquals(2, DungeonScaling.waveCount(1, 3));
-        assertEquals(2, DungeonScaling.waveCount(1, 4));
-        // base=3: 3, ceil(3.6)=4, ceil(4.2)=5, ceil(4.8)=5
-        assertEquals(3, DungeonScaling.waveCount(3, 1));
-        assertEquals(4, DungeonScaling.waveCount(3, 2));
-        assertEquals(5, DungeonScaling.waveCount(3, 3));
-        assertEquals(5, DungeonScaling.waveCount(3, 4));
-        // base=5: 5, 6, 7, 8 (exact integers, no float drift)
-        assertEquals(6, DungeonScaling.waveCount(5, 2));
-        assertEquals(7, DungeonScaling.waveCount(5, 3));
-        assertEquals(8, DungeonScaling.waveCount(5, 4));
+    void wavesAreIndependentOfPartySize() {
+        for (int players = 1; players <= 9; players++) {
+            for (int waves = 1; waves <= 5; waves++) {
+                assertEquals(waves, DungeonScaling.waveCount(waves, players));
+            }
+        }
     }
 
     @Test

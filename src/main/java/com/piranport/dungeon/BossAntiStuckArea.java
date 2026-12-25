@@ -62,7 +62,7 @@ public final class BossAntiStuckArea {
                 (int) area.maxX, (int) area.maxY, (int) area.maxZ)) {
             if (center.distSqr(p) > (double) radius * radius) continue;
             var state = level.getBlockState(p);
-            if (DISSOLVE_BLOCKS.contains(state.getBlock())) {
+            if (!com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level) && DISSOLVE_BLOCKS.contains(state.getBlock())) {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                 destroyed++;
             }

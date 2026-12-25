@@ -386,7 +386,7 @@ public class MissileEntity extends ThrowableItemProjectile {
             } else {
                 // 防空导弹 / 火箭弹：爆炸
                 target.hurt(damageSources().explosion(this, getOwner()), damage);
-                Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+                Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                         ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
                 level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
             }
@@ -402,7 +402,7 @@ public class MissileEntity extends ThrowableItemProjectile {
         if (!level().isClientSide()) {
             if (missileType != MissileType.ANTI_SHIP) {
                 // 防空导弹 / 火箭弹：碰到方块爆炸
-                Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+                Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                         ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
                 level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
             }

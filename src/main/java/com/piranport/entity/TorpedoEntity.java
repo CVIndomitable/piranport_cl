@@ -755,7 +755,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
 
     /** 在当前位置产生爆炸 */
     private void explodeCurrentPos() {
-        Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+        Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                 ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
         level().explode(this, getX(), getY(), getZ(), explosionRadius, interaction);
     }

@@ -24,7 +24,7 @@ public record NodeData(
         Set<CombatRestriction> restrictions, // 整合版 §2.4 关卡公式 5 战斗限制
         SceneData scene,          // 整合版 §2.4 关卡公式 5 场景
         double difficultyScale,   // 《副本/00》节点级 difficulty_scale；<=0 表示继承关卡级
-        int waves,                // 基础波数（节点敌人列表 = 一波），多人按 DungeonScaling.waveCount 放大
+        int waves,                // 基础波数（节点敌人列表 = 一波），不随人数增加
         List<BranchRule> branches, // 《副本/22》分歧带路规则（有序）
         String branchDefault,     // 都不满足时的兜底节点；null = 不分歧
         String displayName,       // 节点显示名；未填时见 label()

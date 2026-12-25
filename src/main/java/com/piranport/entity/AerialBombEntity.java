@@ -122,7 +122,7 @@ public class AerialBombEntity extends ThrowableItemProjectile {
             com.piranport.dungeon.weather.WeatherDamageHandler.hurt(target,
                     damageSources().thrown(directSource, getOwner()), damage, true);
 
-            Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+            Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                     ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
             level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
 
@@ -167,7 +167,7 @@ public class AerialBombEntity extends ThrowableItemProjectile {
         super.onHitBlock(result);
         if (!level().isClientSide() && !exploded) {
             exploded = true;
-            Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+            Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                     ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
             level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
             discard();

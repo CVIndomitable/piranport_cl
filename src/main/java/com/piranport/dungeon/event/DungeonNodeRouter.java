@@ -146,7 +146,7 @@ public final class DungeonNodeRouter {
         // 副本/22 §五：节点首次激活时锁定在线人数；后续进出不回溯本节点难度。
         // 快照按「缩放钳制」封顶（global.dungeon_scaling.scaling_player_cap），不是进本门槛——
         // 门槛决定能进来几人，钳制只决定强度按几人算，两者独立。
-        // 同一瞬间快照波数：ceil(基础波数 × (1 + 0.2(n−1)))。脚本节点自管流程，波数恒为 1。
+        // 同一瞬间快照波数：固定任务波数。脚本节点自管流程，波数恒为 1。
         int scalingCap = ModEquipmentConfig.DUNGEON_SCALING_PLAYER_CAP.get();
         int players = Math.max(1, Math.min(scalingCap, mgr.countPresentPlayers(instance, player.server)));
         instance.setNodePlayerCount(node.nodeId(), players);
@@ -187,7 +187,7 @@ public final class DungeonNodeRouter {
         if (dungeonLevel == null) return;
         // 入口传送必须落在海面平台上。旧存档或生成队列恢复时可能已经把 POI
         // 游标保存到传送前，显式补平台可避免玩家在海水里生成后直接下沉。
-        ensureSpawnPlatform(dungeonLevel, spawn);
+        // 落点已由地形管线生成，进入时不能覆写地图。
         boolean entering = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance;
         if (entering) DungeonBranchRouter.onReentry(player, instance);
         // 回城卷轴是「副本内逃生」道具，只在玩家首次进入时发一次；
@@ -229,21 +229,6 @@ public final class DungeonNodeRouter {
         if (entering && stage != null && formation != null) {
             com.piranport.npc.follower.FollowerSummonPool.deploy(player, instance, stage, anchor, formation.recruits());
         }
-    }
-
-    /** 在固定海面高度补一个小型出生平台，并清理玩家头顶空间。 */
-    private static void ensureSpawnPlatform(ServerLevel level, BlockPos spawn) {
-        int floorY = DungeonConstants.SEA_LEVEL;
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dz = -2; dz <= 2; dz++) {
-                BlockPos floor = new BlockPos(spawn.getX() + dx, floorY, spawn.getZ() + dz);
-                level.setBlock(floor, Blocks.OAK_PLANKS.defaultBlockState(), 2 | 16 | 64);
-                level.setBlock(floor.above(), Blocks.AIR.defaultBlockState(), 2 | 16 | 64);
-            }
-        }
-        // 玩家碰撞箱约 2 格高，清理中心上方额外一格，避免生成在水/特征方块里。
-        level.setBlock(new BlockPos(spawn.getX(), floorY + 2, spawn.getZ()),
-                Blocks.AIR.defaultBlockState(), 2 | 16 | 64);
     }
 
     private static EntryResult handleBattleNode(ServerLevel level, DungeonInstance instance,

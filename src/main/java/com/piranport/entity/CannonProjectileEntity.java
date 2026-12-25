@@ -438,7 +438,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
                     ? underwaterExplosion
                     : getProjectileBoolean("UNDERWATER_EXPLODE", ModProjectilesConfig.UNDERWATER_EXPLODE.get());
             if (shouldExplode && shouldExplodeUnderwater) {
-                Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+                Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                         ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
                 double multiplier = getProjectileDouble("UNDERWATER_EXPLOSION_MULTIPLIER",
                         ModProjectilesConfig.UNDERWATER_EXPLOSION_MULTIPLIER.get());
@@ -553,7 +553,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
     private void proximityDetonate() {
         if (exploded) return;
         exploded = true;
-        Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+        Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                 ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
         float power = radiusScaledPower();
         // VT 近炸没有命中点：引信就是在弹头当前位置起爆的，保持用当前位置作爆心。
@@ -584,7 +584,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
             target.invulnerableTime = 0;
             if (isHighExplosive()) {
                 // HE：仅由范围爆炸造成伤害；命中目标不再额外承受一次直击伤害。
-                Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+                Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                         ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
                 // 爆心必须用真实命中点：super.tick 先结算命中、再 setPos，
                 // 用 getX/getY/getZ 会落后本 tick 的位移，爆炸半径经常完全够不到目标。
@@ -675,7 +675,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
                 if (isInWater()) {
                     sendWaterEntryEffectIfNeeded();
                 }
-                boolean breakBlocks = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !isInWater();
+                boolean breakBlocks = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level()) && !isInWater();
                 Level.ExplosionInteraction interaction = breakBlocks
                         ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
                 // 同 onHitEntity：super.tick 先命中后 setPos，必须用方块命中点做爆心。
@@ -686,7 +686,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
                 playExplosionSoundAt(impact);
             } else {
                 // AP：若抗性 < 黑曜石则破坏方块并以物品形式掉落；AP 在水中时不破坏方块
-                if (ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !isInWater()) {
+                if (ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level()) && !isInWater()) {
                     BlockPos pos = result.getBlockPos();
                     BlockState state = level().getBlockState(pos);
                     if (state.getExplosionResistance(level(), pos, null) < cachedObsidianResistance) {

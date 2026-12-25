@@ -81,14 +81,14 @@ public final class DungeonNodeSnapshotService {
     // ===== 死亡抓拍 =====
 
     /**
-     * 玩家在副本内死亡、传送回书台之前调用。
+     * 死亡或最后一名玩家离场、断线前调用。
      *
      * <p>只扫当前已加载的实体：玩家刚在节点里战斗，节点附近的剩余敌人一定已加载；
      * 远处节点的敌人仍留在世界存档里，不需要快照。重复死亡/多人死亡时按
      * {@link DungeonObjectiveData} 的存活登记裁剪旧条目后再抓最新状态，
      * 因此不会把已经打死的敌人重新复活，也不会重复叠加同一 UUID。</p>
      */
-    public static void captureOnPlayerDeath(ServerLevel level, DungeonInstance instance) {
+    public static void captureBeforeExit(ServerLevel level, DungeonInstance instance) {
         if (level == null || instance == null) return;
         StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
         if (stage == null) return;

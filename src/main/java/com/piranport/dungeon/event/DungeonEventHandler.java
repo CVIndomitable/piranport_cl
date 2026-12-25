@@ -177,7 +177,7 @@ public class DungeonEventHandler {
             com.piranport.handler.TownScrollChart.onDungeonDeath(player, instance);
             // 《副本/12》玩家死亡不重置敌人：传送离开前把当前仍存活的敌人抓成快照，
             // 下次重返该节点时若原实体已不在则按快照补刷（脚本节点除外）。
-            com.piranport.dungeon.instance.DungeonNodeSnapshotService.captureOnPlayerDeath(
+            com.piranport.dungeon.instance.DungeonNodeSnapshotService.captureBeforeExit(
                     (ServerLevel) player.level(), instance);
             VictoryEvaluator.onFlagPlayerDied((ServerLevel) player.level(), instance, player);
             // 书台可能已被拆除或插入了另一把钥匙，不能用现存书台反查死亡玩家的实例。
@@ -242,6 +242,10 @@ public class DungeonEventHandler {
         com.piranport.npc.follower.FollowerSummonPool.close(player);
 
         DungeonInstanceManager mgr = DungeonInstanceManager.get(player.server.overworld());
+        var leaving = mgr.getInstanceForPlayer(player);
+        if (leaving != null && mgr.countPresentPlayers(leaving, player.server) <= 1) {
+            com.piranport.dungeon.instance.DungeonNodeSnapshotService.captureBeforeExit(player.serverLevel(), leaving);
+        }
         mgr.handlePlayerDisconnect(player);
     }
 
@@ -395,6 +399,10 @@ public class DungeonEventHandler {
 
         PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.DungeonStatePayload("", "", 0L, "", ""));
         if (instance != null) {
+            var manager = DungeonInstanceManager.get(player.serverLevel());
+            if (instance.getState() == DungeonInstance.State.ACTIVE && manager.countPresentPlayers(instance, player.server) <= 1) {
+                com.piranport.dungeon.instance.DungeonNodeSnapshotService.captureBeforeExit(player.serverLevel(), instance);
+            }
             com.piranport.npc.follower.DungeonFollowerManager.leave(player.serverLevel(), instance, player, targetLevel, BlockPos.containing(landing));
         }
         player.stopRiding();

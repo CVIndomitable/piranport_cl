@@ -272,7 +272,7 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
         // explosionPower=0 的防空弹直接跳过 explode：0 威力既打不出伤害，也不该走一遍
         // 方块/实体的爆炸结算；只靠近炸直接伤害 + 消失粒子收尾。
         if (explosionPower > 0.0f) {
-            Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+            Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                     ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
             level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
         }

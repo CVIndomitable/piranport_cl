@@ -5,7 +5,7 @@ import com.piranport.config.ModEquipmentConfig;
 /**
  * 策划《副本/00》多人缩放纯公式（不碰 MC 类，便于单测）。
  *
- * <p>手感数值（血量/波数每玩家增幅、缩放人数钳制、迷路运输舰概率）走调试终端
+ * <p>手感数值（血量每玩家增幅、缩放人数钳制、迷路运输舰概率）走调试终端
  * （global.dungeon_scaling.*，见 {@link ModEquipmentConfig}）。终端参数在无覆盖时回落
  * 到基准值，因此单测默认行为与下沉前一致。</p>
  *
@@ -17,15 +17,9 @@ public final class DungeonScaling {
         return Math.max(1, Math.min(ModEquipmentConfig.DUNGEON_SCALING_PLAYER_CAP.get(), players));
     }
 
-    /**
-     * 波数 = ceil(基础波数 × (1 + 每玩家增幅×(n−1)))。
-     * 减去极小 epsilon 抵消二进制浮点误差——否则 5 × 1.2 可能得到 6.000000000000001 被 ceil 成 7。
-     */
+    /** 人数只影响血量和奖励，任务规定的波数固定。 */
     public static int waveCount(int baseWaves, int players) {
-        int base = Math.max(1, baseWaves);
-        int n = clampPlayers(players);
-        double scaled = base * (1.0 + ModEquipmentConfig.DUNGEON_WAVE_SCALE_PER_PLAYER.get() * (n - 1));
-        return (int) Math.ceil(scaled - 1e-9);
+        return Math.max(1, baseWaves);
     }
 
     /** 血量倍率 = 1 + 每玩家增幅 × (n−1)。 */

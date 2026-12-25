@@ -28,7 +28,8 @@ public class EscortSailGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return transport.getEscortTarget() != null;
+        return transport.getEscortTarget() != null && !transport.getTags().contains("piranport_wait_clear")
+                && !transport.getTags().contains("piranport_buoy");
     }
 
     @Override

@@ -43,7 +43,7 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
             ResourceLocation id = converter.fileToId(entry.getKey());
             String path = id.getPath();
             if (!path.startsWith("chapters/") && !path.startsWith("stages/")
-                    && !path.startsWith("enemy_sets/")) continue;
+                    && !path.startsWith("legacy/") && !path.startsWith("enemy_sets/")) continue;
             try (Reader reader = entry.getValue().openAsReader()) {
                 JsonElement json = GsonHelper.fromJson(GSON, reader, JsonElement.class);
                 if (json == null || !json.isJsonObject()) {
@@ -63,6 +63,7 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
         List<String> errors = new ArrayList<>();
         Map<String, ChapterData> chapters = new HashMap<>();
         Map<String, StageData> stages = new HashMap<>();
+        Map<String, StageData> legacy = new HashMap<>();
         Map<String, EnemySetData> enemySets = new HashMap<>();
 
         for (var entry : resources.entrySet()) {
@@ -74,6 +75,9 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
                 if (path.startsWith("chapters/")) {
                     ChapterData chapter = parseChapter(json.getAsJsonObject());
                     putUnique(chapters, chapter.chapterId(), chapter);
+                } else if (path.startsWith("legacy/")) {
+                    StageData stage = parseStage(json.getAsJsonObject());
+                    putUnique(legacy, stage.stageId(), stage);
                 } else if (path.startsWith("stages/")) {
                     StageData stage = parseStage(json.getAsJsonObject());
                     putUnique(stages, stage.stageId(), stage);
@@ -92,7 +96,7 @@ public class DungeonDataLoader extends SimpleJsonResourceReloadListener {
             throw new IllegalArgumentException("副本配置校验失败：\n" + String.join("\n", errors));
         }
 
-        DungeonRegistry.INSTANCE.load(chapters, stages, enemySets);
+        DungeonRegistry.INSTANCE.load(chapters, stages, enemySets, legacy);
         PiranPort.LOGGER.info("Loaded dungeon data: {} chapters, {} stages, {} enemy sets",
                 chapters.size(), stages.size(), enemySets.size());
     }

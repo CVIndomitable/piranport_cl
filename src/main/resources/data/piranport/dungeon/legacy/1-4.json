@@ -1,0 +1,83 @@
+{
+  "stage_id": "1-4",
+  "chapter": "chapter_1",
+  "display_name": "1-4 主力舰影",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_1e",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 1.15,
+      "victory": "kill_all"
+    },
+    "B": {
+      "enemies": "enemy_set_1e",
+      "difficulty_scale": 1.15,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 130,
+      "victory": "kill_all"
+    },
+    "R": {
+      "type": "resource",
+      "rewards": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 16
+        },
+        {
+          "item": "minecraft:diamond",
+          "count": 4
+        }
+      ],
+      "display_x": 110,
+      "display_y": 270
+    },
+    "C": {
+      "type": "boss",
+      "enemies": "boss_1_4",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 1.15
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "B",
+      "to": "R"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "R",
+      "to": "C"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "C"
+  ],
+  "checkpoints": [
+    {
+      "id": "cp_1-4_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_1-4_R",
+      "node_id": "R"
+    }
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  }
+}

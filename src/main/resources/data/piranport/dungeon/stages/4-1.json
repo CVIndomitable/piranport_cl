@@ -3,55 +3,72 @@
   "chapter": "chapter_4",
   "display_name": "4-1 交叉火力",
   "nodes": {
-    "S": {
-      "type": "resource",
-      "display_x": 30,
-      "display_y": 200,
-      "branches": [
-        {
-          "when": {
-            "hull": "medium"
-          },
-          "to": "A"
-        }
-      ],
-      "branch_default": "B"
-    },
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_4_1a",
-      "display_x": 110,
-      "display_y": 130,
-      "difficulty_scale": 1.85,
-      "victory": "capture_flag"
+      "terrain_type": "T4",
+      "display_x": 30,
+      "display_y": 200,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_4_1_a",
+      "waves": 1,
+      "branch_default": "B",
+      "branches": [
+        {
+          "to": "C",
+          "when": {
+            "hull": "medium"
+          }
+        }
+      ]
     },
     "B": {
       "type": "battle",
-      "enemies": "enemy_set_4_1b",
-      "display_x": 110,
-      "display_y": 270,
-      "difficulty_scale": 1.85,
-      "victory": "capture_flag"
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_4_1_b",
+      "waves": 1
     },
     "C": {
       "type": "battle",
-      "enemies": "enemy_set_4_1c",
-      "display_x": 190,
-      "display_y": 200,
-      "difficulty_scale": 1.85,
+      "terrain_type": "T4",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_4_1_c",
+      "waves": 1,
+      "branch_default": "D",
       "branches": [
         {
+          "to": "R",
           "when": {
             "role": "防空"
-          },
-          "to": "R"
+          }
         }
-      ],
-      "branch_default": "D",
-      "victory": "kill_all"
+      ]
+    },
+    "D": {
+      "type": "detour",
+      "terrain_type": "T2",
+      "display_x": 225,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_4_1_d",
+      "waves": 1
     },
     "R": {
       "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 290,
+      "display_y": 270,
       "rewards": [
         {
           "item": "minecraft:iron_ingot",
@@ -61,33 +78,21 @@
           "item": "minecraft:emerald",
           "count": 4
         }
-      ],
-      "display_x": 270,
-      "display_y": 130
-    },
-    "D": {
-      "type": "battle",
-      "enemies": "enemy_set_4_1c",
-      "display_x": 270,
-      "display_y": 270,
-      "difficulty_scale": 1.85,
-      "victory": "kill_all"
+      ]
     },
     "E": {
-      "type": "boss",
-      "enemies": "boss_4_1",
-      "display_x": 350,
+      "type": "battle",
+      "terrain_type": "T4",
+      "display_x": 355,
       "display_y": 200,
-      "difficulty_scale": 1.85
+      "victory": "kill_all",
+      "enemies": "main_4_1_e",
+      "waves": 1
     }
   },
   "edges": [
     {
-      "from": "S",
-      "to": "A"
-    },
-    {
-      "from": "S",
+      "from": "A",
       "to": "B"
     },
     {
@@ -100,41 +105,48 @@
     },
     {
       "from": "C",
-      "to": "R"
-    },
-    {
-      "from": "C",
       "to": "D"
     },
     {
-      "from": "R",
-      "to": "E"
+      "from": "C",
+      "to": "R"
     },
     {
       "from": "D",
       "to": "E"
+    },
+    {
+      "from": "R",
+      "to": "E"
     }
   ],
-  "start_node": "S",
-  "boss_nodes": [
-    "E"
-  ],
+  "start_node": "A",
+  "boss_nodes": [],
   "victory_conditions": [
-    "kill_boss"
+    "kill_all"
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_4-1_R",
-      "node_id": "R"
+      "id": "cp_4-1_D",
+      "node_id": "D",
+      "pos_x": 196,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
-      "id": "cp_4-1_D",
-      "node_id": "D"
+      "id": "cp_4-1_R",
+      "node_id": "R",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T4",
   "chapter_mechanism": "multi_mission"
 }

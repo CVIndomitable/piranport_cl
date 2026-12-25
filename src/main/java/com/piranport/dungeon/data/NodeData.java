@@ -54,6 +54,10 @@ public record NodeData(
     public record DetourSpec(int[] targetOffset) {}
 
     /** 胜利靠到达目标点（护航运输船或迂回玩家）而非清场：清场不开传送门，由到达判定开门。 */
+    public boolean defense() {
+        return enemies != null && enemies.endsWith("_defend");
+    }
+
     public boolean completesByArrival() {
         return escort != null || detour != null;
     }

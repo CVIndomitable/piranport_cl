@@ -1,0 +1,93 @@
+{
+  "stage_id": "5-1",
+  "chapter": "chapter_5",
+  "display_name": "5-1 水下威胁",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_5_1a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 2.1,
+      "branches": [
+        {
+          "when": {
+            "carry": "piranport:depth_charge"
+          },
+          "to": "B"
+        },
+        {
+          "when": {
+            "role": "反潜"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "enemies": "enemy_set_5_1a",
+      "difficulty_scale": 2.1,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 130,
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_5_1a",
+      "difficulty_scale": 2.1,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 270,
+      "victory": "kill_all"
+    },
+    "D": {
+      "type": "boss",
+      "enemies": "boss_5_1",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 2.1
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "D"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_5-1_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_5-1_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T1",
+  "chapter_mechanism": "anti_submarine"
+}

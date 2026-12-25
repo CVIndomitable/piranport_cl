@@ -5,23 +5,28 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_5_4a",
+      "terrain_type": "T2",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 2.35,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_5_4_a",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "B",
           "when": {
             "role": "声呐"
-          },
-          "to": "B"
+          }
         }
-      ],
-      "branch_default": "C",
-      "victory": "kill_all"
+      ]
     },
     "B": {
       "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 95,
+      "display_y": 130,
       "rewards": [
         {
           "item": "minecraft:iron_ingot",
@@ -31,47 +36,57 @@
           "item": "minecraft:coal",
           "count": 16
         }
-      ],
-      "display_x": 110,
-      "display_y": 130
+      ]
     },
     "C": {
       "type": "battle",
-      "enemies": "enemy_set_5_4b",
-      "display_x": 110,
+      "terrain_type": "T3",
+      "display_x": 160,
       "display_y": 270,
-      "difficulty_scale": 2.35,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_5_4_c",
+      "waves": 1,
+      "branch_default": "E",
+      "branches": [
+        {
+          "to": "D",
+          "when": {}
+        }
+      ]
     },
     "D": {
+      "type": "detour",
+      "terrain_type": "T2",
+      "display_x": 225,
+      "display_y": 130,
       "detour": {
         "target_offset": [
-          40,
+          184,
           0,
           0
         ]
       },
-      "type": "detour",
-      "display_x": 190,
-      "display_y": 130
+      "enemies": "main_5_4_d",
+      "waves": 1
     },
     "E": {
-      "enemies": "enemy_set_5_4c",
-      "difficulty_scale": 2.35,
       "type": "battle",
-      "display_x": 190,
-      "display_y": 270,
-      "victory": "kill_all"
+      "terrain_type": "T4",
+      "display_x": 290,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_5_4_e",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "B"
+      "to": "C"
     },
     {
       "from": "A",
-      "to": "C"
+      "to": "B"
     },
     {
       "from": "B",
@@ -79,15 +94,15 @@
     },
     {
       "from": "C",
-      "to": "D"
+      "to": "E"
     },
     {
       "from": "C",
-      "to": "E"
+      "to": "D"
     },
     {
       "from": "D",
-      "to": "E"
+      "to": "B"
     }
   ],
   "start_node": "A",
@@ -101,18 +116,23 @@
   "checkpoints": [
     {
       "id": "cp_5-4_B",
-      "node_id": "B"
+      "node_id": "B",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
       "id": "cp_5-4_C",
-      "node_id": "C"
-    },
-    {
-      "id": "cp_5-4_D",
-      "node_id": "D"
+      "node_id": "C",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T2",
   "chapter_mechanism": "anti_submarine",
   "difficulty_scale": 2.35
 }

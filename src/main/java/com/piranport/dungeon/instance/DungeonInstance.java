@@ -28,6 +28,9 @@ public class DungeonInstance {
 
     private final UUID instanceId;
     private final String stageId;
+    private boolean legacyLayout;
+    public boolean legacyLayout() { return legacyLayout; }
+
     private final int instanceIndex; // determines region offset
     private State state;
     private String currentNode;
@@ -267,7 +270,7 @@ public class DungeonInstance {
     public BlockPos getNodeSpawnPos(String nodeId) {
         int nodeIndex = 0;
         com.piranport.dungeon.data.StageData stage =
-                com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(stageId);
+                com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(this);
         if (stage != null && nodeId != null) {
             nodeIndex = stage.nodeIndexOf(nodeId);
         } else if (nodeId != null && !nodeId.isEmpty()) {
@@ -291,20 +294,20 @@ public class DungeonInstance {
         return new BlockPos(nodeX, com.piranport.dungeon.DungeonConstants.SPAWN_Y, nodeZ);
     }
 
-    /** 玩家出生点位于节点西北角内侧。 */
+    /** 玩家出生点位于西侧浮台，旧档沿用西北角。 */
     public BlockPos getPlayerSpawnPos(String nodeId) {
         BlockPos center = getNodeSpawnPos(nodeId);
         int offset = com.piranport.dungeon.DungeonConstants.NODE_AREA_SIZE / 2
                 - com.piranport.dungeon.DungeonConstants.NODE_SPAWN_EDGE_MARGIN;
-        return center.offset(-offset, 0, -offset);
+        return legacyLayout ? center.offset(-offset, 0, -offset) : center.offset(-160, 0, 0);
     }
 
-    /** 深海出生点位于与玩家相对的东南角内侧。 */
+    /** 深海出生点位于首个敌方锚点，旧档沿用东南角。 */
     public BlockPos getEnemySpawnPos(String nodeId) {
         BlockPos center = getNodeSpawnPos(nodeId);
         int offset = com.piranport.dungeon.DungeonConstants.NODE_AREA_SIZE / 2
                 - com.piranport.dungeon.DungeonConstants.NODE_SPAWN_EDGE_MARGIN;
-        return center.offset(offset, 0, offset);
+        return legacyLayout ? center.offset(offset, 0, offset) : center.offset(72, 0, -12);
     }
 
     // ===== Setters =====
@@ -329,6 +332,7 @@ public class DungeonInstance {
         tag.putUUID("InstanceId", instanceId);
         tag.putString("StageId", stageId);
         tag.putInt("InstanceIndex", instanceIndex);
+        tag.putInt("LayoutVersion", legacyLayout ? 0 : 1);
         tag.putString("State", state.name());
         if (currentNode != null) tag.putString("CurrentNode", currentNode);
 
@@ -433,6 +437,7 @@ public class DungeonInstance {
         String stageId = tag.getString("StageId");
         int index = tag.getInt("InstanceIndex");
         DungeonInstance inst = new DungeonInstance(id, stageId, index);
+        inst.legacyLayout = tag.getInt("LayoutVersion") == 0;
 
         try {
             inst.state = State.valueOf(tag.getString("State"));

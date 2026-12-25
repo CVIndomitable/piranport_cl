@@ -44,7 +44,8 @@ public final class DungeonRewardRaft {
         double scale = DungeonScaling.healthScale(instance.getNodePlayerCount(node.nodeId()));
         data.collect(id, RewardDispatcher.rollShare(node.rewards(), scale, level.getRandom()));
         if (!completes) return;
-        BlockPos pos = new BlockPos(exit.getX(), DungeonConstants.SPAWN_Y, exit.getZ() + 5);
+        BlockPos pos = instance.legacyLayout() ? new BlockPos(exit.getX(), DungeonConstants.SPAWN_Y, exit.getZ() + 5)
+                : exit.offset(-12, 0, 12);
         UUID raft = UUID.randomUUID();
         if (data.finish(id, raft, pos, scale) && !place(level, id, raft, pos)) {
             PiranPort.LOGGER.warn("Reward raft pending retry for {}", id);
@@ -113,7 +114,7 @@ public final class DungeonRewardRaft {
         var instance = DungeonInstanceManager.get(level).getInstance(id);
         if (instance == null || instance.getState() != DungeonInstance.State.COMPLETED
                 || !player.isAlive() || player.isSpectator() || !DungeonNodeBoundary.sameNode(player, raft)) return;
-        var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return;
         var rewards = DungeonRaftRewards.get(level);
         double scale = rewards.rewardScale(id);

@@ -90,7 +90,7 @@ public final class DungeonNodeSnapshotService {
      */
     public static void captureBeforeExit(ServerLevel level, DungeonInstance instance) {
         if (level == null || instance == null) return;
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return;
 
         DungeonNodeSnapshotData snapshots = DungeonNodeSnapshotData.get(level);
@@ -140,7 +140,7 @@ public final class DungeonNodeSnapshotService {
     public static void scheduleRestore(ServerLevel level, DungeonInstance instance, String nodeId) {
         if (level == null || instance == null || nodeId == null || nodeId.isBlank()) return;
         if (!instance.hasEnteredNode(nodeId) || instance.getClearedNodes().contains(nodeId)) return;
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
         if (node == null || !isSnapshotNode(node, instance, null)) return;
         if (!DungeonNodeSnapshotData.get(level).hasNode(instance.getInstanceId(), nodeId)) return;
@@ -229,7 +229,7 @@ public final class DungeonNodeSnapshotService {
                                       Map<UUID, CompoundTag> entries,
                                       DungeonNodeSnapshotData snapshots,
                                       DungeonObjectiveData objectives) {
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
         int restored = 0;
 

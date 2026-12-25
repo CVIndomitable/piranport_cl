@@ -102,6 +102,18 @@ class DungeonOceanGeneratorTest {
     }
 
     @Test
+    void fixedLayoutsKeepTheCentralChannelsOpen() {
+        for (var type : TerrainType.values()) {
+            var layout = SeaLayout.of(type);
+            for (int x=108; x<=488; x++) for (int z=232; z<=280; z++) assertFalse(layout.blocked(x,z));
+            for (int x=244; x<=268; x++) for (int z=40; z<=432; z++) assertFalse(layout.blocked(x,z));
+        }
+        assertTrue(SeaLayout.of(TerrainType.T3_WRECKAGE).blocked(188,192));
+        assertTrue(SeaLayout.of(TerrainType.T5_FORTRESS_REEF).blocked(304,200));
+        assertTrue(SeaLayout.of(TerrainType.T6_PORT_RUINS).blocked(372,127));
+    }
+
+    @Test
     void generatesNodeFeaturesAndBlockEntityMarkersInTheirChunks() {
         Biome biome = new Biome.BiomeBuilder().temperature(0.5f).downfall(0.5f)
                 .specialEffects(new BiomeSpecialEffects.Builder().fogColor(0).waterColor(0)
@@ -117,7 +129,9 @@ class DungeonOceanGeneratorTest {
                 Set.of(), null, Set.of(), StageData.VictoryObjectives.EMPTY);
         DungeonRegistry.INSTANCE.load(Map.of(), Map.of("test", stage), Map.of());
         try {
-            var instance = new DungeonInstance(UUID.randomUUID(), "test", 0);
+            var old = new DungeonInstance(UUID.randomUUID(), "test", 0).save();
+            old.remove("LayoutVersion");
+            var instance = DungeonInstance.load(old);
             generator.registerPlans(instance, stage);
             var height = LevelHeightAccessor.create(-64, 384);
             BlockPos spawn = instance.getNodeSpawnPos("A");

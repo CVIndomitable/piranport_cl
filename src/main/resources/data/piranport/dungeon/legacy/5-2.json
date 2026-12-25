@@ -1,0 +1,87 @@
+{
+  "stage_id": "5-2",
+  "chapter": "chapter_5",
+  "display_name": "5-2 声呐猎手",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_5_2a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 2.2,
+      "branches": [
+        {
+          "when": {
+            "role": "反潜"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "enemies": "enemy_set_5_2a",
+      "difficulty_scale": 2.2,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 130,
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_5_2a",
+      "difficulty_scale": 2.2,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 270,
+      "victory": "kill_all"
+    },
+    "D": {
+      "type": "boss",
+      "enemies": "boss_5_2",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 2.2
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "D"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "terrain_type": "T2",
+  "chapter_mechanism": "anti_submarine",
+  "checkpoints": [
+    {
+      "id": "cp_5-2_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_5-2_C",
+      "node_id": "C"
+    }
+  ]
+}

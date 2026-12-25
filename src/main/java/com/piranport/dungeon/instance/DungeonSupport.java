@@ -21,7 +21,7 @@ final class DungeonSupport {
     private DungeonSupport() {}
 
     static int suppression(DungeonInstance instance, NodeData node) {
-        var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return 0;
         int count = 0;
         for (String id : instance.bossHistory(node.nodeId())) {

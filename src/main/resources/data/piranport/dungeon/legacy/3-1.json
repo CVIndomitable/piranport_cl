@@ -1,0 +1,156 @@
+{
+  "stage_id": "3-1",
+  "chapter": "chapter_3",
+  "display_name": "3-1 复合护航",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_3_1a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 1.45,
+      "escort": {
+        "entity": "piranport:deep_ocean_transport",
+        "target_offset": [
+          0,
+          0,
+          56
+        ]
+      },
+      "branches": [
+        {
+          "when": {
+            "hull": "medium"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_3_1b",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 1.45,
+      "escort": {
+        "entity": "piranport:deep_ocean_transport",
+        "target_offset": [
+          0,
+          0,
+          56
+        ]
+      },
+      "branches": [
+        {
+          "when": {
+            "role": "侦察"
+          },
+          "to": "R"
+        }
+      ],
+      "branch_default": "D"
+    },
+    "C": {
+      "type": "battle",
+      "enemies": "enemy_set_3_1c",
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 1.45,
+      "escort": {
+        "entity": "piranport:deep_ocean_transport",
+        "target_offset": [
+          0,
+          0,
+          56
+        ]
+      }
+    },
+    "R": {
+      "type": "resource",
+      "rewards": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 16
+        },
+        {
+          "item": "minecraft:coal",
+          "count": 8
+        }
+      ],
+      "display_x": 190,
+      "display_y": 130
+    },
+    "D": {
+      "type": "battle",
+      "enemies": "enemy_set_3_1b",
+      "display_x": 190,
+      "display_y": 270,
+      "difficulty_scale": 1.45,
+      "victory": "kill_all"
+    },
+    "E": {
+      "type": "boss",
+      "enemies": "boss_3_1",
+      "display_x": 270,
+      "display_y": 200,
+      "difficulty_scale": 1.45
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "R"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "E"
+    },
+    {
+      "from": "R",
+      "to": "E"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "E"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_3-1_C",
+      "node_id": "C"
+    },
+    {
+      "id": "cp_3-1_R",
+      "node_id": "R"
+    },
+    {
+      "id": "cp_3-1_D",
+      "node_id": "D"
+    }
+  ],
+  "terrain_type": "T3",
+  "chapter_mechanism": "multi_mechanic"
+}

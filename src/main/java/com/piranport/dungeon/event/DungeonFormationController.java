@@ -151,7 +151,7 @@ public final class DungeonFormationController {
         var instance = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player);
         if (instance == null || instance.getState() != DungeonInstance.State.ACTIVE
                 || DungeonSettlementService.isCounting(instance, instance.getCurrentNode())) return null;
-        var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return null;
         boolean reached = stage.checkpoints().stream().anyMatch(data ->
                 instance.hasReachedCheckpoint(player.getUUID(), data.id())

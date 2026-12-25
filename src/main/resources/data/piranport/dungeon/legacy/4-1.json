@@ -1,0 +1,140 @@
+{
+  "stage_id": "4-1",
+  "chapter": "chapter_4",
+  "display_name": "4-1 交叉火力",
+  "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "hull": "medium"
+          },
+          "to": "A"
+        }
+      ],
+      "branch_default": "B"
+    },
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_4_1a",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 1.85,
+      "victory": "capture_flag"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_4_1b",
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 1.85,
+      "victory": "capture_flag"
+    },
+    "C": {
+      "type": "battle",
+      "enemies": "enemy_set_4_1c",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 1.85,
+      "branches": [
+        {
+          "when": {
+            "role": "防空"
+          },
+          "to": "R"
+        }
+      ],
+      "branch_default": "D",
+      "victory": "kill_all"
+    },
+    "R": {
+      "type": "resource",
+      "rewards": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 24
+        },
+        {
+          "item": "minecraft:emerald",
+          "count": 4
+        }
+      ],
+      "display_x": 270,
+      "display_y": 130
+    },
+    "D": {
+      "type": "battle",
+      "enemies": "enemy_set_4_1c",
+      "display_x": 270,
+      "display_y": 270,
+      "difficulty_scale": 1.85,
+      "victory": "kill_all"
+    },
+    "E": {
+      "type": "boss",
+      "enemies": "boss_4_1",
+      "display_x": 350,
+      "display_y": 200,
+      "difficulty_scale": 1.85
+    }
+  },
+  "edges": [
+    {
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "C",
+      "to": "R"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "R",
+      "to": "E"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    }
+  ],
+  "start_node": "S",
+  "boss_nodes": [
+    "E"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_4-1_R",
+      "node_id": "R"
+    },
+    {
+      "id": "cp_4-1_D",
+      "node_id": "D"
+    }
+  ],
+  "terrain_type": "T4",
+  "chapter_mechanism": "multi_mission"
+}

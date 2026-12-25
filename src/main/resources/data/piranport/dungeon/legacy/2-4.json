@@ -1,0 +1,103 @@
+{
+  "stage_id": "2-4",
+  "chapter": "chapter_2",
+  "display_name": "2-4 斩首行动",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_2_4a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 1.45,
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_2_4b",
+      "display_x": 110,
+      "display_y": 200,
+      "difficulty_scale": 1.45,
+      "branches": [
+        {
+          "when": {
+            "role": "防空"
+          },
+          "to": "R"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "R": {
+      "rewards": [
+        {
+          "item": "minecraft:totem_of_undying",
+          "count": 1,
+          "chance": 0.15
+        }
+      ],
+      "type": "resource",
+      "display_x": 190,
+      "display_y": 130
+    },
+    "C": {
+      "enemies": "enemy_set_2_4b",
+      "difficulty_scale": 1.45,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 270,
+      "victory": "kill_all"
+    },
+    "D": {
+      "type": "boss",
+      "enemies": "boss_2_4",
+      "display_x": 270,
+      "display_y": 200,
+      "difficulty_scale": 1.45
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "B",
+      "to": "R"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "R",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "D"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_2-4_R",
+      "node_id": "R"
+    },
+    {
+      "id": "cp_2-4_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T2",
+  "chapter_mechanism": "air_defense"
+}

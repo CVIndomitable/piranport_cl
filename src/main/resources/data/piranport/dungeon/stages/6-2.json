@@ -3,103 +3,89 @@
   "chapter": "chapter_6",
   "display_name": "6-2 多任务反潜",
   "nodes": {
-    "S": {
-      "type": "resource",
-      "display_x": 30,
-      "display_y": 200,
-      "branches": [
-        {
-          "when": {
-            "role": "反潜"
-          },
-          "to": "A"
-        },
-        {
-          "when": {
-            "role": "防空"
-          },
-          "to": "B"
-        }
-      ],
-      "branch_default": "A"
-    },
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_6_2a",
-      "display_x": 110,
-      "display_y": 130,
-      "difficulty_scale": 2.6,
+      "terrain_type": "T3",
+      "display_x": 30,
+      "display_y": 200,
       "escort": {
         "entity": "piranport:deep_ocean_transport",
         "target_offset": [
-          0,
-          0,
-          56
-        ]
-      }
-    },
-    "B": {
-      "enemies": "enemy_set_6_2b",
-      "escort": {
-        "entity": "piranport:deep_ocean_transport",
-        "target_offset": [
-          0,
-          0,
-          56
-        ]
-      },
-      "difficulty_scale": 2.6,
-      "type": "battle",
-      "display_x": 110,
-      "display_y": 270
-    },
-    "C": {
-      "detour": {
-        "target_offset": [
-          40,
+          184,
           0,
           0
         ]
       },
+      "enemies": "main_6_2_a",
+      "waves": 3,
+      "branch_default": "C",
+      "branches": [
+        {
+          "to": "B",
+          "when": {
+            "role": "反潜"
+          }
+        }
+      ]
+    },
+    "C": {
       "type": "detour",
-      "display_x": 190,
-      "display_y": 200
+      "terrain_type": "T2",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_6_2_c",
+      "waves": 1
+    },
+    "B": {
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_6_2_b",
+      "waves": 1
     },
     "D": {
-      "enemies": "enemy_set_6_2b",
-      "difficulty_scale": 2.6,
       "type": "battle",
-      "display_x": 270,
-      "display_y": 200,
-      "victory": "kill_all"
+      "terrain_type": "T3",
+      "display_x": 225,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_6_2_d",
+      "waves": 1
     },
     "E": {
-      "type": "boss",
-      "enemies": "boss_6_2",
-      "display_x": 350,
+      "type": "battle",
+      "terrain_type": "T4",
+      "display_x": 290,
       "display_y": 200,
-      "difficulty_scale": 2.6
+      "victory": "kill_all",
+      "enemies": "main_6_2_e",
+      "waves": 1
     }
   },
   "edges": [
-    {
-      "from": "S",
-      "to": "A"
-    },
-    {
-      "from": "S",
-      "to": "B"
-    },
     {
       "from": "A",
       "to": "C"
     },
     {
-      "from": "B",
-      "to": "C"
+      "from": "A",
+      "to": "B"
     },
     {
       "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "B",
       "to": "D"
     },
     {
@@ -107,12 +93,10 @@
       "to": "E"
     }
   ],
-  "start_node": "S",
-  "boss_nodes": [
-    "E"
-  ],
+  "start_node": "A",
+  "boss_nodes": [],
   "victory_conditions": [
-    "kill_boss"
+    "kill_all"
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false
@@ -120,9 +104,13 @@
   "checkpoints": [
     {
       "id": "cp_6-2_D",
-      "node_id": "D"
+      "node_id": "D",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T3",
   "chapter_mechanism": "anti_submarine"
 }

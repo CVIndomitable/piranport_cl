@@ -1,0 +1,103 @@
+{
+  "stage_id": "7-2",
+  "chapter": "chapter_7",
+  "display_name": "7-2 饱和海域",
+  "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "hull": "large"
+          },
+          "to": "A"
+        },
+        {
+          "when": {
+            "hull": "small"
+          },
+          "to": "B"
+        },
+        {
+          "when": {
+            "role": "反潜"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "A"
+    },
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_7_2a",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 2.9,
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_7_2b",
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 2.9,
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_7_2b",
+      "difficulty_scale": 2.9,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 200,
+      "victory": "kill_all"
+    },
+    "D": {
+      "enemies": "enemy_set_7_2b",
+      "difficulty_scale": 2.9,
+      "type": "battle",
+      "display_x": 270,
+      "display_y": 200,
+      "victory": "kill_all"
+    }
+  },
+  "edges": [
+    {
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "S",
+  "boss_nodes": [],
+  "victory_conditions": [
+    "kill_all"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_7-2_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T5",
+  "chapter_mechanism": "anti_missile"
+}

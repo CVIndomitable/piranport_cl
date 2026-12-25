@@ -341,6 +341,16 @@ public class PortalStructureHelper {
         DungeonInstance instance = com.piranport.dungeon.instance.DungeonInstanceManager.get(level)
                 .getInstance(instanceId);
         if (instance == null) return null;
+        if (!instance.legacyLayout()) {
+            var stage = DungeonRegistry.INSTANCE.stageFor(instance);
+            var node = stage == null ? null : stage.nodes().get(nodeId);
+            if (node == null) return null;
+            int x = switch (node.type()) {
+                case COST, RESOURCE -> -124;
+                default -> node.completesByArrival() ? 208 : 24;
+            };
+            cornerPos = instance.getNodeSpawnPos(nodeId).offset(x, 0, 0);
+        }
         com.piranport.dungeon.event.DungeonEventHandler.onNodeCompleted(level, instance, nodeId, cornerPos);
 
         // 《副本/22》多后继节点：每个未清后继一扇门，玩家走进哪扇就去哪个节点。
@@ -355,7 +365,7 @@ public class PortalStructureHelper {
 
         // 门沿 Z 轴横排，间距 14 格：一片式门面只有 2 格宽，14 格保证门头标签互不重叠，
         // 也不会让相邻两扇门的走进判定区（半径 2）重叠。
-        int spacing = 14;
+        int spacing = instance.legacyLayout() ? 14 : 10;
         int start = -((targets.size() - 1) * spacing) / 2;
         BlockPos first = null;
         for (int i = 0; i < targets.size(); i++) {
@@ -375,11 +385,13 @@ public class PortalStructureHelper {
      * 普通节点：取全部未清直连后继。门的亮灭由 {@code BranchDoors} 按玩家决定，这里只管门的数量与位置。
      */
     private static List<String> doorTargets(DungeonInstance instance, String nodeId) {
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
         if (node == null) return List.of();
         LinkedHashSet<String> targets = new LinkedHashSet<>();
         if (node.hasBranches()) {
+            if (!instance.legacyLayout()) return stage.edges().stream().filter(e -> e.from().equals(nodeId))
+                    .map(StageData.EdgeData::to).distinct().toList();
             for (BranchRule rule : node.branches()) {
                 if (stage.nodes().containsKey(rule.to())) targets.add(rule.to());
             }

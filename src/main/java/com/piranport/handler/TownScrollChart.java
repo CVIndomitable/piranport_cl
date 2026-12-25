@@ -53,7 +53,7 @@ public final class TownScrollChart {
         var instance = DungeonInstanceManager.get(level).getInstanceForPlayer(player);
         if (instance != null) {
             long tile = DungeonNodeBoundary.playerTile(player);
-            var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+            var stage = DungeonRegistry.INSTANCE.stageFor(instance);
             if (stage != null && tile == DungeonNodeBoundary.tile(player.blockPosition())) {
                 for (String node : stage.nodes().keySet()) {
                     BlockPos center = instance.getNodeSpawnPos(node);

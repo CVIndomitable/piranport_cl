@@ -124,6 +124,10 @@ public final class TerrainGenerationPipeline {
         BlockPos center = instance.getNodeSpawnPos(id);
         BlockPos enemies = instance.getEnemySpawnPos(id);
         BitSet result = spawnChunks(center, instance.getPlayerSpawnPos(id), enemies);
+        if (!instance.legacyLayout()) {
+            includeArea(result, center, center.offset(128,0,20), 4);
+            includeArea(result, center, center.offset(112,0,-44), 4);
+        }
         if ("goldencatcat_activity".equals(node.script())) {
             includeArea(result, center, enemies, 41);
         }
@@ -167,7 +171,7 @@ public final class TerrainGenerationPipeline {
     private static boolean ensurePlans(ServerLevel level, DungeonInstance instance, boolean start) {
         if (!(level.getChunkSource().getGenerator() instanceof DungeonOceanGenerator generator)) return true;
         if (generator.hasPlans(instance.getInstanceId())) return true;
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return false;
         var biome = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
                 .getHolderOrThrow(com.piranport.worldgen.AbyssalOceanBiomeModifier.KEY);
@@ -225,12 +229,12 @@ public final class TerrainGenerationPipeline {
         TerrainGenerationState state = new TerrainGenerationState();
         TerrainType terrain = node.terrainType() == null ? TerrainType.T1_OCEAN : node.terrainType();
         state.initialize(spawn.getX(), spawn.getZ(), seed ^ node.nodeId().hashCode() * 31L, terrain.ordinal());
-        for (long index = 0; index < featureCount(terrain); index++) {
+        if (instance.legacyLayout()) for (long index = 0; index < featureCount(terrain); index++) {
             placeFeature(add, state, terrain, index);
         }
         var checkpoints = stage.checkpoints().stream().filter(c -> node.nodeId().equals(c.nodeId())).toList();
         long total = 75L + 28L * checkpoints.size();
-        for (long index = 0; index < total; index++) {
+        if (instance.legacyLayout()) for (long index = 0; index < total; index++) {
             if (index < 75) {
                 int cell = (int) (index / 3), layer = (int) (index % 3);
                 int dx = cell % 5 - 2;
@@ -257,7 +261,16 @@ public final class TerrainGenerationPipeline {
                 }
             }
         }
-        // 玩家落点位于节点角落，不能复用中心的标记平台。
+        // 新图只在西侧铺设浮台，中心保持为通航水面。
+        if (!instance.legacyLayout()) {
+            BlockPos p = instance.getPlayerSpawnPos(node.nodeId());
+            for (int x=-8; x<=8; x++) for (int z=-8; z<=8; z++) {
+                Block deck = Math.max(Math.abs(x), Math.abs(z)) == 8 ? Blocks.STRIPPED_DARK_OAK_WOOD : Blocks.OAK_PLANKS;
+                add.accept(p.offset(x,-1,z), deck.defaultBlockState());
+                if (Math.abs(x)==8 && Math.abs(z)==8) for (int y=-3; y<=-2; y++)
+                    add.accept(p.offset(x,y,z), Blocks.DARK_OAK_LOG.defaultBlockState());
+            }
+        }
         BlockPos playerSpawn = instance.getPlayerSpawnPos(node.nodeId());
         for (int dx = -2; dx <= 2; dx++) {
             for (int dz = -2; dz <= 2; dz++) {

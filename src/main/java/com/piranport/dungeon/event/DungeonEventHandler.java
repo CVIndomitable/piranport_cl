@@ -289,7 +289,7 @@ public class DungeonEventHandler {
     /** 真实胜利判定的唯一节点完成入口；奖励和结算界面在此立即处理。 */
     public static void onNodeCompleted(ServerLevel dungeonLevel, DungeonInstance instance,
                                        String nodeId, BlockPos exitAnchor) {
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return;
 
         NodeData node = stage.nodes().get(nodeId);
@@ -349,7 +349,7 @@ public class DungeonEventHandler {
             return;
         }
         // 中间节点的门负责推进或回访，终点门送触发者回书台。
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
         if (node != null && DungeonProgressionRouter.tryAdvance(
                 player, instance, stage, node, targetNodeId)) {
@@ -527,7 +527,7 @@ public class DungeonEventHandler {
         if (!isInDungeon(player)) return;
 
         com.piranport.dungeon.data.StageData stage =
-                com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+                com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return;
 
         com.piranport.dungeon.data.CheckpointData matched = null;

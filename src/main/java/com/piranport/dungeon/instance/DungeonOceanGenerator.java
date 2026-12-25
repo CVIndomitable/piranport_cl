@@ -39,6 +39,8 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
     ).apply(instance, instance.stable(DungeonOceanGenerator::new)));
     // 仅记录结构在海平面的占用，供护航在未加载的海域查询航线。
     private final Map<Long, BitSet> surfaceObstacles = new ConcurrentHashMap<>();
+    private final Map<Long, SeaLayout> layouts = new ConcurrentHashMap<>();
+
     private record Placement(BlockPos pos, BlockState state) {}
     private final Map<Long, List<Placement>> plans = new ConcurrentHashMap<>();
     private final Set<UUID> registeredInstances = new HashSet<>();
@@ -95,6 +97,11 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
                     abyssalChunks.put(ChunkPos.asLong((center.getX() + x) >> 4, (center.getZ() + z) >> 4), abyssal);
                 }
             }
+            if (!instance.legacyLayout() && node.terrainType() != null
+                    && node.type() != com.piranport.dungeon.data.NodeData.NodeType.COST
+                    && node.type() != com.piranport.dungeon.data.NodeData.NodeType.RESOURCE) {
+                layouts.put(DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId())), SeaLayout.of(node.terrainType()));
+            }
             TerrainGenerationPipeline.planNode(instance, stage, node, (pos, state) -> {
                 long key = ChunkPos.asLong(pos.getX() >> 4, pos.getZ() >> 4);
                 pending.computeIfAbsent(key, ignored -> new ArrayList<>()).add(new Placement(pos.immutable(), state));
@@ -119,6 +126,8 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
     public CompletableFuture<ChunkAccess> fillFromNoise(Blender blender, RandomState randomState,
                                                         StructureManager structures, ChunkAccess chunk) {
         DungeonOceanTemplate.INSTANCE.copyInto(chunk);
+        SeaLayout layout = layouts.get(DungeonNodeBoundary.tile(chunk.getPos().x, chunk.getPos().z));
+        if (layout != null) layout.generate(chunk);
         var biome = abyssalChunks.get(chunk.getPos().toLong());
         if (biome != null) chunk.fillBiomesFromNoise((x, y, z, sampler) -> biome, randomState.sampler());
         int topY = chunk.getMaxBuildHeight() - 1;
@@ -144,6 +153,8 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
     /** 护航查询未加载的区块时，用模板和本实例已登记的结构判断海面。 */
     public boolean isPlannedWater(int x, int z) {
         if (!DungeonOceanTemplate.INSTANCE.blockAt(x, DungeonConstants.SEA_LEVEL, z).getFluidState().is(FluidTags.WATER)) return false;
+        SeaLayout layout = layouts.get(DungeonNodeBoundary.tile(x >> 4, z >> 4));
+        if (layout != null && layout.blocked(x, z)) return false;
         BitSet blocked = surfaceObstacles.get(ChunkPos.asLong(x >> 4, z >> 4));
         return blocked == null || !blocked.get((z & 15) * 16 + (x & 15));
     }

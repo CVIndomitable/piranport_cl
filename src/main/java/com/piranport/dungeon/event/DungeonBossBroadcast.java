@@ -77,7 +77,7 @@ public final class DungeonBossBroadcast {
 
     /** Boss 节点激活瞬间：对实例内所有在场玩家发标题 + 音效 + 节点名。 */
     public static void announceBossNode(MinecraftServer server, DungeonInstance instance, NodeData node) {
-        var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         String stageName = stage == null ? instance.getStageId() : stage.displayName();
         Component title = Component.translatable("dungeon.piranport.boss_alert.title");
         Component subtitle = Component.translatable("dungeon.piranport.boss_alert.subtitle",
@@ -162,7 +162,7 @@ public final class DungeonBossBroadcast {
             float maxHealth = alive ? Math.max(1f, ((LivingEntity) boss).getMaxHealth()) : 1f;
             int segment = alive ? Math.max(0, Math.min(4, (int) Math.ceil(health / maxHealth * 4.0f))) : 0;
             String name = alive ? boss.getDisplayName().getString() : "";
-            var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+            var stage = DungeonRegistry.INSTANCE.stageFor(instance);
             DungeonBossOverlayPayload payload = new DungeonBossOverlayPayload(name, tracked.shipType,
                     stage == null ? "" : stage.chapter(), segment, health, maxHealth, alive, false);
 

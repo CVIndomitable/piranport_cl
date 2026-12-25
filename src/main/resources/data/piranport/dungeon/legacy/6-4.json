@@ -1,0 +1,87 @@
+{
+  "stage_id": "6-4",
+  "chapter": "chapter_6",
+  "display_name": "6-4 深水清算",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_6_4a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 2.7,
+      "branches": [
+        {
+          "when": {
+            "role": "声呐"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_6_4b",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 2.7,
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_6_4c",
+      "difficulty_scale": 2.7,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 270,
+      "victory": "kill_all"
+    },
+    "D": {
+      "type": "battle",
+      "enemies": "enemy_set_6_4c",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 2.7,
+      "victory": "kill_all"
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [],
+  "victory_conditions": [
+    "kill_all"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_6-4_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_6-4_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T3",
+  "chapter_mechanism": "anti_submarine",
+  "difficulty_scale": 2.7
+}

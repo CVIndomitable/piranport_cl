@@ -1,0 +1,93 @@
+{
+  "stage_id": "6-3",
+  "chapter": "chapter_6",
+  "display_name": "6-3 铁底湾",
+  "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "role": "反潜"
+          },
+          "to": "A"
+        }
+      ],
+      "branch_default": "B"
+    },
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_6_3a",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 2.7,
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_6_3b",
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 2.7,
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_6_3c",
+      "difficulty_scale": 2.7,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 200,
+      "victory": "kill_all"
+    },
+    "D": {
+      "type": "boss",
+      "enemies": "boss_6_3",
+      "display_x": 270,
+      "display_y": 200,
+      "difficulty_scale": 2.7
+    }
+  },
+  "edges": [
+    {
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "S",
+  "boss_nodes": [
+    "D"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_6-3_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T4",
+  "chapter_mechanism": "anti_submarine",
+  "difficulty_scale": 2.7
+}

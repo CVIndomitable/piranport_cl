@@ -1,0 +1,114 @@
+{
+  "stage_id": "6-1",
+  "chapter": "chapter_6",
+  "display_name": "6-1 深海猎场",
+  "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "role": "反潜"
+          },
+          "to": "A"
+        },
+        {
+          "when": {
+            "role": "防空"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C"
+    },
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_6_1a",
+      "display_x": 110,
+      "display_y": 60,
+      "difficulty_scale": 2.45,
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_6_1b",
+      "display_x": 110,
+      "display_y": 200,
+      "difficulty_scale": 2.45,
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_6_1b",
+      "difficulty_scale": 2.45,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 340,
+      "victory": "kill_all"
+    },
+    "D": {
+      "enemies": "enemy_set_6_1b",
+      "difficulty_scale": 2.45,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 200,
+      "victory": "kill_all"
+    },
+    "E": {
+      "type": "boss",
+      "enemies": "boss_6_1",
+      "display_x": 270,
+      "display_y": 200,
+      "difficulty_scale": 2.45
+    }
+  },
+  "edges": [
+    {
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
+      "to": "B"
+    },
+    {
+      "from": "S",
+      "to": "C"
+    },
+    {
+      "from": "A",
+      "to": "D"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    }
+  ],
+  "start_node": "S",
+  "boss_nodes": [
+    "E"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_6-1_D",
+      "node_id": "D"
+    }
+  ],
+  "terrain_type": "T2",
+  "chapter_mechanism": "anti_submarine"
+}

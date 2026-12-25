@@ -195,6 +195,12 @@ public final class DungeonNodeRouter {
         var anchor = entering && formation != null ? formation.anchor() : null;
         player.stopRiding();
         com.piranport.dungeon.instance.DungeonNodeBoundary.assignPlayerTile(player, spawn);
+        if (!instance.legacyLayout() && spawn.equals(instance.getPlayerSpawnPos(nodeId))) {
+            var map = DungeonRegistry.INSTANCE.stageFor(instance);
+            var destination = map == null ? null : map.nodes().get(nodeId);
+            yaw = destination != null && (destination.type() == NodeData.NodeType.COST
+                    || destination.type() == NodeData.NodeType.RESOURCE) ? 0 : -90;
+        }
         player.teleportTo(dungeonLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 yaw, player.getXRot());
         DungeonInstanceManager.get(dungeonLevel).recordEntry(instance, player.getUUID(),
@@ -206,7 +212,7 @@ public final class DungeonNodeRouter {
         // 等区块实体加载完成后按原 UUID 补刷（普通 BATTLE/BOSS 节点）。
         com.piranport.dungeon.instance.DungeonNodeSnapshotService.scheduleRestore(
                 dungeonLevel, instance, nodeId);
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
         String objectiveKey = node == null ? "" : NodeCaption.objectiveKey(stage, node);
         String sceneKey = NodeCaption.sceneKey(WeatherRuntime.effectiveScene(dungeonLevel, instance, nodeId));
@@ -224,7 +230,9 @@ public final class DungeonNodeRouter {
                                           NodeData node, ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         BattleSetup setup = prepareBattleNode(level, instance, node, player, keyStack, formation);
         if (setup == null) return EntryResult.REJECTED;
-        NodeBattleField.spawnEnemies(setup.dungeonLevel(), instance, node);
+        if (!node.defense() && (node.escort() == null || instance.legacyLayout())) {
+            NodeBattleField.spawnEnemies(setup.dungeonLevel(), instance, node);
+        }
         com.piranport.dungeon.escort.EscortRuntime.spawnTransport(setup.dungeonLevel(), instance, node);
         return EntryResult.ARRIVED;
     }
@@ -235,7 +243,7 @@ public final class DungeonNodeRouter {
         BattleSetup setup = prepareBattleNode(level, instance, node, player, keyStack, formation);
         if (setup == null) return EntryResult.REJECTED;
 
-        StageData stageData = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stageData = DungeonRegistry.INSTANCE.stageFor(instance);
         String displayName = stageData != null ? stageData.displayName() : instance.getStageId();
 
         if ("artillery_intro".equals(node.script())) {

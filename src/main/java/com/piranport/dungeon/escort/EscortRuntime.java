@@ -31,7 +31,61 @@ import java.util.List;
  * <p>运输船只靠实体标签找回，不在实例存档里存 UUID：区块卸载或重启后仍能按标签接上。
  * 航线不落盘，重启后由 {@link #tickWaves} 按目标点重新规划。</p>
  */
+@net.neoforged.fml.common.EventBusSubscriber(modid = "piranport")
 public final class EscortRuntime {
+    private static final String WAITING = "piranport_waiting";
+    private static final String DEFENSE = "piranport_buoy";
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void launch(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive() || player.isSpectator()
+                || !(event.getTarget() instanceof EscortTransportEntity ship) || !ship.getTags().contains(WAITING)
+                || ship.getTags().contains(DEFENSE) || !player.canInteractWithEntity(ship, 0)) return;
+        var instance = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player);
+        if (instance == null || instance.getState() != DungeonInstance.State.ACTIVE
+                || !ship.getTags().contains(instanceTag(instance))) return;
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
+        if (stage == null) return;
+        for (var node : stage.nodes().values()) {
+            if (node.escort() == null || !ship.getTags().contains(nodeTag(node.nodeId()))
+                    || instance.getClearedNodes().contains(node.nodeId())) continue;
+            if (!ship.removeTag(WAITING)) return;
+            ship.setInvulnerable(false);
+            ship.setNoGravity(false);
+            ship.setEscortTarget(targetPoint(instance, node));
+            NodeBattleField.spawnEnemies(player.serverLevel(), instance, node);
+            return;
+        }
+    }
+
+    public static void defend(ServerLevel level, DungeonInstance instance, NodeData node) {
+        BlockPos center = instance.getNodeSpawnPos(node.nodeId());
+        if (!(findTransport(level, instance, node.nodeId()) instanceof EscortTransportEntity buoy)) return;
+        buoy.setDeltaMovement(Vec3.ZERO);
+        buoy.setPos(Vec3.atBottomCenterOf(center));
+        if (buoy.getTags().contains(WAITING)) {
+            if (level.players().stream().noneMatch(p -> p.isAlive() && !p.isSpectator()
+                    && instance.getPlayerUuids().contains(p.getUUID()) && p.distanceToSqr(buoy) <= 256)) return;
+            buoy.removeTag(WAITING);
+            buoy.setInvulnerable(false);
+            buoy.setEscortTarget(buoy.position());
+            NodeBattleField.spawnEnemies(level, instance, node);
+            return;
+        }
+        if (!DungeonObjectiveData.get(level).defeated(instance.getInstanceId(), node.nodeId(), true)) return;
+        var state = buoy.getPersistentData();
+        if (instance.getNodeWave(node.nodeId()) < instance.getNodeWaveTotal(node.nodeId())) {
+            int wait = state.getInt("WaveWait") + 1;
+            state.putInt("WaveWait", wait);
+            if (wait < 240) return;
+            state.remove("WaveWait");
+            NodeBattleField.trySpawnNextWave(level, instance, node);
+        } else {
+            com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(level, center,
+                    instance.getInstanceId(), node.nodeId());
+        }
+    }
+
 
     public static final String TRANSPORT_TAG = "piranport_escort_transport";
 
@@ -45,17 +99,29 @@ public final class EscortRuntime {
     /** 玩家首次进入护航节点时刷新运输船于节点中心，并登记 Boss 条。 */
     public static void spawnTransport(ServerLevel level, DungeonInstance instance, NodeData node) {
         NodeData.EscortSpec spec = node.escort();
-        if (spec == null) return;
-        Entity transport = NodeBattleField.createEntity(level, spec.entityId());
+        if (spec == null && !node.defense()) return;
+        Entity transport = NodeBattleField.createEntity(level, spec == null ? "piranport:deep_ocean_transport" : spec.entityId());
         if (transport == null) return;
 
-        BlockPos center = instance.getEnemySpawnPos(node.nodeId());
+        BlockPos center = instance.legacyLayout() ? instance.getEnemySpawnPos(node.nodeId())
+                : instance.getNodeSpawnPos(node.nodeId()).offset(-136, 0, 0);
+        if (node.defense()) {
+            center = instance.getNodeSpawnPos(node.nodeId());
+            transport.addTag(DEFENSE);
+            transport.setNoGravity(true);
+            transport.setCustomName(net.minecraft.network.chat.Component.translatable("dungeon.piranport.buoy"));
+            transport.setCustomNameVisible(true);
+        }
         transport.setPos(center.getX() + 0.5, DungeonConstants.SPAWN_Y, center.getZ() + 0.5);
         transport.addTag(instanceTag(instance));
         transport.addTag(nodeTag(node.nodeId()));
         transport.addTag(TRANSPORT_TAG);
         transport.addTag("piranport_dungeon");
-        if (transport instanceof EscortTransportEntity ship) {
+        if (!instance.legacyLayout()) {
+            transport.setNoGravity(true);
+            transport.addTag(WAITING);
+            transport.setInvulnerable(true);
+        } else if (transport instanceof EscortTransportEntity ship) {
             ship.setEscortTarget(targetPoint(instance, node));
         }
         level.addFreshEntity(transport);
@@ -75,16 +141,23 @@ public final class EscortRuntime {
     public static void tickWaves(ServerLevel level, DungeonInstance instance, NodeData node) {
         if (node.escort() == null) return;
         if (!(findTransport(level, instance, node.nodeId()) instanceof EscortTransportEntity ship)
-                || ship.hasArrived()) return;
+                || ship.getTags().contains(WAITING) || ship.hasArrived()) return;
 
         refreshRoute(level, instance, node, ship);
         EscortRoute route = ship.getEscortRoute();
         if (route == null) return;
 
-        double progress = route.progress(ship.getX(), ship.getZ());
+        double progress = instance.legacyLayout() ? route.progress(ship.getX(), ship.getZ())
+                : (ship.getX() - instance.getNodeSpawnPos(node.nodeId()).getX() + 135.5) / 320;
         int spawned = instance.getNodeWave(node.nodeId());
         int total = instance.getNodeWaveTotal(node.nodeId());
-        if (spawned >= total || progress < (double) spawned / total) return;
+        if (spawned >= total || progress < (spawned == 1 ? 0.45 : 0.75)) return;
+        if (!DungeonObjectiveData.get(level).defeated(instance.getInstanceId(), node.nodeId(), true)) {
+            ship.addTag("piranport_wait_clear");
+            ship.setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        ship.removeTag("piranport_wait_clear");
 
         instance.setNodeWave(node.nodeId(), spawned + 1);
         DungeonInstanceManager.get(level).setDirty();
@@ -181,9 +254,9 @@ public final class EscortRuntime {
      * 只重置本节点；不发奖励、不推进钥匙进度。
      */
     public static void onTransportLost(ServerLevel level, DungeonInstance instance, String nodeId) {
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
-        if (node == null || node.escort() == null) return;
+        if (node == null || node.escort() == null && !node.defense()) return;
 
         // 护航失败是《副本/12》唯一允许重置节点敌人的情况：旧快照随旧敌人一起作废，
         // 否则下次重返会把失败前那批敌人补刷回来。
@@ -194,7 +267,7 @@ public final class EscortRuntime {
         instance.setNodeWave(nodeId, 1);
         DungeonInstanceManager.get(level).setDirty();
 
-        NodeBattleField.spawnEnemies(level, instance, node);
+        if (instance.legacyLayout()) NodeBattleField.spawnEnemies(level, instance, node);
         spawnTransport(level, instance, node);
         returnPlayersToEntry(level, instance, stage, nodeId);
     }
@@ -209,16 +282,17 @@ public final class EscortRuntime {
 
     private static void returnPlayersToEntry(ServerLevel level, DungeonInstance instance,
                                              StageData stage, String nodeId) {
-        String previous = stage.edges().stream()
-                .filter(edge -> edge.to().equals(nodeId))
-                .map(StageData.EdgeData::from)
-                .findFirst()
-                .orElse(null);
-        // 起点没有入边：退回本节点自己的入口，否则起点护航失败时玩家留在原地
-        String target = previous != null ? previous : nodeId;
-        BlockPos end = instance.getNodeSpawnPos(target).offset(4, 0, 0);
         for (ServerPlayer player : DungeonInstanceManager.get(level).getPresentPlayers(instance, level.getServer())) {
-            DungeonNodeRouter.teleportToNode(player, instance, target, end, player.getYRot());
+            if (com.piranport.dungeon.instance.DungeonNodeBoundary.tile(player.blockPosition())
+                    != com.piranport.dungeon.instance.DungeonNodeBoundary.tile(instance.getNodeSpawnPos(nodeId))) continue;
+            String path = player.getPersistentData().getString("PiranStationFrom");
+            String prefix = instance.getInstanceId() + "/" + nodeId + "/";
+            String previous = path.startsWith(prefix) ? path.substring(prefix.length()) : "";
+            if (!instance.getClearedNodes().contains(previous) || !stage.getReachableFrom(previous).contains(nodeId)) {
+                com.piranport.dungeon.event.DungeonEventHandler.teleportToLectern(player, instance);
+            } else {
+                DungeonNodeRouter.teleportToNode(player, instance, previous, instance.getPlayerSpawnPos(previous), player.getYRot());
+            }
         }
     }
 

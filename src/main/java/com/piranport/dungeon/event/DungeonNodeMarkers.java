@@ -122,6 +122,6 @@ public final class DungeonNodeMarkers {
     }
 
     private static StageData stageOf(DungeonInstance instance) {
-        return DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        return DungeonRegistry.INSTANCE.stageFor(instance);
     }
 }

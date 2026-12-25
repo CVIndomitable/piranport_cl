@@ -5,61 +5,85 @@
   "nodes": {
     "A": {
       "type": "battle",
+      "terrain_type": "T4",
       "display_x": 30,
       "display_y": 200,
-      "enemies": "enemy_set_5_5a",
-      "difficulty_scale": 2.45,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_5_5_a",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "B",
           "when": {
             "role": "反潜"
-          },
-          "to": "B"
+          }
         }
-      ],
-      "branch_default": "C",
-      "victory": "kill_all"
+      ]
+    },
+    "C": {
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_5_5_c",
+      "waves": 1
+    },
+    "F": {
+      "type": "battle",
+      "terrain_type": "T4",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_5_5_f",
+      "waves": 1
     },
     "B": {
       "type": "battle",
-      "display_x": 110,
+      "terrain_type": "T6",
+      "display_x": 225,
       "display_y": 130,
-      "enemies": "enemy_set_5_5b",
-      "display_name": "潜艇近道",
-      "difficulty_scale": 2.45,
-      "victory": "kill_all"
-    },
-    "C": {
-      "type": "battle",
-      "display_x": 110,
-      "display_y": 270,
-      "enemies": "enemy_set_5_5c",
-      "difficulty_scale": 2.45,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "on_clear": "submarine",
+      "enemies": "main_5_5_b",
+      "waves": 1
     },
     "D": {
       "type": "boss",
-      "display_x": 190,
+      "terrain_type": "T5",
+      "display_x": 290,
       "display_y": 200,
-      "enemies": "boss_5_5",
-      "difficulty_scale": 2.45
+      "enemies": "main_5_5_d",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "B"
-    },
-    {
-      "from": "A",
       "to": "C"
     },
     {
-      "from": "B",
-      "to": "D"
+      "from": "A",
+      "to": "B"
     },
     {
       "from": "C",
+      "to": "F"
+    },
+    {
+      "from": "F",
+      "to": "D"
+    },
+    {
+      "from": "B",
       "to": "D"
     }
   ],
@@ -75,15 +99,24 @@
   },
   "checkpoints": [
     {
-      "id": "cp_5-5_B",
-      "node_id": "B"
+      "id": "cp_5-5_F",
+      "node_id": "F",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
-      "id": "cp_5-5_C",
-      "node_id": "C"
+      "id": "cp_5-5_B",
+      "node_id": "B",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T5",
   "chapter_mechanism": "anti_submarine",
   "difficulty_scale": 2.45
 }

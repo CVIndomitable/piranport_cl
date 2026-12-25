@@ -159,7 +159,7 @@ public final class DungeonProgressionRouter {
                 .findFirst().orElse("");
         var result = DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
         if (result == DungeonNodeRouter.EntryResult.ARRIVED) {
-            if (target.type() == NodeData.NodeType.COST) {
+            if (target.type() == NodeData.NodeType.COST || target.escort() != null || target.defense()) {
                 player.getPersistentData().putString("PiranStationFrom", instance.getInstanceId() + "/" + targetId + "/" + from);
             }
             onArrival.accept(key);

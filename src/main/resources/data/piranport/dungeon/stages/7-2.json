@@ -3,88 +3,84 @@
   "chapter": "chapter_7",
   "display_name": "7-2 饱和海域",
   "nodes": {
-    "S": {
-      "type": "resource",
+    "A": {
+      "type": "detour",
+      "terrain_type": "T5",
       "display_x": 30,
       "display_y": 200,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_7_2_a",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
-          "when": {
-            "hull": "large"
-          },
-          "to": "A"
-        },
-        {
+          "to": "B",
           "when": {
             "hull": "small"
-          },
-          "to": "B"
+          }
         },
         {
+          "to": "B",
           "when": {
             "role": "反潜"
-          },
-          "to": "B"
+          }
         }
-      ],
-      "branch_default": "A"
+      ]
     },
-    "A": {
+    "C": {
       "type": "battle",
-      "enemies": "enemy_set_7_2a",
-      "display_x": 110,
+      "terrain_type": "T4",
+      "display_x": 95,
       "display_y": 130,
-      "difficulty_scale": 2.9,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_7_2_c",
+      "waves": 1
     },
     "B": {
       "type": "battle",
-      "enemies": "enemy_set_7_2b",
-      "display_x": 110,
+      "terrain_type": "T5",
+      "display_x": 160,
       "display_y": 270,
-      "difficulty_scale": 2.9,
-      "victory": "kill_all"
-    },
-    "C": {
-      "enemies": "enemy_set_7_2b",
-      "difficulty_scale": 2.9,
-      "type": "battle",
-      "display_x": 190,
-      "display_y": 200,
-      "victory": "kill_all"
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_7_2_b",
+      "waves": 1
     },
     "D": {
-      "enemies": "enemy_set_7_2b",
-      "difficulty_scale": 2.9,
       "type": "battle",
-      "display_x": 270,
+      "terrain_type": "T5",
+      "display_x": 225,
       "display_y": 200,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_7_2_d",
+      "waves": 1
     }
   },
   "edges": [
-    {
-      "from": "S",
-      "to": "A"
-    },
-    {
-      "from": "S",
-      "to": "B"
-    },
     {
       "from": "A",
       "to": "C"
     },
     {
-      "from": "B",
-      "to": "C"
+      "from": "A",
+      "to": "B"
     },
     {
       "from": "C",
+      "to": "B"
+    },
+    {
+      "from": "B",
       "to": "D"
     }
   ],
-  "start_node": "S",
+  "start_node": "A",
   "boss_nodes": [],
   "victory_conditions": [
     "kill_all"
@@ -94,10 +90,14 @@
   },
   "checkpoints": [
     {
-      "id": "cp_7-2_C",
-      "node_id": "C"
+      "id": "cp_7-2_B",
+      "node_id": "B",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T5",
   "chapter_mechanism": "anti_missile"
 }

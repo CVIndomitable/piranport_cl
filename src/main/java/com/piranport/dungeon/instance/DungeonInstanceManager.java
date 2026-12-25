@@ -232,7 +232,7 @@ public class DungeonInstanceManager extends SavedData {
     public boolean beginBattleNode(UUID instanceId, String nodeId, ItemStack keyStack) {
         DungeonInstance instance = instances.get(instanceId);
         if (instance == null || !instanceId.equals(DungeonKeyItem.getInstanceId(keyStack))) return false;
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null || !stage.nodes().containsKey(nodeId) || !instance.beginNode(nodeId)) return false;
         if (instance.getStartTimeMillis() == 0) instance.setStartTimeMillis(System.currentTimeMillis());
         syncKey(instance, keyStack);

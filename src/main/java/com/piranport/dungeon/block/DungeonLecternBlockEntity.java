@@ -116,7 +116,8 @@ public class DungeonLecternBlockEntity extends BlockEntity {
             var instance = id == null ? null : manager.getInstance(id);
             String currentStageId = instance != null
                     ? instance.getStageId() : DungeonKeyItem.resolveStageId(keyStack);
-            var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(currentStageId);
+            var stage = instance == null ? com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(currentStageId)
+                    : com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
             if (stage != null) labelStage = stage.displayName();
             boolean built = false;
             if (instance != null && stage != null) {

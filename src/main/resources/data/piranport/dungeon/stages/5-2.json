@@ -5,83 +5,93 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_5_2a",
+      "terrain_type": "T2",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 2.2,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_5_2_a",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "B",
           "when": {
             "role": "反潜"
-          },
-          "to": "B"
+          }
         }
-      ],
-      "branch_default": "C",
-      "victory": "kill_all"
-    },
-    "B": {
-      "enemies": "enemy_set_5_2a",
-      "difficulty_scale": 2.2,
-      "type": "battle",
-      "display_x": 110,
-      "display_y": 130,
-      "victory": "kill_all"
+      ]
     },
     "C": {
-      "enemies": "enemy_set_5_2a",
-      "difficulty_scale": 2.2,
       "type": "battle",
-      "display_x": 110,
+      "terrain_type": "T2",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_5_2_c",
+      "waves": 1
+    },
+    "B": {
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 160,
       "display_y": 270,
-      "victory": "kill_all"
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_5_2_b",
+      "waves": 1
     },
     "D": {
-      "type": "boss",
-      "enemies": "boss_5_2",
-      "display_x": 190,
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 225,
       "display_y": 200,
-      "difficulty_scale": 2.2
+      "victory": "kill_all",
+      "enemies": "main_5_2_d",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "B"
+      "to": "C"
     },
     {
       "from": "A",
-      "to": "C"
+      "to": "B"
+    },
+    {
+      "from": "C",
+      "to": "B"
     },
     {
       "from": "B",
       "to": "D"
-    },
-    {
-      "from": "C",
-      "to": "D"
     }
   ],
   "start_node": "A",
-  "boss_nodes": [
-    "D"
-  ],
+  "boss_nodes": [],
   "victory_conditions": [
-    "kill_boss"
+    "kill_all"
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false
   },
-  "terrain_type": "T2",
   "chapter_mechanism": "anti_submarine",
   "checkpoints": [
     {
       "id": "cp_5-2_B",
-      "node_id": "B"
-    },
-    {
-      "id": "cp_5-2_C",
-      "node_id": "C"
+      "node_id": "B",
+      "pos_x": 196,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ]
 }

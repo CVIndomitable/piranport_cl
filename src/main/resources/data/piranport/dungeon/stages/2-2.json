@@ -3,89 +3,95 @@
   "chapter": "chapter_2",
   "display_name": "2-2 立体舰队",
   "nodes": {
-    "S": {
-      "type": "resource",
-      "display_x": 30,
-      "display_y": 200,
-      "branches": [
-        {
-          "when": {
-            "hull": "small"
-          },
-          "to": "A"
-        }
-      ],
-      "branch_default": "B"
-    },
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_2_2a",
-      "display_x": 110,
-      "display_y": 130,
-      "difficulty_scale": 1.15,
-      "victory": "kill_all"
-    },
-    "B": {
-      "enemies": "enemy_set_2_2a",
-      "difficulty_scale": 1.15,
-      "type": "battle",
-      "display_x": 110,
-      "display_y": 270,
+      "terrain_type": "T2",
+      "display_x": 30,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_2_2_a",
+      "waves": 1,
+      "branch_default": "B",
       "branches": [
         {
+          "to": "F",
+          "when": {
+            "hull": "small"
+          }
+        },
+        {
+          "to": "E",
           "when": {
             "hull": "large"
-          },
-          "to": "F"
+          }
         }
-      ],
-      "branch_default": "E",
-      "victory": "kill_all"
+      ]
+    },
+    "B": {
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_2_2_b",
+      "waves": 1
     },
     "E": {
-      "enemies": "enemy_set_2_2a",
-      "difficulty_scale": 1.15,
       "type": "battle",
-      "display_x": 190,
-      "display_y": 130,
-      "victory": "kill_all"
+      "terrain_type": "T1",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_2_2_e",
+      "waves": 1
     },
     "F": {
-      "enemies": "enemy_set_2_2a",
-      "difficulty_scale": 1.15,
-      "type": "battle",
-      "display_x": 190,
-      "display_y": 270,
-      "victory": "kill_all"
+      "type": "detour",
+      "terrain_type": "T2",
+      "display_x": 225,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_2_2_f",
+      "waves": 1
     },
     "G": {
-      "type": "boss",
-      "enemies": "boss_2_2",
-      "display_x": 270,
+      "type": "battle",
+      "terrain_type": "T1",
+      "display_x": 290,
       "display_y": 200,
-      "difficulty_scale": 1.15
+      "victory": "kill_all",
+      "enemies": "main_2_2_g",
+      "waves": 1
     }
   },
   "edges": [
     {
-      "from": "S",
-      "to": "A"
-    },
-    {
-      "from": "S",
+      "from": "A",
       "to": "B"
     },
     {
       "from": "A",
-      "to": "G"
+      "to": "F"
     },
     {
-      "from": "B",
+      "from": "A",
       "to": "E"
     },
     {
       "from": "B",
-      "to": "F"
+      "to": "E"
     },
     {
       "from": "E",
@@ -96,30 +102,33 @@
       "to": "G"
     }
   ],
-  "start_node": "S",
-  "boss_nodes": [
-    "G"
-  ],
+  "start_node": "A",
+  "boss_nodes": [],
   "victory_conditions": [
-    "kill_boss"
+    "kill_all"
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false
   },
-  "terrain_type": "T1",
   "chapter_mechanism": "air_defense",
   "checkpoints": [
     {
-      "id": "cp_2-2_A",
-      "node_id": "A"
-    },
-    {
       "id": "cp_2-2_E",
-      "node_id": "E"
+      "node_id": "E",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
       "id": "cp_2-2_F",
-      "node_id": "F"
+      "node_id": "F",
+      "pos_x": 196,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ]
 }

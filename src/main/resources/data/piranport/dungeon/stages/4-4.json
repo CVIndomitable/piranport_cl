@@ -1,64 +1,94 @@
 {
   "stage_id": "4-4",
   "chapter": "chapter_4",
-  "display_name": "4-4 多维绞杀",
+  "display_name": "4-4 旋盾海峡",
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_4_4a",
+      "terrain_type": "T4",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 2.1,
+      "victory": "kill_all",
+      "enemies": "main_4_4_a",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "B",
           "when": {
             "role": "防空"
-          },
-          "to": "B"
+          }
         }
-      ],
-      "branch_default": "C",
-      "victory": "kill_all"
+      ]
+    },
+    "C": {
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_4_4_c",
+      "waves": 1
     },
     "B": {
       "type": "battle",
-      "enemies": "enemy_set_4_4b",
-      "display_x": 110,
-      "display_y": 130,
-      "difficulty_scale": 2.1,
-      "victory": "kill_all"
-    },
-    "C": {
-      "enemies": "enemy_set_4_4c",
-      "difficulty_scale": 2.1,
-      "type": "battle",
-      "display_x": 110,
+      "terrain_type": "T3",
+      "display_x": 160,
       "display_y": 270,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_4_4_b",
+      "waves": 1,
+      "branch_default": "D",
+      "branches": [
+        {
+          "to": "F",
+          "when": {}
+        }
+      ]
+    },
+    "F": {
+      "type": "battle",
+      "terrain_type": "T6",
+      "display_x": 225,
+      "display_y": 130,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "on_clear": "suppress",
+      "enemies": "main_4_4_f",
+      "waves": 1
     },
     "D": {
       "type": "boss",
-      "enemies": "boss_4_4",
-      "display_x": 190,
+      "terrain_type": "T4",
+      "display_x": 290,
       "display_y": 200,
-      "difficulty_scale": 2.1
+      "enemies": "main_4_4_d",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "B"
+      "to": "C"
     },
     {
       "from": "A",
-      "to": "C"
+      "to": "B"
+    },
+    {
+      "from": "C",
+      "to": "B"
     },
     {
       "from": "B",
       "to": "D"
     },
     {
-      "from": "C",
+      "from": "B",
+      "to": "F"
+    },
+    {
+      "from": "F",
       "to": "D"
     }
   ],
@@ -75,14 +105,23 @@
   "checkpoints": [
     {
       "id": "cp_4-4_B",
-      "node_id": "B"
+      "node_id": "B",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
-      "id": "cp_4-4_C",
-      "node_id": "C"
+      "id": "cp_4-4_F",
+      "node_id": "F",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T4",
   "chapter_mechanism": "multi_mission",
   "difficulty_scale": 2.1
 }

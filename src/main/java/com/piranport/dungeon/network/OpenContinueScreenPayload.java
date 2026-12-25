@@ -36,7 +36,8 @@ public record OpenContinueScreenPayload(BlockPos lecternPos, boolean checkpoint,
     private static final StreamCodec<RegistryFriendlyByteBuf, StageFormationInfo> INFO_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, StageFormationInfo::flags,
             ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list()), StageFormationInfo::escorts,
-            StageFormationInfo::fromFlags);
+            ByteBufCodecs.stringUtf8(64).apply(ByteBufCodecs.list()), StageFormationInfo::shipTypes,
+            (flags, escorts, ships) -> StageFormationInfo.fromFlags(flags, escorts, ships));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, OpenContinueScreenPayload> STREAM_CODEC =
             StreamCodec.composite(BlockPos.STREAM_CODEC, OpenContinueScreenPayload::lecternPos,

@@ -43,6 +43,11 @@ import java.util.UUID;
 public final class NodeBattleField {
     private NodeBattleField() {}
 
+    public static String waveSet(NodeData node, int wave) {
+        return wave > 1 && node.enemies() != null && node.enemies().startsWith("main_")
+                ? node.enemies() + "_w" + wave : node.enemies();
+    }
+
     /**
      * Generates the battlefield terrain at the node's position
      * within the instance region, based on the node's terrain type.
@@ -245,7 +250,7 @@ public final class NodeBattleField {
 
         // 调试终端按节点覆盖舰种数量；没有覆盖时返回原敌人组。
         EnemySetData enemySet = DungeonNodeOverrides.effective(instance.getStageId(), node.nodeId(),
-                DungeonRegistry.INSTANCE.getEnemySet(node.enemies()));
+                DungeonRegistry.INSTANCE.getEnemySet(waveSet(node, instance.getNodeWave(node.nodeId()))));
         if (enemySet == null) {
             PiranPort.LOGGER.warn("Enemy set not found: {}", node.enemies());
             TerrainGenerationProgress.onEnemiesSpawned(instance, node, 0, node.enemies());
@@ -265,14 +270,32 @@ public final class NodeBattleField {
 
         // 《经济/01》迷路的运输舰：第二章起每波 10%，替换该波排序后的最后一位（非旗舰）。
         // 优先替换水面编队末位；没有水面舰时替换潜艇编队末位。
-        var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         boolean lostTransport = stage != null
                 && DungeonScaling.lostTransportEligible(stage.chapter())
-                && dungeonLevel.getRandom().nextDouble() < ModEquipmentConfig.DUNGEON_LOST_TRANSPORT_CHANCE.get();
+                && "loose_transport".equals(enemySet.formation())
+                && new java.util.Random(instance.getInstanceId().getLeastSignificantBits()
+                    ^ instance.getInstanceId().getMostSignificantBits() ^ enemySet.enemySetId().hashCode())
+                    .nextDouble() < ModEquipmentConfig.DUNGEON_LOST_TRANSPORT_CHANCE.get();
 
         boolean firstBoss = node.type() == NodeData.NodeType.BOSS && instance.freezeBossHistory(node.nodeId());
         if (firstBoss) DungeonInstanceManager.get(dungeonLevel).setDirty();
-        if (node.escort() != null) {
+        if (node.enemies().startsWith("main_")) {
+            // 主线按名单顺序分散出场。各舰独立建组，不跟随首舰或跨组共享仇恨。
+            if (enemySet.flagship() != null) allEntries.addFirst(allEntries.removeLast());
+            int[][] points = {{72, -12}, {128, 20}, {112, -44}};
+            int count = allEntries.stream().mapToInt(SpawnEntry::count).sum();
+            int slot = 0;
+            for (var entry : allEntries) for (int i = 0; i < entry.count(); i++) {
+                int[] point = points[slot % points.length];
+                BlockPos center = instance.getNodeSpawnPos(node.nodeId()).offset(point[0], 0, point[1]);
+                spawned.addAll(spawnFleet(dungeonLevel, instance, node, center, 0,
+                        List.of(new SpawnEntry(entry.entityId(), 1, entry.isFlagship())), FormationType.SINGLE_LINE,
+                        true, lostTransport && slot == count - 1));
+                slot++;
+            }
+            if (!spawned.isEmpty()) instance.recordEnemySpawn(node.nodeId(), instance.getEnemySpawnPos(node.nodeId()));
+        } else if (node.escort() != null) {
             spawned.addAll(spawnEscortWaveGroups(dungeonLevel, instance, node, enemySet, allEntries,
                     escortRoute, escortProgress, lostTransport));
         } else {
@@ -565,7 +588,7 @@ public final class NodeBattleField {
      */
     private static void applyDungeonDifficulty(Entity entity, DungeonInstance instance, NodeData node) {
         if (!(entity instanceof net.minecraft.world.entity.LivingEntity living)) return;
-        var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         double scale = DungeonScaling.effectiveDifficulty(node.difficultyScale(),
                 stage == null ? 1.0 : stage.difficultyScale());
         double playerScale = DungeonScaling.healthScale(instance.getNodePlayerCount(node.nodeId()));

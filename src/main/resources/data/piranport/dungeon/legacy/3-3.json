@@ -1,0 +1,87 @@
+{
+  "stage_id": "3-3",
+  "chapter": "chapter_3",
+  "display_name": "3-3 岛礁伏击",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_3_3a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 1.75,
+      "branches": [
+        {
+          "when": {
+            "role": "防空"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "enemies": "enemy_set_3_3b",
+      "difficulty_scale": 1.75,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 130,
+      "victory": "kill_all"
+    },
+    "C": {
+      "type": "battle",
+      "enemies": "enemy_set_3_3b",
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 1.75,
+      "victory": "kill_all"
+    },
+    "D": {
+      "enemies": "enemy_set_3_3b",
+      "difficulty_scale": 1.75,
+      "type": "battle",
+      "display_x": 190,
+      "display_y": 200,
+      "victory": "kill_all"
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [],
+  "victory_conditions": [
+    "kill_all"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_3-3_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_3-3_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T2",
+  "chapter_mechanism": "multi_mechanic",
+  "difficulty_scale": 1.75
+}

@@ -64,7 +64,7 @@ public final class VictoryEvaluator {
     /** 单条件判定（推荐使用） */
     public static boolean checkSingle(ServerLevel level, DungeonInstance instance, VictoryCondition cond) {
         if (instance == null || cond == null) return false;
-        StageData stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
         StageData.VictoryObjectives obj = (stage != null) ? stage.victoryObjectives() : StageData.VictoryObjectives.EMPTY;
 
         return switch (cond) {
@@ -132,12 +132,12 @@ public final class VictoryEvaluator {
         if (node.escort() != null) return EscortRuntime.hasArrived(level, instance, node);
         int[] offset = node.detour().targetOffset();
         BlockPos target = instance.getNodeSpawnPos(node.nodeId()).offset(offset[0], offset[1], offset[2]);
-        return !level.getEntitiesOfClass(Player.class, new AABB(target).inflate(4.0),
-                p -> isParticipant(p, instance)).isEmpty();
+        return !level.getEntitiesOfClass(Player.class, new AABB(target).inflate(8.0),
+                p -> isParticipant(p, instance) && inFlag(p, target, 8) && Math.abs(p.getY() - target.getY()) <= 2).isEmpty();
     }
 
     private static StageData stageFor(DungeonInstance instance) {
-        return com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        return com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
     }
 
     private static boolean isParticipant(Player player, DungeonInstance instance) {
@@ -153,6 +153,10 @@ public final class VictoryEvaluator {
         StageData stage = stageFor(instance);
         if (stage == null) return;
         NodeData current = stage.nodes().get(instance.getCurrentNode());
+        if (current != null && current.defense()) {
+            EscortRuntime.defend(level, instance, current);
+            return;
+        }
         if (current != null && current.completesByArrival()) {
             // 护航与迂回的胜利只看到达目标点，不走关卡级条件。
             if (current.escort() != null) EscortRuntime.tickWaves(level, instance, current);

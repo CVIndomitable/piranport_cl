@@ -212,6 +212,12 @@ public class ModEntityTypes {
                             com.piranport.npc.deepocean.DeepOceanAirDefenseDestroyerEntity::new, MobCategory.MONSTER)
                     .sized(1.35f, 2.23f).clientTrackingRange(16).updateInterval(3)
                     .build("piranport:deep_ocean_air_defense_destroyer"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanMissileDestroyerEntity>>
+            DEEP_OCEAN_MISSILE_DESTROYER = ENTITY_TYPES.register("deep_ocean_missile_destroyer",
+            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanMissileDestroyerEntity>of(
+                            com.piranport.npc.deepocean.DeepOceanMissileDestroyerEntity::new, MobCategory.MONSTER)
+                    .sized(1.35f, 2.23f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_missile_destroyer"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanLightCruiserEntity>>
             DEEP_OCEAN_LIGHT_CRUISER = ENTITY_TYPES.register("deep_ocean_light_cruiser",
@@ -280,6 +286,18 @@ public class ModEntityTypes {
                     .sized(2.40f, 2.98f).clientTrackingRange(16).updateInterval(3)
                     .build("piranport:deep_ocean_bismarck"));
     public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanBossEntity>>
+            DEEP_OCEAN_MUSASHI = ENTITY_TYPES.register("deep_ocean_musashi",
+            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanBossEntity>of(
+                            com.piranport.npc.deepocean.DeepOceanBossEntity::new, MobCategory.MONSTER)
+                    .sized(2.40f, 2.98f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_musashi"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanBossEntity>>
+            DEEP_OCEAN_TIRPITZ = ENTITY_TYPES.register("deep_ocean_tirpitz",
+            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanBossEntity>of(
+                            com.piranport.npc.deepocean.DeepOceanBossEntity::new, MobCategory.MONSTER)
+                    .sized(2.40f, 2.98f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_tirpitz"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanBossEntity>>
             DEEP_OCEAN_SAVOY = ENTITY_TYPES.register("deep_ocean_savoy",
             () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanBossEntity>of(
                             com.piranport.npc.deepocean.DeepOceanBossEntity::new, MobCategory.MONSTER)
@@ -335,6 +353,12 @@ public class ModEntityTypes {
                             com.piranport.npc.deepocean.DeepOceanZuikakuEntity::new, MobCategory.MONSTER)
                     .sized(2.20f, 2.78f).clientTrackingRange(16).updateInterval(3)
                     .build("piranport:deep_ocean_zuikaku"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanZuikakuEntity>>
+            DEEP_OCEAN_SHOUKAKU = ENTITY_TYPES.register("deep_ocean_shoukaku",
+            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanZuikakuEntity>of(
+                            com.piranport.npc.deepocean.DeepOceanZuikakuEntity::new, MobCategory.MONSTER)
+                    .sized(2.20f, 2.78f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_shoukaku"));
 
     // --- 深海高级档（《深海/01》§一：低级/高级是两个独立登记项，高级复用低级的类与模型） ---
     public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanDestroyerEntity>>
@@ -350,6 +374,12 @@ public class ModEntityTypes {
                             com.piranport.npc.deepocean.DeepOceanAirDefenseDestroyerEntity::new, MobCategory.MONSTER)
                     .sized(1.35f, 2.23f).clientTrackingRange(16).updateInterval(3)
                     .build("piranport:deep_ocean_high_air_defense_destroyer"));
+    public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanMissileDestroyerEntity>>
+            DEEP_OCEAN_HIGH_MISSILE_DESTROYER = ENTITY_TYPES.register("deep_ocean_high_missile_destroyer",
+            () -> EntityType.Builder.<com.piranport.npc.deepocean.DeepOceanMissileDestroyerEntity>of(
+                            com.piranport.npc.deepocean.DeepOceanMissileDestroyerEntity::new, MobCategory.MONSTER)
+                    .sized(1.35f, 2.23f).clientTrackingRange(16).updateInterval(3)
+                    .build("piranport:deep_ocean_high_missile_destroyer"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<com.piranport.npc.deepocean.DeepOceanLightCruiserEntity>>
             DEEP_OCEAN_HIGH_LIGHT_CRUISER = ENTITY_TYPES.register("deep_ocean_high_light_cruiser",

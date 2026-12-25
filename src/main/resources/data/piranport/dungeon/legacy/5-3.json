@@ -1,0 +1,87 @@
+{
+  "stage_id": "5-3",
+  "chapter": "chapter_5",
+  "display_name": "5-3 深水清算",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_5_3a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 2.35,
+      "branches": [
+        {
+          "when": {
+            "role": "声呐"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_5_3b",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 2.35,
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_5_3b",
+      "difficulty_scale": 2.35,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 270,
+      "victory": "kill_all"
+    },
+    "D": {
+      "type": "boss",
+      "enemies": "boss_5_3",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 2.35
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "D"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_5-3_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_5-3_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T1",
+  "chapter_mechanism": "anti_submarine"
+}

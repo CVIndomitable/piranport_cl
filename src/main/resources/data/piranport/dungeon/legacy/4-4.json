@@ -1,0 +1,88 @@
+{
+  "stage_id": "4-4",
+  "chapter": "chapter_4",
+  "display_name": "4-4 多维绞杀",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_4_4a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 2.1,
+      "branches": [
+        {
+          "when": {
+            "role": "防空"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_4_4b",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 2.1,
+      "victory": "kill_all"
+    },
+    "C": {
+      "enemies": "enemy_set_4_4c",
+      "difficulty_scale": 2.1,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 270,
+      "victory": "kill_all"
+    },
+    "D": {
+      "type": "boss",
+      "enemies": "boss_4_4",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 2.1
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "D"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_4-4_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_4-4_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T4",
+  "chapter_mechanism": "multi_mission",
+  "difficulty_scale": 2.1
+}

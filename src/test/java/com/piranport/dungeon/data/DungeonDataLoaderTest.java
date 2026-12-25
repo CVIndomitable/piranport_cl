@@ -39,25 +39,21 @@ class DungeonDataLoaderTest {
     }
 
     @Test
-    void eitherEscortRouteConvergesOnTheSameArrivalObjective() throws Exception {
+    void escortOffersTwoIndependentPathsToTheCheckpoint() throws Exception {
         loadBundledData();
         StageData stage = DungeonRegistry.INSTANCE.getStage("6-2");
-        NodeData detour = stage.nodes().get("C");
-        assertEquals(NodeData.NodeType.DETOUR, detour.type());
-        assertTrue(detour.completesByArrival());
-        assertEquals("hud.piranport.dungeon.objective.reach", NodeCaption.objectiveKey(stage, detour));
-        for (String route : java.util.List.of("A", "B")) {
+        assertEquals(3, stage.nodes().get("A").waves());
+        assertEquals(NodeData.NodeType.DETOUR, stage.nodes().get("C").type());
+        for (String route : java.util.List.of("C", "B")) {
             DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "6-2", 0);
             instance.setState(DungeonInstance.State.ACTIVE);
-            for (String id : java.util.List.of("S", route)) {
-                assertTrue(instance.beginNode(id));
-                assertTrue(instance.clearNode(id));
-            }
-            assertTrue(DungeonEntryRules.canEnter(instance, stage, "C"));
-            assertTrue(instance.beginNode("C"));
+            assertTrue(instance.beginNode("A"));
+            assertTrue(instance.clearNode("A"));
+            assertTrue(DungeonEntryRules.canEnter(instance, stage, route));
+            assertTrue(instance.beginNode(route));
             assertFalse(DungeonEntryRules.canEnter(instance, stage, "D"));
-            assertTrue(instance.clearNode("C"));
-            assertFalse(instance.clearNode("C"));
+            assertTrue(instance.clearNode(route));
+            assertFalse(instance.clearNode(route));
             assertTrue(DungeonEntryRules.canEnter(instance, stage, "D"));
         }
     }
@@ -74,12 +70,16 @@ class DungeonDataLoaderTest {
                 assertNotNull(stage);
                 if (stage.nodes().values().stream().anyMatch(NodeData::hasBranches)) branching++;
                 for (NodeData node : stage.nodes().values()) {
+                    if (node.enemies() != null) for (int wave = 1; wave <= node.waves(); wave++) {
+                        String set = com.piranport.dungeon.instance.NodeBattleField.waveSet(node, wave);
+                        assertNotNull(DungeonRegistry.INSTANCE.getEnemySet(set), set);
+                    }
                     if (node.type() == NodeData.NodeType.BATTLE && node.escort() == null)
                         assertTrue(node.requiresAllEnemies(stage));
                 }
             }
         }
-        assertEquals(28, branching);
+        assertEquals(30, branching);
         StageData finale = DungeonRegistry.INSTANCE.getStage("7-3");
         assertEquals(java.util.List.of("D"), java.util.List.copyOf(finale.bossNodes()));
         NodeData battle = finale.nodes().get("D");
@@ -90,11 +90,11 @@ class DungeonDataLoaderTest {
         assertEquals(java.util.List.of(new EnemySetData.SpawnEntry("piranport:deep_ocean_savoy", 1, true)), pair.spawnList());
         assertTrue(DungeonNodeOverrides.aggregateSpawnCounts(pair).isEmpty());
         StageData crossroads = DungeonRegistry.INSTANCE.getStage("4-1");
-        assertEquals(20, crossroads.nodes().get("A").flagRadius(crossroads));
-        assertEquals(20, crossroads.nodes().get("B").flagRadius(crossroads));
+        assertEquals(16, crossroads.nodes().get("A").flagRadius(crossroads));
+        assertEquals(0, crossroads.nodes().get("B").flagRadius(crossroads));
         assertEquals(0, crossroads.nodes().get("C").flagRadius(crossroads));
         assertTrue(crossroads.nodes().get("C").requiresAllEnemies(crossroads));
-        assertEquals(java.util.Set.of("A", "B"), crossroads.getReachableFrom(crossroads.startNode()));
+        assertEquals(java.util.Set.of("B", "C"), crossroads.getReachableFrom(crossroads.startNode()));
     }
 
     @Test

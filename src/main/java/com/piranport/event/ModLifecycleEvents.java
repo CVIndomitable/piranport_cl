@@ -101,13 +101,19 @@ public class ModLifecycleEvents {
                 DeepOceanShinanoEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_ZUIKAKU.get(),
                 DeepOceanZuikakuEntity.createAttributes().build());
+        event.put(ModEntityTypes.DEEP_OCEAN_SHOUKAKU.get(),
+                DeepOceanZuikakuEntity.createAttributes().build());
         // 高级档复用低级的实体类，属性同样由 JSON 覆盖；旗舰类继承战列舰的属性表
         event.put(ModEntityTypes.DEEP_OCEAN_HIGH_DESTROYER.get(),
                 DeepOceanDestroyerEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_AIR_DEFENSE_DESTROYER.get(),
                 DeepOceanAirDefenseDestroyerEntity.createAttributes().build());
+        event.put(ModEntityTypes.DEEP_OCEAN_MISSILE_DESTROYER.get(),
+                com.piranport.npc.deepocean.DeepOceanMissileDestroyerEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_HIGH_AIR_DEFENSE_DESTROYER.get(),
                 DeepOceanAirDefenseDestroyerEntity.createAttributes().build());
+        event.put(ModEntityTypes.DEEP_OCEAN_HIGH_MISSILE_DESTROYER.get(),
+                com.piranport.npc.deepocean.DeepOceanMissileDestroyerEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_HIGH_LIGHT_CRUISER.get(),
                 DeepOceanLightCruiserEntity.createAttributes().build());
         event.put(ModEntityTypes.DEEP_OCEAN_HIGH_HEAVY_CRUISER.get(),
@@ -134,6 +140,10 @@ public class ModLifecycleEvents {
                 DeepOceanBossEntity.bossAttributes(233, 30).build());
         event.put(ModEntityTypes.DEEP_OCEAN_BISMARCK.get(),
                 DeepOceanBossEntity.bossAttributes(170, 30).build());
+        event.put(ModEntityTypes.DEEP_OCEAN_MUSASHI.get(),
+                DeepOceanBossEntity.bossAttributes(233, 30).build());
+        event.put(ModEntityTypes.DEEP_OCEAN_TIRPITZ.get(),
+                DeepOceanBossEntity.bossAttributes(200, 30).build());
         event.put(ModEntityTypes.DEEP_OCEAN_SAVOY.get(),
                 DeepOceanBossEntity.fortressAttributes(450, 0).build());
         event.put(ModEntityTypes.DEEP_OCEAN_PACHINA.get(),

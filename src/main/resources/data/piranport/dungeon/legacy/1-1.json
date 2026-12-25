@@ -1,0 +1,105 @@
+{
+  "stage_id": "1-1",
+  "chapter": "chapter_1",
+  "display_name": "1-1 近海巡逻",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_1a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 0.8,
+      "branches": [
+        {
+          "when": {
+            "hull": "small"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "resource",
+      "rewards": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 8
+        },
+        {
+          "item": "minecraft:totem_of_undying",
+          "count": 1,
+          "chance": 0.15
+        }
+      ],
+      "display_x": 110,
+      "display_y": 130
+    },
+    "C": {
+      "type": "cost",
+      "cost": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 4
+        }
+      ],
+      "cost_message": "海域湍流，消耗4铁锭",
+      "display_x": 110,
+      "display_y": 270
+    },
+    "D": {
+      "type": "battle",
+      "enemies": "enemy_set_1d",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 0.8,
+      "victory": "kill_all"
+    },
+    "E": {
+      "type": "boss",
+      "enemies": "boss_1_1",
+      "display_x": 270,
+      "display_y": 200,
+      "difficulty_scale": 0.8
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "E"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_1-1_D",
+      "node_id": "D"
+    }
+  ]
+}

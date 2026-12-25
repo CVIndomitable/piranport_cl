@@ -1,0 +1,99 @@
+{
+  "stage_id": "4-2",
+  "chapter": "chapter_4",
+  "display_name": "4-2 钢铁运输线",
+  "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "hull": "small"
+          },
+          "to": "A"
+        }
+      ],
+      "branch_default": "B"
+    },
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_4_2a",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 1.95,
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_4_2b",
+      "display_x": 110,
+      "display_y": 270,
+      "difficulty_scale": 1.95,
+      "victory": "kill_all"
+    },
+    "C": {
+      "type": "battle",
+      "enemies": "enemy_set_4_2c",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 1.95,
+      "escort": {
+        "entity": "piranport:deep_ocean_transport",
+        "target_offset": [
+          0,
+          0,
+          56
+        ]
+      }
+    },
+    "D": {
+      "type": "boss",
+      "enemies": "boss_4_2",
+      "display_x": 270,
+      "display_y": 200,
+      "difficulty_scale": 1.95
+    }
+  },
+  "edges": [
+    {
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "S",
+  "boss_nodes": [
+    "D"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "terrain_type": "T3",
+  "chapter_mechanism": "multi_mission",
+  "checkpoints": [
+    {
+      "id": "cp_4-2_C",
+      "node_id": "C"
+    }
+  ]
+}

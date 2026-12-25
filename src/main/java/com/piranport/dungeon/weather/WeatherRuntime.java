@@ -129,7 +129,7 @@ public final class WeatherRuntime {
     }
 
     private static SceneData rawScene(DungeonInstance instance, String nodeId) {
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
         return node == null ? null : node.scene();
     }

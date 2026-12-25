@@ -262,7 +262,7 @@ public class NavigationCompassItem extends CompassItem {
         if (currentNode == null || instance.getClearedNodes().contains(currentNode)) {
             return null;
         }
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) {
             return null;
         }

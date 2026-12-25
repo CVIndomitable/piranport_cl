@@ -125,6 +125,13 @@ public final class DungeonEntryService {
             return;
         }
 
+        if (instance != null) {
+            stage = DungeonRegistry.INSTANCE.stageFor(instance);
+            if (stage == null) {
+                Reject.REJECTED.report(player);
+                return;
+            }
+        }
         CheckpointData checkpoint = fromCheckpoint ? DungeonEntryRules.latestCheckpoint(instance, stage, player.getUUID()) : null;
         String nodeId = requestedNode != null ? requestedNode
                 : checkpoint != null ? checkpoint.nodeId() : stage.startNode();

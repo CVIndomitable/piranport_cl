@@ -5,69 +5,72 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_2_3a",
+      "terrain_type": "T1",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 1.3,
+      "victory": "kill_all",
+      "enemies": "main_2_3_a",
+      "waves": 1,
+      "branch_default": "D",
       "branches": [
         {
+          "to": "C",
           "when": {
             "role": "防空"
-          },
-          "to": "C"
+          }
         }
-      ],
-      "branch_default": "D",
-      "victory": "kill_all"
-    },
-    "C": {
-      "enemies": "enemy_set_2_3b",
-      "difficulty_scale": 1.3,
-      "type": "battle",
-      "display_x": 110,
-      "display_y": 130,
-      "victory": "kill_all"
+      ]
     },
     "D": {
-      "enemies": "enemy_set_2_3b",
-      "difficulty_scale": 1.3,
       "type": "battle",
-      "display_x": 110,
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_2_3_d",
+      "waves": 1
+    },
+    "C": {
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 160,
       "display_y": 270,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_2_3_c",
+      "waves": 1
     },
     "G": {
-      "type": "boss",
-      "enemies": "boss_2_3",
-      "display_x": 190,
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 225,
       "display_y": 200,
-      "difficulty_scale": 1.3
+      "victory": "kill_all",
+      "enemies": "main_2_3_g",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "C"
+      "to": "D"
     },
     {
       "from": "A",
-      "to": "D"
+      "to": "C"
+    },
+    {
+      "from": "D",
+      "to": "C"
     },
     {
       "from": "C",
       "to": "G"
-    },
-    {
-      "from": "D",
-      "to": "G"
     }
   ],
   "start_node": "A",
-  "boss_nodes": [
-    "G"
-  ],
+  "boss_nodes": [],
   "victory_conditions": [
-    "kill_boss"
+    "kill_all"
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false
@@ -75,13 +78,13 @@
   "checkpoints": [
     {
       "id": "cp_2-3_C",
-      "node_id": "C"
-    },
-    {
-      "id": "cp_2-3_D",
-      "node_id": "D"
+      "node_id": "C",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T1",
   "chapter_mechanism": "air_defense"
 }

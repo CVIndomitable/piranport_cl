@@ -1,0 +1,99 @@
+{
+  "stage_id": "7-4",
+  "chapter": "chapter_7",
+  "display_name": "7-4 终焉防线",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_7_4a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 3.0,
+      "victory": "kill_all"
+    },
+    "B": {
+      "type": "battle",
+      "enemies": "enemy_set_7_4b",
+      "display_x": 110,
+      "display_y": 200,
+      "difficulty_scale": 3.0,
+      "victory": "kill_all"
+    },
+    "C": {
+      "detour": {
+        "target_offset": [
+          40,
+          0,
+          0
+        ]
+      },
+      "type": "detour",
+      "display_x": 190,
+      "display_y": 200,
+      "branch_default": "E",
+      "branches": [
+        {
+          "when": {
+            "open_until_cleared": "C"
+          },
+          "to": "D"
+        }
+      ]
+    },
+    "D": {
+      "type": "battle",
+      "enemies": "enemy_set_7_4c",
+      "display_x": 270,
+      "display_y": 130,
+      "difficulty_scale": 3.0,
+      "victory": "kill_all"
+    },
+    "E": {
+      "enemies": "enemy_set_7_4c",
+      "difficulty_scale": 3.0,
+      "type": "battle",
+      "display_x": 270,
+      "display_y": 270,
+      "victory": "kill_all"
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "E"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [],
+  "victory_conditions": [
+    "kill_all"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_7-4_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T5",
+  "chapter_mechanism": "anti_missile",
+  "difficulty_scale": 3.0
+}

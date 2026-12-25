@@ -3,67 +3,83 @@
   "chapter": "chapter_6",
   "display_name": "6-3 铁底湾",
   "nodes": {
-    "S": {
-      "type": "resource",
-      "display_x": 30,
-      "display_y": 200,
-      "branches": [
-        {
-          "when": {
-            "role": "反潜"
-          },
-          "to": "A"
-        }
-      ],
-      "branch_default": "B"
-    },
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_6_3a",
-      "display_x": 110,
-      "display_y": 130,
-      "difficulty_scale": 2.7,
-      "victory": "kill_all"
+      "terrain_type": "T2",
+      "display_x": 30,
+      "display_y": 200,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_6_3_a",
+      "waves": 1,
+      "branch_default": "B",
+      "branches": [
+        {
+          "to": "F",
+          "when": {
+            "role": "反潜"
+          }
+        }
+      ]
     },
     "B": {
       "type": "battle",
-      "enemies": "enemy_set_6_3b",
-      "display_x": 110,
+      "terrain_type": "T4",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_6_3_b",
+      "waves": 1
+    },
+    "F": {
+      "type": "battle",
+      "terrain_type": "T3",
+      "display_x": 160,
       "display_y": 270,
-      "difficulty_scale": 2.7,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "on_clear": "suppress",
+      "enemies": "main_6_3_f",
+      "waves": 1
     },
     "C": {
-      "enemies": "enemy_set_6_3c",
-      "difficulty_scale": 2.7,
-      "type": "battle",
-      "display_x": 190,
-      "display_y": 200,
-      "victory": "kill_all"
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 225,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_6_3_c",
+      "waves": 1
     },
     "D": {
       "type": "boss",
-      "enemies": "boss_6_3",
-      "display_x": 270,
+      "terrain_type": "T4",
+      "display_x": 290,
       "display_y": 200,
-      "difficulty_scale": 2.7
+      "enemies": "main_6_3_d",
+      "waves": 1
     }
   },
   "edges": [
     {
-      "from": "S",
-      "to": "A"
-    },
-    {
-      "from": "S",
+      "from": "A",
       "to": "B"
     },
     {
       "from": "A",
-      "to": "C"
+      "to": "F"
     },
     {
       "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "F",
       "to": "C"
     },
     {
@@ -71,7 +87,7 @@
       "to": "D"
     }
   ],
-  "start_node": "S",
+  "start_node": "A",
   "boss_nodes": [
     "D"
   ],
@@ -84,10 +100,14 @@
   "checkpoints": [
     {
       "id": "cp_6-3_C",
-      "node_id": "C"
+      "node_id": "C",
+      "pos_x": 196,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T4",
   "chapter_mechanism": "anti_submarine",
   "difficulty_scale": 2.7
 }

@@ -28,7 +28,7 @@ public final class DungeonCheckpointBeacon {
         DungeonInstanceManager mgr = DungeonInstanceManager.get(dungeonLevel);
         for (DungeonInstance instance : mgr.activeInstances()) {
             if (instance.getState() != DungeonInstance.State.ACTIVE) continue;
-            StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+            StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
             if (stage == null || stage.checkpoints().isEmpty()) continue;
             for (ServerPlayer player : mgr.getPresentPlayers(instance, server)) {
                 if (player.level() != dungeonLevel) continue;
@@ -36,6 +36,8 @@ public final class DungeonCheckpointBeacon {
                 for (CheckpointData cp : stage.checkpoints()) {
                     if (!cp.isUnlocked(instance.getClearedNodes().contains(cp.nodeId()))) continue;
                     BlockPos pos = DungeonEntryRules.checkpointPosition(instance, cp);
+                    if (!instance.legacyLayout() && !player.isSpectator() && player.isAlive()
+                            && player.blockPosition().closerThan(pos, 3)) DungeonEventHandler.onCheckpointReached(player, pos);
                     double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
                     if (player.distanceToSqr(x, player.getY(), z) > MAX_DIST_SQ) continue;
                     for (int dy = 1; dy <= BEAM_HEIGHT; dy += 2) {

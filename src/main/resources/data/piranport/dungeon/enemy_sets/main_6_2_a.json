@@ -1,0 +1,10 @@
+{
+  "enemy_set_id": "main_6_2_a",
+  "formation": "loose",
+  "spawn_list": [
+    {
+      "entity": "piranport:deep_ocean_high_light_cruiser",
+      "count": 1
+    }
+  ]
+}

@@ -147,7 +147,7 @@ public class ServerGameEvents {
             DungeonInstance instance = mgr.getInstanceForPlayer(player);
             if (instance == null) continue;
             com.piranport.dungeon.data.StageData stage =
-                    com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+                    com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
             String currentNode = instance.getCurrentNode();
             PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.DungeonStatePayload(
                     stage == null ? instance.getStageId() : stage.displayName(),
@@ -224,7 +224,7 @@ public class ServerGameEvents {
 
         if (DungeonScriptManager.get(sl.getServer()).getScript(instanceId) != null) return;
 
-        var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return;
         var node = stage.nodes().get(nodeId);
         var enemies = node == null || node.enemies() == null ? null
@@ -232,6 +232,7 @@ public class ServerGameEvents {
         boolean allEnemies = node != null && node.requiresAllEnemies(stage) || enemies != null && enemies.flagship() == null;
         boolean anyFlagshipAlive = !objectives.defeated(instanceId, nodeId, allEnemies);
 
+        if (!anyFlagshipAlive && node != null && node.defense()) return;
         if (!anyFlagshipAlive && node != null && node.escort() == null) {
             // 《副本/00》多人波次：快照总波数未打完 → 刷下一波，不开门；护航节点波次由运输船进度驱动，不走清场
             int wave = instance.getNodeWave(nodeId);

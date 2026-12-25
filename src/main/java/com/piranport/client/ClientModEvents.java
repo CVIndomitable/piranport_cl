@@ -622,6 +622,10 @@ public class ClientModEvents {
                 ctx -> new AbyssFleetRenderer<>(ctx, 916));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_BISMARCK.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 9811));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_MUSASHI.get(),
+                ctx -> new AbyssFleetRenderer<>(ctx, 9811));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_TIRPITZ.get(),
+                ctx -> new AbyssFleetRenderer<>(ctx, 9811));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SAVOY.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 9833));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_PACHINA.get(),
@@ -637,12 +641,18 @@ public class ClientModEvents {
                 ctx -> new AbyssFleetRenderer<>(ctx, 9859));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_ZUIKAKU.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 9877));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_SHOUKAKU.get(),
+                ctx -> new AbyssFleetRenderer<>(ctx, 9877));
         // 高级档与旗舰使用独立外观，1954 为防空驱逐的本地高级变体。
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_DESTROYER.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 902));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_AIR_DEFENSE_DESTROYER.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 954));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_MISSILE_DESTROYER.get(),
+                ctx -> new AbyssFleetRenderer<>(ctx, 954));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_AIR_DEFENSE_DESTROYER.get(),
+                ctx -> new AbyssFleetRenderer<>(ctx, 1954));
+        event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_MISSILE_DESTROYER.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 1954));
         event.registerEntityRenderer(ModEntityTypes.DEEP_OCEAN_HIGH_LIGHT_CRUISER.get(),
                 ctx -> new AbyssFleetRenderer<>(ctx, 905));

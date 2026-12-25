@@ -82,7 +82,7 @@ public final class InstanceMaintenance {
                 level.players().stream().anyMatch(p -> DungeonInstanceManager.isInsideInstance(
                         instance, level.dimension(), p.blockPosition())),
                 TerrainEntryQueue.get(server).waitingFor(instance.getInstanceId()))) return false;
-        var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         return stage == null || LecternBuildScheduler.isBuilt(server, instance, stage);
     }
 

@@ -4,84 +4,123 @@
   "display_name": "5-3 深水清算",
   "nodes": {
     "A": {
-      "type": "battle",
-      "enemies": "enemy_set_5_3a",
+      "type": "detour",
+      "terrain_type": "T1",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 2.35,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_5_3_a",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "B",
           "when": {
-            "role": "声呐"
-          },
-          "to": "B"
+            "role": "声呐",
+            "carry": "piranport:depth_charge"
+          }
         }
-      ],
-      "branch_default": "C",
-      "victory": "kill_all"
+      ]
+    },
+    "C": {
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_5_3_c",
+      "waves": 1
+    },
+    "F": {
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_5_3_f",
+      "waves": 1
     },
     "B": {
       "type": "battle",
-      "enemies": "enemy_set_5_3b",
-      "display_x": 110,
+      "terrain_type": "T1",
+      "display_x": 225,
       "display_y": 130,
-      "difficulty_scale": 2.35,
-      "victory": "kill_all"
-    },
-    "C": {
-      "enemies": "enemy_set_5_3b",
-      "difficulty_scale": 2.35,
-      "type": "battle",
-      "display_x": 110,
-      "display_y": 270,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_5_3_b",
+      "waves": 1
     },
     "D": {
-      "type": "boss",
-      "enemies": "boss_5_3",
-      "display_x": 190,
+      "type": "battle",
+      "terrain_type": "T4",
+      "display_x": 290,
       "display_y": 200,
-      "difficulty_scale": 2.35
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_5_3_d",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "B"
+      "to": "C"
     },
     {
       "from": "A",
-      "to": "C"
+      "to": "B"
+    },
+    {
+      "from": "C",
+      "to": "F"
+    },
+    {
+      "from": "F",
+      "to": "D"
     },
     {
       "from": "B",
       "to": "D"
-    },
-    {
-      "from": "C",
-      "to": "D"
     }
   ],
   "start_node": "A",
-  "boss_nodes": [
-    "D"
-  ],
+  "boss_nodes": [],
   "victory_conditions": [
-    "kill_boss"
+    "kill_all"
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_5-3_B",
-      "node_id": "B"
+      "id": "cp_5-3_F",
+      "node_id": "F",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
-      "id": "cp_5-3_C",
-      "node_id": "C"
+      "id": "cp_5-3_B",
+      "node_id": "B",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T1",
   "chapter_mechanism": "anti_submarine"
 }

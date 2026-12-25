@@ -5,61 +5,71 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_3_3a",
+      "terrain_type": "T2",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 1.75,
+      "victory": "kill_all",
+      "enemies": "main_3_3_a",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "B",
           "when": {
             "role": "防空"
-          },
-          "to": "B"
+          }
         }
-      ],
-      "branch_default": "C",
-      "victory": "kill_all"
-    },
-    "B": {
-      "enemies": "enemy_set_3_3b",
-      "difficulty_scale": 1.75,
-      "type": "battle",
-      "display_x": 110,
-      "display_y": 130,
-      "victory": "kill_all"
+      ]
     },
     "C": {
       "type": "battle",
-      "enemies": "enemy_set_3_3b",
-      "display_x": 110,
+      "terrain_type": "T4",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_3_3_c",
+      "waves": 1
+    },
+    "B": {
+      "type": "detour",
+      "terrain_type": "T2",
+      "display_x": 160,
       "display_y": 270,
-      "difficulty_scale": 1.75,
-      "victory": "kill_all"
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_3_3_b",
+      "waves": 1
     },
     "D": {
-      "enemies": "enemy_set_3_3b",
-      "difficulty_scale": 1.75,
       "type": "battle",
-      "display_x": 190,
+      "terrain_type": "T2",
+      "display_x": 225,
       "display_y": 200,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_3_3_d",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "B"
-    },
-    {
-      "from": "A",
       "to": "C"
     },
     {
-      "from": "B",
-      "to": "D"
+      "from": "A",
+      "to": "B"
     },
     {
       "from": "C",
+      "to": "B"
+    },
+    {
+      "from": "B",
       "to": "D"
     }
   ],
@@ -74,14 +84,14 @@
   "checkpoints": [
     {
       "id": "cp_3-3_B",
-      "node_id": "B"
-    },
-    {
-      "id": "cp_3-3_C",
-      "node_id": "C"
+      "node_id": "B",
+      "pos_x": 196,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T2",
   "chapter_mechanism": "multi_mechanic",
   "difficulty_scale": 1.75
 }

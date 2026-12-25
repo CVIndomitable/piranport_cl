@@ -5,56 +5,60 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_7_4a",
+      "terrain_type": "T2",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 3.0,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_7_4_a",
+      "waves": 1
     },
     "B": {
       "type": "battle",
-      "enemies": "enemy_set_7_4b",
-      "display_x": 110,
-      "display_y": 200,
-      "difficulty_scale": 3.0,
-      "victory": "kill_all"
+      "terrain_type": "T6",
+      "display_x": 95,
+      "display_y": 130,
+      "enemies": "main_7_4_b_defend",
+      "waves": 3,
+      "branch_default": "C",
+      "branches": [
+        {
+          "to": "D",
+          "when": {}
+        }
+      ]
     },
     "C": {
+      "type": "detour",
+      "terrain_type": "T5",
+      "display_x": 160,
+      "display_y": 270,
       "detour": {
         "target_offset": [
-          40,
+          184,
           0,
           0
         ]
       },
-      "type": "detour",
-      "display_x": 190,
-      "display_y": 200,
-      "branch_default": "E",
-      "branches": [
-        {
-          "when": {
-            "open_until_cleared": "C"
-          },
-          "to": "D"
-        }
-      ]
+      "enemies": "main_7_4_c",
+      "waves": 1
     },
     "D": {
       "type": "battle",
-      "enemies": "enemy_set_7_4c",
-      "display_x": 270,
+      "terrain_type": "T4",
+      "display_x": 225,
       "display_y": 130,
-      "difficulty_scale": 3.0,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_7_4_d",
+      "waves": 1
     },
     "E": {
-      "enemies": "enemy_set_7_4c",
-      "difficulty_scale": 3.0,
       "type": "battle",
-      "display_x": 270,
-      "display_y": 270,
-      "victory": "kill_all"
+      "terrain_type": "T5",
+      "display_x": 290,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_7_4_e",
+      "waves": 1
     }
   },
   "edges": [
@@ -67,7 +71,7 @@
       "to": "C"
     },
     {
-      "from": "C",
+      "from": "B",
       "to": "D"
     },
     {
@@ -90,10 +94,23 @@
   "checkpoints": [
     {
       "id": "cp_7-4_C",
-      "node_id": "C"
+      "node_id": "C",
+      "pos_x": 196,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
+    },
+    {
+      "id": "cp_7-4_D",
+      "node_id": "D",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T5",
   "chapter_mechanism": "anti_missile",
   "difficulty_scale": 3.0
 }

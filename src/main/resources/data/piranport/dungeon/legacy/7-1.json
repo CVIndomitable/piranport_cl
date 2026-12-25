@@ -1,0 +1,97 @@
+{
+  "stage_id": "7-1",
+  "chapter": "chapter_7",
+  "display_name": "7-1 导弹时代",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_7_1a",
+      "display_x": 30,
+      "display_y": 200,
+      "difficulty_scale": 2.75,
+      "branches": [
+        {
+          "when": {
+            "hull": "large"
+          },
+          "to": "B"
+        },
+        {
+          "when": {
+            "role": "反潜"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "C",
+      "victory": "kill_all"
+    },
+    "B": {
+      "enemies": "enemy_set_7_1a",
+      "difficulty_scale": 2.75,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 130,
+      "victory": "kill_all"
+    },
+    "C": {
+      "detour": {
+        "target_offset": [
+          40,
+          0,
+          0
+        ]
+      },
+      "type": "detour",
+      "display_x": 110,
+      "display_y": 270
+    },
+    "D": {
+      "type": "boss",
+      "enemies": "boss_7_1",
+      "display_x": 190,
+      "display_y": 200,
+      "difficulty_scale": 2.75
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "D"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_7-1_B",
+      "node_id": "B"
+    },
+    {
+      "id": "cp_7-1_C",
+      "node_id": "C"
+    }
+  ],
+  "terrain_type": "T1",
+  "chapter_mechanism": "anti_missile"
+}

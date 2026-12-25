@@ -5,55 +5,67 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_2_1a",
+      "terrain_type": "T1",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 1.0,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_2_1_a",
+      "waves": 1
     },
     "B": {
-      "enemies": "enemy_set_2_1a",
-      "difficulty_scale": 1.0,
-      "type": "battle",
-      "display_x": 110,
-      "display_y": 200,
+      "type": "detour",
+      "terrain_type": "T2",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_2_1_b",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "R",
           "when": {
             "role": "防空"
-          },
-          "to": "C"
+          }
         }
-      ],
-      "branch_default": "R",
-      "victory": "kill_all"
+      ]
     },
     "C": {
-      "enemies": "enemy_set_2_1a",
-      "difficulty_scale": 1.0,
       "type": "battle",
-      "display_x": 190,
-      "display_y": 130,
-      "victory": "kill_all"
+      "terrain_type": "T1",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_2_1_c",
+      "waves": 1
     },
     "R": {
+      "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 225,
+      "display_y": 130,
       "rewards": [
         {
           "item": "minecraft:totem_of_undying",
           "count": 1,
           "chance": 0.15
         }
-      ],
-      "type": "resource",
-      "display_x": 190,
-      "display_y": 270
+      ]
     },
     "D": {
-      "type": "boss",
-      "enemies": "boss_2_1",
-      "display_x": 270,
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 290,
       "display_y": 200,
-      "difficulty_scale": 1.0
+      "victory": "kill_all",
+      "enemies": "main_2_1_d",
+      "waves": 1
     }
   },
   "edges": [
@@ -79,11 +91,9 @@
     }
   ],
   "start_node": "A",
-  "boss_nodes": [
-    "D"
-  ],
+  "boss_nodes": [],
   "victory_conditions": [
-    "kill_boss"
+    "kill_all"
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false
@@ -91,13 +101,22 @@
   "checkpoints": [
     {
       "id": "cp_2-1_C",
-      "node_id": "C"
+      "node_id": "C",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
       "id": "cp_2-1_R",
-      "node_id": "R"
+      "node_id": "R",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T1",
   "chapter_mechanism": "air_defense"
 }

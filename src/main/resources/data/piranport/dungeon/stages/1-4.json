@@ -5,41 +5,53 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_1e",
+      "terrain_type": "T2",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 1.15,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_1_4_a",
+      "waves": 1
     },
     "B": {
-      "enemies": "enemy_set_1e",
-      "difficulty_scale": 1.15,
       "type": "battle",
-      "display_x": 110,
+      "terrain_type": "T2",
+      "display_x": 95,
       "display_y": 130,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_1_4_b",
+      "waves": 1,
+      "branch_default": "C",
+      "branches": [
+        {
+          "to": "R",
+          "when": {}
+        }
+      ]
     },
     "R": {
       "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 160,
+      "display_y": 270,
       "rewards": [
         {
           "item": "minecraft:iron_ingot",
-          "count": 16
+          "count": 8
         },
         {
-          "item": "minecraft:diamond",
+          "item": "minecraft:copper_ingot",
           "count": 4
         }
-      ],
-      "display_x": 110,
-      "display_y": 270
+      ]
     },
     "C": {
-      "type": "boss",
-      "enemies": "boss_1_4",
-      "display_x": 190,
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 225,
       "display_y": 200,
-      "difficulty_scale": 1.15
+      "victory": "kill_all",
+      "enemies": "main_1_4_c",
+      "waves": 1
     }
   },
   "edges": [
@@ -49,11 +61,11 @@
     },
     {
       "from": "B",
-      "to": "R"
+      "to": "C"
     },
     {
       "from": "B",
-      "to": "C"
+      "to": "R"
     },
     {
       "from": "R",
@@ -61,21 +73,29 @@
     }
   ],
   "start_node": "A",
-  "boss_nodes": [
-    "C"
-  ],
+  "boss_nodes": [],
   "checkpoints": [
     {
       "id": "cp_1-4_B",
-      "node_id": "B"
+      "node_id": "B",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
       "id": "cp_1-4_R",
-      "node_id": "R"
+      "node_id": "R",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
   "victory_conditions": [
-    "kill_boss"
+    "kill_all"
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false

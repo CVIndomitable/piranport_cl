@@ -60,7 +60,7 @@ class DungeonScalingTest {
     }
 
     @Test
-    void dungeonGeometryUses512NodeAndOppositeSideSpawns() {
+    void dungeonGeometryUses512NodeAndFixedAnchors() {
         assertEquals(512, DungeonConstants.NODE_AREA_SIZE);
         assertEquals(2048, DungeonConstants.MAP_USABLE_SIZE);
         assertEquals(4096, DungeonConstants.REGION_SIZE);
@@ -68,10 +68,10 @@ class DungeonScalingTest {
 
         DungeonInstance instance = new DungeonInstance(java.util.UUID.randomUUID(), "test_stage", 0);
         assertEquals(1280, instance.getNodeSpawnPos("A").getX());
-        assertEquals(1152, instance.getPlayerSpawnPos("A").getX());
-        assertEquals(1152, instance.getPlayerSpawnPos("A").getZ());
-        assertEquals(1408, instance.getEnemySpawnPos("A").getX());
-        assertEquals(1408, instance.getEnemySpawnPos("A").getZ());
+        assertEquals(1120, instance.getPlayerSpawnPos("A").getX());
+        assertEquals(1280, instance.getPlayerSpawnPos("A").getZ());
+        assertEquals(1352, instance.getEnemySpawnPos("A").getX());
+        assertEquals(1268, instance.getEnemySpawnPos("A").getZ());
     }
 
     @Test

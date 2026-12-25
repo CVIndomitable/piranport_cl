@@ -198,6 +198,10 @@ public final class DungeonContinueScreen extends Screen {
         if (info.surface()) enemies.add(text("surface").getString());
         if (info.submarine()) enemies.add(text("submarine").getString());
         if (info.aircraft()) enemies.add(text("air").getString());
+        if (!info.shipTypes().isEmpty()) {
+            enemies.clear();
+            for (String type : info.shipTypes()) enemies.add(Component.translatable("dungeon.piranport.type." + type).getString());
+        }
         if (!enemies.isEmpty()) lines.add(text("enemies", String.join(" / ", enemies)));
         if (info.asw()) lines.add(requirement("asw", (roles & 1) != 0));
         if (info.aa()) lines.add(requirement("aa", (roles & 2) != 0));

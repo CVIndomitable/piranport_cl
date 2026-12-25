@@ -57,7 +57,7 @@ public final class LecternBuildScheduler {
         for (DungeonInstance instance : manager.getAllInstances()) {
             if (instance.getState() == DungeonInstance.State.COMPLETED
                     || instance.getState() == DungeonInstance.State.CLEANUP) continue;
-            StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+            StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
             if (stage == null || instance.hasEnteredNode(stage.startNode())) continue;
             NodeData start = stage.nodes().get(stage.startNode());
             if (start != null && !TerrainGenerationPipeline.isReady(dungeon, instance, start)) {
@@ -69,7 +69,7 @@ public final class LecternBuildScheduler {
         var budget = TerrainWorkBudget.get(dungeon);
         for (UUID id : budget.admitStarts(candidates, TerrainWorkBudget.concurrency(dungeon), dungeon.getGameTime())) {
             DungeonInstance instance = manager.getInstance(id);
-            StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+            StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
             TerrainGenerationPipeline.tickStart(dungeon, instance, stage.nodes().get(stage.startNode()));
         }
     }

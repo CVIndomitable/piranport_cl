@@ -5,55 +5,66 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "enemy_set_2_4a",
+      "terrain_type": "T2",
       "display_x": 30,
       "display_y": 200,
-      "difficulty_scale": 1.45,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_2_4_a",
+      "waves": 1
     },
     "B": {
       "type": "battle",
-      "enemies": "enemy_set_2_4b",
-      "display_x": 110,
-      "display_y": 200,
-      "difficulty_scale": 1.45,
+      "terrain_type": "T4",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_2_4_b",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "R",
           "when": {
             "role": "防空"
-          },
-          "to": "R"
+          }
         }
-      ],
-      "branch_default": "C",
-      "victory": "kill_all"
+      ]
+    },
+    "C": {
+      "type": "detour",
+      "terrain_type": "T2",
+      "display_x": 160,
+      "display_y": 270,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_2_4_c",
+      "waves": 1
     },
     "R": {
+      "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 225,
+      "display_y": 130,
       "rewards": [
         {
           "item": "minecraft:totem_of_undying",
           "count": 1,
           "chance": 0.15
         }
-      ],
-      "type": "resource",
-      "display_x": 190,
-      "display_y": 130
-    },
-    "C": {
-      "enemies": "enemy_set_2_4b",
-      "difficulty_scale": 1.45,
-      "type": "battle",
-      "display_x": 190,
-      "display_y": 270,
-      "victory": "kill_all"
+      ]
     },
     "D": {
       "type": "boss",
-      "enemies": "boss_2_4",
-      "display_x": 270,
+      "terrain_type": "T2",
+      "display_x": 290,
       "display_y": 200,
-      "difficulty_scale": 1.45
+      "enemies": "main_2_4_d",
+      "waves": 1
     }
   },
   "edges": [
@@ -63,18 +74,18 @@
     },
     {
       "from": "B",
-      "to": "R"
-    },
-    {
-      "from": "B",
       "to": "C"
     },
     {
-      "from": "R",
-      "to": "D"
+      "from": "B",
+      "to": "R"
     },
     {
       "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "R",
       "to": "D"
     }
   ],
@@ -90,14 +101,23 @@
   },
   "checkpoints": [
     {
-      "id": "cp_2-4_R",
-      "node_id": "R"
+      "id": "cp_2-4_C",
+      "node_id": "C",
+      "pos_x": 196,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
-      "id": "cp_2-4_C",
-      "node_id": "C"
+      "id": "cp_2-4_R",
+      "node_id": "R",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T2",
   "chapter_mechanism": "air_defense"
 }

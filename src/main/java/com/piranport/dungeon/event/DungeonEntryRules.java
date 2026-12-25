@@ -18,6 +18,8 @@ public final class DungeonEntryRules {
         if (instance.getState() == DungeonInstance.State.CLEANUP
                 || instance.getState() == DungeonInstance.State.CREATING) return false;
         if (instance.getState() == DungeonInstance.State.COMPLETED) return instance.getClearedNodes().contains(nodeId);
+        if ("7-4".equals(stage.stageId()) && !instance.legacyLayout() && "D".equals(nodeId)
+                && instance.getClearedNodes().contains("C") && !instance.hasEnteredNode("D")) return false;
         if (instance.hasEnteredNode(nodeId)) return true;
         String current = instance.getCurrentNode();
         if (current != null && !instance.getClearedNodes().contains(current)

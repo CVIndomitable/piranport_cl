@@ -5,29 +5,41 @@
   "nodes": {
     "A": {
       "type": "battle",
+      "terrain_type": "T4",
       "display_x": 30,
       "display_y": 200,
-      "enemies": "enemy_set_7_5a",
-      "difficulty_scale": 3.1,
-      "victory": "kill_all"
+      "victory": "kill_all",
+      "enemies": "main_7_5_a",
+      "waves": 1,
+      "branch_default": "D",
+      "branches": [
+        {
+          "to": "B",
+          "when": {}
+        }
+      ]
     },
     "B": {
       "type": "detour",
-      "display_x": 110,
-      "display_y": 200,
+      "terrain_type": "T5",
+      "display_x": 95,
+      "display_y": 130,
       "detour": {
         "target_offset": [
-          40,
+          184,
           0,
           0
         ]
       },
-      "display_name": "运输队迂回"
+      "enemies": "main_7_5_b",
+      "waves": 1
     },
     "C": {
       "type": "resource",
-      "display_x": 190,
-      "display_y": 200,
+      "terrain_type": "T6",
+      "display_x": 160,
+      "display_y": 270,
+      "on_clear": "air",
       "rewards": [
         {
           "item": "minecraft:iron_ingot",
@@ -37,35 +49,34 @@
           "item": "piranport:fuel",
           "count": 8
         }
-      ],
-      "display_name": "航空机场",
-      "on_clear": "air"
+      ]
     },
     "D": {
       "type": "battle",
-      "display_x": 270,
-      "display_y": 200,
-      "enemies": "enemy_set_7_5d",
-      "display_name": "防波堤外围",
-      "difficulty_scale": 3.1,
-      "victory": "kill_all"
+      "terrain_type": "T5",
+      "display_x": 225,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_7_5_d",
+      "waves": 1
     },
     "E": {
       "type": "boss",
-      "display_x": 350,
+      "terrain_type": "T5",
+      "display_x": 290,
       "display_y": 200,
-      "enemies": "boss_7_5",
-      "difficulty_scale": 3.1
+      "enemies": "main_7_5_e",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "B"
+      "to": "D"
     },
     {
       "from": "A",
-      "to": "C"
+      "to": "B"
     },
     {
       "from": "B",
@@ -93,10 +104,14 @@
   "checkpoints": [
     {
       "id": "cp_7-5_D",
-      "node_id": "D"
+      "node_id": "D",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T5",
   "chapter_mechanism": "anti_missile",
   "difficulty_scale": 3.1
 }

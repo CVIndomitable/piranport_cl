@@ -20,7 +20,7 @@ public final class DungeonStation {
 
     private static NodeData station(ServerPlayer player, DungeonInstance instance) {
         if (instance == null || instance.getState() != DungeonInstance.State.ACTIVE) return null;
-        var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return null;
         for (var node : stage.nodes().values()) {
             if (node.type() != NodeData.NodeType.COST && node.type() != NodeData.NodeType.RESOURCE) continue;
@@ -63,7 +63,7 @@ public final class DungeonStation {
         String path = player.getPersistentData().getString("PiranStationFrom");
         String prefix = instance.getInstanceId() + "/" + node.nodeId() + "/";
         String from = path.startsWith(prefix) ? path.substring(prefix.length()) : "";
-        var stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (instance.getClearedNodes().contains(from) && stage.getReachableFrom(from).contains(node.nodeId())) {
             DungeonNodeRouter.teleportToNode(player, instance, from, instance.getPlayerSpawnPos(from), player.getYRot());
         } else DungeonEventHandler.teleportToLectern(player, instance);

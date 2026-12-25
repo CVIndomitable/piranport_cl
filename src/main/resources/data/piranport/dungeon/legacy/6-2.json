@@ -1,0 +1,128 @@
+{
+  "stage_id": "6-2",
+  "chapter": "chapter_6",
+  "display_name": "6-2 多任务反潜",
+  "nodes": {
+    "S": {
+      "type": "resource",
+      "display_x": 30,
+      "display_y": 200,
+      "branches": [
+        {
+          "when": {
+            "role": "反潜"
+          },
+          "to": "A"
+        },
+        {
+          "when": {
+            "role": "防空"
+          },
+          "to": "B"
+        }
+      ],
+      "branch_default": "A"
+    },
+    "A": {
+      "type": "battle",
+      "enemies": "enemy_set_6_2a",
+      "display_x": 110,
+      "display_y": 130,
+      "difficulty_scale": 2.6,
+      "escort": {
+        "entity": "piranport:deep_ocean_transport",
+        "target_offset": [
+          0,
+          0,
+          56
+        ]
+      }
+    },
+    "B": {
+      "enemies": "enemy_set_6_2b",
+      "escort": {
+        "entity": "piranport:deep_ocean_transport",
+        "target_offset": [
+          0,
+          0,
+          56
+        ]
+      },
+      "difficulty_scale": 2.6,
+      "type": "battle",
+      "display_x": 110,
+      "display_y": 270
+    },
+    "C": {
+      "detour": {
+        "target_offset": [
+          40,
+          0,
+          0
+        ]
+      },
+      "type": "detour",
+      "display_x": 190,
+      "display_y": 200
+    },
+    "D": {
+      "enemies": "enemy_set_6_2b",
+      "difficulty_scale": 2.6,
+      "type": "battle",
+      "display_x": 270,
+      "display_y": 200,
+      "victory": "kill_all"
+    },
+    "E": {
+      "type": "boss",
+      "enemies": "boss_6_2",
+      "display_x": 350,
+      "display_y": 200,
+      "difficulty_scale": 2.6
+    }
+  },
+  "edges": [
+    {
+      "from": "S",
+      "to": "A"
+    },
+    {
+      "from": "S",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    }
+  ],
+  "start_node": "S",
+  "boss_nodes": [
+    "E"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_6-2_D",
+      "node_id": "D"
+    }
+  ],
+  "terrain_type": "T3",
+  "chapter_mechanism": "anti_submarine"
+}

@@ -1,0 +1,14 @@
+{
+  "enemy_set_id": "main_5_5_d",
+  "formation": "loose",
+  "spawn_list": [
+    {
+      "entity": "piranport:deep_ocean_high_light_cruiser",
+      "count": 1
+    }
+  ],
+  "flagship": {
+    "entity": "piranport:deep_ocean_nu",
+    "count": 1
+  }
+}

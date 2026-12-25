@@ -151,7 +151,7 @@ public class DungeonPortalEntity extends Entity {
     private void syncDoorInfo(DungeonInstance instance) {
         String target = getTargetNodeId();
         if (target.isEmpty()) return;
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData targetNode = stage == null ? null : stage.nodes().get(target);
         if (targetNode == null) return;
         entityData.set(DATA_STAGE_ID, instance.getStageId());
@@ -203,7 +203,7 @@ public class DungeonPortalEntity extends Entity {
      * 半径需小于相邻门的间距（14）。
      */
     private void scanApproach(DungeonInstance instance) {
-        StageData stage = DungeonRegistry.INSTANCE.getStage(instance.getStageId());
+        StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData source = stage == null ? null : stage.nodes().get(nodeId);
         if (source == null || !source.hasBranches()) return;
         ServerLevel serverLevel = (ServerLevel) level();

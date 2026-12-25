@@ -37,7 +37,14 @@ public final class DungeonCheckpointBeacon {
                     if (!cp.isUnlocked(instance.getClearedNodes().contains(cp.nodeId()))) continue;
                     BlockPos pos = DungeonEntryRules.checkpointPosition(instance, cp);
                     if (!instance.legacyLayout() && !player.isSpectator() && player.isAlive()
-                            && player.blockPosition().closerThan(pos, 3)) DungeonEventHandler.onCheckpointReached(player, pos);
+                            && player.blockPosition().closerThan(pos, 3)) {
+                        DungeonEventHandler.onCheckpointReached(player, pos);
+                        boolean request = player.isShiftKeyDown() && player.getMainHandItem().isEmpty();
+                        if (request && !player.getPersistentData().getBoolean("PiranCheckpointMenu")) {
+                            DungeonFormationController.openCheckpoint(player,pos);
+                        }
+                        player.getPersistentData().putBoolean("PiranCheckpointMenu", request);
+                    }
                     double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
                     if (player.distanceToSqr(x, player.getY(), z) > MAX_DIST_SQ) continue;
                     for (int dy = 1; dy <= BEAM_HEIGHT; dy += 2) {

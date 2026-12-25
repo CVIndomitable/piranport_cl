@@ -46,6 +46,8 @@ public class DungeonLecternBlockEntity extends BlockEntity {
     /** 悬浮字幕数据，服务端算好后随 update tag 下发；客户端只读。 */
     private String labelStage = "";
     private int labelCleared = 0;
+    private boolean legacyMap;
+    public boolean legacyMap() { return legacyMap; }
     private boolean labelCompleted = false;
     private int labelPresent = 0;
     /** 建造进度 0-100（5% 一档），仅建造中有效；随 update tag 下发。 */
@@ -98,6 +100,8 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         LecternPattern.Status prev = status;
         String prevStage = labelStage;
         int prevCleared = labelCleared, prevPresent = labelPresent;
+        boolean prevLegacy = legacyMap;
+        legacyMap = false;
         boolean prevCompleted = labelCompleted;
         int prevPercent = buildPercent;
         int prevAhead = queueAhead;
@@ -122,6 +126,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
             boolean built = false;
             if (instance != null && stage != null) {
                 labelCleared = instance.getClearedNodes().size();
+                legacyMap = instance.legacyLayout();
                 labelCompleted = instance.getState() == com.piranport.dungeon.instance.DungeonInstance.State.COMPLETED;
                 labelPresent = manager.countPresentPlayers(instance, serverLevel.getServer());
                 built = LecternBuildScheduler.isBuilt(serverLevel.getServer(), instance, stage);
@@ -139,7 +144,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         // 用 hashCode 粗比（ItemStack.save 每 tick 太贵），相等时仍靠字幕字段判定。
         int keyHash = hasKey() ? keyStack.getComponents().hashCode() : 0;
         if (status != prev || !labelStage.equals(prevStage) || labelCleared != prevCleared
-                || labelPresent != prevPresent || labelCompleted != prevCompleted
+                || labelPresent != prevPresent || labelCompleted != prevCompleted || prevLegacy != legacyMap
                 || buildPercent != prevPercent || queueAhead != prevAhead || keyHash != lastKeyHash) {
             lastKeyHash = keyHash;
             setChanged();
@@ -355,6 +360,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         }
         tag.putString("LabelStage", labelStage);
         tag.putInt("LabelCleared", labelCleared);
+        tag.putBoolean("LegacyMap", legacyMap);
         tag.putBoolean("LabelCompleted", labelCompleted);
         tag.putInt("LabelPresent", labelPresent);
         tag.putInt("BuildPercent", buildPercent);
@@ -378,6 +384,7 @@ public class DungeonLecternBlockEntity extends BlockEntity {
         this.keyStack = loaded.getItem() instanceof DungeonKeyItem ? loaded : ItemStack.EMPTY;
         labelStage = tag.getString("LabelStage");
         labelCleared = tag.getInt("LabelCleared");
+        legacyMap = tag.getBoolean("LegacyMap");
         labelCompleted = tag.getBoolean("LabelCompleted");
         labelPresent = tag.getInt("LabelPresent");
         buildPercent = tag.getInt("BuildPercent");

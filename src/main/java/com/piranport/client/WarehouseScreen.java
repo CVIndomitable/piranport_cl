@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = "piranport", value = Dist.CLIENT)
 public final class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
-    private final Button[] actions = new Button[12];
+    private final Button[] actions = new Button[13];
     private EditBox search;
 
     @SubscribeEvent
@@ -52,6 +52,7 @@ public final class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu
         button(3,8,140,24,"prev");
         button(4,81,140,24,"next");
         button(5,178,46,88,"sort0");
+        button(12,178,108,88,"group00");
         button(6,108,140,61,"store");
         actions[6].setTooltip(Tooltip.create(text("bulk")));
         if (menu.station()) {
@@ -81,6 +82,8 @@ public final class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu
         actions[4].active=menu.stat(1)+1<menu.stat(2);
         actions[5].setMessage(text("sort"+menu.stat(5)));
         actions[5].active=menu.stat(0)!=2;
+        actions[12].visible=menu.stat(0)!=2;
+        if (actions[12].visible) actions[12].setMessage(text("group"+menu.stat(0)+menu.stat(11)));
         actions[6].active=(menu.stat(4)&1)!=0;
         if (menu.station()) {
             for (int i=7;i<=11;i++) actions[i].visible=menu.stat(0)==2;

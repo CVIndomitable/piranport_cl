@@ -99,7 +99,7 @@ public final class DungeonFormationController {
     public static void handle(ServerPlayer player, FormationActionPayload request) {
         BlockPos pos = request.pos();
         if (!nearby(player, pos)) return;
-        if (player.serverLevel().getBlockState(pos).getBlock() instanceof DungeonCheckpointBlock) {
+        if (DungeonEventHandler.isInDungeon(player)) {
             checkpointAction(player, request);
             return;
         }
@@ -154,11 +154,10 @@ public final class DungeonFormationController {
     private record Checkpoint(DungeonInstance instance, StageData stage, List<ShipGirlEntity> followers) {}
 
     private static Checkpoint checkpoint(ServerPlayer player, BlockPos pos) {
-        if (!nearby(player, pos) || !DungeonEventHandler.isInDungeon(player)
-                || !(player.serverLevel().getBlockState(pos).getBlock() instanceof DungeonCheckpointBlock)) return null;
+        if (!nearby(player, pos) || !DungeonEventHandler.isInDungeon(player)) return null;
         var instance = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player);
         if (instance == null || instance.getState() != DungeonInstance.State.ACTIVE
-                || DungeonSettlementService.isCounting(instance, instance.getCurrentNode())) return null;
+                || DungeonSettlementService.isCounting(instance, instance.nodeAt(pos))) return null;
         var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return null;
         boolean reached = stage.checkpoints().stream().anyMatch(data ->

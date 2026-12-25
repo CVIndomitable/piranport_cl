@@ -132,7 +132,7 @@ public final class DungeonContinueScreen extends Screen {
 
     private StageData stage() {
         var lectern = lectern();
-        return lectern == null ? null : ClientDungeonData.getStage(DungeonKeyItem.resolveStageId(lectern.getKeyStack()));
+        return lectern == null ? null : ClientDungeonData.getStage((lectern.legacyMap() ? "legacy/" : "") + DungeonKeyItem.resolveStageId(lectern.getKeyStack()));
     }
 
     private DungeonProgress progress() { return DungeonNodeMapRenderer.progressFromLectern(pos); }

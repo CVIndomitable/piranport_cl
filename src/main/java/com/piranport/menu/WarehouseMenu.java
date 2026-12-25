@@ -28,7 +28,7 @@ public final class WarehouseMenu extends AbstractContainerMenu {
     public static final int SIZE = 45;
     public static final int EQUIPMENT_LIMIT = 500, CORE_LIMIT = 120;
     private final SimpleContainer display = new SimpleContainer(SIZE);
-    private final SimpleContainerData data = new SimpleContainerData(11);
+    private final SimpleContainerData data = new SimpleContainerData(12);
     private final Inventory inventory;
     private final BlockPos station;
     private final List<ItemStack> visible = new ArrayList<>();
@@ -116,6 +116,21 @@ public final class WarehouseMenu extends AbstractContainerMenu {
         var state = stack.get(ModDataComponents.SHIPGIRL_STATE.get());
         return state == null ? 0 : state.copyTag().getInt("Level");
     }
+    private static int group(ItemStack stack) {
+        if (core(stack)) {
+            var state = stack.get(ModDataComponents.SHIPGIRL_STATE.get());
+            if (state == null) return 0;
+            var character = com.piranport.npc.shipgirl.ShipGirlRoster.byId(state.copyTag().getString("Character"));
+            return character == null ? 0 : character.hull().ordinal()+1;
+        }
+        var item = stack.getItem();
+        if (item instanceof ShipCoreItem || item instanceof SkinCoreItem) return 1;
+        if (item instanceof AircraftItem) return 2;
+        if (item instanceof ArtilleryItem || item instanceof MissileLauncherItem || item instanceof TorpedoLauncherItem
+                || item instanceof DepthChargeLauncherItem || item instanceof FlareLauncherItem) return 3;
+        return 4;
+    }
+
     private List<ItemStack> storage() { return inventory.player.getData(ModAttachmentTypes.WAREHOUSE.get()); }
 
     public void search(String value) {
@@ -150,6 +165,7 @@ public final class WarehouseMenu extends AbstractContainerMenu {
                 case 5 -> visible.sort(byLevel);
             }
         }
+        if (stat(11)!=0) visible.removeIf(s -> group(s)!=stat(11));
         if (!query.isBlank()) visible.removeIf(s -> !key(s).contains(query)
                 && !s.getHoverName().getString().toLowerCase(Locale.ROOT).contains(query));
         int pages = Math.max(1, (visible.size()+SIZE-1)/SIZE);
@@ -206,9 +222,15 @@ public final class WarehouseMenu extends AbstractContainerMenu {
                 data.set(0, action);
                 data.set(1, 0);
                 data.set(5, 0);
+                data.set(11, 0);
             }
             case 3, 4 -> data.set(1, stat(1) + (action == 3 ? -1 : 1));
             case 5 -> data.set(5, (stat(5)+1) % (stat(0)==1 ? 6 : 4));
+            case 12 -> {
+                if (stat(0)==2) return false;
+                data.set(11,(stat(11)+1)%5);
+                data.set(1,0);
+            }
             case 6 -> {
                 if (!allowed(player, false)) return false;
                 int stored = 0, left = 0;

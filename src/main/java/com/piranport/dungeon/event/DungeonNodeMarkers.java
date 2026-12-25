@@ -28,7 +28,7 @@ public final class DungeonNodeMarkers {
 
     private static final int RING_POINTS = 48;
     private static final int BEACON_HEIGHT = 48;
-    private static final double RING_RADIUS_TARGET = 4.0;
+    private static final double RING_RADIUS_TARGET = 8.0;
     private static final double MAX_DIST_SQ = 160.0 * 160.0;
     private static final DustParticleOptions RED = new DustParticleOptions(new Vector3f(1f, 0.2f, 0.2f), 1.2f);
     private static final DustParticleOptions GREEN = new DustParticleOptions(new Vector3f(0.2f, 1f, 0.3f), 1.2f);
@@ -55,11 +55,11 @@ public final class DungeonNodeMarkers {
             if (stage == null || nodeId == null || instance.getClearedNodes().contains(nodeId)) continue;
             NodeData node = stage.nodes().get(nodeId);
             if (node == null) continue;
-            if (isFlagNode(stage, node)) {
+            if (isFlagNode(stage, node) || node.defense()) {
                 BlockPos center = instance.getNodeSpawnPos(nodeId);
                 double progress = DungeonObjectiveData.get(dungeonLevel).captureProgress(
                         instance.getInstanceId(), nodeId);
-                drawFlagRing(server, dungeonLevel, mgr, instance, center, node.flagRadius(stage), progress);
+                drawFlagRing(server, dungeonLevel, mgr, instance, center, node.defense() ? 16 : node.flagRadius(stage), progress);
             } else if (node.completesByArrival()) {
                 Vec3 target = targetOf(instance, node);
                 drawTargetRing(server, dungeonLevel, mgr, instance, target);

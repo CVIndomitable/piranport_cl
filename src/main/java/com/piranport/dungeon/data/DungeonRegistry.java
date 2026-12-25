@@ -60,6 +60,13 @@ public final class DungeonRegistry {
         return snapshot.sortedChapters();
     }
 
+    public Map<String, StageData> syncedStages() {
+        var current = snapshot;
+        var result = new java.util.HashMap<>(current.stages());
+        current.legacy().forEach((id, stage) -> result.put("legacy/" + id, stage));
+        return result;
+    }
+
     public Map<String, StageData> getAllStages() {
         return snapshot.stages();
     }

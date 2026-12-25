@@ -132,8 +132,8 @@ public class DungeonInstanceManager extends SavedData {
 
     // 已存档的位置、航线和回访门属于同一固定布局。旧钥匙等待原位，不能套用另一份绝对坐标。
     public boolean acquire(DungeonInstance instance) {
-        if (instance.leased()) return true;
         if (instance.getState() == DungeonInstance.State.CLEANUP || instances.get(instance.getInstanceId()) != instance) return false;
+        if (instance.leased()) return true;
         int slot = instance.getInstanceIndex();
         if (slot < 0) {
             for (var entry : slots.entrySet()) {

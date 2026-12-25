@@ -22,8 +22,7 @@ public final class DungeonEntryRules {
                 && instance.getClearedNodes().contains("C") && !instance.hasEnteredNode("D")) return false;
         if (instance.hasEnteredNode(nodeId)) return true;
         String current = instance.getCurrentNode();
-        if (!instance.pooled() && current != null && !instance.getClearedNodes().contains(current)
-                && (stage.nodes().get(current) == null || stage.nodes().get(current).type() != NodeData.NodeType.COST)) return false;
+        if (!instance.pooled() && current != null && !instance.getClearedNodes().contains(current)) return false;
         if (instance.getClearedNodes().isEmpty()) return stage.startNode().equals(nodeId);
         return instance.getClearedNodes().stream().anyMatch(id -> stage.getReachableFrom(id).contains(nodeId));
     }

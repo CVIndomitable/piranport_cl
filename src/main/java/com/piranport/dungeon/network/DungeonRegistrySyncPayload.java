@@ -205,10 +205,10 @@ public record DungeonRegistrySyncPayload(String jsonData,
 
         // Serialize stages
         JsonObject stagesObj = new JsonObject();
-        for (var entry : reg.getAllStages().entrySet()) {
+        for (var entry : reg.syncedStages().entrySet()) {
             StageData stage = entry.getValue();
             JsonObject sObj = new JsonObject();
-            sObj.addProperty("stageId", stage.stageId());
+            sObj.addProperty("stageId", entry.getKey());
             sObj.addProperty("chapter", stage.chapter());
             sObj.addProperty("displayName", stage.displayName());
             sObj.addProperty("startNode", stage.startNode());

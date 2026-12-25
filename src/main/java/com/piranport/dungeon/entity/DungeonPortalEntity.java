@@ -154,7 +154,7 @@ public class DungeonPortalEntity extends Entity {
         StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData targetNode = stage == null ? null : stage.nodes().get(target);
         if (targetNode == null) return;
-        entityData.set(DATA_STAGE_ID, instance.getStageId());
+        entityData.set(DATA_STAGE_ID, (instance.legacyLayout() ? "legacy/" : "") + instance.getStageId());
         entityData.set(DATA_OBJECTIVE_KEY, NodeCaption.objectiveKey(stage, targetNode));
         entityData.set(DATA_INSTANCE_KEY, instance.getInstanceId().toString());
         NodeData source = stage.nodes().get(nodeId);

@@ -190,9 +190,7 @@ public final class DungeonNodeRouter {
                                BlockPos spawn, float yaw, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (dungeonLevel == null) return;
-        // 入口传送必须落在海面平台上。旧存档或生成队列恢复时可能已经把 POI
-        // 游标保存到传送前，显式补平台可避免玩家在海水里生成后直接下沉。
-        // 落点已由地形管线生成，进入时不能覆写地图。
+        // 入口平台由地形管线生成，进入时不能覆写地图。
         boolean entering = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance;
         if (entering) DungeonBranchRouter.onReentry(player, instance);
         // 回城卷轴是「副本内逃生」道具，只在玩家首次进入时发一次；

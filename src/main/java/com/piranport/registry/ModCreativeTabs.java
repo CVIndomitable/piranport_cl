@@ -19,9 +19,9 @@ public class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CORE_TAB =
             CREATIVE_TABS.register("core_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.piranport.core"))
-                    // 链式排序：皮兰港 13 个标签页从 core_tab 起首尾相接，整串挂在原版最后一个
+                    // 链式排序：皮兰港 10 个标签页从 core_tab 起首尾相接，整串挂在原版最后一个
                     // 原版普通标签的最后一个是 SPAWN_EGGS；从这里接入，避免被原版标签夹在中间。
-                    // 其余 12 个各自 withTabsBefore 接到本模组的上一个标签，见下。
+                    // 其余 9 个各自 withTabsBefore 接到本模组的上一个标签，见下。
                     .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
                     .icon(() -> ModItems.MEDIUM_SHIP_CORE.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -203,224 +203,11 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SKIN_CORE_24.get());
                     }).build());
 
-    // ===== 农业 — 矿石 / 农业资源 / 食材与加工 =====
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AGRICULTURE_TAB =
-            CREATIVE_TABS.register("agriculture_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.agriculture"))
-                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("enhancement_tab")))  // 链式排序：紧接 enhancement_tab
-                    .icon(() -> ModItems.RAW_ALUMINUM.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> {
-                        // Blocks
-                        output.accept(ModItems.BAUXITE_ORE.get());
-                        output.accept(ModItems.ALUMINUM_BLOCK.get());
-                        output.accept(ModItems.SALT_BLOCK.get());
-                        output.accept(ModItems.SALT_CHIP.get());
-                        // Materials
-                        output.accept(ModItems.RAW_ALUMINUM.get());
-                        output.accept(ModItems.ALUMINUM_INGOT.get());
-                        output.accept(ModItems.SALT.get());
-                        output.accept(ModItems.GYPSUM_CHIP.get());
-                        output.accept(ModItems.QUICKLIME.get());
-
-                        // 加工设备
-                        output.accept(ModItems.STONE_MILL.get());
-                        output.accept(ModItems.CUTTING_BOARD.get());
-                        output.accept(ModItems.COOKING_POT.get());
-                        output.accept(ModItems.STOVE.get());
-                        output.accept(ModItems.YUBARI_WATER_BUCKET.get());
-
-                        // 种子
-                        output.accept(ModItems.TOMATO_SEEDS.get());
-                        output.accept(ModItems.SOYBEAN_SEEDS.get());
-                        output.accept(ModItems.CHILI_SEEDS.get());
-                        output.accept(ModItems.ONION_SEEDS.get());
-                        output.accept(ModItems.RICE_SEEDS.get());
-                        output.accept(ModItems.LETTUCE_SEEDS.get());
-                        output.accept(ModItems.GARLIC_SEEDS.get());
-                        output.accept(ModItems.PINEAPPLE_SEED.get());
-                        output.accept(ModItems.LABLAB_BEAN_SEEDS.get());
-                        output.accept(ModItems.ORMOSIA_SEEDS.get());
-                        output.accept(ModItems.CELERY_SEEDS.get());
-                        output.accept(ModItems.PEPPER_SEEDS.get());
-                        output.accept(ModItems.RYE_SEEDS.get());
-
-                        // 作物产出
-                        output.accept(ModItems.TOMATO.get());
-                        output.accept(ModItems.SOYBEAN.get());
-                        output.accept(ModItems.CHILI.get());
-                        output.accept(ModItems.ONION.get());
-                        output.accept(ModItems.RICE.get());
-                        output.accept(ModItems.LETTUCE.get());
-                        output.accept(ModItems.GARLIC.get());
-                        output.accept(ModItems.PINEAPPLE.get());
-                        output.accept(ModItems.LABLAB_BEAN.get());
-                        output.accept(ModItems.ORMOSIA.get());
-                        output.accept(ModItems.CELERY.get());
-                        output.accept(ModItems.RYE.get());
-                        output.accept(ModItems.PEACH.get());
-
-                        // 树木：树叶、树苗
-                        output.accept(ModItems.PEACH_LEAVES.get());
-                        output.accept(ModItems.PEACH_SAPLING.get());
-                        output.accept(ModItems.MAIDENHAIR_LEAVES.get());
-                        output.accept(ModItems.MAIDENHAIR_SAPLING.get());
-                        output.accept(ModItems.SAGO_PALM_LEAVES.get());
-                        output.accept(ModItems.SAGO_PALM_SAPLING.get());
-                        output.accept(ModItems.GARDENIA_LEAVES.get());
-                        output.accept(ModItems.GARDENIA_SAPLING.get());
-                        output.accept(ModItems.CHINESE_PLUM_LEAVES.get());
-                        output.accept(ModItems.CHINESE_PLUM_SAPLING.get());
-                        output.accept(ModItems.MAPPLE_LEAVES.get());
-                        output.accept(ModItems.MAPPLE_SAPLING.get());
-
-                        // 食材与调料
-                        output.accept(ModItems.FLOUR.get());
-                        output.accept(ModItems.RICE_FLOUR.get());
-                        output.accept(ModItems.WALNUT.get());
-                        output.accept(ModItems.WALNUT_POWDER.get());
-                        output.accept(ModItems.ALMOND.get());
-                        output.accept(ModItems.ALMOND_POWDER.get());
-                        output.accept(ModItems.CHILI_POWDER.get());
-                        output.accept(ModItems.CURRY_POWDER.get());
-                        output.accept(ModItems.BLACK_PEPPER.get());
-                        output.accept(ModItems.WHITE_PEPPER.get());
-                        output.accept(ModItems.GINGER.get());
-                        output.accept(ModItems.TEA_LEAVES.get());
-                        output.accept(ModItems.BLACK_TEA.get());
-                        output.accept(ModItems.PORK_PASTE.get());
-                        output.accept(ModItems.EDIBLE_OIL.get());
-                        output.accept(ModItems.BUTTER.get());
-                        output.accept(ModItems.CREAM.get());
-                        output.accept(ModItems.SOYBEAN_MILK.get());
-                        output.accept(ModItems.TOFU.get());
-                        output.accept(ModItems.CHEESE.get());
-                        output.accept(ModItems.YEAST.get());
-                        output.accept(ModItems.SOY_SAUCE.get());
-                        output.accept(ModItems.VINEGAR.get());
-                        output.accept(ModItems.COOKING_WINE.get());
-                        output.accept(ModItems.MISO.get());
-                        output.accept(ModItems.BRINE.get());
-                        output.accept(ModItems.PIE_CRUST.get());
-                        output.accept(ModItems.ROAST_PASTRY_OF_PIE.get());
-                        output.accept(ModItems.RAW_PASTA.get());
-                        output.accept(ModItems.FERMENTED_FISH.get());
-                        output.accept(ModItems.PIZZA_BASE.get());
-                        output.accept(ModItems.MILK_ICE_CREAM.get());
-                        output.accept(ModItems.EMBRYO_OF_APPLE_PIE.get());
-                        output.accept(ModItems.EMBRYO_OF_SALAMI_PIZZA.get());
-                        output.accept(ModItems.WOODEN_BARREL.get());
-
-                        // 中间品
-                        output.accept(ModItems.SAUSAGE.get());
-                        output.accept(ModItems.SLICED_SAUSAGE.get());
-                        output.accept(ModItems.SALAMI.get());
-                        output.accept(ModItems.SLICED_SALAMI.get());
-                        output.accept(ModItems.BACON.get());
-                        output.accept(ModItems.TOAST_BREAD_SLICES.get());
-                        output.accept(ModItems.BEER.get());
-                        output.accept(ModItems.ROUND_BUN.get());
-                        output.accept(ModItems.BAGEL.get());
-                        output.accept(ModItems.BEANS_CAN.get());
-                        output.accept(ModItems.CATCHUP.get());
-                        output.accept(ModItems.BOLOGNESE.get());
-                        output.accept(ModItems.LABLAB_SOUP.get());
-                    }).build());
-
-    // ===== 菜品 — 只放最终成品（合并原"舰娘食物"和"厨房"）=====
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FOOD_TAB =
-            CREATIVE_TABS.register("food_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.food"))
-                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("agriculture_tab")))  // 链式排序：紧接 agriculture_tab
-                    .icon(() -> ModItems.TOAST_BREAD.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> {
-                        // --- 果汁/果酱 ---
-                        output.accept(ModItems.APPLE_JUICE.get());
-                        output.accept(ModItems.APPLE_JAM.get());
-                        output.accept(ModItems.WATERMELON_JUICE.get());
-                        output.accept(ModItems.WATERMELON_JAM.get());
-                        output.accept(ModItems.PINEAPPLE_JUICE.get());
-                        output.accept(ModItems.PINEAPPLE_JAM.get());
-                        output.accept(ModItems.CHORUS_FRUIT_JAM.get());
-                        // --- 菜品：面包/主食 ---
-                        output.accept(ModItems.TOAST_BREAD.get());
-                        output.accept(ModItems.RYE_BREAD.get());
-                        output.accept(ModItems.NEW_RYE_BREAD.get());
-                        output.accept(ModItems.COOKED_RICE.get());
-                        output.accept(ModItems.PASTA.get());
-                        // --- 菜品：饭/面 ---
-                        output.accept(ModItems.ASSORTED_CHAR_SIU_FRIED_RICE.get());
-                        output.accept(ModItems.NAVAL_CURRY.get());
-                        output.accept(ModItems.SOBA_NOODLE.get());
-                        output.accept(ModItems.TEMPURA_SOBA_NOODLE.get());
-                        output.accept(ModItems.VENICE_CUTTLEFISH_NOODLES.get());
-                        output.accept(ModItems.BOLOGNESE_LINGUINE_RECIPE.get());
-                        // --- 菜品：中华 ---
-                        output.accept(ModItems.MAPO_TOFU.get());
-                        output.accept(ModItems.BEET_BLOSSOM.get());
-                        output.accept(ModItems.SALTY_BEAN_CURD.get());
-                        output.accept(ModItems.SALTED_EGG_TOFU.get());
-                        output.accept(ModItems.DELUXE_BAOZI.get());
-                        output.accept(ModItems.DONGPO_PORK.get());
-                        output.accept(ModItems.TANGYUAN.get());
-                        output.accept(ModItems.LATIAO.get());
-                        output.accept(ModItems.YOKAN.get());
-                        // --- 菜品：日式 ---
-                        output.accept(ModItems.FRIED_FISH_MISO_SOUP.get());
-                        output.accept(ModItems.CHICKEN_TATSUTA.get());
-                        output.accept(ModItems.TEMPURA.get());
-                        // --- 菜品：英式 ---
-                        output.accept(ModItems.FRIED_FISH_AND_CHIPS.get());
-                        output.accept(ModItems.SCONE.get());
-                        output.accept(ModItems.BLACK_TEA_SCONE.get());
-                        output.accept(ModItems.BLACK_TEA_SANDWICH.get());
-                        output.accept(ModItems.EGG_SANDWICH.get());
-                        output.accept(ModItems.BACON_SANDWICH.get());
-                        output.accept(ModItems.ROYAL_NAVAL_SALTED_BEEF.get());
-                        output.accept(ModItems.PLATED_ROYAL_NAVAL_SALTED_BEEF.get());
-                        output.accept(ModItems.YORKSHIRE_PUDDING.get());
-                        output.accept(ModItems.APPLE_PIE.get());
-                        output.accept(ModItems.TARTE_TATIN.get());
-                        output.accept(ModItems.STARGAZY_PIE.get());
-                        // --- 菜品：美式 ---
-                        output.accept(ModItems.AMERICAN_BURGER.get());
-                        output.accept(ModItems.DOUBLE_SHELL_AMERICAN_BURGER.get());
-                        output.accept(ModItems.TRIPLE_SHELL_AMERICAN_BURGER.get());
-                        output.accept(ModItems.EGGS_BENEDICT.get());
-                        output.accept(ModItems.HOTDOG.get());
-                        output.accept(ModItems.BARBECUE.get());
-                        // --- 菜品：德式 ---
-                        output.accept(ModItems.SCHWEINSHAXE.get());
-                        output.accept(ModItems.THURINGER_ROSTBRATWURST.get());
-                        output.accept(ModItems.THURINGER_ROSTBRATWURST_UND_BIER.get());
-                        output.accept(ModItems.WEISSWURST_MIT_DER_BAGEL.get());
-                        output.accept(ModItems.BLACK_FOREST_GATEAU.get());
-                        // --- 菜品：俄式 ---
-                        output.accept(ModItems.BORSCHT.get());
-                        output.accept(ModItems.OKROSHKA.get());
-                        output.accept(ModItems.RUSSIAN_DUMPLING.get());
-                        output.accept(ModItems.PEA_SOUP_WITH_RYE_BREAD.get());
-                        output.accept(ModItems.KVASS.get());
-                        output.accept(ModItems.KVASS_DISH.get());
-                        // --- 菜品：地中海/意大利 ---
-                        output.accept(ModItems.BOUILLABAISSE.get());
-                        output.accept(ModItems.SALAMI_PIZZA.get());
-                        output.accept(ModItems.SALAMI_PIZZA_PIECES.get());
-                        output.accept(ModItems.MUSSOLINIS_OO.get());
-                        // --- 菜品：其他 ---
-                        output.accept(ModItems.MACARON.get());
-                        output.accept(ModItems.NAVAL_BAKED_BEANS.get());
-                        output.accept(ModItems.SURSTROMMING.get());
-                        output.accept(ModItems.HE_WEI_DAO.get());
-                        output.accept(ModItems.TAPTAP_ICE_CREAM.get());
-                        // --- Buff 食物/饮料 ---
-                        output.accept(ModItems.TORPEDO_JUICE.get());
-                    }).build());
-
     // ===== 弹药 — 炮弹 / 鱼雷弹药 / 航空弹药 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AMMO_TAB =
             CREATIVE_TABS.register("ammo_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.piranport.ammo"))
-                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("food_tab")))  // 链式排序：紧接 food_tab
+                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("enhancement_tab")))  // 链式排序：紧接 enhancement_tab
                     .icon(() -> ModItems.MEDIUM_HE_SHELL.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         // HE Shells
@@ -550,6 +337,10 @@ public class ModCreativeTabs {
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("dungeon_keys_tab")))  // 链式排序：紧接 dungeon_keys_tab
                     .icon(() -> ModItems.WEAPON_WORKBENCH.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
+                        output.accept(ModItems.BAUXITE_ORE.get());
+                        output.accept(ModItems.RAW_ALUMINUM.get());
+                        output.accept(ModItems.ALUMINUM_INGOT.get());
+                        output.accept(ModItems.ALUMINUM_BLOCK.get());
                         output.accept(ModItems.RELOAD_FACILITY.get());
                         output.accept(ModItems.AMMO_WORKBENCH.get());
                         output.accept(ModItems.WEAPON_WORKBENCH.get());
@@ -566,28 +357,16 @@ public class ModCreativeTabs {
                         output.accept(ModItems.DEBUG_TERMINAL.get());
                     }).build());
 
-    // ===== 装饰 — 家具/花卉/模型 =====
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DECORATION_TAB =
-            CREATIVE_TABS.register("decoration_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.decoration"))
-                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("facility_tab")))  // 链式排序：紧接 facility_tab
-                    .icon(() -> ModItems.CONFIDENTIAL_CARGO.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> {
-                        output.accept(ModItems.CONFIDENTIAL_CARGO.get());
-                        output.accept(ModItems.ABYSS_RED_SPIDER_LILY.get());
-                        output.accept(ModItems.ITALIAN_DISH_KIT.get());
-                        output.accept(ModItems.B25_MODEL.get());
-                    }).build());
-
     // ===== 遗迹 — 深渊方块/国旗/档案 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> RUINS_TAB =
             CREATIVE_TABS.register("ruins_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.piranport.ruins"))
-                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("decoration_tab")))  // 链式排序：紧接 decoration_tab
+                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("facility_tab")))  // 链式排序：紧接 facility_tab
                     .icon(() -> ModItems.EXP_SHELL.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         // Blocks
                         output.accept(ModItems.ABYSSAL_SPAWNER.get());
+                        output.accept(ModItems.CONFIDENTIAL_CARGO.get());
                         // Story and progression reward items
                         output.accept(ModItems.EXP_SHELL.get());
                         // National Flags

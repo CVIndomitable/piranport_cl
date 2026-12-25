@@ -1,8 +1,0 @@
-{
-  "type": "piranport:stone_mill",
-  "ingredients": [
-    {"tag": "c:crops/almond"}
-  ],
-  "result": {"id": "piranport:almond_powder", "count": 1},
-  "processingtime": 200
-}

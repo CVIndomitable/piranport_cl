@@ -6,8 +6,8 @@
 
 ### 已实现的工具类
 
-- **BlockItems.java** - 方块物品注册（如烹饪锅、舰装核心修改器等）
-- **FoodItems.java** - 食物物品注册（食材、半成品、成品菜肴、buff食物）
+- **BlockItems.java** - 方块物品注册（如装填设施）
+- 农业、菜品与装饰物品在港区日常的 `com.piranport.daily.registry.ModItems` 注册。
 - **MaterialItems.java** - 材料物品注册（矿物、合金、零件等）
 
 ### 已删除的工具类（构造器签名不匹配）
@@ -22,7 +22,7 @@
 
 ## 修复指南
 
-如需重新添加被删除的工具类，请参考现存的 `FoodItems.java` 和 `BlockItems.java` 的实现模式：
+如需重新添加被删除的工具类，请参考`MaterialItems.java` 的实现模式：
 
 1. 所有工厂方法必须接受 `DeferredRegister.Items` 参数
 2. 返回类型为 `DeferredItem<T extends Item>`

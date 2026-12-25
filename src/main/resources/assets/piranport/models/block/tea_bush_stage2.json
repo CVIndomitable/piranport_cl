@@ -1,5 +1,0 @@
-{
-  "parent": "minecraft:block/cross",
-  "render_type": "minecraft:cutout",
-  "textures": {"cross": "piranport:block/tea_bush_stage2"}
-}

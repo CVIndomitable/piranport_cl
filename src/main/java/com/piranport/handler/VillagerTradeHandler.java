@@ -25,10 +25,8 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ItemLike;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.BasicItemListing;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.village.VillagerTradesEvent;
-import net.neoforged.neoforge.event.village.WandererTradesEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +38,7 @@ import java.util.stream.Collectors;
 /**
  * 皮兰港村民交易表（依据：策划决策/经济/02-皮兰港村民职业与交易.md）。
  *
- * <p>村民交易限三个皮兰港职业；流浪商人另有独立的稀有商品池。
+ * <p>负责武器匠和后勤员，农夫与食物交易由港区日常提供。
  * 战利品（{@code hentai_trophy}）是独立货币：只出现在支付侧，不与绿宝石互换。
  * 战利品交易补货次数 {@link #TROPHY_USES} 低于绿宝石交易，防止刷运输舰买空后期内容。
  *
@@ -60,18 +58,11 @@ public class VillagerTradeHandler {
     static final TerminalConfigValue<Integer> TROPHY_USES = ModEquipmentConfig.VILLAGER_TROPHY_USES;
 
     @SubscribeEvent
-    public static void onWandererTrades(WandererTradesEvent event) {
-        event.getRareTrades().add(new BasicItemListing(8, new ItemStack(ModItems.HE_WEI_DAO.get()), 3, 1, 0.0f));
-    }
-
-    @SubscribeEvent
     public static void onVillagerTrades(VillagerTradesEvent event) {
         VillagerProfession type = event.getType();
         Int2ObjectMap<List<VillagerTrades.ItemListing>> trades = event.getTrades();
         if (type == ModVillagerProfessions.PORT_WEAPONSMITH.get()) {
             addWeaponsmith(trades);
-        } else if (type == ModVillagerProfessions.PORT_FARMER.get()) {
-            addFarmer(trades);
         } else if (type == ModVillagerProfessions.PORT_QUARTERMASTER.get()) {
             addQuartermaster(trades);
         }
@@ -156,54 +147,6 @@ public class VillagerTradeHandler {
                         "septuple_torpedo_launcher", "septuple_torpedo_launcher_93m3",
                         "f2h_banshee", "xa2j_bomber", "sky_pirate_torpedo"),
                 1, TROPHY_USES, 5));
-    }
-
-    // ===== 二、皮兰港农夫 =====
-    /** 新手/学徒/老手三档种子与作物。 */
-    private static final String[] BASIC_SEEDS = {
-            "tomato_seeds", "lettuce_seeds", "onion_seeds", "garlic_seeds", "ginger"};
-    private static final String[] BASIC_CROPS = {"tomato", "lettuce", "onion", "garlic"};
-    private static final String[] MID_SEEDS = {
-            "soybean_seeds", "chili_seeds", "rice_seeds", "celery_seeds", "pepper_seeds", "pineapple_seed"};
-    private static final String[] MID_CROPS = {"soybean", "chili", "rice", "celery", "white_pepper"};
-    private static final String[] HIGH_SEEDS = {"lablab_bean_seeds", "ormosia_seeds", "rye_seeds"};
-    private static final String[] HIGH_CROPS = {"lablab_bean", "ormosia", "rye"};
-
-    /** 专家档标准主食池（经济/02 的 31 种）。 */
-    private static final String[] STANDARD_FOODS = {
-            "naval_curry", "fried_fish_and_chips", "bagel", "egg_sandwich", "apple_pie",
-            "assorted_char_siu_fried_rice", "barbecue", "black_forest_gateau", "black_tea_sandwich",
-            "black_tea_scone", "borscht", "bouillabaisse", "dongpo_pork", "double_shell_american_burger",
-            "eggs_benedict", "fried_fish_miso_soup", "mussolinis_oo", "schweinshaxe", "salami_pizza",
-            "okroshka", "royal_naval_salted_beef", "russian_dumpling", "soba_noodle", "tarte_tatin",
-            "tempura_soba_noodle", "thuringer_rostbratwurst_und_bier", "thuringer_rostbratwurst",
-            "triple_shell_american_burger", "venice_cuttlefish_noodles", "weisswurst_mit_der_bagel",
-            "yorkshire_pudding"};
-
-    private static void addFarmer(Int2ObjectMap<List<VillagerTrades.ItemListing>> t) {
-        addSeedAndCropTier(t, 1, BASIC_SEEDS, BASIC_CROPS, 1, 2);
-        addSeedAndCropTier(t, 2, MID_SEEDS, MID_CROPS, 2, 2);
-        addSeedAndCropTier(t, 3, HIGH_SEEDS, HIGH_CROPS, 4, 1);
-
-        // 专家：标准主食随机 2 份；Buff 食物随机 1 份。
-        addTrade(t.get(4), sellRandomItem("minecraft:emerald", 4, pool(STANDARD_FOODS), 2, EMERALD_USES, 4));
-        addTrade(t.get(4), sellRandomItem("minecraft:emerald", 6,
-                pool("torpedo_juice", "kvass", "chicken_tatsuta", "tempura"), 1, EMERALD_USES, 4));
-
-        // 大师：高级料理随机 1 份；烤面包。
-        addTrade(t.get(5), sellRandomItem("minecraft:emerald", 8,
-                pool("american_burger", "bolognese_linguine_recipe"), 1, EMERALD_USES, 5));
-        addTrade(t.get(5), sellItem("minecraft:emerald", 12, "toast_bread", 1, EMERALD_USES, 5));
-    }
-
-    private static void addSeedAndCropTier(Int2ObjectMap<List<VillagerTrades.ItemListing>> t, int level,
-                                           String[] seeds, String[] crops, int seedPrice, int seedCount) {
-        for (String seed : seeds) {
-            t.get(level).add(sellItem("minecraft:emerald", seedPrice, seed, seedCount, EMERALD_USES, level));
-        }
-        for (String crop : crops) {
-            t.get(level).add(sellItem(crop, 16, "minecraft:emerald", 1, RECYCLE_USES, level));
-        }
     }
 
     // ===== 三、皮兰港后勤员 =====

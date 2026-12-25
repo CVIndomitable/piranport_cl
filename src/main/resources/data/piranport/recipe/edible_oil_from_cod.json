@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {"item": "minecraft:cod"}
-  ],
-  "result": {"id": "piranport:edible_oil", "count": 1}
-}

@@ -8,16 +8,16 @@ import com.piranport.PiranPort;
 import com.piranport.artillery.ArtilleryItem;
 import com.piranport.aviation.AircraftDefinition;
 import com.piranport.aviation.AircraftDefinitionService;
-import com.piranport.block.TeaBushBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.capabilities.ItemCapability;
+import net.minecraft.core.component.DataComponents;
 import com.piranport.combat.cannon.CannonAmmoRules;
-import com.piranport.component.PlaceableInfo;
 import com.piranport.item.AircraftItem;
 import com.piranport.item.AutoCIWSItem;
 import com.piranport.item.DepthChargeLauncherItem;
 import com.piranport.item.MissileLauncherItem;
-import com.piranport.item.ModFoodItem;
 import com.piranport.item.TorpedoLauncherItem;
-import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModItems;
 import net.minecraft.client.resources.language.ClientLanguage;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -44,12 +44,16 @@ import java.util.Map;
 final class ModelInspectorCatalog {
     private ModelInspectorCatalog() {}
 
+    static final ItemCapability<BlockEntity, Void> DISH_PREVIEW = ItemCapability.createVoid(
+            ResourceLocation.fromNamespaceAndPath("piranport_daily", "dish_preview"), BlockEntity.class);
+
     static List<Entry> collect(ClientLanguage chinese) {
         List<Entry> entries = new ArrayList<>();
         Map<EntityType<?>, ItemStack> eggs = new HashMap<>();
         for (var registered : BuiltInRegistries.ITEM.entrySet()) {
             ResourceLocation id = registered.getKey().location();
-            if (!id.getNamespace().equals(PiranPort.MOD_ID)) continue;
+            boolean daily = id.getNamespace().equals("piranport_daily");
+            if (!daily && !id.getNamespace().equals(PiranPort.MOD_ID)) continue;
             Item item = registered.getValue();
             ItemStack icon = item.getDefaultInstance();
             if (item instanceof SpawnEggItem egg) {
@@ -72,12 +76,12 @@ final class ModelInspectorCatalog {
                 entries.add(hand(Category.OTHER_WEAPONS, group("missile"), chinese, id, icon, true));
             } else if (item instanceof DepthChargeLauncherItem) {
                 entries.add(hand(Category.OTHER_WEAPONS, group("depth_charge"), chinese, id, icon, true));
-            } else if (item instanceof ModFoodItem || icon.is(ModItems.HOTDOG.get()) || icon.is(ModItems.PINEAPPLE_JUICE.get())) {
-                PlaceableInfo food = icon.get(ModDataComponents.PLACEABLE_INFO.get());
+            } else if (daily && icon.has(DataComponents.FOOD) && !(item instanceof BlockItem)) {
+                BlockEntity food = icon.getCapability(DISH_PREVIEW);
                 if (food == null) {
                     entries.add(hand(Category.DISHES, group("food_items"), chinese, id, icon, false));
                 } else {
-                    BlockState state = ModFoodItem.resolvePlacedBlock(id, food).defaultBlockState();
+                    BlockState state = food.getBlockState();
                     entries.add(new Entry(Category.DISHES, group("placed_food"), id, name(chinese, item.getDescriptionId()),
                             icon, null, null, state, false, null, null));
                 }
@@ -88,9 +92,9 @@ final class ModelInspectorCatalog {
                     for (int age = 0; age <= crop.getMaxAge(); age++) {
                         entries.add(cropStage(chinese, icon, crop.getStateForAge(age), age));
                     }
-                } else if (block instanceof TeaBushBlock) {
-                    for (int age : TeaBushBlock.AGE.getPossibleValues()) {
-                        entries.add(cropStage(chinese, icon, state.setValue(TeaBushBlock.AGE, age), age));
+                } else if (block instanceof SweetBerryBushBlock) {
+                    for (int age : SweetBerryBushBlock.AGE.getPossibleValues()) {
+                        entries.add(cropStage(chinese, icon, state.setValue(SweetBerryBushBlock.AGE, age), age));
                     }
                 } else if (state.getRenderShape() == RenderShape.MODEL) {
                     entries.add(new Entry(Category.BLOCKS, group(state.hasBlockEntity() ? "facilities" : "blocks"),

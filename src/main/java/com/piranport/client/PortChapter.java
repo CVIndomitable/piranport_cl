@@ -9,7 +9,7 @@ import java.util.Set;
 enum PortChapter {
     CORE("core", "piranport:small_ship_core", "Cores and Rigging",
             "Explore transformation, weight, upgrades, outfits and shipgirl orders."),
-    LIFE("life", "piranport:cooking_pot", "Harbor Life",
+    LIFE("life", "piranport_daily:cooking_pot", "Harbor Life",
             "Grow rice, harvest tea, collect salt and prepare meals."),
     SUPPLY("supply", "piranport:reload_facility", "Production and Supply",
             "Explore workbenches, the reload facility and harbor trades."),
@@ -25,9 +25,9 @@ enum PortChapter {
             "Explore submarine detection, smoke screens and damage control."),
     DUNGEON("dungeon", "piranport:dungeon_lectern", "Sea Zones and Dungeons",
             "Explore the lectern, stage keys, branching routes and checkpoints."),
-    COFFEE("coffee", "piranport_coffee:grinder", "Harbor Coffee",
+    COFFEE("coffee", "piranport_daily:grinder", "Harbor Coffee",
             "Explore grinding, brewing and milk preparation."),
-    RESOURCES("resources", "piranport_resources:chorus_tree_leaf_pile", "Resource Trees and Leaf Piles",
+    RESOURCES("resources", "piranport_daily:chorus_tree_leaf_pile", "Resource Trees and Leaf Piles",
             "Browse resource tree leaves and their leaf piles.");
 
     final ResourceLocation id;

@@ -7,7 +7,6 @@ import com.piranport.component.CreativeAmmoSelection;
 import com.piranport.component.CustomCoreConfig;
 import com.piranport.component.FuelData;
 import com.piranport.component.LoadedAmmo;
-import com.piranport.component.PlaceableInfo;
 import com.piranport.component.SelectedAmmoType;
 import com.piranport.component.SlotCooldowns;
 import com.piranport.component.WeaponCategory;
@@ -35,13 +34,6 @@ public class ModDataComponents {
             () -> DataComponentType.<Boolean>builder()
                     .persistent(Codec.BOOL)
                     .networkSynchronized(ByteBufCodecs.BOOL)
-                    .build());
-
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<PlaceableInfo>>
-            PLACEABLE_INFO = DATA_COMPONENTS.register("placeable_info",
-            () -> DataComponentType.<PlaceableInfo>builder()
-                    .persistent(PlaceableInfo.CODEC)
-                    .networkSynchronized(PlaceableInfo.STREAM_CODEC)
                     .build());
 
     // ===== v0.4.0 Aviation DataComponents =====
@@ -244,5 +236,4 @@ public class ModDataComponents {
             () -> DataComponentType.<net.minecraft.core.GlobalPos>builder()
                     .persistent(net.minecraft.core.GlobalPos.CODEC)
                     .build());
-
 }

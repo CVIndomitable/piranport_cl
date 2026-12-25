@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {"tag": "c:crops/rye"},
-    {"tag": "c:crops/rye"},
-    {"tag": "c:crops/wheat"}
-  ],
-  "result": {"id": "piranport:new_rye_bread", "count": 1}
-}

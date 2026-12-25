@@ -1,9 +1,7 @@
 package com.piranport.registry;
 
 import com.piranport.PiranPort;
-import com.piranport.menu.CookingPotMenu;
 import com.piranport.menu.ReloadFacilityMenu;
-import com.piranport.menu.StoneMillMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
@@ -17,14 +15,6 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<com.piranport.npc.shipgirl.ShipGirlMenu>> SHIP_GIRL_MENU =
             MENU_TYPES.register("ship_girl",
                     () -> IMenuTypeExtension.create(com.piranport.npc.shipgirl.ShipGirlMenu::fromNetwork));
-
-    public static final DeferredHolder<MenuType<?>, MenuType<StoneMillMenu>> STONE_MILL_MENU =
-            MENU_TYPES.register("stone_mill",
-                    () -> IMenuTypeExtension.create(StoneMillMenu::fromNetwork));
-
-    public static final DeferredHolder<MenuType<?>, MenuType<CookingPotMenu>> COOKING_POT_MENU =
-            MENU_TYPES.register("cooking_pot",
-                    () -> IMenuTypeExtension.create(CookingPotMenu::fromNetwork));
 
     public static final DeferredHolder<MenuType<?>, MenuType<ReloadFacilityMenu>> RELOAD_FACILITY_MENU =
             MENU_TYPES.register("reload_facility",

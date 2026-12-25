@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {"item": "minecraft:sugar"},
-    {"tag": "c:buckets/milk"},
-    {"tag": "c:buckets/water"}
-  ],
-  "result": {"id": "piranport:milk_ice_cream", "count": 1}
-}

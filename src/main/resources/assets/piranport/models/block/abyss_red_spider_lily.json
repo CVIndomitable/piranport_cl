@@ -1,8 +1,0 @@
-{
-  "parent": "block/cross",
-  "textures": {
-    "cross": "piranport:block/abyss_red_spider_lily",
-    "particle": "piranport:block/abyss_red_spider_lily"
-  },
-  "render_type": "cutout"
-}

@@ -1,14 +1,11 @@
 package com.piranport.registry;
 
-
 import com.piranport.PiranPort;
 import com.piranport.item.AircraftItem;
 import com.piranport.item.CreativeAmmoCacheItem;
 import com.piranport.item.ArmorPlateItem;
 import com.piranport.item.FloatingTargetItem;
 import com.piranport.item.AutoCIWSItem;
-import com.piranport.item.BottleFoodItem;
-import com.piranport.item.ModFoodItem;
 import com.piranport.item.NavigationCompassItem;
 import com.piranport.item.ShipCoreItem;
 import com.piranport.item.SkinCoreItem;
@@ -41,7 +38,6 @@ import com.piranport.item.UnicornHarpItem;
 import java.util.List;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemNameBlockItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -53,18 +49,12 @@ public class ModItems {
     // ===== Block Items（已迁移到 MaterialItems；保留薄包装以兼容旧引用） =====
     public static final DeferredItem<BlockItem> BAUXITE_ORE = MaterialItems.BAUXITE_ORE;
     public static final DeferredItem<BlockItem> ALUMINUM_BLOCK = MaterialItems.ALUMINUM_BLOCK;
-    public static final DeferredItem<BlockItem> SALT_BLOCK = MaterialItems.SALT_BLOCK;
-    public static final DeferredItem<BlockItem> SALT_CHIP = MaterialItems.SALT_CHIP;
 
     // ===== Abyssal Blocks (v0.0.11)（已迁移到 MaterialItems） =====
     public static final DeferredItem<BlockItem> ABYSSAL_SPAWNER = MaterialItems.ABYSSAL_SPAWNER;
 
-    // ===== Decorative Blocks（已迁移到 MaterialItems） =====
+    // ===== 副本奖励（已迁移到 MaterialItems） =====
     public static final DeferredItem<BlockItem> CONFIDENTIAL_CARGO = MaterialItems.CONFIDENTIAL_CARGO;
-    public static final DeferredItem<BlockItem> ABYSS_RED_SPIDER_LILY = MaterialItems.ABYSS_RED_SPIDER_LILY;
-    public static final DeferredItem<BlockItem> ITALIAN_DISH_KIT = MaterialItems.ITALIAN_DISH_KIT;
-
-    public static final DeferredItem<BlockItem> B25_MODEL = MaterialItems.B25_MODEL;
 
     // ===== Tab Icon（已迁移到 MaterialItems） =====
     public static final DeferredItem<Item> TAB_ICON = MaterialItems.TAB_ICON;
@@ -72,7 +62,6 @@ public class ModItems {
     // ===== Materials（已迁移到 MaterialItems） =====
     public static final DeferredItem<Item> RAW_ALUMINUM = MaterialItems.RAW_ALUMINUM;
     public static final DeferredItem<Item> ALUMINUM_INGOT = MaterialItems.ALUMINUM_INGOT;
-    public static final DeferredItem<Item> SALT = MaterialItems.SALT;
 
     // ===== Ship Cores (extracted to WeaponItems) =====
     public static final DeferredItem<ShipCoreItem> SMALL_SHIP_CORE = WeaponItems.SMALL_SHIP_CORE;
@@ -240,55 +229,8 @@ public class ModItems {
     public static final DeferredItem<AutoCIWSItem> ZIF75_QUAD_57MM = WeaponItems.ZIF75_QUAD_57MM;
     public static final DeferredItem<AutoCIWSItem> US_TWIN_3INCH_AA = WeaponItems.US_TWIN_3INCH_AA;
 
-    // ===== Food Ingredients (Phase 11a) (extracted to FoodItems) =====
-    public static final DeferredItem<Item> FLOUR = FoodItems.FLOUR;
-    public static final DeferredItem<Item> RICE_FLOUR = FoodItems.RICE_FLOUR;
-    public static final DeferredItem<Item> CHILI_POWDER = FoodItems.CHILI_POWDER;
-    public static final DeferredItem<Item> PORK_PASTE = FoodItems.PORK_PASTE;
-    public static final DeferredItem<Item> EDIBLE_OIL = FoodItems.EDIBLE_OIL;
-    public static final DeferredItem<Item> BUTTER = FoodItems.BUTTER;
-    public static final DeferredItem<Item> CREAM = FoodItems.CREAM;
-    public static final DeferredItem<Item> SOYBEAN_MILK = FoodItems.SOYBEAN_MILK;
-    public static final DeferredItem<Item> TOFU = FoodItems.TOFU;
-    public static final DeferredItem<Item> CHEESE = FoodItems.CHEESE;
-    public static final DeferredItem<Item> YEAST = FoodItems.YEAST;
-    public static final DeferredItem<Item> SOY_SAUCE = FoodItems.SOY_SAUCE;
-    public static final DeferredItem<Item> VINEGAR = FoodItems.VINEGAR;
-    public static final DeferredItem<Item> COOKING_WINE = FoodItems.COOKING_WINE;
-    public static final DeferredItem<Item> MISO = FoodItems.MISO;
-    public static final DeferredItem<Item> BRINE = FoodItems.BRINE;
-    public static final DeferredItem<Item> PIE_CRUST = FoodItems.PIE_CRUST;
-    public static final DeferredItem<Item> RAW_PASTA = FoodItems.RAW_PASTA;
-    public static final DeferredItem<Item> FERMENTED_FISH = FoodItems.FERMENTED_FISH;
-    public static final DeferredItem<Item> PIZZA_BASE = FoodItems.PIZZA_BASE;
-    public static final DeferredItem<Item> GYPSUM_CHIP = FoodItems.GYPSUM_CHIP;
-    public static final DeferredItem<Item> QUICKLIME = FoodItems.QUICKLIME;
-
-    // ===== Crop Produce (Phase 11b) (extracted to FoodItems) =====
-    public static final DeferredItem<Item> TOMATO = FoodItems.TOMATO;
-    public static final DeferredItem<Item> SOYBEAN = FoodItems.SOYBEAN;
-    public static final DeferredItem<Item> CHILI = FoodItems.CHILI;
-    public static final DeferredItem<Item> LETTUCE = FoodItems.LETTUCE;
-    public static final DeferredItem<Item> RICE = FoodItems.RICE;
-    public static final DeferredItem<Item> ONION = FoodItems.ONION;
-    public static final DeferredItem<Item> GARLIC = FoodItems.GARLIC;
-
-    // ===== Crop Seeds (Phase 11b) (extracted to FoodItems) =====
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> TOMATO_SEEDS = FoodItems.TOMATO_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> SOYBEAN_SEEDS = FoodItems.SOYBEAN_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> CHILI_SEEDS = FoodItems.CHILI_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> ONION_SEEDS = FoodItems.ONION_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> RICE_SEEDS = FoodItems.RICE_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> LETTUCE_SEEDS = FoodItems.LETTUCE_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> GARLIC_SEEDS = FoodItems.GARLIC_SEEDS;
-
     // ===== Functional Block Items (Phase 12-14)（已迁移到 MaterialItems） =====
-    public static final DeferredItem<BlockItem> STONE_MILL = MaterialItems.STONE_MILL;
-    public static final DeferredItem<BlockItem> CUTTING_BOARD = MaterialItems.CUTTING_BOARD;
-    public static final DeferredItem<BlockItem> COOKING_POT = MaterialItems.COOKING_POT;
-    public static final DeferredItem<BlockItem> STOVE = MaterialItems.STOVE;
     public static final DeferredItem<BlockItem> RELOAD_FACILITY = MaterialItems.RELOAD_FACILITY;
-    public static final DeferredItem<BlockItem> YUBARI_WATER_BUCKET = MaterialItems.YUBARI_WATER_BUCKET;
 
     public static final DeferredItem<BlockItem> AMMO_WORKBENCH = MaterialItems.AMMO_WORKBENCH;
     public static final DeferredItem<BlockItem> WEAPON_WORKBENCH = MaterialItems.WEAPON_WORKBENCH;
@@ -300,64 +242,6 @@ public class ModItems {
     public static final DeferredItem<Item> SMALL_TYPE3_SHELL_BLUEPRINT = MaterialItems.SMALL_TYPE3_SHELL_BLUEPRINT;
     public static final DeferredItem<Item> MEDIUM_TYPE3_SHELL_BLUEPRINT = MaterialItems.MEDIUM_TYPE3_SHELL_BLUEPRINT;
     public static final DeferredItem<Item> LARGE_TYPE3_SHELL_BLUEPRINT = MaterialItems.LARGE_TYPE3_SHELL_BLUEPRINT;
-
-    // ===== Intermediate Products (Phase 13/16)（已迁移到 MaterialItems） =====
-    public static final DeferredItem<Item> SAUSAGE = MaterialItems.SAUSAGE;
-    public static final DeferredItem<Item> SLICED_SAUSAGE = MaterialItems.SLICED_SAUSAGE;
-    public static final DeferredItem<Item> BACON = MaterialItems.BACON;
-    public static final DeferredItem<Item> TOAST_BREAD_SLICES = MaterialItems.TOAST_BREAD_SLICES;
-    public static final DeferredItem<Item> BEER = MaterialItems.BEER;
-    public static final DeferredItem<Item> ROUND_BUN = MaterialItems.ROUND_BUN;
-
-    // ===== Food Items (Phase 16) (extracted to FoodItems) =====
-    public static final DeferredItem<ModFoodItem> TOAST_BREAD = FoodItems.TOAST_BREAD;
-    public static final DeferredItem<ModFoodItem> NAVAL_BAKED_BEANS = FoodItems.NAVAL_BAKED_BEANS;
-    public static final DeferredItem<ModFoodItem> LATIAO = FoodItems.LATIAO;
-    public static final DeferredItem<ModFoodItem> MAPO_TOFU = FoodItems.MAPO_TOFU;
-    public static final DeferredItem<ModFoodItem> NAVAL_CURRY = FoodItems.NAVAL_CURRY;
-    public static final DeferredItem<ModFoodItem> FRIED_FISH_AND_CHIPS = FoodItems.FRIED_FISH_AND_CHIPS;
-    public static final DeferredItem<ModFoodItem> SCONE = FoodItems.SCONE;
-    public static final DeferredItem<ModFoodItem> APPLE_PIE = FoodItems.APPLE_PIE;
-    public static final DeferredItem<ModFoodItem> ASSORTED_CHAR_SIU_FRIED_RICE = FoodItems.ASSORTED_CHAR_SIU_FRIED_RICE;
-    public static final DeferredItem<ModFoodItem> SALTED_EGG_TOFU = FoodItems.SALTED_EGG_TOFU;
-    public static final DeferredItem<ModFoodItem> SURSTROMMING = FoodItems.SURSTROMMING;
-    public static final DeferredItem<ModFoodItem> AMERICAN_BURGER = FoodItems.AMERICAN_BURGER;
-    public static final DeferredItem<Item> HOTDOG = FoodItems.HOTDOG;
-    public static final DeferredItem<ModFoodItem> PASTA = FoodItems.PASTA;
-    public static final DeferredItem<ModFoodItem> COOKED_RICE = FoodItems.COOKED_RICE;
-    public static final DeferredItem<ModFoodItem> BEET_BLOSSOM = FoodItems.BEET_BLOSSOM;
-    public static final DeferredItem<ModFoodItem> BARBECUE = FoodItems.BARBECUE;
-    public static final DeferredItem<ModFoodItem> BLACK_FOREST_GATEAU = FoodItems.BLACK_FOREST_GATEAU;
-    public static final DeferredItem<ModFoodItem> BLACK_TEA_SANDWICH = FoodItems.BLACK_TEA_SANDWICH;
-    public static final DeferredItem<ModFoodItem> BLACK_TEA_SCONE = FoodItems.BLACK_TEA_SCONE;
-    public static final DeferredItem<ModFoodItem> BORSCHT = FoodItems.BORSCHT;
-    public static final DeferredItem<ModFoodItem> BOUILLABAISSE = FoodItems.BOUILLABAISSE;
-    public static final DeferredItem<ModFoodItem> DELUXE_BAOZI = FoodItems.DELUXE_BAOZI;
-    public static final DeferredItem<ModFoodItem> DONGPO_PORK = FoodItems.DONGPO_PORK;
-    public static final DeferredItem<ModFoodItem> DOUBLE_SHELL_AMERICAN_BURGER = FoodItems.DOUBLE_SHELL_AMERICAN_BURGER;
-    public static final DeferredItem<ModFoodItem> EGGS_BENEDICT = FoodItems.EGGS_BENEDICT;
-    public static final DeferredItem<ModFoodItem> FRIED_FISH_MISO_SOUP = FoodItems.FRIED_FISH_MISO_SOUP;
-    public static final DeferredItem<ModFoodItem> MACARON = FoodItems.MACARON;
-    public static final DeferredItem<ModFoodItem> MUSSOLINIS_OO = FoodItems.MUSSOLINIS_OO;
-    public static final DeferredItem<ModFoodItem> NEW_RYE_BREAD = FoodItems.NEW_RYE_BREAD;
-    public static final DeferredItem<ModFoodItem> SCHWEINSHAXE = FoodItems.SCHWEINSHAXE;
-    public static final DeferredItem<ModFoodItem> SALAMI_PIZZA = FoodItems.SALAMI_PIZZA;
-    public static final DeferredItem<ModFoodItem> RYE_BREAD = FoodItems.RYE_BREAD;
-    public static final DeferredItem<ModFoodItem> OKROSHKA = FoodItems.OKROSHKA;
-    public static final DeferredItem<ModFoodItem> PEA_SOUP_WITH_RYE_BREAD = FoodItems.PEA_SOUP_WITH_RYE_BREAD;
-    public static final DeferredItem<ModFoodItem> ROYAL_NAVAL_SALTED_BEEF = FoodItems.ROYAL_NAVAL_SALTED_BEEF;
-    public static final DeferredItem<ModFoodItem> RUSSIAN_DUMPLING = FoodItems.RUSSIAN_DUMPLING;
-    public static final DeferredItem<ModFoodItem> SOBA_NOODLE = FoodItems.SOBA_NOODLE;
-    public static final DeferredItem<ModFoodItem> TANGYUAN = FoodItems.TANGYUAN;
-    public static final DeferredItem<ModFoodItem> TARTE_TATIN = FoodItems.TARTE_TATIN;
-    public static final DeferredItem<ModFoodItem> TEMPURA_SOBA_NOODLE = FoodItems.TEMPURA_SOBA_NOODLE;
-    public static final DeferredItem<ModFoodItem> THURINGER_ROSTBRATWURST_UND_BIER = FoodItems.THURINGER_ROSTBRATWURST_UND_BIER;
-    public static final DeferredItem<ModFoodItem> THURINGER_ROSTBRATWURST = FoodItems.THURINGER_ROSTBRATWURST;
-    public static final DeferredItem<ModFoodItem> TRIPLE_SHELL_AMERICAN_BURGER = FoodItems.TRIPLE_SHELL_AMERICAN_BURGER;
-    public static final DeferredItem<ModFoodItem> VENICE_CUTTLEFISH_NOODLES = FoodItems.VENICE_CUTTLEFISH_NOODLES;
-    public static final DeferredItem<ModFoodItem> WEISSWURST_MIT_DER_BAGEL = FoodItems.WEISSWURST_MIT_DER_BAGEL;
-    public static final DeferredItem<ModFoodItem> YOKAN = FoodItems.YOKAN;
-    public static final DeferredItem<ModFoodItem> YORKSHIRE_PUDDING = FoodItems.YORKSHIRE_PUDDING;
 
     // ===== Aircraft — 实际定义见 AircraftItems =====
 
@@ -435,20 +319,6 @@ public class ModItems {
 
     // ===== Phase 19: Floating Target（已迁移到 MaterialItems） =====
     public static final DeferredItem<FloatingTargetItem> FLOATING_TARGET = MaterialItems.FLOATING_TARGET;
-
-
-    // ===== Phase 27: Pineapple chain（已迁移到 MaterialItems） =====
-    public static final DeferredItem<ItemNameBlockItem> PINEAPPLE_SEED = MaterialItems.PINEAPPLE_SEED;
-    public static final DeferredItem<Item> PINEAPPLE = MaterialItems.PINEAPPLE;
-    public static final DeferredItem<Item> PINEAPPLE_JUICE = MaterialItems.PINEAPPLE_JUICE;
-
-    // ===== Phase 27: Buff foods (extracted to FoodItems) =====
-    public static final DeferredItem<ModFoodItem> CHICKEN_TATSUTA = FoodItems.CHICKEN_TATSUTA;
-    public static final DeferredItem<BottleFoodItem> TORPEDO_JUICE = FoodItems.TORPEDO_JUICE;
-    public static final DeferredItem<ModFoodItem> TEMPURA = FoodItems.TEMPURA;
-    public static final DeferredItem<BottleFoodItem> KVASS = FoodItems.KVASS;
-    /** 格瓦斯（菜品）— 无 Buff 厨锅版 */
-    public static final DeferredItem<BottleFoodItem> KVASS_DISH = FoodItems.KVASS_DISH;
 
     // ===== Sonar (extracted to AircraftItems) =====
     public static final DeferredItem<SonarItem> STANDARD_SONAR = AircraftItems.STANDARD_SONAR;
@@ -669,85 +539,4 @@ public class ModItems {
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_TAIHOU_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_TAIHOU_SPAWN_EGG;
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_SHINANO_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_SHINANO_SPAWN_EGG;
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_ZUIKAKU_SPAWN_EGG = SpecialtyItems.DEEP_OCEAN_ZUIKAKU_SPAWN_EGG;
-
-    // ===== Phase 28: Shipgirl Food Expansion — Crops (produce) (extracted to FoodItems) =====
-    public static final DeferredItem<Item> LABLAB_BEAN = FoodItems.LABLAB_BEAN;
-    public static final DeferredItem<Item> ORMOSIA = FoodItems.ORMOSIA;
-    public static final DeferredItem<Item> CELERY = FoodItems.CELERY;
-    public static final DeferredItem<Item> RYE = FoodItems.RYE;
-    public static final DeferredItem<Item> PEACH = FoodItems.PEACH;
-
-    // ===== Phase 28: Seeds (extracted to FoodItems) =====
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> LABLAB_BEAN_SEEDS = FoodItems.LABLAB_BEAN_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> ORMOSIA_SEEDS = FoodItems.ORMOSIA_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> CELERY_SEEDS = FoodItems.CELERY_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> PEPPER_SEEDS = FoodItems.PEPPER_SEEDS;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> RYE_SEEDS = FoodItems.RYE_SEEDS;
-
-    // ===== Phase 28: Fruit/Tree block items (extracted to FoodItems) =====
-    public static final DeferredItem<BlockItem> PEACH_LEAVES = FoodItems.PEACH_LEAVES;
-    public static final DeferredItem<BlockItem> PEACH_SAPLING = FoodItems.PEACH_SAPLING;
-
-    public static final DeferredItem<BlockItem> MAIDENHAIR_LEAVES = FoodItems.MAIDENHAIR_LEAVES;
-    public static final DeferredItem<BlockItem> MAIDENHAIR_SAPLING = FoodItems.MAIDENHAIR_SAPLING;
-
-    public static final DeferredItem<BlockItem> SAGO_PALM_LEAVES = FoodItems.SAGO_PALM_LEAVES;
-    public static final DeferredItem<BlockItem> SAGO_PALM_SAPLING = FoodItems.SAGO_PALM_SAPLING;
-
-    public static final DeferredItem<BlockItem> GARDENIA_LEAVES = FoodItems.GARDENIA_LEAVES;
-    public static final DeferredItem<BlockItem> GARDENIA_SAPLING = FoodItems.GARDENIA_SAPLING;
-
-    public static final DeferredItem<BlockItem> CHINESE_PLUM_LEAVES = FoodItems.CHINESE_PLUM_LEAVES;
-    public static final DeferredItem<BlockItem> CHINESE_PLUM_SAPLING = FoodItems.CHINESE_PLUM_SAPLING;
-
-    public static final DeferredItem<BlockItem> MAPPLE_LEAVES = FoodItems.MAPPLE_LEAVES;
-    public static final DeferredItem<BlockItem> MAPPLE_SAPLING = FoodItems.MAPPLE_SAPLING;
-
-
-
-
-    // ===== Phase 28: New Ingredients/Condiments (extracted to FoodItems) =====
-    public static final DeferredItem<Item> MILK_ICE_CREAM = FoodItems.MILK_ICE_CREAM;
-    public static final DeferredItem<Item> WALNUT = FoodItems.WALNUT;
-    public static final DeferredItem<Item> WALNUT_POWDER = FoodItems.WALNUT_POWDER;
-    public static final DeferredItem<Item> EMBRYO_OF_APPLE_PIE = FoodItems.EMBRYO_OF_APPLE_PIE;
-    public static final DeferredItem<Item> EMBRYO_OF_SALAMI_PIZZA = FoodItems.EMBRYO_OF_SALAMI_PIZZA;
-    public static final DeferredItem<Item> BLACK_PEPPER = FoodItems.BLACK_PEPPER;
-    public static final DeferredItem<Item> WHITE_PEPPER = FoodItems.WHITE_PEPPER;
-    public static final DeferredItem<Item> CURRY_POWDER = FoodItems.CURRY_POWDER;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> GINGER = FoodItems.GINGER;
-    public static final DeferredItem<Item> BLACK_TEA = FoodItems.BLACK_TEA;
-    public static final DeferredItem<net.minecraft.world.item.ItemNameBlockItem> TEA_LEAVES = FoodItems.TEA_LEAVES;
-    public static final DeferredItem<Item> SALAMI = FoodItems.SALAMI;
-    public static final DeferredItem<Item> SLICED_SALAMI = FoodItems.SLICED_SALAMI;
-    public static final DeferredItem<Item> ALMOND = FoodItems.ALMOND;
-    public static final DeferredItem<Item> ALMOND_POWDER = FoodItems.ALMOND_POWDER;
-    public static final DeferredItem<Item> WOODEN_BARREL = FoodItems.WOODEN_BARREL;
-
-    // ===== Phase 28: Intermediate Products (extracted to FoodItems) =====
-    public static final DeferredItem<Item> BEANS_CAN = FoodItems.BEANS_CAN;
-    public static final DeferredItem<Item> CATCHUP = FoodItems.CATCHUP;
-    public static final DeferredItem<Item> BOLOGNESE = FoodItems.BOLOGNESE;
-    public static final DeferredItem<Item> BAGEL = FoodItems.BAGEL;
-    public static final DeferredItem<Item> LABLAB_SOUP = FoodItems.LABLAB_SOUP;
-    public static final DeferredItem<Item> ROAST_PASTRY_OF_PIE = FoodItems.ROAST_PASTRY_OF_PIE;
-
-    // ===== Phase 28: Juices and Jams (bottled, returns glass bottle) (extracted to FoodItems) =====
-    public static final DeferredItem<BottleFoodItem> APPLE_JUICE = FoodItems.APPLE_JUICE;
-    public static final DeferredItem<BottleFoodItem> APPLE_JAM = FoodItems.APPLE_JAM;
-    public static final DeferredItem<BottleFoodItem> WATERMELON_JUICE = FoodItems.WATERMELON_JUICE;
-    public static final DeferredItem<BottleFoodItem> WATERMELON_JAM = FoodItems.WATERMELON_JAM;
-    public static final DeferredItem<BottleFoodItem> PINEAPPLE_JAM = FoodItems.PINEAPPLE_JAM;
-    public static final DeferredItem<BottleFoodItem> CHORUS_FRUIT_JAM = FoodItems.CHORUS_FRUIT_JAM;
-
-    // ===== Phase 28: New Dishes (extracted to FoodItems) =====
-    public static final DeferredItem<ModFoodItem> TAPTAP_ICE_CREAM = FoodItems.TAPTAP_ICE_CREAM;
-    public static final DeferredItem<ModFoodItem> HE_WEI_DAO = FoodItems.HE_WEI_DAO;
-    public static final DeferredItem<ModFoodItem> SALTY_BEAN_CURD = FoodItems.SALTY_BEAN_CURD;
-    public static final DeferredItem<ModFoodItem> PLATED_ROYAL_NAVAL_SALTED_BEEF = FoodItems.PLATED_ROYAL_NAVAL_SALTED_BEEF;
-    public static final DeferredItem<ModFoodItem> STARGAZY_PIE = FoodItems.STARGAZY_PIE;
-    public static final DeferredItem<ModFoodItem> EGG_SANDWICH = FoodItems.EGG_SANDWICH;
-    public static final DeferredItem<ModFoodItem> BACON_SANDWICH = FoodItems.BACON_SANDWICH;
-    public static final DeferredItem<ModFoodItem> SALAMI_PIZZA_PIECES = FoodItems.SALAMI_PIZZA_PIECES;
-    public static final DeferredItem<ModFoodItem> BOLOGNESE_LINGUINE_RECIPE = FoodItems.BOLOGNESE_LINGUINE_RECIPE;
 }

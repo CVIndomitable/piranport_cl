@@ -3,10 +3,6 @@ package com.piranport;
 import com.mojang.logging.LogUtils;
 import com.piranport.compat.ModCompats;
 import com.piranport.config.ModCommonConfig;
-import com.piranport.config.ModProjectilesConfig;
-import com.piranport.config.ModEquipmentConfig;
-import com.piranport.config.ModArtilleryConfig;
-import com.piranport.recipe.ModBrewingRecipes;
 import com.piranport.registry.ModBiomeModifiers;
 import com.piranport.registry.ModBlockEntityTypes;
 import com.piranport.registry.ModBlocks;
@@ -29,7 +25,6 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.slf4j.Logger;
 
@@ -83,7 +78,6 @@ public class PiranPort {
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);
-        com.piranport.registry.FoodFluids.register(modEventBus);
         // 30 把关卡钥匙与 ModItems 共用同一个 DeferredRegister；显式初始化，保证在
         // RegisterEvent 之前入队（不能等首次用到时才加载本类）。
         com.piranport.registry.DungeonKeyItems.init();
@@ -92,7 +86,6 @@ public class PiranPort {
         ModEntityTypes.ENTITY_TYPES.register(modEventBus);
         ModMobEffects.MOB_EFFECTS.register(modEventBus);
         ModBlockEntityTypes.BLOCK_ENTITY_TYPES.register(modEventBus);
-        ModRecipeTypes.RECIPE_TYPES.register(modEventBus);
         ModRecipeTypes.RECIPE_SERIALIZERS.register(modEventBus);
         com.piranport.dungeon.recipe.ModRecipeSerializers.RECIPE_SERIALIZERS.register(modEventBus);
         ModBiomeModifiers.BIOME_MODIFIER_SERIALIZERS.register(modEventBus);
@@ -106,7 +99,6 @@ public class PiranPort {
         ModSounds.SOUND_EVENTS.register(modEventBus);
         ModVillagerProfessions.POI_TYPES.register(modEventBus);
         ModVillagerProfessions.PROFESSIONS.register(modEventBus);
-        NeoForge.EVENT_BUS.addListener(this::registerBrewingRecipes);
         // 决策/副本/07：Boss 节点防卡 tick 调度（每 server level tick 调用）
         NeoForge.EVENT_BUS.addListener(this::onLevelTick);
         modContainer.registerConfig(ModConfig.Type.COMMON, ModCommonConfig.SPEC);
@@ -121,10 +113,6 @@ public class PiranPort {
                 com.piranport.advancement.ModAdvancements::onTransformation);
 
         LOGGER.info("Piran Port mod initialized!");
-    }
-
-    private void registerBrewingRecipes(final RegisterBrewingRecipesEvent event) {
-        ModBrewingRecipes.register(event.getBuilder());
     }
 
     /**

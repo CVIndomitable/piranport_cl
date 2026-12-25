@@ -1,6 +1,0 @@
-{
-  "type": "piranport:cutting_board",
-  "ingredient": {"tag": "c:foods/bread"},
-  "result": {"id": "piranport:toast_bread_slices", "count": 3},
-  "cuts": 3
-}

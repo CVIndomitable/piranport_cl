@@ -4,14 +4,11 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.piranport.PiranPort;
-import com.piranport.block.PlaceableFoodBlock;
-import com.piranport.block.entity.PlaceableFoodBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import com.piranport.client.AircraftRiggingModelRenderer;
 import com.piranport.client.gecko.RiggingRenderContext;
 import com.piranport.client.gecko.RiggingAnimatable;
 import com.piranport.client.gecko.RiggingObjectRenderer;
-import com.piranport.component.PlaceableInfo;
-import com.piranport.registry.ModDataComponents;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -22,7 +19,6 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.language.ClientLanguage;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -60,7 +56,7 @@ public final class ModelInspectorScreen extends Screen {
     private EntityModel<?> previewJavaModel;
     private RiggingAnimatable previewHull;
     private RiggingObjectRenderer hullRenderer;
-    private PlaceableFoodBlockEntity previewFood;
+    private BlockEntity previewFood;
     private boolean previewFailed;
     private boolean mounted;
     private boolean javaModel;
@@ -183,13 +179,8 @@ public final class ModelInspectorScreen extends Screen {
             // 只创建预览对象。实体不加入世界，也不执行游戏 tick。
             previewEntity = selected.entity().create(minecraft.level);
         }
-        if (selected != null && selected.block() != null && selected.block().getBlock() instanceof PlaceableFoodBlock) {
-            PlaceableInfo info = selected.icon().get(ModDataComponents.PLACEABLE_INFO.get());
-            if (info != null) {
-                // 通用餐具需要方块实体数据来渲染内容物，预览只在界面里初始化。
-                previewFood = new PlaceableFoodBlockEntity(BlockPos.ZERO, selected.block());
-                previewFood.initialize(selected.id(), info.servings(), info.bonusMultiplier());
-            }
+        if (selected != null && selected.category() == ModelInspectorCatalog.Category.DISHES && selected.block() != null) {
+            previewFood = selected.icon().getCapability(ModelInspectorCatalog.DISH_PREVIEW);
         }
         resetView();
     }

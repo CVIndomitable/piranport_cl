@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {"item": "minecraft:porkchop"},
-    {"tag": "c:dusts/salt"}
-  ],
-  "result": {"id": "piranport:sausage", "count": 1}
-}

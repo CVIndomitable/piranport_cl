@@ -4,14 +4,10 @@ import com.piranport.client.model.CarrierAirframeModel;
 
 import com.piranport.PiranPort;
 import com.piranport.client.AircraftRenderer;
-import com.piranport.client.CuttingBoardRenderer;
-import com.piranport.client.PlaceableFoodRenderer;
 import com.piranport.client.WeaponReloadDecorator;
 import com.piranport.client.gecko.RiggingRenderContext;
 import com.piranport.menu.AmmoWorkbenchScreen;
-import com.piranport.menu.CookingPotScreen;
 import com.piranport.menu.ReloadFacilityScreen;
-import com.piranport.menu.StoneMillScreen;
 import com.piranport.registry.ModBlockEntityTypes;
 import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModEntityTypes;
@@ -409,8 +405,6 @@ public class ClientModEvents {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenuTypes.SHIP_GIRL_MENU.get(), com.piranport.npc.shipgirl.ShipGirlScreen::new);
-        event.register(ModMenuTypes.STONE_MILL_MENU.get(), StoneMillScreen::new);
-        event.register(ModMenuTypes.COOKING_POT_MENU.get(), CookingPotScreen::new);
         event.register(ModMenuTypes.RELOAD_FACILITY_MENU.get(), ReloadFacilityScreen::new);
         // 弹药工作台
         event.register(ModMenuTypes.AMMO_WORKBENCH_MENU.get(), AmmoWorkbenchScreen::new);
@@ -579,10 +573,6 @@ public class ClientModEvents {
                 ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.RAILGUN_PROJECTILE.get(),
                 ThrownItemRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntityTypes.CUTTING_BOARD.get(),
-                CuttingBoardRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntityTypes.PLACEABLE_FOOD.get(),
-                PlaceableFoodRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.MODEL_DEBUG.get(),
                 com.piranport.client.ModelDebugBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntityTypes.SMOKE_SCREEN.get(),

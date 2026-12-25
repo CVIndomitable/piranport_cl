@@ -26,6 +26,12 @@ import java.util.Map;
 public final class MainlineRewardService {
     private MainlineRewardService() {}
 
+    /** 活动直接发奖与运输船掉落共用同一份补给选择。 */
+    public static ResourceLocation eventBread() {
+        ResourceLocation toast = ResourceLocation.fromNamespaceAndPath("piranport_daily", "toast_bread");
+        return BuiltInRegistries.ITEM.containsKey(toast) ? toast : BuiltInRegistries.ITEM.getKey(Items.BREAD);
+    }
+
     /** 材料区间含两端，按《副本/21》材料包表。 */
     private record Amount(String item, int min, int max) {}
 
@@ -212,7 +218,7 @@ public final class MainlineRewardService {
         AIRCRAFT_DROPS.values().forEach(ids::addAll);
         BLUEPRINT_POOLS.values().forEach(categories -> categories.values().forEach(
                 pool -> pool.forEach(base -> ids.add(base + "_blueprint"))));
-        ids.addAll(List.of("exp_shell", "toast_bread", "fuel", "elite_damage_control"));
+        ids.addAll(List.of("exp_shell", eventBread().toString(), "fuel", "elite_damage_control"));
         for (String id : ids) {
             ResourceLocation key = parse(id);
             if (key == null || !BuiltInRegistries.ITEM.containsKey(key) || BuiltInRegistries.ITEM.get(key) == Items.AIR) {
@@ -249,7 +255,7 @@ public final class MainlineRewardService {
         String stageId = stage.stageId();
         if ("goldencatcat".equals(stageId)) {
             give(player, scale, "piranport:exp_shell", 16, result);
-            give(player, scale, "piranport:toast_bread", 16, result);
+            give(player, scale, eventBread().toString(), 16, result);
             return;
         }
         if ("ulan".equals(stageId)) {

@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {"tag": "c:crops/soybean"},
-    {"item": "minecraft:glass_bottle"}
-  ],
-  "result": {"id": "piranport:soybean_milk", "count": 1}
-}

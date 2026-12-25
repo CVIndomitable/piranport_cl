@@ -97,11 +97,11 @@ public final class PiranPortCommands {
                         .then(Commands.argument("type", StringArgumentType.word())
                                 .suggests((ctx, builder) -> {
                                     builder.suggest("blueprint_chest");
-                                    builder.suggest("stove");
+                                    if (hasDaily()) builder.suggest("stove");
                                     builder.suggest("artillery");
                                     builder.suggest("deep_ocean");
                                     builder.suggest("ship_girl");
-                                    builder.suggest("trees");
+                                    if (hasDaily()) builder.suggest("trees");
                                     builder.suggest("all");
                                     return builder.buildFuture();
                                 })
@@ -423,6 +423,10 @@ public final class PiranPortCommands {
             return 0;
         }
 
+        if (("stove".equals(type) || "trees".equals(type)) && !hasDaily()) {
+            source.sendFailure(Component.translatable("command.piranport.daily_required"));
+            return 0;
+        }
         int stacks;
         switch (type) {
             case "blueprint_chest" -> stacks = giveBlueprintChestKit(player);
@@ -434,11 +438,11 @@ public final class PiranPortCommands {
             case "all" -> {
                 stacks = 0;
                 stacks += giveBlueprintChestKit(player);
-                stacks += giveStoveKit(player);
+                if (hasDaily()) stacks += giveStoveKit(player);
                 stacks += giveArtilleryKit(player);
                 stacks += giveDeepOceanKit(player);
                 stacks += giveShipGirlKit(player);
-                stacks += giveTreesKit(player);
+                if (hasDaily()) stacks += giveTreesKit(player);
             }
             default -> {
                 source.sendFailure(Component.literal("Unknown acceptance kit: " + type
@@ -465,10 +469,19 @@ public final class PiranPortCommands {
         return stacks;
     }
 
+    private static boolean hasDaily() {
+        return BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("piranport_daily", "stove"));
+    }
+
+    private static int giveDaily(ServerPlayer player, String id, int count) {
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("piranport_daily", id))
+                .map(item -> give(player, item, count)).orElse(0);
+    }
+
     private static int giveStoveKit(ServerPlayer player) {
         int stacks = 0;
-        stacks += give(player, ModItems.STOVE.get(), 1);
-        stacks += give(player, ModItems.COOKING_POT.get(), 1);
+        stacks += giveDaily(player, "stove", 1);
+        stacks += giveDaily(player, "cooking_pot", 1);
         stacks += give(player, Items.BEEF, 8);
         stacks += give(player, Items.PORKCHOP, 8);
         stacks += give(player, Items.CHICKEN, 8);
@@ -530,38 +543,17 @@ public final class PiranPortCommands {
     private static int giveTreesKit(ServerPlayer player) {
         int stacks = 0;
         stacks += give(player, Items.BONE_MEAL, 64);
-        stacks += giveCropSeeds(player);
+        for (String seed : List.of("tomato_seeds", "soybean_seeds", "chili_seeds", "onion_seeds",
+                "rice_seeds", "lettuce_seeds", "garlic_seeds", "pineapple_seed", "lablab_bean_seeds",
+                "ormosia_seeds", "celery_seeds", "rye_seeds", "ginger", "pepper_seeds", "tea_leaves", "raw_coffee_beans")) {
+            stacks += giveDaily(player, seed, 8);
+        }
         stacks += give(player, Items.OAK_LOG, 8);
-        stacks += giveTreeSet(player, ModItems.PEACH_LEAVES.get(), ModItems.PEACH_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.MAIDENHAIR_LEAVES.get(), ModItems.MAIDENHAIR_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.SAGO_PALM_LEAVES.get(), ModItems.SAGO_PALM_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.GARDENIA_LEAVES.get(), ModItems.GARDENIA_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.CHINESE_PLUM_LEAVES.get(), ModItems.CHINESE_PLUM_SAPLING.get());
-        stacks += giveTreeSet(player, ModItems.MAPPLE_LEAVES.get(), ModItems.MAPPLE_SAPLING.get());
-        return stacks;
-    }
-
-    private static int giveCropSeeds(ServerPlayer player) {
-        int stacks = 0;
-        stacks += give(player, ModItems.TOMATO_SEEDS.get(), 8);
-        stacks += give(player, ModItems.SOYBEAN_SEEDS.get(), 8);
-        stacks += give(player, ModItems.CHILI_SEEDS.get(), 8);
-        stacks += give(player, ModItems.ONION_SEEDS.get(), 8);
-        stacks += give(player, ModItems.RICE_SEEDS.get(), 8);
-        stacks += give(player, ModItems.LETTUCE_SEEDS.get(), 8);
-        stacks += give(player, ModItems.GARLIC_SEEDS.get(), 8);
-        stacks += give(player, ModItems.PINEAPPLE_SEED.get(), 8);
-        stacks += give(player, ModItems.LABLAB_BEAN_SEEDS.get(), 8);
-        stacks += give(player, ModItems.ORMOSIA_SEEDS.get(), 8);
-        stacks += give(player, ModItems.CELERY_SEEDS.get(), 8);
-        stacks += give(player, ModItems.RYE_SEEDS.get(), 8);
-        return stacks;
-    }
-
-    private static int giveTreeSet(ServerPlayer player, ItemLike leaves, ItemLike sapling) {
-        int stacks = 0;
-        stacks += give(player, leaves, 8);
-        stacks += give(player, sapling, 4);
+        for (String tree : List.of("peach", "maidenhair", "sago_palm", "gardenia", "chinese_plum", "mapple",
+                "chorus_tree", "slime_tree", "lava_slime_tree")) {
+            stacks += giveDaily(player, tree + "_leaves", 8);
+            stacks += giveDaily(player, tree + "_sapling", 4);
+        }
         return stacks;
     }
 

@@ -6,6 +6,8 @@ import com.piranport.dungeon.entity.LootShipEntity;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
+import com.piranport.dungeon.event.MainlineRewardService;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -170,7 +172,7 @@ public class GoldencatcatScript implements DungeonScript {
         List<ItemStack> lootItems = new ArrayList<>();
         for (UUID uuid : playerUuids) {
             lootItems.add(new ItemStack(ModItems.EXP_SHELL.get(), 16));
-            lootItems.add(new ItemStack(ModItems.TOAST_BREAD.get(), 16));
+            lootItems.add(new ItemStack(BuiltInRegistries.ITEM.get(MainlineRewardService.eventBread()), 16));
         }
         loot.fillInventory(lootItems);
         level.addFreshEntity(loot);

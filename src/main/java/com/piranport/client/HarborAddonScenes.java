@@ -19,43 +19,43 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 
 final class HarborAddonScenes {
     private HarborAddonScenes() {}
-    private static final String COFFEE = "piranport_coffee:";
-    private static final String TREES = "piranport_resources:";
+    private static final String COFFEE = "piranport_daily:";
+    private static final String TREES = "piranport_daily:";
 
     static void add(PortScenes.SceneList scenes) {
         if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(COFFEE + "coffee_crop"))) {
             scenes.add(PortChapter.COFFEE, "deck5", HarborAddonScenes::beanFarming,
-                    "piranport_coffee:raw_coffee_beans", "piranport_coffee:roasted_coffee_beans");
+                    "piranport_daily:raw_coffee_beans", "piranport_daily:roasted_coffee_beans");
             scenes.add(PortChapter.COFFEE, "deck5", HarborAddonScenes::roastLevels,
-                    "piranport_coffee:raw_coffee_beans", "piranport_coffee:roasted_coffee_beans", "piranport_coffee:dark_roasted_coffee_beans",
-                    "piranport_coffee:grinder");
+                    "piranport_daily:raw_coffee_beans", "piranport_daily:roasted_coffee_beans", "piranport_daily:dark_roasted_coffee_beans",
+                    "piranport_daily:grinder");
             scenes.add(PortChapter.COFFEE, "deck5", HarborAddonScenes::coffeeCapsules,
-                    "piranport_coffee:coffee_capsule", "piranport_coffee:capsule_machine", "piranport_coffee:coffee_grounds",
-                    "piranport_coffee:dark_grounds", "piranport_coffee:espresso");
+                    "piranport_daily:coffee_capsule", "piranport_daily:capsule_machine", "piranport_daily:coffee_grounds",
+                    "piranport_daily:dark_grounds", "piranport_daily:espresso");
             scenes.add(PortChapter.COFFEE, "deck5", HarborAddonScenes::coffeeStyles,
-                    "piranport_coffee:automatic_italian", "piranport_coffee:semi_automatic_italian", "piranport_coffee:moka",
-                    "piranport_coffee:siphon", "piranport_coffee:automatic_american", "piranport_coffee:gooseneck_kettle",
-                    "piranport_coffee:crane_kettle", "piranport_coffee:americano", "piranport_coffee:espresso",
-                    "piranport_coffee:pour_over");
+                    "piranport_daily:automatic_italian", "piranport_daily:semi_automatic_italian", "piranport_daily:moka",
+                    "piranport_daily:siphon", "piranport_daily:automatic_american", "piranport_daily:gooseneck_kettle",
+                    "piranport_daily:crane_kettle", "piranport_daily:americano", "piranport_daily:espresso",
+                    "piranport_daily:pour_over");
             scenes.add(PortChapter.COFFEE, "deck5", HarborAddonScenes::espressoMix,
-                    "piranport_coffee:espresso", "piranport_coffee:double_espresso", "piranport_coffee:americano");
+                    "piranport_daily:espresso", "piranport_daily:double_espresso", "piranport_daily:americano");
             scenes.add(PortChapter.COFFEE, "deck5", HarborAddonScenes::milkTeaMix,
-                    "piranport_coffee:black_tea", "piranport_coffee:concentrated_black_tea", "piranport_coffee:brown_sugar",
-                    "piranport_coffee:condensed_milk", "piranport_coffee:perseus_milk_tea", "piranport_coffee:automatic_italian");
+                    "piranport_daily:black_tea", "piranport_daily:concentrated_black_tea", "piranport_daily:brown_sugar",
+                    "piranport_daily:condensed_milk", "piranport_daily:perseus_milk_tea", "piranport_daily:automatic_italian");
             scenes.add(PortChapter.COFFEE, "deck5", HarborAddonScenes::coffeeReservoir,
-                    "piranport_coffee:semi_automatic_italian", "piranport_coffee:automatic_italian", "piranport_coffee:automatic_american");
+                    "piranport_daily:semi_automatic_italian", "piranport_daily:automatic_italian", "piranport_daily:automatic_american");
         }
         if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(TREES + "chorus_tree_sapling"))) {
             scenes.add(PortChapter.RESOURCES, "deck5", HarborAddonScenes::resourceCanopy,
-                    "piranport_resources:chorus_tree_sapling", "piranport_resources:chorus_tree_leaves",
-                    "piranport_resources:slime_tree_sapling", "piranport_resources:slime_tree_leaves",
-                    "piranport_resources:lava_slime_tree_sapling", "piranport_resources:lava_slime_tree_leaves");
+                    "piranport_daily:chorus_tree_sapling", "piranport_daily:chorus_tree_leaves",
+                    "piranport_daily:slime_tree_sapling", "piranport_daily:slime_tree_leaves",
+                    "piranport_daily:lava_slime_tree_sapling", "piranport_daily:lava_slime_tree_leaves");
             scenes.add(PortChapter.RESOURCES, "deck5", HarborAddonScenes::resourceHarvest,
-                    "piranport_resources:chorus_tree_leaves", "piranport_resources:chorus_tree_sapling", "piranport_resources:slime_tree_leaves",
-                    "piranport_resources:slime_tree_sapling", "piranport_resources:lava_slime_tree_leaves", "piranport_resources:lava_slime_tree_sapling");
+                    "piranport_daily:chorus_tree_leaves", "piranport_daily:chorus_tree_sapling", "piranport_daily:slime_tree_leaves",
+                    "piranport_daily:slime_tree_sapling", "piranport_daily:lava_slime_tree_leaves", "piranport_daily:lava_slime_tree_sapling");
             scenes.add(PortChapter.RESOURCES, "deck5", HarborAddonScenes::resourceSeasons,
-                    "piranport_resources:chorus_tree_leaves", "piranport_resources:chorus_tree_leaf_pile", "piranport_resources:slime_tree_leaves",
-                    "piranport_resources:slime_tree_leaf_pile", "piranport_resources:lava_slime_tree_leaves", "piranport_resources:lava_slime_tree_leaf_pile");
+                    "piranport_daily:chorus_tree_leaves", "piranport_daily:chorus_tree_leaf_pile", "piranport_daily:slime_tree_leaves",
+                    "piranport_daily:slime_tree_leaf_pile", "piranport_daily:lava_slime_tree_leaves", "piranport_daily:lava_slime_tree_leaf_pile");
         }
     }
 
@@ -81,11 +81,11 @@ final class HarborAddonScenes {
         scene.title("roast_levels", "When to stop roasting");
         Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("minecraft:furnace").setValue(LIT, true));
-        recipe(scene, SINGLE, "piranport_coffee:roasted_coffee_beans", 1, "piranport_coffee:raw_coffee_beans");
+        recipe(scene, SINGLE, "piranport_daily:roasted_coffee_beans", 1, "piranport_daily:raw_coffee_beans");
         deck.explain(2, 1, "Roast once for beans ready to grind.");
-        recipe(scene, SINGLE, "piranport_coffee:dark_roasted_coffee_beans", 1, "piranport_coffee:roasted_coffee_beans");
+        recipe(scene, SINGLE, "piranport_daily:dark_roasted_coffee_beans", 1, "piranport_daily:roasted_coffee_beans");
         deck.explain(2, 1, "Roast again for dark beans to grind into dark grounds.");
-        recipe(scene, SINGLE, "minecraft:charcoal", 1, "piranport_coffee:dark_roasted_coffee_beans");
+        recipe(scene, SINGLE, "minecraft:charcoal", 1, "piranport_daily:dark_roasted_coffee_beans");
         deck.result(1, "minecraft:charcoal");
         deck.explain(2, 1, "A third pass turns the beans into charcoal.");
         scene.markAsFinished();
@@ -95,9 +95,9 @@ final class HarborAddonScenes {
         scene.title("coffee_capsules", "Brewing with capsules");
         Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("minecraft:crafting_table"));
-        recipe(scene, CRAFT, "piranport_coffee:coffee_capsule", 1, "minecraft:paper", "piranport_coffee:coffee_grounds");
+        recipe(scene, CRAFT, "piranport_daily:coffee_capsule", 1, "minecraft:paper", "piranport_daily:coffee_grounds");
         deck.explain(2, 1, "Wrap regular or dark grounds in paper.");
-        deck.change(2, 1, block("piranport_coffee:capsule_machine"));
+        deck.change(2, 1, block("piranport_daily:capsule_machine"));
         waterBottle(scene);
         deck.explain(2, 1, "A water bottle provides both water and a bottle.");
         brew(deck, "coffee_capsule", "espresso");
@@ -136,9 +136,9 @@ final class HarborAddonScenes {
         recipe(scene, CRAFT, stack(COFFEE + "double_espresso"), stack("minecraft:glass_bottle"),
                 COFFEE + "espresso", COFFEE + "espresso");
         deck.explain(2, 1, "Combine two espressos into a double shot and recover one empty bottle.");
-        recipe(scene, CRAFT, "piranport_coffee:espresso", 2, "piranport_coffee:double_espresso", "minecraft:glass_bottle");
+        recipe(scene, CRAFT, "piranport_daily:espresso", 2, "piranport_daily:double_espresso", "minecraft:glass_bottle");
         deck.explain(2, 1, "Add an empty bottle to split a double shot into two espressos.");
-        recipe(scene, CRAFT, "piranport_coffee:americano", 2, "piranport_coffee:double_espresso", "minecraft:potion");
+        recipe(scene, CRAFT, "piranport_daily:americano", 2, "piranport_daily:double_espresso", "minecraft:potion");
         deck.explain(2, 1, "Use a water bottle instead for two Americanos.");
         recipe(scene, CRAFT, stack(COFFEE + "americano"), stack("minecraft:glass_bottle"),
                 COFFEE + "espresso", "minecraft:potion");
@@ -152,16 +152,16 @@ final class HarborAddonScenes {
         deck.place(2, 1, block("minecraft:composter"));
         trade(scene, "black_tea", 4);
         deck.explain(2, 1, "A level-two or higher farmer sells four black teas for one emerald.");
-        deck.change(2, 1, block("piranport_coffee:automatic_italian"));
+        deck.change(2, 1, block("piranport_daily:automatic_italian"));
         waterBottle(scene);
         scene.idle(30);
         brew(deck, "black_tea", "concentrated_black_tea");
         deck.explain(2, 1, "Brew black tea with a water bottle in an Italian machine for concentrated black tea.");
         deck.change(2, 1, block("minecraft:furnace").setValue(LIT, true));
-        recipe(scene, SINGLE, "piranport_coffee:brown_sugar", 1, "minecraft:sugar");
+        recipe(scene, SINGLE, "piranport_daily:brown_sugar", 1, "minecraft:sugar");
         deck.explain(2, 1, "Smelt sugar into brown sugar.");
         deck.change(2, 1, block("minecraft:crafting_table"));
-        recipe(scene, CRAFT, "piranport_coffee:perseus_milk_tea", 1, "piranport_coffee:concentrated_black_tea", "piranport_coffee:condensed_milk", "piranport_coffee:brown_sugar");
+        recipe(scene, CRAFT, "piranport_daily:perseus_milk_tea", 1, "piranport_daily:concentrated_black_tea", "piranport_daily:condensed_milk", "piranport_daily:brown_sugar");
         deck.explain(2, 1, "Craft concentrated black tea with condensed milk and brown sugar.");
         scene.markAsFinished();
     }
@@ -169,7 +169,7 @@ final class HarborAddonScenes {
     private static void coffeeReservoir(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("coffee_reservoir", "Supplying water from a pool");
         Deck deck = Deck.open(scene, util);
-        deck.place(2, 1, block("piranport_coffee:automatic_american"));
+        deck.place(2, 1, block("piranport_daily:automatic_american"));
         deck.place(1, 1, block("minecraft:water"));
         deck.explain(1, 1, "The automatic American and both Italian machines can draw from a pool. One source is not enough.");
         for (int z : new int[]{1, 3}) {

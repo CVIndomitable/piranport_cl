@@ -2,10 +2,6 @@ package com.piranport.event;
 
 import com.piranport.PiranPort;
 
-import com.piranport.block.entity.CookingPotBlockEntity;
-import com.piranport.block.entity.CuttingBoardBlockEntity;
-import com.piranport.block.entity.StoneMillBlockEntity;
-import com.piranport.block.entity.YubariWaterBucketBlockEntity;
 import com.piranport.entity.FloatingTargetEntity;
 import com.piranport.entity.LowTierDestroyerEntity;
 import com.piranport.entity.GoldencatcatEntity;
@@ -57,34 +53,12 @@ public class ModLifecycleEvents {
 
     @SubscribeEvent
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntityTypes.STONE_MILL.get(),
-                StoneMillBlockEntity::getItemHandler
-        );
-        event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntityTypes.COOKING_POT.get(),
-                CookingPotBlockEntity::getItemHandler
-        );
-        // Phase 30: single-slot handler for hopper input; extract is always EMPTY (output drops to world)
-        event.registerBlockEntity(
-                Capabilities.ItemHandler.BLOCK,
-                ModBlockEntityTypes.CUTTING_BOARD.get(),
-                CuttingBoardBlockEntity::getItemHandler
-        );
         // 装填设施：方块实体已按方向拆分输入/输出（顶部发射器、侧面弹药、底部产出），
         // 但此前没有登记 Capability，漏斗/管道实际接不上。
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 ModBlockEntityTypes.RELOAD_FACILITY.get(),
                 com.piranport.block.entity.ReloadFacilityBlockEntity::getItemHandler
-        );
-        // 夕张水桶：管道/水槽的无限水源
-        event.registerBlockEntity(
-                Capabilities.FluidHandler.BLOCK,
-                ModBlockEntityTypes.YUBARI_WATER_BUCKET.get(),
-                YubariWaterBucketBlockEntity::getFluidHandler
         );
     }
 

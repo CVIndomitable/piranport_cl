@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.function.Supplier;
 
 /**
- * 皮兰港三个独立村民职业与工作站点（策划决策/经济/02）。
+ * 皮兰港武器匠、后勤员职业与工作站点（策划决策/经济/02）。
  *
  * <p>不复用原版职业，避免绿宝石折扣、职业方块与交易池互相污染。
  * 工作方块均为已有方块；POI 另在 {@code data/minecraft/tags/point_of_interest_type/acquirable_job_site.json}
@@ -34,17 +34,12 @@ public final class ModVillagerProfessions {
 
     public static final DeferredHolder<PoiType, PoiType> WEAPON_WORKBENCH_POI =
             poi("weapon_workbench", ModBlocks.WEAPON_WORKBENCH);
-    public static final DeferredHolder<PoiType, PoiType> STONE_MILL_POI =
-            poi("stone_mill", ModBlocks.STONE_MILL);
     public static final DeferredHolder<PoiType, PoiType> AMMO_WORKBENCH_POI =
             poi("ammo_workbench", ModBlocks.AMMO_WORKBENCH);
 
     /** 皮兰港武器匠：基础武器、金属回收、高级蓝图与不可合成武器。 */
     public static final DeferredHolder<VillagerProfession, VillagerProfession> PORT_WEAPONSMITH =
             profession("port_weaponsmith", WEAPON_WORKBENCH_POI, SoundEvents.VILLAGER_WORK_WEAPONSMITH);
-    /** 皮兰港农夫：模组作物种子与美食。 */
-    public static final DeferredHolder<VillagerProfession, VillagerProfession> PORT_FARMER =
-            profession("port_farmer", STONE_MILL_POI, SoundEvents.VILLAGER_WORK_FARMER);
     /** 皮兰港后勤员：弹药原料回收、常规弹药、特殊弹药蓝图。 */
     public static final DeferredHolder<VillagerProfession, VillagerProfession> PORT_QUARTERMASTER =
             profession("port_quartermaster", AMMO_WORKBENCH_POI, SoundEvents.VILLAGER_WORK_TOOLSMITH);

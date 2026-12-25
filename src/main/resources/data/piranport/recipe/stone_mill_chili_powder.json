@@ -1,9 +1,0 @@
-{
-  "type": "piranport:stone_mill",
-  "ingredients": [
-    {"tag": "c:crops/chili"},
-    {"tag": "c:dusts/salt"}
-  ],
-  "result": {"id": "piranport:chili_powder", "count": 1},
-  "processingtime": 200
-}

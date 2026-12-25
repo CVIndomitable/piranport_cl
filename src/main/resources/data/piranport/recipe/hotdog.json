@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {"tag": "c:foods/bread"},
-    {"item": "piranport:sausage"}
-  ],
-  "result": {"id": "piranport:hotdog", "count": 2}
-}

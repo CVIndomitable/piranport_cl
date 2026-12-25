@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    {"tag": "c:crops/soybean"}
-  ],
-  "result": {"id": "piranport:edible_oil", "count": 1}
-}

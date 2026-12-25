@@ -267,6 +267,22 @@ public final class TerrainGenerationPipeline {
             }
         }
         add.accept(playerSpawn.above(), Blocks.AIR.defaultBlockState());
+        if (node.type() == NodeData.NodeType.RESOURCE || node.type() == NodeData.NodeType.COST) {
+            boolean fee = node.type() == NodeData.NodeType.COST;
+            for (int x = -8; x <= 8; x++) for (int z = -8; z <= 20; z++) {
+                add.accept(playerSpawn.offset(x, -1, z), (z <= 8 ? Blocks.OAK_PLANKS : Blocks.SPRUCE_PLANKS).defaultBlockState());
+                if (z < 9) continue;
+                if (Math.abs(x) == 8 || z == 20) for (int y = 0; y <= 6; y++)
+                    add.accept(playerSpawn.offset(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
+                add.accept(playerSpawn.offset(x, 7, z), Blocks.DARK_OAK_PLANKS.defaultBlockState());
+                if (z == 9) {
+                    if (Math.abs(x) <= 4) add.accept(playerSpawn.offset(x, 0, z), Blocks.POLISHED_ANDESITE.defaultBlockState());
+                    Block sign = fee ? (x % 2 == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE)
+                            : (Math.abs(x) <= 1 ? Blocks.WHITE_CONCRETE : Blocks.GREEN_CONCRETE);
+                    for (int y = 5; y <= 6; y++) add.accept(playerSpawn.offset(x, y, z), sign.defaultBlockState());
+                }
+            }
+        }
     }
 
     /** Sample the visible terrain of a destination without loading its chunks. */

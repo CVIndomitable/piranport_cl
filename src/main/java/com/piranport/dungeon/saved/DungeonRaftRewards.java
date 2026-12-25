@@ -13,6 +13,41 @@ import java.util.*;
 
 /** 每个实例一份战利品。阶段依次为收集、待领取、已领取，领取标记和通关记录一起保留。 */
 public final class DungeonRaftRewards extends SavedData {
+    // 领取操作号沿用唯一竹筏 UUID。物品已按领取人生成，重登续办不再抽奖。
+    public record Delivery(UUID operation, UUID recipient, String stage, List<ItemStack> items, int choices) {}
+    private final Map<UUID, Delivery> delivering = new LinkedHashMap<>();
+
+    public boolean start(UUID id, UUID raft, UUID recipient, String stage, List<ItemStack> extra, int choices) {
+        if (!contains(id, raft)) return false;
+        var items = new ArrayList<>(loot.getOrDefault(id, List.of()));
+        items.addAll(extra);
+        delivering.put(id, new Delivery(raft, recipient, stage, items, choices));
+        claimed.add(id);
+        clear(id);
+        return true;
+    }
+
+    public void resume(UUID recipient, java.util.function.Predicate<ItemStack> give,
+                       java.util.function.Consumer<String> offer) {
+        for (var id : List.copyOf(delivering.keySet())) {
+            Delivery delivery = delivering.get(id);
+            if (delivery == null || !delivery.recipient().equals(recipient)) continue;
+            var items = delivery.items();
+            while (!items.isEmpty()) {
+                setDirty();
+                if (!give.test(items.getFirst())) return;
+                items.removeFirst();
+            }
+            for (int left = delivery.choices(); left > 0; left--) {
+                offer.accept(delivery.stage());
+                delivering.put(id, new Delivery(delivery.operation(), recipient, delivery.stage(), items, left - 1));
+                setDirty();
+            }
+            delivering.remove(id);
+            setDirty();
+        }
+    }
+
     public record Pending(UUID instance, UUID raft, BlockPos pos, double scale) {}
     private final Map<UUID, List<ItemStack>> loot = new HashMap<>();
     private final Map<UUID, Pending> ready = new HashMap<>();
@@ -65,6 +100,7 @@ public final class DungeonRaftRewards extends SavedData {
     public int unclaimed(UUID id) { return ready.containsKey(id) || loot.containsKey(id) ? 1 : 0; }
 
     public void purge(UUID id) {
+        delivering.remove(id);
         claimed.remove(id);
         clear(id);
     }
@@ -91,8 +127,15 @@ public final class DungeonRaftRewards extends SavedData {
                 entry.putUUID("Raft", target.raft());
                 entry.putLong("Anchor", target.pos().asLong());
             }
+            var delivery = delivering.get(id);
+            if (delivery != null) {
+                entry.putUUID("Operation", delivery.operation());
+                entry.putUUID("Recipient", delivery.recipient());
+                entry.putString("Stage", delivery.stage());
+                entry.putInt("Choices", delivery.choices());
+            }
             ListTag items = new ListTag();
-            for (ItemStack stack : loot.getOrDefault(id, List.of())) {
+            for (ItemStack stack : delivery == null ? loot.getOrDefault(id, List.<ItemStack>of()) : delivery.items()) {
                 if (!stack.isEmpty()) items.add(stack.save(registries));
             }
             entry.put("Items", items);
@@ -109,6 +152,14 @@ public final class DungeonRaftRewards extends SavedData {
             UUID id = entry.getUUID("Instance");
             if (entry.getBoolean("Claimed")) {
                 data.claimed.add(id);
+                if (entry.hasUUID("Recipient") && entry.hasUUID("Operation")) {
+                    List<ItemStack> items = new ArrayList<>();
+                    for (Tag item : entry.getList("Items", Tag.TAG_COMPOUND)) {
+                        ItemStack.parse(registries, item).ifPresent(items::add);
+                    }
+                    data.delivering.put(id, new Delivery(entry.getUUID("Operation"), entry.getUUID("Recipient"),
+                            entry.getString("Stage"), items, entry.getInt("Choices")));
+                }
                 continue;
             }
             for (Tag item : entry.getList("Items", Tag.TAG_COMPOUND)) {

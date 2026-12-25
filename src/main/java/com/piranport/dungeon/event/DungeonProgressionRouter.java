@@ -152,8 +152,16 @@ public final class DungeonProgressionRouter {
         long now = player.server.getTickCount();
         if (waitingForRetry(player.getUUID(), now)) return true;
 
+        String from = stage.nodes().keySet().stream().filter(id -> instance.getClearedNodes().contains(id)
+                && stage.getReachableFrom(id).contains(targetId)
+                && instance.getNodeSpawnPos(id).getX() >> 9 == player.blockPosition().getX() >> 9
+                && instance.getNodeSpawnPos(id).getZ() >> 9 == player.blockPosition().getZ() >> 9)
+                .findFirst().orElse("");
         var result = DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
         if (result == DungeonNodeRouter.EntryResult.ARRIVED) {
+            if (target.type() == NodeData.NodeType.COST) {
+                player.getPersistentData().putString("PiranStationFrom", instance.getInstanceId() + "/" + targetId + "/" + from);
+            }
             onArrival.accept(key);
             forgetPlayer(player.getUUID());
         } else {

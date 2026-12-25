@@ -176,7 +176,7 @@ public final class DungeonBranchRouter {
             return true;
         }
         return DungeonProgressionRouter.advanceTo(player, instance, stage, target, key -> {
-            if (door.state() == BranchDoors.State.LIT) {
+            if (door.state() == BranchDoors.State.LIT && stage.nodes().get(target).type() != NodeData.NodeType.COST) {
                 choose(player, instance, fromNode, target);
                 DungeonInstanceManager.get(player.serverLevel()).syncKey(instance, key);
             }

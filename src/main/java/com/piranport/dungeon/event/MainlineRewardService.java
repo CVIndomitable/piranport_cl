@@ -258,7 +258,7 @@ public final class MainlineRewardService {
     /**
      * 仅对首次成功拾取本实例奖励竹筏的玩家执行一次。
      */
-    public static void grant(ServerPlayer player, StageData stage, double scale, List<String> result) {
+    static void rollForRecipient(ServerPlayer player, StageData stage, double scale, List<ItemStack> result) {
         String stageId = stage.stageId();
         if ("goldencatcat".equals(stageId)) {
             goldenCatRewards().forEach((id, count) -> give(player, scale, id, count, result));
@@ -334,12 +334,6 @@ public final class MainlineRewardService {
         }
         giveBossDrops(player, stageId, scale, result);
 
-        if (!blueprintChoices(stageId).isEmpty()) {
-            for (int i = 0; i < RewardDispatcher.quantity(1, scale); i++) {
-                BlueprintRewardClaims.offer(player, stageId);
-            }
-        }
-
         // 1-4 独立发放空白 ulan 钥匙。
         if ("1-4".equals(stageId)) {
             ItemStack key = new ItemStack(ModItems.DUNGEON_KEY.get());
@@ -367,7 +361,7 @@ public final class MainlineRewardService {
         return a.min() + (a.max() > a.min() ? random.nextInt(a.max() - a.min() + 1) : 0);
     }
 
-    private static void giveMedal(ServerPlayer player, int chapter, double scale, List<String> result) {
+    private static void giveMedal(ServerPlayer player, int chapter, double scale, List<ItemStack> result) {
         ItemStack medal = switch (chapter) {
             case 1 -> new ItemStack(ModItems.DEPLOY_MEDAL_CH1.get());
             case 2 -> new ItemStack(ModItems.DEPLOY_MEDAL_CH2.get());
@@ -381,7 +375,7 @@ public final class MainlineRewardService {
         if (!medal.isEmpty()) giveScaled(player, scale, medal, result);
     }
 
-    private static void giveBossDrops(ServerPlayer player, String stageId, double scale, List<String> result) {
+    private static void giveBossDrops(ServerPlayer player, String stageId, double scale, List<ItemStack> result) {
         if ("2-4".equals(stageId)) {
             giveScaled(player, scale, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
         }
@@ -390,7 +384,7 @@ public final class MainlineRewardService {
         }
     }
 
-    private static void give(ServerPlayer player, double scale, String id, int count, List<String> result) {
+    private static void give(ServerPlayer player, double scale, String id, int count, List<ItemStack> result) {
         if (count <= 0) return;
         ResourceLocation rl = parse(id);
         if (rl == null) return;
@@ -408,7 +402,7 @@ public final class MainlineRewardService {
         }
     }
 
-    private static void giveScaled(ServerPlayer player, double scale, ItemStack stack, List<String> result) {
+    private static void giveScaled(ServerPlayer player, double scale, ItemStack stack, List<ItemStack> result) {
         int count = RewardDispatcher.quantity(stack.getCount(), scale);
         while (count > 0) {
             int batch = Math.min(count, stack.getMaxStackSize());
@@ -417,11 +411,9 @@ public final class MainlineRewardService {
         }
     }
 
-    private static void giveStack(ServerPlayer player, ItemStack stack, List<String> result) {
+    private static void giveStack(ServerPlayer player, ItemStack stack, List<ItemStack> result) {
         if (stack.isEmpty()) return;
-        result.add(stack.getHoverName().getString() + (stack.getCount() > 1 ? " x" + stack.getCount() : ""));
-        ItemStack copy = stack.copy();
-        if (!player.getInventory().add(copy)) player.drop(copy, false);
+        result.add(stack.copy());
     }
 
     private static ResourceLocation parse(String id) {

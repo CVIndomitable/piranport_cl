@@ -89,6 +89,28 @@ class DungeonRewardDistributionTest {
     }
 
     @Test
+    void interruptedDeliveryKeepsOnlyOutstandingItemsForOriginalRecipient() {
+        var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
+        var data = new DungeonRaftRewards();
+        UUID id = UUID.randomUUID(), raft = UUID.randomUUID(), owner = UUID.randomUUID();
+        data.collect(id, List.of(new ItemStack(Items.DIAMOND, 3)));
+        assertTrue(data.finish(id, raft, BlockPos.ZERO, 1));
+        assertTrue(data.start(id, raft, owner, "1-1", List.of(new ItemStack(Items.IRON_INGOT)), 2));
+        assertFalse(data.start(id, raft, UUID.randomUUID(), "1-1", List.of(), 2));
+        data.resume(owner, stack -> stack.is(Items.DIAMOND), stage -> { throw new AssertionError(); });
+        var loaded = DungeonRaftRewards.load(data.save(new CompoundTag(), registries), registries);
+        var results = new java.util.ArrayList<String>();
+        for (UUID player : List.of(UUID.randomUUID(), owner, owner)) {
+            loaded.resume(player, stack -> {
+                assertEquals(owner, player);
+                assertTrue(stack.is(Items.IRON_INGOT));
+                return results.add("iron");
+            }, results::add);
+        }
+        assertEquals(List.of("iron", "1-1", "1-1"), results);
+    }
+
+    @Test
     void sharedRaftPersistsUntilOneClaimAndCannotRespawnAfterPickup() {
         var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         var data = new DungeonRaftRewards();

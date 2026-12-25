@@ -117,14 +117,28 @@ public final class DungeonRewardRaft {
         if (stage == null) return;
         var rewards = DungeonRaftRewards.get(level);
         double scale = rewards.rewardScale(id);
-        rewards.claim(id, raft.getUUID()).ifPresent(items -> {
-            raft.discard();
-            for (ItemStack stack : items) {
-                if (!player.getInventory().add(stack)) player.drop(stack, false);
-            }
-            MainlineRewardService.grant(player, stage, scale, new java.util.ArrayList<>());
-            player.sendSystemMessage(Component.translatable("dungeon.piranport.raft.claimed"));
-        });
+        if (!rewards.contains(id, raft.getUUID()) || !player.canInteractWithEntity(raft, 0)
+                || DungeonInstanceManager.get(level).getInstanceForPlayer(player) != instance) return;
+        var extra = new java.util.ArrayList<ItemStack>();
+        MainlineRewardService.rollForRecipient(player, stage, scale, extra);
+        int choices = MainlineRewardService.blueprintChoices(stage.stageId()).isEmpty() ? 0 : RewardDispatcher.quantity(1, scale);
+        if (!rewards.start(id, raft.getUUID(), player.getUUID(), stage.stageId(), extra, choices)) return;
+        raft.discard();
+        deliver(player);
+        player.sendSystemMessage(Component.translatable("dungeon.piranport.raft.claimed"));
+    }
+
+    @SubscribeEvent
+    public static void onLogin(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) deliver(player);
+    }
+
+    private static void deliver(ServerPlayer player) {
+        DungeonRaftRewards.get(player.serverLevel()).resume(player.getUUID(), stack -> {
+            if (stack.isEmpty()) return true;
+            player.getInventory().add(stack);
+            return stack.isEmpty() || player.drop(stack.copy(), false) != null;
+        }, stage -> BlueprintRewardClaims.offer(player, stage));
     }
 
     @SubscribeEvent

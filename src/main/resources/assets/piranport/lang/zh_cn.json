@@ -1,4 +1,6 @@
 {
+  "dungeon.piranport.pay_here": "右键南侧柜台缴费，向西进入白光可免费返回",
+  "dungeon.piranport.collect_here": "右键南侧柜台领取补给",
   "key.piranport.active_equipment": "舰装能力（潜行切换）",
   "command.piranport.trees_required": "请安装港湾生活或资源树以使用树木验收套件。",
   "command.piranport.daily_required": "请安装港湾生活以使用此验收套件。",

@@ -1,4 +1,6 @@
 {
+  "dungeon.piranport.pay_here": "Pay at the south counter or return free through the western lights",
+  "dungeon.piranport.collect_here": "Use the south counter for supplies",
   "key.piranport.active_equipment": "Rigging ability (sneak to cycle)",
   "command.piranport.trees_required": "The tree kit requires Harbor Life or Resource Trees.",
   "command.piranport.daily_required": "This acceptance kit requires Harbor Life.",

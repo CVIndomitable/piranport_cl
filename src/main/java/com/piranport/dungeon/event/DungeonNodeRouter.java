@@ -62,8 +62,7 @@ public final class DungeonNodeRouter {
         } else {
             if (!TerrainGenerationPipeline.isReady(dungeonLevel, instance, node)) return EntryResult.BUILDING;
             EntryResult result = switch (node.type()) {
-                case RESOURCE -> handleResourceNode(instance, node, player, keyStack, formation);
-                case COST -> handleCostNode(instance, node, player, keyStack, formation);
+                case RESOURCE, COST -> enterStation(instance, node, player, keyStack, formation);
                 case BATTLE, BOSS, DETOUR -> node.script() != null && !node.script().isEmpty()
                         ? handleScriptedBattleNode(level, instance, node, stage, player, keyStack, formation)
                         : handleBattleNode(level, instance, node, player, keyStack, formation);
@@ -76,54 +75,44 @@ public final class DungeonNodeRouter {
                 ? EntryResult.ARRIVED : EntryResult.NOT_ARRIVED;
     }
 
-    private static EntryResult handleResourceNode(DungeonInstance instance, NodeData node,
+    private static EntryResult enterStation(DungeonInstance instance, NodeData node,
                                             ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
-        DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) player.level());
-        if (!mgr.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) {
-            return EntryResult.REJECTED;
-        }
-        // 先进入节点，再统一结算，使领取者是实际在场玩家。
-        player.sendSystemMessage(Component.translatable("dungeon.piranport.resource_collected"));
+        var manager = DungeonInstanceManager.get(player.serverLevel());
+        if (!manager.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) return EntryResult.REJECTED;
+        int players = manager.countPresentPlayers(instance, player.server);
+        instance.setNodePlayerCount(node.nodeId(), Math.clamp(players, 1, ModEquipmentConfig.DUNGEON_SCALING_PLAYER_CAP.get()));
         prepareNonBattleTerrain(instance, node, player, formation);
         DungeonSettlementService.captureStartingFollowers(player.serverLevel(), instance, node);
-        finishNonBattleNode(instance, node, player);
         return EntryResult.ARRIVED;
     }
 
-    private static EntryResult handleCostNode(DungeonInstance instance, NodeData node,
-                                        ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
-        for (NodeData.CostEntry cost : node.cost()) {
+    static void serve(ServerPlayer player, DungeonInstance instance, NodeData node) {
+        String id = node.nodeId();
+        if (instance.getState() != DungeonInstance.State.ACTIVE || !instance.hasEnteredNode(id)
+                || instance.getClearedNodes().contains(id) || player.isSpectator() || !player.isAlive()) return;
+        var costs = new java.util.LinkedHashMap<Item, Integer>();
+        for (var cost : node.cost()) {
             Item item = cost.resolvedItem();
-            if (item == null) continue;
-            int count = countItem(player, item);
-            if (count < cost.count()) {
+            if (item == null || cost.count() <= 0) return;
+            costs.merge(item, cost.count(), Math::addExact);
+        }
+        for (var cost : costs.entrySet()) {
+            if (countItem(player, cost.getKey()) < cost.getValue()) {
                 player.sendSystemMessage(Component.translatable("dungeon.piranport.insufficient_cost",
-                        cost.count(), item.getDescription()));
-                return EntryResult.INSUFFICIENT_COST;
+                        cost.getValue(), cost.getKey().getDescription()));
+                return;
             }
         }
-        DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) player.level());
-        if (!mgr.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) {
-            return EntryResult.REJECTED;
-        }
-        for (NodeData.CostEntry cost : node.cost()) {
-            Item item = cost.resolvedItem();
-            if (item == null) continue;
-            removeItems(player, item, cost.count());
-        }
-        prepareNonBattleTerrain(instance, node, player, formation);
-        DungeonSettlementService.captureStartingFollowers(player.serverLevel(), instance, node);
-        finishNonBattleNode(instance, node, player);
-        if (!node.costMessage().isEmpty()) {
-            player.sendSystemMessage(Component.literal(node.costMessage()));
-        }
-        return EntryResult.ARRIVED;
-    }
-
-    /** 首次进入时生成战场；重返只传送当前玩家，不重复登记或生成。 */
-    private static void finishNonBattleNode(DungeonInstance instance, NodeData node, ServerPlayer player) {
+        // 主线程操作柜台，只有第一次成功清点才划账，其他请求看到已清状态。
+        BlockPos exit = instance.getPlayerSpawnPos(id).offset(36, 0, 0);
         com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(player.serverLevel(),
-                instance.getNodeSpawnPos(node.nodeId()).offset(4, 0, 0), instance.getInstanceId(), node.nodeId());
+                exit, instance.getInstanceId(), id);
+        if (!instance.getClearedNodes().contains(id)) return;
+        costs.forEach((item, amount) -> removeItems(player, item, amount));
+        player.getInventory().setChanged();
+        if (node.type() == NodeData.NodeType.RESOURCE) {
+            player.sendSystemMessage(Component.translatable("dungeon.piranport.resource_collected"));
+        } else if (!node.costMessage().isEmpty()) player.sendSystemMessage(Component.literal(node.costMessage()));
     }
 
     private static BattleSetup prepareBattleNode(ServerLevel level, DungeonInstance instance,

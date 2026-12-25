@@ -1,33 +1,54 @@
 {
   "stage_id": "delusion_1",
   "chapter": "chapter_event_delusion",
-  "display_name": "妄想舰队 Ex-1 制空权夺取",
+  "display_name": "delusion_1 制空权夺取",
   "nodes": {
-    "S": {
-      "type": "resource",
-      "display_x": 0,
-      "display_y": 200
-    },
     "A": {
       "type": "battle",
-      "enemies": "delusion_1_a",
-      "display_x": 50,
-      "display_y": 100
+      "terrain_type": "T1",
+      "display_x": 30,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_delusion_1_a",
+      "waves": 1,
+      "branch_default": "B",
+      "branches": [
+        {
+          "to": "C",
+          "when": {}
+        }
+      ]
     },
     "B": {
       "type": "battle",
-      "enemies": "delusion_1_b",
-      "display_x": 50,
-      "display_y": 300
+      "terrain_type": "T2",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_delusion_1_b",
+      "waves": 1
     },
     "C": {
-      "type": "battle",
-      "enemies": "delusion_1_c",
-      "display_x": 150,
-      "display_y": 200
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 160,
+      "display_y": 270,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_delusion_1_c",
+      "waves": 1
     },
     "D": {
       "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 225,
+      "display_y": 130,
       "rewards": [
         {
           "item": "minecraft:iron_ingot",
@@ -38,44 +59,46 @@
           "count": 2
         }
       ],
+      "branch_default": "E",
       "branches": [
         {
+          "to": "F",
           "when": {
             "role": "防空"
-          },
-          "to": "F"
+          }
         }
-      ],
-      "branch_default": "E",
-      "display_x": 250,
-      "display_y": 200
+      ]
     },
     "E": {
       "type": "battle",
-      "enemies": "delusion_1_e",
-      "display_x": 350,
-      "display_y": 100
+      "terrain_type": "T2",
+      "display_x": 290,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_delusion_1_e",
+      "waves": 1
     },
     "F": {
       "type": "battle",
-      "enemies": "delusion_1_f",
-      "display_x": 350,
-      "display_y": 300
+      "terrain_type": "T1",
+      "display_x": 355,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_delusion_1_f",
+      "waves": 1
     },
     "G": {
       "type": "boss",
-      "enemies": "delusion_1_g",
-      "display_x": 450,
-      "display_y": 200
+      "terrain_type": "T1",
+      "display_x": 420,
+      "display_y": 200,
+      "enemies": "main_delusion_1_g",
+      "waves": 1
     }
   },
   "edges": [
     {
-      "from": "S",
-      "to": "A"
-    },
-    {
-      "from": "S",
+      "from": "A",
       "to": "B"
     },
     {
@@ -84,7 +107,7 @@
     },
     {
       "from": "B",
-      "to": "C"
+      "to": "D"
     },
     {
       "from": "C",
@@ -100,42 +123,33 @@
     },
     {
       "from": "E",
-      "to": "G"
+      "to": "F"
     },
     {
       "from": "F",
       "to": "G"
     }
   ],
-  "start_node": "S",
+  "start_node": "A",
   "boss_nodes": [
     "G"
   ],
   "victory_conditions": [
-    "KILL_BOSS"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_delusion_1_e",
-      "node_id": "E",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
-    },
-    {
-      "id": "cp_delusion_1_f",
+      "id": "cp_delusion_1_F",
       "node_id": "F",
-      "pos_x": 0,
+      "pos_x": 12,
       "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T1",
-  "difficulty_scale": 2.7,
-  "ending": "制空权已夺取，妄想舰队的前哨航空队撤离海域。"
+  "difficulty_scale": 1.42
 }

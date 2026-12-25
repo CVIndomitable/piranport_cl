@@ -34,6 +34,10 @@ public final class DungeonDamageScaleHandler {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getEntity().level().isClientSide()) return;
+        if (event.getEntity().getType() == com.piranport.registry.ModEntityTypes.DEEP_OCEAN_MUSASHI.get()
+                && event.getSource().getDirectEntity() instanceof com.piranport.entity.TorpedoEntity) {
+            event.setAmount(event.getAmount() * 1.2f);
+        }
         Entity attacker = event.getSource().getEntity();
         if (attacker == null) {
             Entity direct = event.getSource().getDirectEntity();

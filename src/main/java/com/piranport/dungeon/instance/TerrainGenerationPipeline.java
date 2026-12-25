@@ -125,11 +125,14 @@ public final class TerrainGenerationPipeline {
         BlockPos enemies = instance.getEnemySpawnPos(id);
         BitSet result = spawnChunks(center, instance.getPlayerSpawnPos(id), enemies);
         if (!instance.legacyLayout()) {
-            includeArea(result, center, center.offset(128,0,20), 4);
-            includeArea(result, center, center.offset(112,0,-44), 4);
+            for (int wave=1; wave<=Math.min(3,node.waves()); wave++) {
+                for (var point : NodeBattleField.wavePositions(node,wave)) includeArea(result,center,
+                        center.offset(point[0],0,point[1]),4);
+            }
         }
         if ("goldencatcat_activity".equals(node.script())) {
-            includeArea(result, center, enemies, 41);
+            for (int i=0; i<6; i++) includeArea(result, center,
+                    com.piranport.dungeon.script.GoldencatcatScript.target(enemies,i), 4);
         }
         if (node.escort() != null) {
             NodeBattleField.forEachInitialEscortSpawnArea(instance, node,

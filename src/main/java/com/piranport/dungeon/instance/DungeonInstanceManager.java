@@ -34,7 +34,7 @@ import java.util.function.BiPredicate;
  * <p>整合版 §3.1 联机大厅与队长机制已作废（副本/10）：
  * <ul>
  *   <li>删除基于旗舰的反向索引，改为遍历 playerUuids 集合判断玩家是否在副本中</li>
-     *   <li>整合版 §3.4：副本永不自动删除，完成实例也保留区域、存档和钥匙关联</li>
+ *   <li>完成实例保留存档和钥匙关联，已封存的固定布局可再次租用。</li>
  * </ul>
  * </p>
  */
@@ -119,7 +119,7 @@ public class DungeonInstanceManager extends SavedData {
     }
 
     private DungeonInstance allocateRegion(String stageId) {
-        boolean managed = stageId.matches("[1-7]-[1-5]");
+        boolean managed = stageId.matches("[1-7]-[1-5]|(?:delusion|hell)_[1-4]|ulan|goldencatcat");
         DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), stageId, managed ? -1 : nextIndex++);
         if (managed) instance.reserveLayout();
         instance.setState(DungeonInstance.State.SUSPENDED);
@@ -274,7 +274,7 @@ public class DungeonInstanceManager extends SavedData {
 
     /**
      * 整合版 §3.4：副本永远不会重置进度，也不会自动删除；复制钥匙创建独立的新实例。
-     * SUSPENDED 状态的实例永不被自动清理；已生成区域不会被新实例复用。
+     * 暂停只释放已完成封存和回读的租用区域，不删除进度。
      */
     public void sweepLeaks() {
     }

@@ -43,6 +43,20 @@ import java.util.UUID;
 public final class NodeBattleField {
     private NodeBattleField() {}
 
+    static int[][] wavePositions(NodeData node, int wave) {
+        if (node.defense()) return switch (wave) {
+            case 1 -> new int[][]{{0,-120},{-36,-156},{40,-160}};
+            case 2 -> new int[][]{{104,-4},{88,44},{112,-44}};
+            default -> new int[][]{{-32,108},{0,140},{24,96}};
+        };
+        if (node.escort() != null) return switch (wave) {
+            case 1 -> new int[][]{{-108,-108},{-148,-140},{-60,-144}};
+            case 2 -> new int[][]{{-32,108},{0,140},{24,96}};
+            default -> new int[][]{{208,-20},{220,28},{200,-68}};
+        };
+        return new int[][]{{72,-12},{128,20},{112,-44}};
+    }
+
     public static String waveSet(NodeData node, int wave) {
         return wave > 1 && node.enemies() != null && node.enemies().startsWith("main_")
                 ? node.enemies() + "_w" + wave : node.enemies();
@@ -283,7 +297,8 @@ public final class NodeBattleField {
         if (node.enemies().startsWith("main_")) {
             // 主线按名单顺序分散出场。各舰独立建组，不跟随首舰或跨组共享仇恨。
             if (enemySet.flagship() != null) allEntries.addFirst(allEntries.removeLast());
-            int[][] points = {{72, -12}, {128, 20}, {112, -44}};
+            int wave = instance.getNodeWave(node.nodeId());
+            int[][] points = wavePositions(node, wave);
             int count = allEntries.stream().mapToInt(SpawnEntry::count).sum();
             int slot = 0;
             for (var entry : allEntries) for (int i = 0; i < entry.count(); i++) {
@@ -291,7 +306,7 @@ public final class NodeBattleField {
                 BlockPos center = instance.getNodeSpawnPos(node.nodeId()).offset(point[0], 0, point[1]);
                 spawned.addAll(spawnFleet(dungeonLevel, instance, node, center, 0,
                         List.of(new SpawnEntry(entry.entityId(), 1, entry.isFlagship())), FormationType.SINGLE_LINE,
-                        true, lostTransport && slot == count - 1));
+                        true, lostTransport && slot == count - 1, slot));
                 slot++;
             }
             if (!spawned.isEmpty()) instance.recordEnemySpawn(node.nodeId(), instance.getEnemySpawnPos(node.nodeId()));
@@ -443,11 +458,11 @@ public final class NodeBattleField {
         FormationType formation = parseFormation(enemySet.formation());
         if (!surfaceEntries.isEmpty()) {
             out.addAll(spawnFleet(dungeonLevel, instance, node, center, spawnRadius,
-                    surfaceEntries, formation, true, lostTransport));
+                    surfaceEntries, formation, true, lostTransport, 0));
         }
         if (!subEntries.isEmpty()) {
             out.addAll(spawnFleet(dungeonLevel, instance, node, center, spawnRadius,
-                    subEntries, FormationType.SINGLE_LINE, false, lostTransport && surfaceEntries.isEmpty()));
+                    subEntries, FormationType.SINGLE_LINE, false, lostTransport && surfaceEntries.isEmpty(), 0));
         }
         if (!out.isEmpty()) instance.recordEnemySpawn(node.nodeId(), center);
         return out;
@@ -457,7 +472,7 @@ public final class NodeBattleField {
     private static List<Entity> spawnFleet(ServerLevel dungeonLevel, DungeonInstance instance, NodeData node,
                                             BlockPos center, int spawnRadius,
                                             List<SpawnEntry> entries, FormationType formation, boolean sortBySize,
-                                            boolean replaceLastWithLostTransport) {
+                                            boolean replaceLastWithLostTransport, int startIndex) {
         List<Entity> fleet = new ArrayList<>();
 
         // 展开为个体列表
@@ -492,7 +507,7 @@ public final class NodeBattleField {
         boolean bossLeads = false;
         int suppression = node.type() == NodeData.NodeType.BOSS && sortBySize
                 ? DungeonSupport.suppression(instance, node) : 0;
-        int escortIndex = 0;
+        int escortIndex = Math.max(0, startIndex - 1);
 
         for (int i = 0; i < specs.size(); i++) {
             EntitySpec spec = specs.get(i);

@@ -1,69 +1,81 @@
 {
   "stage_id": "hell_1",
   "chapter": "chapter_event_hell",
-  "display_name": "地狱群岛 Ex-1 强行侦查行动",
+  "display_name": "hell_1 强行侦查行动",
   "nodes": {
-    "S": {
-      "type": "resource",
+    "A": {
+      "type": "detour",
+      "terrain_type": "T1",
+      "display_x": 30,
+      "display_y": 200,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_hell_1_a",
+      "waves": 1,
+      "branch_default": "B",
       "branches": [
         {
+          "to": "C",
           "when": {
             "hull": "large"
-          },
-          "to": "A"
+          }
         }
-      ],
-      "branch_default": "B",
-      "display_x": 0,
-      "display_y": 300
-    },
-    "A": {
-      "type": "battle",
-      "enemies": "hell_1_a",
-      "display_x": 50,
-      "display_y": 300
+      ]
     },
     "B": {
       "type": "battle",
-      "enemies": "hell_1_b",
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_hell_1_b",
+      "waves": 1,
+      "branch_default": "D",
       "branches": [
         {
+          "to": "C",
           "when": {
             "role": "防空"
-          },
-          "to": "C"
+          }
         }
-      ],
-      "branch_default": "D",
-      "display_x": 150,
-      "display_y": 100
+      ]
     },
     "C": {
       "type": "battle",
-      "enemies": "hell_1_c",
-      "display_x": 250,
-      "display_y": 250
+      "terrain_type": "T2",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_hell_1_c",
+      "waves": 1
     },
     "D": {
       "type": "battle",
-      "enemies": "hell_1_d",
-      "display_x": 350,
-      "display_y": 100
+      "terrain_type": "T4",
+      "display_x": 225,
+      "display_y": 130,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_hell_1_d",
+      "waves": 1
     },
     "E": {
       "type": "boss",
-      "enemies": "hell_1_e",
-      "display_x": 450,
-      "display_y": 200
+      "terrain_type": "T1",
+      "display_x": 290,
+      "display_y": 200,
+      "enemies": "main_hell_1_e",
+      "waves": 1
     }
   },
   "edges": [
     {
-      "from": "S",
-      "to": "A"
-    },
-    {
-      "from": "S",
+      "from": "A",
       "to": "B"
     },
     {
@@ -72,11 +84,11 @@
     },
     {
       "from": "B",
-      "to": "C"
+      "to": "D"
     },
     {
       "from": "B",
-      "to": "D"
+      "to": "C"
     },
     {
       "from": "C",
@@ -87,35 +99,35 @@
       "to": "E"
     }
   ],
-  "start_node": "S",
+  "start_node": "A",
   "boss_nodes": [
     "E"
   ],
   "victory_conditions": [
-    "KILL_BOSS"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_hell_1_c",
+      "id": "cp_hell_1_C",
       "node_id": "C",
-      "pos_x": 0,
+      "pos_x": 12,
       "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
-      "id": "cp_hell_1_d",
+      "id": "cp_hell_1_D",
       "node_id": "D",
-      "pos_x": 0,
+      "pos_x": 12,
       "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T1",
-  "difficulty_scale": 2.7,
-  "ending": "侦查目标确认：地狱群岛的南部航道已暴露。"
+  "difficulty_scale": 1.42
 }

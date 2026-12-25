@@ -205,7 +205,12 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
             return rows;
         }
 
-        // 补给和付费节点抵达即结算，不能套用战斗字幕默认的“全歼敌人”。
+        if (targetNode.effect()!=NodeData.Effect.NONE) {
+            rows.add(new Row(DungeonNodeMapRenderer.effectName(targetNode), COLOR_OBJECTIVE));
+        } else if ("7-5".equals(entity.getStageId()) && "B".equals(target)) {
+            rows.add(new Row(Component.translatable("dungeon.piranport.branch.air_route"), COLOR_OBJECTIVE));
+        }
+        // 站房只提示柜台目标，不在进房时结算。
         if (targetNode.type() == NodeData.NodeType.RESOURCE) {
             rows.add(new Row(Component.translatable("dungeon.piranport.branch.supply"), COLOR_OBJECTIVE));
         } else if (targetNode.type() == NodeData.NodeType.COST) {

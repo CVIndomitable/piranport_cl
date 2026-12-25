@@ -126,16 +126,12 @@ public class GoldencatcatScript implements DungeonScript {
     public void spawnEntities(ServerLevel dungeonLevel) {
         if (portalSpawned || catsSpawned > 0) return;
         catsSpawned = computeCatCount();
-        var rng = dungeonLevel.getRandom();
         for (int i = 0; i < catsSpawned; i++) {
-            com.piranport.entity.GoldencatcatEntity cat =
-                    new com.piranport.entity.GoldencatcatEntity(
-                            ModEntityTypes.GOLDENCATCAT.get(), dungeonLevel);
-            double angle = rng.nextDouble() * Math.PI * 2;
-            double dist = 20 + rng.nextDouble() * 20;
-            double ex = spawnPos.getX() + 0.5 + Math.cos(angle) * dist;
-            double ez = spawnPos.getZ() + 0.5 + Math.sin(angle) * dist;
-            cat.setPos(ex, DungeonConstants.SPAWN_Y, ez);
+            var cat = new com.piranport.entity.GoldencatcatEntity(ModEntityTypes.GOLDENCATCAT.get(), dungeonLevel);
+            var pos = target(spawnPos, i);
+            cat.setPos(pos.getX() + 0.5, DungeonConstants.SPAWN_Y, pos.getZ() + 0.5);
+            cat.setPersistenceRequired();
+            cat.getPersistentData().putInt("PracticeZ", spawnPos.getZ() + 12 + (i / 2 - 1) * 156);
             cat.addTag("dungeon_instance_" + instanceId);
             cat.addTag("dungeon_node_" + nodeId);
             cat.addTag("dungeon_script");
@@ -161,9 +157,12 @@ public class GoldencatcatScript implements DungeonScript {
     }
 
     private int computeCatCount() {
-        int base = Math.max(2, playerUuids.size());
-        // 策划建议 1~3 只；这里按人数缩放，最多 5 只
-        return Math.min(5, base);
+        return 6;
+    }
+
+    public static BlockPos target(BlockPos first, int slot) {
+        int[][] positions = {{320,88},{368,112},{328,244},{384,268},{320,400},{368,424}};
+        return first.offset(positions[slot][0] - 328, 0, positions[slot][1] - 244);
     }
 
     @Override

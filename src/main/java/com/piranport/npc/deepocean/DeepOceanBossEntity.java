@@ -48,6 +48,28 @@ public class DeepOceanBossEntity extends AbstractDeepOceanEntity {
                 .add(Attributes.ARMOR, armor);
     }
 
+    private void applyAura() {
+        if (getType() == ModEntityTypes.DEEP_OCEAN_TIRPITZ.get()) {
+            String instance = getTags().stream().filter(tag -> tag.startsWith("dungeon_instance_")).findFirst().orElse(null);
+            if (instance == null) return;
+            for (var ally : level().getEntitiesOfClass(AbstractDeepOceanEntity.class, getBoundingBox().inflate(512),
+                    other -> other != this && other.getTags().contains(instance)
+                            && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(this,other))) {
+                ally.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.GLOWING,200));
+                ally.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE,200,1));
+            }
+        } else if (getType() == ModEntityTypes.DEEP_OCEAN_MUSASHI.get()) {
+            for (var player : level().players()) {
+                if (!player.isAlive() || player.isSpectator() || player.distanceToSqr(this)>1024) continue;
+                var core = com.piranport.combat.TransformationManager.findTransformedCore(player);
+                if (core.getItem() instanceof com.piranport.item.ShipCoreItem hull && hull.getShipType()==com.piranport.item.ShipType.LARGE) {
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.DIG_SLOWDOWN,45,1));
+                    player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN,45));
+                }
+            }
+        }
+    }
+
     private boolean isStationaryFortress() {
         return getType() == ModEntityTypes.DEEP_OCEAN_SAVOY.get()
                 || getType() == ModEntityTypes.DEEP_OCEAN_PACHINA.get();
@@ -56,6 +78,7 @@ public class DeepOceanBossEntity extends AbstractDeepOceanEntity {
     @Override
     public void tick() {
         super.tick();
+        if (isAlive() && !level().isClientSide && tickCount % 40 == 0) applyAura();
         // Reset residual fluid/collision velocity after normal entity processing. Sinking death remains intact.
         if (isStationaryFortress() && isAlive()) {
             setDeltaMovement(Vec3.ZERO);

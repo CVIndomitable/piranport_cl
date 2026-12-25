@@ -1,0 +1,15 @@
+{
+  "enemy_set_id": "main_delusion_4_d",
+  "formation": "loose",
+  "spawn_list": [
+    {
+      "entity": "piranport:deep_ocean_shinano",
+      "count": 1,
+      "additional_flagship": true
+    }
+  ],
+  "flagship": {
+    "entity": "piranport:deep_ocean_yamato",
+    "count": 1
+  }
+}

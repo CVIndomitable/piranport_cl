@@ -128,6 +128,10 @@ public final class DungeonNodeMapRenderer {
                 gfx.fill(x - 1, y - 1, x + 2, y + 2, 0xFFFF5252);
             }
 
+            if (node.effect()!=NodeData.Effect.NONE) {
+                var effect = effectName(node);
+                gfx.drawCenteredString(font, effect, x, y-NODE_RADIUS-12, isCleared ? 0xff7ddba4 : 0xffffcf78);
+            }
             gfx.drawString(font, nodeId, x - font.width(nodeId) / 2, y + NODE_RADIUS + 3,
                     COLOR_TEXT, false);
         }
@@ -137,6 +141,11 @@ public final class DungeonNodeMapRenderer {
      * 圆形命中检测：返回鼠标命中的节点 id，未命中返回 null。
      * 命中半径比绘制半径略大，便于点击小节点。
      */
+    static net.minecraft.network.chat.Component effectName(NodeData node) {
+        return net.minecraft.network.chat.Component.translatable("dungeon.piranport.support."
+                + node.effect().name().toLowerCase(java.util.Locale.ROOT));
+    }
+
     public static String hitTest(Map<String, int[]> positions, double mouseX, double mouseY) {
         String best = null;
         double bestD = Double.MAX_VALUE;

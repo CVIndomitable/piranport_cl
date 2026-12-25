@@ -5,9 +5,9 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "boss_goldencatcat",
       "display_x": 200,
-      "display_y": 200
+      "display_y": 200,
+      "script": "goldencatcat_activity"
     }
   },
   "edges": [],
@@ -19,6 +19,5 @@
   "victory_objectives": {
     "require_all_nodes_cleared": true
   },
-  "terrain_type": "T1",
-  "script": "goldencatcat_activity"
+  "terrain_type": "T1"
 }

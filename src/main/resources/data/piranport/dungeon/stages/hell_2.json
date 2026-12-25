@@ -1,70 +1,144 @@
 {
   "stage_id": "hell_2",
   "chapter": "chapter_event_hell",
-  "display_name": "地狱群岛 Ex-2 肃清潜艇威胁",
+  "display_name": "hell_2 肃清潜艇威胁",
   "nodes": {
     "A": {
-      "type": "battle",
-      "enemies": "hell_2_a",
+      "type": "detour",
+      "terrain_type": "T2",
+      "display_x": 30,
+      "display_y": 200,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_hell_2_a",
+      "waves": 1,
+      "branch_default": "C",
       "branches": [
         {
+          "to": "B",
           "when": {
             "role": "反潜"
-          },
-          "to": "B"
+          }
         }
-      ],
-      "branch_default": "C",
-      "display_x": 50,
-      "display_y": 200
+      ]
+    },
+    "C": {
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_hell_2_c",
+      "waves": 1
+    },
+    "D": {
+      "type": "battle",
+      "terrain_type": "T4",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_hell_2_d",
+      "waves": 1,
+      "branch_default": "G",
+      "branches": [
+        {
+          "to": "E",
+          "when": {}
+        }
+      ]
     },
     "B": {
       "type": "battle",
-      "enemies": "hell_2_b",
-      "display_x": 150,
-      "display_y": 100
+      "terrain_type": "T2",
+      "display_x": 225,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_hell_2_b",
+      "waves": 1,
+      "branch_default": "G",
+      "branches": [
+        {
+          "to": "E",
+          "when": {}
+        }
+      ]
     },
-    "C": {
+    "G": {
       "type": "battle",
-      "enemies": "hell_2_c",
-      "display_x": 150,
-      "display_y": 300
+      "terrain_type": "T3",
+      "display_x": 290,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_hell_2_g",
+      "waves": 1
     },
     "E": {
       "type": "cost",
+      "terrain_type": "T1",
+      "display_x": 355,
+      "display_y": 130,
       "cost": [
         {
           "item": "minecraft:gunpowder",
           "count": 16
         }
       ],
-      "cost_message": "弹药补给，消耗16火药",
-      "display_x": 300,
-      "display_y": 200
+      "cost_message": "火药 ×16"
     },
     "I": {
-      "type": "boss",
-      "enemies": "hell_2_i",
-      "display_x": 450,
-      "display_y": 200
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 420,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_hell_2_i",
+      "waves": 1
     }
   },
   "edges": [
     {
       "from": "A",
-      "to": "B"
+      "to": "C"
     },
     {
       "from": "A",
-      "to": "C"
+      "to": "B"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "D",
+      "to": "G"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    },
+    {
+      "from": "B",
+      "to": "G"
     },
     {
       "from": "B",
       "to": "E"
     },
     {
-      "from": "C",
-      "to": "E"
+      "from": "G",
+      "to": "I"
     },
     {
       "from": "E",
@@ -72,26 +146,32 @@
     }
   ],
   "start_node": "A",
-  "boss_nodes": [
-    "I"
-  ],
+  "boss_nodes": [],
   "victory_conditions": [
-    "KILL_BOSS"
+    "kill_all"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_hell_2_e",
-      "node_id": "E",
-      "pos_x": 0,
+      "id": "cp_hell_2_G",
+      "node_id": "G",
+      "pos_x": 12,
       "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
+    },
+    {
+      "id": "cp_hell_2_E",
+      "node_id": "E",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T2",
-  "difficulty_scale": 2.75,
-  "ending": "潜艇伏击圈被肃清，南部航道的威胁解除。"
+  "difficulty_scale": 1.45
 }

@@ -87,10 +87,13 @@ public final class DungeonNodeRouter {
                 }
             }
         }
+        if (!instance.getInstanceId().equals(com.piranport.dungeon.key.DungeonKeyItem.getInstanceId(keyStack))) return EntryResult.REJECTED;
+        prepareNonBattleTerrain(instance, node, player, formation);
+        if (!DungeonNodeBoundary.applies(player.level()) || DungeonNodeBoundary.tile(player.blockPosition())
+                != DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()))) return EntryResult.NOT_ARRIVED;
         if (!manager.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) return EntryResult.REJECTED;
         int players = manager.countPresentPlayers(instance, player.server);
         instance.setNodePlayerCount(node.nodeId(), Math.clamp(players, 1, ModEquipmentConfig.DUNGEON_SCALING_PLAYER_CAP.get()));
-        prepareNonBattleTerrain(instance, node, player, formation);
         DungeonSettlementService.captureStartingFollowers(player.serverLevel(), instance, node);
         if (instance.legacyLayout()) serve(player, instance, node);
         return EntryResult.ARRIVED;
@@ -140,6 +143,10 @@ public final class DungeonNodeRouter {
             return null;
         }
         DungeonInstanceManager mgr = DungeonInstanceManager.get(level);
+        if (!instance.getInstanceId().equals(com.piranport.dungeon.key.DungeonKeyItem.getInstanceId(keyStack))) return null;
+        teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
+        if (player.serverLevel()!=dungeonLevel || DungeonNodeBoundary.tile(player.blockPosition())
+                != DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()))) return null;
         if (!mgr.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) return null;
 
         // 副本/22 §五：节点首次激活时锁定在线人数；后续进出不回溯本节点难度。
@@ -162,7 +169,6 @@ public final class DungeonNodeRouter {
         // 玩家自行进入，不将历史参与者从主世界或其他副本强制传送过来。
         List<ServerPlayer> toTeleport = List.of(player);
         List<UUID> playerUuids = List.of(player.getUUID());
-        teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
         DungeonSettlementService.captureStartingFollowers(dungeonLevel, instance, node);
 
         return new BattleSetup(dungeonLevel, toTeleport, playerUuids);
@@ -213,6 +219,11 @@ public final class DungeonNodeRouter {
         }
         player.teleportTo(dungeonLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
                 yaw, player.getXRot());
+        if (player.serverLevel()!=dungeonLevel || DungeonNodeBoundary.tile(player.blockPosition())!=DungeonNodeBoundary.tile(spawn)) {
+            if (player.serverLevel()==dungeonLevel) DungeonNodeBoundary.assignPlayerTile(player,player.blockPosition());
+            else DungeonNodeBoundary.clearPlayerTile(player);
+            return;
+        }
         DungeonInstanceManager.get(dungeonLevel).recordEntry(instance, player.getUUID(),
                 player.level().dimension(), player.blockPosition());
         player.setPortalCooldown();

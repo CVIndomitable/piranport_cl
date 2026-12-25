@@ -133,7 +133,7 @@ public final class DungeonEntryService {
                 return;
             }
         }
-        CheckpointData checkpoint = fromCheckpoint ? DungeonEntryRules.latestCheckpoint(instance, stage, player.getUUID()) : null;
+        CheckpointData checkpoint = fromCheckpoint && instance != null && instance.getState() != DungeonInstance.State.COMPLETED ? DungeonEntryRules.latestCheckpoint(instance, stage, player.getUUID()) : null;
         String nodeId = requestedNode != null ? requestedNode
                 : checkpoint != null ? checkpoint.nodeId() : stage.startNode();
         if (instance != null && instance.pooled() && instance.getState() != DungeonInstance.State.COMPLETED

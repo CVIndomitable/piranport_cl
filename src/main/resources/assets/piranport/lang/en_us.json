@@ -1,4 +1,8 @@
 {
+  "hud.piranport.dungeon.objective.boss": "Sink marked bosses",
+  "hud.piranport.dungeon.objective.defense": "Enter the ring and defend the buoy",
+  "dungeon.piranport.branch.air_route": "Air support route",
+  "dungeon.piranport.support.suppress": "Weaken escort",
   "block.piranport.fleet_station": "Fleet Supply Station",
   "warehouse.piranport.name": "Ship store",
   "warehouse.piranport.gear": "Gear",
@@ -1389,7 +1393,7 @@
   "hud.piranport.dungeon.node": "Node: %s",
   "hud.piranport.dungeon.capture": "Capture %s%%",
   "hud.piranport.dungeon.objective.battle": "Destroy all enemies",
-  "hud.piranport.dungeon.objective.escort": "Escort the target to the destination",
+  "hud.piranport.dungeon.objective.escort": "Use the transport to launch, then escort it to the goal",
   "hud.piranport.dungeon.objective.flag": "Capture the flag area or destroy all enemies",
   "hud.piranport.dungeon.objective.reach": "Reach the destination",
   "hud.piranport.dungeon.scene.fog": "Fog: reduced visibility, shorter enemy response range",

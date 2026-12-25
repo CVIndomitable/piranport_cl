@@ -1,64 +1,104 @@
 {
   "stage_id": "hell_4",
   "chapter": "chapter_event_hell",
-  "display_name": "地狱群岛 Ex-4 收复南部基地",
+  "display_name": "hell_4 收复南部基地",
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "hell_4_a",
+      "terrain_type": "T4",
+      "display_x": 30,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_hell_4_a",
+      "waves": 1,
+      "branch_default": "B",
       "branches": [
         {
+          "to": "C",
           "when": {
             "role": "防空"
-          },
-          "to": "C"
+          }
         }
-      ],
-      "branch_default": "B",
-      "display_x": 50,
-      "display_y": 200
+      ]
     },
     "B": {
-      "type": "battle",
-      "enemies": "hell_4_b",
-      "display_x": 150,
-      "display_y": 100
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_hell_4_b",
+      "waves": 1
     },
     "C": {
       "type": "battle",
-      "enemies": "hell_4_c",
-      "display_x": 150,
-      "display_y": 300
+      "terrain_type": "T6",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_hell_4_c",
+      "waves": 1
     },
     "E": {
       "type": "battle",
-      "enemies": "hell_4_e",
-      "display_x": 250,
-      "display_y": 200
+      "terrain_type": "T2",
+      "display_x": 225,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_hell_4_e",
+      "waves": 1
     },
     "H": {
       "type": "battle",
-      "enemies": "hell_4_h",
-      "display_x": 350,
-      "display_y": 200
+      "terrain_type": "T4",
+      "display_x": 290,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_hell_4_h",
+      "waves": 1,
+      "branch_default": "N",
+      "branches": [
+        {
+          "to": "L",
+          "when": {}
+        }
+      ]
+    },
+    "N": {
+      "type": "battle",
+      "terrain_type": "T5",
+      "display_x": 355,
+      "display_y": 130,
+      "enemies": "main_hell_4_n_defend",
+      "waves": 2
     },
     "L": {
       "type": "cost",
+      "terrain_type": "T1",
+      "display_x": 420,
+      "display_y": 270,
       "cost": [
         {
           "item": "piranport:aluminum_ingot",
           "count": 8
         }
       ],
-      "cost_message": "修复基地栈桥，消耗8铝锭",
-      "display_x": 450,
-      "display_y": 200
+      "cost_message": "铝锭 ×8"
     },
     "M": {
       "type": "boss",
-      "enemies": "hell_4_m",
-      "display_x": 550,
-      "display_y": 200
+      "terrain_type": "T5",
+      "display_x": 485,
+      "display_y": 200,
+      "enemies": "main_hell_4_m",
+      "waves": 1
     }
   },
   "edges": [
@@ -72,7 +112,7 @@
     },
     {
       "from": "B",
-      "to": "E"
+      "to": "C"
     },
     {
       "from": "C",
@@ -84,7 +124,15 @@
     },
     {
       "from": "H",
+      "to": "N"
+    },
+    {
+      "from": "H",
       "to": "L"
+    },
+    {
+      "from": "N",
+      "to": "M"
     },
     {
       "from": "L",
@@ -96,22 +144,30 @@
     "M"
   ],
   "victory_conditions": [
-    "KILL_BOSS"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_hell_4_l",
-      "node_id": "L",
-      "pos_x": 0,
+      "id": "cp_hell_4_N",
+      "node_id": "N",
+      "pos_x": 12,
       "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
+    },
+    {
+      "id": "cp_hell_4_L",
+      "node_id": "L",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T5",
-  "difficulty_scale": 2.9,
-  "ending": "南部基地收复，瑞鹤的旗舰编队撤离地狱群岛。"
+  "difficulty_scale": 1.48
 }

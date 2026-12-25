@@ -10,6 +10,10 @@ public final class NodeCaption {
     private NodeCaption() {}
 
     public static String objectiveKey(StageData stage, NodeData node) {
+        if (node.defense()) return "hud.piranport.dungeon.objective.defense";
+        if (node.type() == NodeData.NodeType.COST) return "dungeon.piranport.pay_here";
+        if (node.type() == NodeData.NodeType.RESOURCE) return "dungeon.piranport.collect_here";
+        if (node.type() == NodeData.NodeType.BOSS) return "hud.piranport.dungeon.objective.boss";
         if (node.escort() != null) return "hud.piranport.dungeon.objective.escort";
         if (node.completesByArrival()) return "hud.piranport.dungeon.objective.reach";
         if (node.flagRadius(stage) > 0) {

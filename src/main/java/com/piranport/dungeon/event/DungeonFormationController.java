@@ -49,9 +49,17 @@ public final class DungeonFormationController {
         sendLectern(player, pos);
     }
 
+    private static StageData boundStage(ServerPlayer player, DungeonLecternBlockEntity lectern) {
+        var key = lectern.getKeyStack();
+        var id = DungeonKeyItem.getInstanceId(key);
+        if (id == null) return DungeonRegistry.INSTANCE.getStage(DungeonKeyItem.resolveStageId(key));
+        var instance = DungeonInstanceManager.get(player.serverLevel()).getInstance(id);
+        return instance == null ? null : DungeonRegistry.INSTANCE.stageFor(instance);
+    }
+
     private static void sendLectern(ServerPlayer player, BlockPos pos) {
         if (!(player.serverLevel().getBlockEntity(pos) instanceof DungeonLecternBlockEntity lectern)) return;
-        var stage = DungeonRegistry.INSTANCE.getStage(DungeonKeyItem.resolveStageId(lectern.getKeyStack()));
+        var stage = boundStage(player, lectern);
         if (stage == null) return;
         var members = new ArrayList<Member>();
         var seen = new HashSet<UUID>();
@@ -118,7 +126,7 @@ public final class DungeonFormationController {
     }
 
     private static void prepareEntry(ServerPlayer player, FormationActionPayload request, DungeonLecternBlockEntity lectern) {
-        var stage = DungeonRegistry.INSTANCE.getStage(DungeonKeyItem.resolveStageId(lectern.getKeyStack()));
+        var stage = boundStage(player, lectern);
         if (stage == null) return;
         if (resolve(player, request.pos(), request.followers()) == null) {
             report(player, "changed");

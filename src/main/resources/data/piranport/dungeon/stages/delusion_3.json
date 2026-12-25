@@ -1,67 +1,95 @@
 {
   "stage_id": "delusion_3",
   "chapter": "chapter_event_delusion",
-  "display_name": "妄想舰队 Ex-3 雷击网突破",
+  "display_name": "delusion_3 雷击网突破",
   "nodes": {
     "A": {
       "type": "battle",
-      "enemies": "delusion_3_a",
+      "terrain_type": "T2",
+      "display_x": 30,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_delusion_3_a",
+      "waves": 1,
+      "branch_default": "B",
       "branches": [
         {
+          "to": "C",
           "when": {
             "role": "防空"
-          },
-          "to": "C"
+          }
         }
-      ],
-      "branch_default": "B",
-      "display_x": 50,
-      "display_y": 200
+      ]
     },
     "B": {
-      "type": "battle",
-      "enemies": "delusion_3_b",
-      "branches": [
-        {
-          "when": {
-            "role": "反潜"
-          },
-          "to": "F"
-        }
-      ],
-      "branch_default": "E",
-      "display_x": 150,
-      "display_y": 100
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_delusion_3_b",
+      "waves": 1
     },
     "C": {
       "type": "battle",
-      "enemies": "delusion_3_c",
+      "terrain_type": "T2",
+      "display_x": 160,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_delusion_3_c",
+      "waves": 1,
+      "branch_default": "E",
       "branches": [
         {
+          "to": "F",
           "when": {
             "role": "反潜"
-          },
-          "to": "F"
+          }
         }
-      ],
-      "branch_default": "E",
-      "display_x": 150,
-      "display_y": 300
+      ]
     },
     "E": {
       "type": "battle",
-      "enemies": "delusion_3_e",
-      "display_x": 250,
-      "display_y": 100
+      "terrain_type": "T4",
+      "display_x": 225,
+      "display_y": 130,
+      "enemies": "main_delusion_3_e_defend",
+      "waves": 2,
+      "branch_default": "J",
+      "branches": [
+        {
+          "to": "H",
+          "when": {}
+        }
+      ]
     },
     "F": {
       "type": "battle",
-      "enemies": "delusion_3_f",
-      "display_x": 250,
-      "display_y": 300
+      "terrain_type": "T2",
+      "display_x": 290,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_delusion_3_f",
+      "waves": 1,
+      "branch_default": "J",
+      "branches": [
+        {
+          "to": "H",
+          "when": {}
+        }
+      ]
     },
     "H": {
       "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 355,
+      "display_y": 130,
       "rewards": [
         {
           "item": "piranport:fuel",
@@ -71,15 +99,15 @@
           "item": "minecraft:iron_ingot",
           "count": 12
         }
-      ],
-      "display_x": 350,
-      "display_y": 200
+      ]
     },
     "J": {
       "type": "boss",
-      "enemies": "delusion_3_j",
-      "display_x": 450,
-      "display_y": 200
+      "terrain_type": "T2",
+      "display_x": 420,
+      "display_y": 200,
+      "enemies": "main_delusion_3_j",
+      "waves": 1
     }
   },
   "edges": [
@@ -93,11 +121,7 @@
     },
     {
       "from": "B",
-      "to": "E"
-    },
-    {
-      "from": "B",
-      "to": "F"
+      "to": "C"
     },
     {
       "from": "C",
@@ -109,19 +133,19 @@
     },
     {
       "from": "E",
-      "to": "H"
-    },
-    {
-      "from": "F",
-      "to": "H"
+      "to": "J"
     },
     {
       "from": "E",
-      "to": "J"
+      "to": "H"
     },
     {
       "from": "F",
       "to": "J"
+    },
+    {
+      "from": "F",
+      "to": "H"
     },
     {
       "from": "H",
@@ -133,38 +157,39 @@
     "J"
   ],
   "victory_conditions": [
-    "KILL_BOSS"
+    "kill_boss"
   ],
   "victory_objectives": {
-    "require_all_nodes_cleared": true
+    "require_all_nodes_cleared": false
   },
   "checkpoints": [
     {
-      "id": "cp_delusion_3_h",
-      "node_id": "H",
-      "pos_x": 0,
-      "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
-    },
-    {
-      "id": "cp_delusion_3_e",
+      "id": "cp_delusion_3_E",
       "node_id": "E",
-      "pos_x": 0,
+      "pos_x": 12,
       "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     },
     {
-      "id": "cp_delusion_3_f",
+      "id": "cp_delusion_3_F",
       "node_id": "F",
-      "pos_x": 0,
+      "pos_x": 12,
       "pos_y": 64,
-      "pos_z": 0,
-      "facing": "south"
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
+    },
+    {
+      "id": "cp_delusion_3_H",
+      "node_id": "H",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
     }
   ],
-  "terrain_type": "T2",
-  "difficulty_scale": 2.8,
-  "ending": "雷击网被撕开，妄想舰队的雷巡分队覆灭。"
+  "difficulty_scale": 1.46
 }

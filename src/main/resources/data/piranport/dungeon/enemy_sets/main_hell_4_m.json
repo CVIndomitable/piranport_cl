@@ -1,0 +1,14 @@
+{
+  "enemy_set_id": "main_hell_4_m",
+  "formation": "loose",
+  "spawn_list": [
+    {
+      "entity": "piranport:deep_ocean_high_battleship",
+      "count": 1
+    }
+  ],
+  "flagship": {
+    "entity": "piranport:deep_ocean_zuikaku",
+    "count": 1
+  }
+}

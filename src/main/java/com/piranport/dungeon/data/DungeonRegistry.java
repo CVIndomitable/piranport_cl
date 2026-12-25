@@ -40,7 +40,7 @@ public final class DungeonRegistry {
     public StageData stageFor(com.piranport.dungeon.instance.DungeonInstance instance) {
         var current = snapshot;
         String id = instance.getStageId();
-        if (instance.legacyLayout() && id.matches("[1-7]-[1-5]")) return current.legacy().get(id);
+        if (instance.legacyLayout() && id.matches("[1-7]-[1-5]|(?:delusion|hell)_[1-4]|ulan|goldencatcat")) return current.legacy().get(id);
         return current.stages().get(id);
     }
 

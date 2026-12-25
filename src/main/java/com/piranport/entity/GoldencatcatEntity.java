@@ -24,6 +24,15 @@ public class GoldencatcatEntity extends AbstractDeepOceanEntity {
         super(type, level);
     }
 
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide && getPersistentData().contains("PracticeZ")) {
+            double delta = getPersistentData().getInt("PracticeZ") - getZ();
+            if (Math.abs(delta) > 31) setDeltaMovement(getDeltaMovement().x, getDeltaMovement().y, Math.copySign(.13, delta));
+        }
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 180.0)       // 高级战列血量

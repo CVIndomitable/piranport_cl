@@ -16,7 +16,6 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -136,7 +135,7 @@ public class LootShipEntity extends Entity {
                 openedBy.add(serverPlayer.getUUID());
             }
             serverPlayer.openMenu(new SimpleMenuProvider(
-                    (id, inv, p) -> ChestMenu.threeRows(id, inv, inventory),
+                    (id, inv, p) -> new com.piranport.dungeon.event.ExplorationChest.TakeOnly(id, inv, inventory),
                     Component.translatable("entity.piranport.loot_ship")
             ));
         }

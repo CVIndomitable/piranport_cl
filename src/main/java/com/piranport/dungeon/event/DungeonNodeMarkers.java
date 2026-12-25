@@ -38,7 +38,7 @@ public final class DungeonNodeMarkers {
     /** 当前节点是夺旗节点时返回占领百分比（0–100），否则返回 -1 表示不显示进度条。 */
     public static float captureProgressPercent(ServerLevel level, DungeonInstance instance, ServerPlayer player) {
         StageData stage = stageOf(instance);
-        String nodeId = instance.getCurrentNode();
+        String nodeId = instance.nodeAt(player.blockPosition());
         if (stage == null || nodeId == null || instance.getClearedNodes().contains(nodeId)
                 || !isFlagNode(stage, stage.nodes().get(nodeId))
                 || DungeonNodeBoundary.playerTile(player) != DungeonNodeBoundary.tile(instance.getNodeSpawnPos(nodeId))) return -1f;
@@ -50,7 +50,8 @@ public final class DungeonNodeMarkers {
         for (DungeonInstance instance : mgr.activeInstances()) {
             if (instance.getState() != DungeonInstance.State.ACTIVE) continue;
             StageData stage = stageOf(instance);
-            String nodeId = instance.getCurrentNode();
+            for (String nodeId : instance.getEnteredNodes()) {
+            if (!instance.running(nodeId)) continue;
             if (stage == null || nodeId == null || instance.getClearedNodes().contains(nodeId)) continue;
             NodeData node = stage.nodes().get(nodeId);
             if (node == null) continue;
@@ -62,6 +63,7 @@ public final class DungeonNodeMarkers {
             } else if (node.completesByArrival()) {
                 Vec3 target = targetOf(instance, node);
                 drawTargetRing(server, dungeonLevel, mgr, instance, target);
+            }
             }
         }
     }

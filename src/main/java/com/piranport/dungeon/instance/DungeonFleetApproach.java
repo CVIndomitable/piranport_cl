@@ -131,7 +131,7 @@ public final class DungeonFleetApproach extends SavedData {
                     && manager.getPresentPlayers(instance, level.getServer()).stream()
                     .anyMatch(player -> DungeonScaling.isInsideNodeTile(player.getX(), player.getZ(),
                             center.getX(), center.getZ(), com.piranport.dungeon.DungeonConstants.NODE_AREA_SIZE));
-            if (!shouldRun(instance, journey.node(), playerInNode)) {
+            if (!shouldRun(instance, journey.node(), playerInNode || instance.pooled() && instance.running(journey.node()))) {
                 releaseTicket(level, id);
                 continue;
             }

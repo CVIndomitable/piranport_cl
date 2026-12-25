@@ -99,7 +99,7 @@ public final class InstanceMaintenance {
         DungeonObjectiveData.get(level).removeInstanceData(id);
         DungeonSettlementData.get(level).removeInstanceData(id);
         DungeonScriptManager.get(source.getServer()).remove(id);
-        NodeBattleField.cleanupRegion(level, instance);
+        if (instance.leased()) NodeBattleField.cleanupRegion(level, instance);
         manager.cleanupInstance(id);
         PiranPort.LOGGER.info("Admin {} ({}) removed dungeon {} stage={} idleFilter={}d lastVisit={} unclaimed={}",
                 source.getTextName(), source.getEntity() == null ? "console" : source.getEntity().getUUID(), id, instance.getStageId(), days, expectedVisit, unclaimed);

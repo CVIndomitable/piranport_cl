@@ -148,11 +148,18 @@ public final class VictoryEvaluator {
 
     /** 推进当前节点的目标。夺旗进度在离开占领圈后保留。 */
     public static void tick(ServerLevel level, DungeonInstance instance) {
-        if (instance.getState() != DungeonInstance.State.ACTIVE || instance.getCurrentNode() == null
-                || instance.getClearedNodes().contains(instance.getCurrentNode())) return;
+        if (instance.getState() != DungeonInstance.State.ACTIVE) return;
         StageData stage = stageFor(instance);
         if (stage == null) return;
-        NodeData current = stage.nodes().get(instance.getCurrentNode());
+        for (String id : java.util.List.copyOf(instance.getEnteredNodes())) {
+            if (instance.getState() != DungeonInstance.State.ACTIVE) break;
+            if (!instance.running(id) || instance.getClearedNodes().contains(id)) continue;
+            if (!instance.pooled() && !id.equals(instance.getCurrentNode())) continue;
+            tickNode(level, instance, stage, stage.nodes().get(id));
+        }
+    }
+
+    private static void tickNode(ServerLevel level, DungeonInstance instance, StageData stage, NodeData current) {
         if (current != null && current.defense()) {
             EscortRuntime.defend(level, instance, current);
             return;
@@ -168,8 +175,8 @@ public final class VictoryEvaluator {
             return;
         }
         if (current != null && current.flagRadius(stage) > 0) {
-            tickCaptureFlag(level, instance, current.flagRadius(stage));
-            if (checkCaptureFlag(level, instance, stage)) {
+            tickCaptureFlag(level, instance, current.nodeId(), current.flagRadius(stage));
+            if (DungeonObjectiveData.get(level).captureProgress(instance.getInstanceId(), current.nodeId()) >= CAPTURE_COMPLETE_PERCENT) {
                 com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(level,
                         instance.getNodeSpawnPos(current.nodeId()).offset(4, 0, 0),
                         instance.getInstanceId(), current.nodeId());
@@ -205,9 +212,8 @@ public final class VictoryEvaluator {
     }
 
     /** 每 tick 圈内每名玩家 +0.01%，即《副本/12》的每 5 秒 +1%；多人在圈内按人数叠加。 */
-    private static void tickCaptureFlag(ServerLevel level, DungeonInstance instance, int radius) {
-        if (instance.getCurrentNode() == null) return;
-        BlockPos center = instance.getNodeSpawnPos(instance.getCurrentNode());
+    private static void tickCaptureFlag(ServerLevel level, DungeonInstance instance, String id, int radius) {
+        BlockPos center = instance.getNodeSpawnPos(id);
         AABB box = new AABB(center).inflate(radius);
         var players = level.getEntitiesOfClass(Player.class, box,
                 p -> isParticipant(p, instance) && inFlag(p, center, radius));
@@ -219,7 +225,7 @@ public final class VictoryEvaluator {
         long assisting = followers.stream().filter(girl -> players.stream()
                 .anyMatch(player -> player.getUUID().equals(girl.getFollowerOwner()))).count();
         DungeonObjectiveData.get(level).addCaptureProgress(instance.getInstanceId(),
-                instance.getCurrentNode(), (players.size() + assisting * 0.5) * CAPTURE_GAIN_PER_TICK);
+                id, (players.size() + assisting * 0.5) * CAPTURE_GAIN_PER_TICK);
     }
 
     /** 圈内玩家被深海炮弹、航弹或鱼雷击中：进度 −1%。 */
@@ -234,7 +240,7 @@ public final class VictoryEvaluator {
 
     private static void penalizeFlag(ServerLevel level, DungeonInstance instance, Player player, double amount) {
         StageData stage = stageFor(instance);
-        String nodeId = instance.getCurrentNode();
+        String nodeId = instance.nodeAt(player.blockPosition());
         if (stage == null || nodeId == null || instance.getState() != DungeonInstance.State.ACTIVE) return;
         NodeData node = stage.nodes().get(nodeId);
         if (node == null || node.flagRadius(stage) == 0) return;

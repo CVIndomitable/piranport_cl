@@ -28,7 +28,11 @@ public final class DungeonSettlementService {
     }
 
     public static void tickActiveNode(ServerLevel l, DungeonInstance i) {
-        if (isCounting(i, i.getCurrentNode())) {
+        if (i.pooled()) {
+            for (String node : i.getEnteredNodes()) {
+                if (i.running(node) && isCounting(i, node)) DungeonSettlementData.get(l).tick(i.getInstanceId(), node);
+            }
+        } else if (isCounting(i, i.getCurrentNode())) {
             DungeonSettlementData.get(l).tick(i.getInstanceId(), i.getCurrentNode());
         }
     }

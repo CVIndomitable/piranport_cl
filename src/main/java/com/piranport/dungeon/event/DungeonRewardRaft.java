@@ -70,7 +70,8 @@ public final class DungeonRewardRaft {
                 || level.getGameTime() % 100 != 0) return;
         DungeonRaftRewards data = DungeonRaftRewards.get(level);
         for (var task : data.pendingSpawns()) {
-            if (!level.areEntitiesLoaded(ChunkPos.asLong(task.pos()))
+            var owner = DungeonInstanceManager.get(level).getInstance(task.instance());
+            if (owner == null || !owner.leased() || !owner.readyForPlay() || !level.areEntitiesLoaded(ChunkPos.asLong(task.pos()))
                     || !level.isPositionEntityTicking(task.pos())) continue;
             Entity existing = level.getEntity(task.raft());
             if (existing == null) place(level, task.instance(), task.raft(), task.pos());

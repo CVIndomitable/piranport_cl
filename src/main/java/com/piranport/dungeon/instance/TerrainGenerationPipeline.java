@@ -165,7 +165,7 @@ public final class TerrainGenerationPipeline {
 
     /** 在请求任何节点区块前发布整个实例的计划，避免邻接区块提前生成时缺少地形。 */
     public static void registerPlans(ServerLevel level, DungeonInstance instance) {
-        ensurePlans(level, instance, false);
+        if (instance.leased()) ensurePlans(level, instance, false);
     }
 
     private static boolean ensurePlans(ServerLevel level, DungeonInstance instance, boolean start) {
@@ -261,6 +261,8 @@ public final class TerrainGenerationPipeline {
                 }
             }
         }
+        var crate = com.piranport.dungeon.event.ExplorationChest.location(instance);
+        if (crate != null && node.nodeId().equals("D")) add.accept(crate, Blocks.BARREL.defaultBlockState());
         // 新图只在西侧铺设浮台，中心保持为通航水面。
         if (!instance.legacyLayout()) {
             BlockPos p = instance.getPlayerSpawnPos(node.nodeId());

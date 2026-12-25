@@ -535,10 +535,14 @@ public abstract class AbstractDeepOceanEntity extends Monster {
             spawnAtLocation(new ItemStack(ModItems.FUEL.get(), 2));
             spawnAtLocation(new ItemStack(ModItems.RAW_ALUMINUM.get(), 2 + random.nextInt(3)));
         } else if (this instanceof DeepOceanBattleshipEntity) {
-            spawnAtLocation(new ItemStack(Items.IRON_INGOT, 4 + random.nextInt(3)));
-            spawnAtLocation(new ItemStack(Items.GUNPOWDER, 3 + random.nextInt(3)));
-            spawnAtLocation(new ItemStack(ModItems.FUEL.get(), 2 + random.nextInt(2)));
-            spawnAtLocation(new ItemStack(ModItems.RAW_ALUMINUM.get(), 3 + random.nextInt(4)));
+            var materials = java.util.List.of(new ItemStack(Items.IRON_INGOT, 4 + random.nextInt(3)),
+                    new ItemStack(Items.GUNPOWDER, 3 + random.nextInt(3)),
+                    new ItemStack(ModItems.FUEL.get(), 2 + random.nextInt(2)),
+                    new ItemStack(ModItems.RAW_ALUMINUM.get(), 3 + random.nextInt(4)));
+            if (!(this instanceof DeepOceanFlagshipEntity)
+                    || !com.piranport.dungeon.event.ExplorationChest.collect(level, this, materials)) {
+                materials.forEach(this::spawnAtLocation);
+            }
         } else if (this instanceof DeepOceanLightCarrierEntity) {
             spawnAtLocation(new ItemStack(Items.IRON_INGOT, 3 + random.nextInt(2)));
             spawnAtLocation(new ItemStack(ModItems.FUEL.get(), 3 + random.nextInt(2)));

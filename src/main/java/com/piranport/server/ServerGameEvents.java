@@ -148,7 +148,7 @@ public class ServerGameEvents {
             if (instance == null) continue;
             com.piranport.dungeon.data.StageData stage =
                     com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
-            String currentNode = instance.getCurrentNode();
+            String currentNode = instance.nodeAt(player.blockPosition());
             PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.DungeonStatePayload(
                     stage == null ? instance.getStageId() : stage.displayName(),
                     currentNode == null ? "" : (stage == null ? currentNode : stage.nodeLabel(currentNode)),

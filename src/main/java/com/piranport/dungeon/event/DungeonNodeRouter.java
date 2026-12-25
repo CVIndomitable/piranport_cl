@@ -78,11 +78,21 @@ public final class DungeonNodeRouter {
     private static EntryResult enterStation(DungeonInstance instance, NodeData node,
                                             ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         var manager = DungeonInstanceManager.get(player.serverLevel());
+        if (instance.legacyLayout() && node.type() == NodeData.NodeType.COST) {
+            for (var cost : node.cost()) {
+                if (cost.resolvedItem() == null || countItem(player, cost.resolvedItem()) < cost.count()) {
+                    player.sendSystemMessage(Component.translatable("dungeon.piranport.insufficient_cost",
+                            cost.count(), cost.resolvedItem() == null ? Component.literal(cost.item()) : cost.resolvedItem().getDescription()));
+                    return EntryResult.INSUFFICIENT_COST;
+                }
+            }
+        }
         if (!manager.beginBattleNode(instance.getInstanceId(), node.nodeId(), keyStack)) return EntryResult.REJECTED;
         int players = manager.countPresentPlayers(instance, player.server);
         instance.setNodePlayerCount(node.nodeId(), Math.clamp(players, 1, ModEquipmentConfig.DUNGEON_SCALING_PLAYER_CAP.get()));
         prepareNonBattleTerrain(instance, node, player, formation);
         DungeonSettlementService.captureStartingFollowers(player.serverLevel(), instance, node);
+        if (instance.legacyLayout()) serve(player, instance, node);
         return EntryResult.ARRIVED;
     }
 

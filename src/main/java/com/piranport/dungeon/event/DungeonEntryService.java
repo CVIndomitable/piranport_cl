@@ -8,6 +8,7 @@ import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.data.NodeData;
 import net.minecraft.server.level.ServerLevel;
 import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.ArenaSnapshots;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.instance.TerrainEntryQueue;
@@ -135,6 +136,12 @@ public final class DungeonEntryService {
         CheckpointData checkpoint = fromCheckpoint ? DungeonEntryRules.latestCheckpoint(instance, stage, player.getUUID()) : null;
         String nodeId = requestedNode != null ? requestedNode
                 : checkpoint != null ? checkpoint.nodeId() : stage.startNode();
+        if (instance != null && instance.pooled() && instance.getState() != DungeonInstance.State.COMPLETED
+                && checkpoint == null && !nodeId.equals(stage.startNode())) {
+            Reject.REJECTED.report(player);
+            return;
+        }
+        if (checkpoint != null) nodeId = checkpoint.nodeId();
         if (!canEnterWithBranches(player, instance, stage, nodeId)) {
             if (DungeonEntryRules.canEnter(instance, stage, nodeId)) {
                 // 节点图可达但被分歧带路挡住：告诉玩家自己的路线
@@ -183,7 +190,8 @@ public final class DungeonEntryService {
             }
             return;
         }
-        if ((!instance.hasEnteredNode(nodeId) || nodeId.equals(stage.startNode()))
+        if (!manager.acquire(instance) || !ArenaSnapshots.restore(dungeonLevel, instance)
+                || (!instance.hasEnteredNode(nodeId) || nodeId.equals(stage.startNode()))
                 && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, requested)) {
             TerrainEntryQueue.get(player.server).enqueue(player, lecternPos, nodeId, fromCheckpoint,
                     selected, recruits);

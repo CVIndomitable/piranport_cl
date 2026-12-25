@@ -147,7 +147,7 @@ public final class DungeonContinueScreen extends Screen {
         if (node == null || stage == null || lectern == null) return false;
         var progress = progress();
         boolean reachable = lectern.isLabelCompleted() ? progress.clearedNodes().contains(node)
-                : DungeonNodeMapRenderer.computeReachable(stage, progress).contains(node);
+                : stage.startNode().equals(node);
         if (reachable) send("enter", node, List.copyOf(selected), true);
         return true;
     }

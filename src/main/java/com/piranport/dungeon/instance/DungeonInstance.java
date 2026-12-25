@@ -3,6 +3,7 @@ package com.piranport.dungeon.instance;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.dungeon.event.BranchDoors;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -28,10 +29,66 @@ public class DungeonInstance {
 
     private final UUID instanceId;
     private final String stageId;
+    // 探索箱的库存归钥匙，物理箱只是访问标记。空清单也表示已经结算。
+    private CompoundTag exploration;
+    private net.minecraft.world.SimpleContainer chest;
+
+    public net.minecraft.world.SimpleContainer explorationContainer(ServerLevel level) {
+        if (chest != null) return chest;
+        var pos = com.piranport.dungeon.event.ExplorationChest.location(this);
+        chest = new net.minecraft.world.SimpleContainer(27) {
+            @Override public boolean stillValid(net.minecraft.world.entity.player.Player p) {
+                return leased && p.level() == level && p.isAlive() && !p.isSpectator() && playerUuids.contains(p.getUUID())
+                        && p.canInteractWithBlock(pos, 0);
+            }
+        };
+        var loot = net.minecraft.core.NonNullList.withSize(27, net.minecraft.world.item.ItemStack.EMPTY);
+        net.minecraft.world.ContainerHelper.loadAllItems(exploration, loot, level.registryAccess());
+        for (int i=0; i<loot.size(); i++) chest.setItem(i,loot.get(i));
+        chest.addListener(container -> {
+            for (int i=0;i<loot.size();i++) loot.set(i,container.getItem(i));
+            exploration = net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), loot, level.registryAccess());
+            DungeonInstanceManager.get(level).setDirty();
+        });
+        return chest;
+    }
+
+    public CompoundTag exploration() { return exploration; }
+    public void exploration(CompoundTag state) { exploration = state; }
+
     private boolean legacyLayout;
     public boolean legacyLayout() { return legacyLayout; }
 
-    private final int instanceIndex; // determines region offset
+    // 旧区域从不进入租用池。新实例首次实际入场时才认领同关卡的固定布局。
+    private int instanceIndex;
+    private boolean leased = true;
+    private boolean pooled;
+    private long epoch;
+    boolean pinned;
+    int idleSeconds;
+    final Map<UUID, CompoundTag> unloaded = new HashMap<>();
+    void pin() { pinned = true; }
+    private final Map<UUID, CompoundTag> parked = new HashMap<>();
+
+    public boolean leased() { return leased; }
+    public boolean readyForPlay() { return leased && parked.isEmpty(); }
+    public boolean pooled() { return pooled; }
+    long epoch() { return epoch; }
+    Map<UUID, CompoundTag> parked() { return parked; }
+
+    void reserveLayout() {
+        pooled = true;
+        leased = false;
+        instanceIndex = -1;
+    }
+
+    void lease(int index, long generation) {
+        instanceIndex = index;
+        epoch = generation;
+        leased = true;
+    }
+
+    void release() { leased = false; }
     private State state;
     private String currentNode;
     private final Set<String> clearedNodes = new java.util.LinkedHashSet<>();
@@ -111,6 +168,32 @@ public class DungeonInstance {
     public int getInstanceIndex() { return instanceIndex; }
     public State getState() { return state; }
     public String getCurrentNode() { return currentNode; }
+    public String nodeAt(BlockPos pos) {
+        long tile = DungeonNodeBoundary.tile(pos);
+        for (String id : enteredNodes) {
+            if (DungeonNodeBoundary.tile(getNodeSpawnPos(id)) == tile) return id;
+        }
+        return null;
+    }
+
+    private final Set<String> occupied = new HashSet<>();
+    public boolean running(String node) { return !pooled || occupied.contains(node); }
+
+    void updateOccupation(ServerLevel level) {
+        occupied.clear();
+        for (var player : level.players()) {
+            if (!player.isAlive() || player.isSpectator() || !playerUuids.contains(player.getUUID())) continue;
+            String id = nodeAt(player.blockPosition());
+            if (id != null) occupied.add(id);
+        }
+        if (occupied.isEmpty()) return;
+        for (var girl : level.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(),
+                g -> g.isAlive() && instanceId.equals(g.getFollowerInstance()) && g.getFollowerOwner() != null
+                        && level.getServer().getPlayerList().getPlayer(g.getFollowerOwner()) == null)) {
+            String id = nodeAt(girl.blockPosition());
+            if (id != null && !clearedNodes.contains(id)) occupied.add(id);
+        }
+    }
     public Set<String> getClearedNodes() { return java.util.Collections.unmodifiableSet(clearedNodes); }
     public Set<String> getEnteredNodes() { return java.util.Collections.unmodifiableSet(enteredNodes); }
     public boolean hasEnteredNode(String node) { return enteredNodes.contains(node); }
@@ -332,6 +415,19 @@ public class DungeonInstance {
         tag.putUUID("InstanceId", instanceId);
         tag.putString("StageId", stageId);
         tag.putInt("InstanceIndex", instanceIndex);
+        if (exploration != null) tag.put("Exploration", exploration.copy());
+        if (pooled) {
+            tag.putBoolean("Pooled", true);
+            tag.putBoolean("Pinned", pinned);
+            ListTag inactive = new ListTag();
+            unloaded.values().forEach(state -> inactive.add(state.copy()));
+            tag.put("Unloaded", inactive);
+            tag.putBoolean("Leased", leased);
+            tag.putLong("Epoch", epoch);
+            ListTag stored = new ListTag();
+            parked.values().forEach(state -> stored.add(state.copy()));
+            tag.put("Parked", stored);
+        }
         tag.putInt("LayoutVersion", legacyLayout ? 0 : 1);
         tag.putString("State", state.name());
         if (currentNode != null) tag.putString("CurrentNode", currentNode);
@@ -437,7 +533,23 @@ public class DungeonInstance {
         String stageId = tag.getString("StageId");
         int index = tag.getInt("InstanceIndex");
         DungeonInstance inst = new DungeonInstance(id, stageId, index);
+        if (tag.contains("Exploration")) inst.exploration = tag.getCompound("Exploration").copy();
         inst.legacyLayout = tag.getInt("LayoutVersion") == 0;
+        if (tag.getBoolean("Pooled") && !inst.legacyLayout) {
+            inst.pooled = true;
+            inst.pinned = tag.getBoolean("Pinned");
+            for (Tag raw : tag.getList("Unloaded", Tag.TAG_COMPOUND)) {
+                CompoundTag state = (CompoundTag) raw;
+                inst.unloaded.put(state.getUUID("UUID"), state.copy());
+            }
+            inst.leased = tag.getBoolean("Leased");
+            inst.epoch = tag.getLong("Epoch");
+            for (Tag raw : tag.getList("Parked", Tag.TAG_COMPOUND)) {
+                CompoundTag state = (CompoundTag) raw;
+                UUID uuid = state.getUUID("UUID");
+                if (inst.parked.put(uuid, state.copy()) != null) throw new IllegalArgumentException("重复的节点实体 " + uuid);
+            }
+        }
 
         try {
             inst.state = State.valueOf(tag.getString("State"));

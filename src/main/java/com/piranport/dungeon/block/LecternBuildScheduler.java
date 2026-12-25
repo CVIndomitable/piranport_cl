@@ -28,7 +28,7 @@ public final class LecternBuildScheduler {
     /** 「建造完成」= 起点节点已进入过（老实例）或起点地形已就绪。 */
     public static boolean isBuilt(MinecraftServer server, DungeonInstance instance, StageData stage) {
         if (instance == null || stage == null) return false;
-        if (instance.hasEnteredNode(stage.startNode())) return true;
+        if (instance.pooled() || instance.hasEnteredNode(stage.startNode())) return true;
         ServerLevel dungeon = DungeonEventHandler.getDungeonLevel(server);
         NodeData start = stage.nodes().get(stage.startNode());
         if (dungeon == null || start == null) return false;
@@ -55,7 +55,7 @@ public final class LecternBuildScheduler {
         DungeonInstanceManager manager = DungeonInstanceManager.get(server.overworld());
         var candidates = new ArrayList<UUID>();
         for (DungeonInstance instance : manager.getAllInstances()) {
-            if (instance.getState() == DungeonInstance.State.COMPLETED
+            if (instance.pooled() || instance.getState() == DungeonInstance.State.COMPLETED
                     || instance.getState() == DungeonInstance.State.CLEANUP) continue;
             StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
             if (stage == null || instance.hasEnteredNode(stage.startNode())) continue;

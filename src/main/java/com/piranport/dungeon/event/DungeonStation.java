@@ -19,7 +19,7 @@ public final class DungeonStation {
     private DungeonStation() {}
 
     private static NodeData station(ServerPlayer player, DungeonInstance instance) {
-        if (instance == null || instance.getState() != DungeonInstance.State.ACTIVE) return null;
+        if (instance == null || instance.legacyLayout() || instance.getState() != DungeonInstance.State.ACTIVE) return null;
         var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return null;
         for (var node : stage.nodes().values()) {

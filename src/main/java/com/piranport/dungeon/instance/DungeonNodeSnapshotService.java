@@ -159,7 +159,7 @@ public final class DungeonNodeSnapshotService {
         while (it.hasNext()) {
             Pending pending = it.next().getValue();
             DungeonInstance instance = mgr.getInstance(pending.instanceId);
-            if (instance == null || instance.getClearedNodes().contains(pending.nodeId)
+            if (instance == null || !instance.readyForPlay() || instance.getClearedNodes().contains(pending.nodeId)
                     || !instance.hasEnteredNode(pending.nodeId)) {
                 it.remove();
                 continue;
@@ -304,7 +304,7 @@ public final class DungeonNodeSnapshotService {
         return null;
     }
 
-    private static BlockPos readPos(CompoundTag nbt) {
+    static BlockPos readPos(CompoundTag nbt) {
         ListTag pos = nbt.getList("Pos", Tag.TAG_DOUBLE);
         if (pos.size() < 3) return null;
         return new BlockPos((int) Math.floor(pos.getDouble(0)),
@@ -312,7 +312,7 @@ public final class DungeonNodeSnapshotService {
                 (int) Math.floor(pos.getDouble(2)));
     }
 
-    private static void ensureFleetGroup(ServerLevel level, Entity entity) {
+    static void ensureFleetGroup(ServerLevel level, Entity entity) {
         if (!(entity instanceof AbstractDeepOceanEntity abyssal)) return;
         UUID groupId = abyssal.getFleetGroupId();
         if (groupId == null) return;

@@ -21,6 +21,46 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class LegacyTerrainReservationTest {
     @Test
+    void reusePreservesProgressAndSerializesEachTenantSeparately() {
+        var stage = stage("1-1");
+        DungeonRegistry.INSTANCE.load(Map.of(), Map.of("1-1", stage), Map.of());
+        try {
+            var manager = new DungeonInstanceManager();
+            var first = manager.createInstanceForLectern("1-1", BlockPos.ZERO, "minecraft:overworld");
+            var second = manager.createInstanceForLectern("1-1", BlockPos.ZERO.above(), "minecraft:overworld");
+            assertFalse(first.leased());
+            assertTrue(manager.acquire(first));
+            int index = first.getInstanceIndex();
+            assertTrue(first.beginNode("A"));
+            assertTrue(first.clearNode("A"));
+            var sample = new CompoundTag();
+            var uuid = UUID.randomUUID();
+            sample.putUUID("UUID", uuid);
+            sample.putInt("Remaining", 8);
+            first.parked().put(uuid, sample);
+            manager.release(first);
+            assertTrue(manager.acquire(second));
+            assertFalse(manager.acquire(first));
+            assertEquals(index, second.getInstanceIndex());
+            assertTrue(second.epoch() > first.epoch());
+            assertTrue(second.getClearedNodes().isEmpty());
+            assertTrue(second.parked().isEmpty());
+            var loaded = restore(manager);
+            var old = loaded.getInstance(first.getInstanceId());
+            var live = loaded.getInstance(second.getInstanceId());
+            assertFalse(loaded.acquire(old));
+            assertSame(live, loaded.at(live.getNodeSpawnPos("A")));
+            loaded.release(live);
+            assertTrue(loaded.acquire(old));
+            assertEquals(8, old.parked().get(uuid).getInt("Remaining"));
+            assertTrue(old.getClearedNodes().contains("A"));
+            assertSame(old, loaded.at(old.getNodeSpawnPos("A")));
+        } finally {
+            DungeonRegistry.INSTANCE.load(Map.of(), Map.of(), Map.of());
+        }
+    }
+
+    @Test
     void reservationAndClaimSurviveRestartsAndTheNextKeyGetsItsOwnRegion() {
         var stage = stage("test");
         DungeonRegistry.INSTANCE.load(Map.of(), Map.of("test", stage), Map.of());

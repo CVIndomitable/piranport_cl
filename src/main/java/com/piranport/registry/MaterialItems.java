@@ -60,6 +60,7 @@ public final class MaterialItems {
                             .component(ModDataComponents.WEAPON_CATEGORY.get(), WeaponCategory.ARMOR), 6, 30, 9));
 
     // ===== Functional Block Items (Phase 12-14) =====
+    public static final DeferredItem<BlockItem> FLEET_STATION = ITEMS.registerSimpleBlockItem(ModBlocks.FLEET_STATION);
     public static final DeferredItem<BlockItem> RELOAD_FACILITY =
             ITEMS.registerSimpleBlockItem(ModBlocks.RELOAD_FACILITY);
     public static final DeferredItem<BlockItem> AMMO_WORKBENCH =

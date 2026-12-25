@@ -404,6 +404,7 @@ public class ClientModEvents {
 
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(ModMenuTypes.WAREHOUSE.get(), WarehouseScreen::new);
         event.register(ModMenuTypes.SHIP_GIRL_MENU.get(), com.piranport.npc.shipgirl.ShipGirlScreen::new);
         event.register(ModMenuTypes.RELOAD_FACILITY_MENU.get(), ReloadFacilityScreen::new);
         // 弹药工作台

@@ -113,6 +113,7 @@ public class ModPackets {
                 RecallAllAircraftPayload::handle
         );
 
+        registrar.playToServer(WarehousePayload.TYPE, WarehousePayload.CODEC, WarehousePayload::handle);
         registrar.playToServer(ActiveEquipmentPayload.TYPE, ActiveEquipmentPayload.CODEC, ActiveEquipmentPayload::handle);
 
         // Manual reload (R key) — 火炮/舰载机/鱼雷/导弹统一走这一个意图包，读条在服务端

@@ -15,6 +15,17 @@ public class ModAttachmentTypes {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, PiranPort.MOD_ID);
 
+    public static final Supplier<AttachmentType<net.minecraft.world.item.ItemStack>> SUPPLY_PRESET =
+            ATTACHMENT_TYPES.register("supply_preset", () -> AttachmentType.builder(() -> net.minecraft.world.item.ItemStack.EMPTY)
+                    .serialize(net.minecraft.world.item.ItemStack.OPTIONAL_CODEC).copyOnDeath().build());
+
+    // 每枚原件独立序列化，随玩家数据存档，死亡后复制到新玩家。
+    public static final Supplier<AttachmentType<java.util.List<net.minecraft.world.item.ItemStack>>> WAREHOUSE =
+            ATTACHMENT_TYPES.register("warehouse", () -> AttachmentType
+                    .<java.util.List<net.minecraft.world.item.ItemStack>>builder(() -> new java.util.ArrayList<>())
+                    .serialize(net.minecraft.world.item.ItemStack.CODEC.listOf().xmap(
+                            java.util.ArrayList::new, java.util.List::copyOf)).copyOnDeath().build());
+
     // 基础属性会随实体保存，撤销覆盖所需的原值也必须随同保存。
     public static final Supplier<AttachmentType<CompoundTag>> TERMINAL_ATTRIBUTE_BASES =
             ATTACHMENT_TYPES.register("terminal_attribute_bases",

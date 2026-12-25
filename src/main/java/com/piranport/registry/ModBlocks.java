@@ -38,6 +38,9 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .sound(SoundType.METAL));
 
+    public static final DeferredBlock<Block> FLEET_STATION = BLOCKS.registerSimpleBlock("fleet_station",
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5f, 6).sound(SoundType.METAL));
+
     // ===== Reload Facility =====
     public static final DeferredBlock<ReloadFacilityBlock> RELOAD_FACILITY =
             BLOCKS.register("reload_facility", () -> new ReloadFacilityBlock(

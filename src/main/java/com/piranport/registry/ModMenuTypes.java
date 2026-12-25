@@ -16,6 +16,9 @@ public class ModMenuTypes {
             MENU_TYPES.register("ship_girl",
                     () -> IMenuTypeExtension.create(com.piranport.npc.shipgirl.ShipGirlMenu::fromNetwork));
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.piranport.menu.WarehouseMenu>> WAREHOUSE =
+            MENU_TYPES.register("warehouse", () -> IMenuTypeExtension.create(com.piranport.menu.WarehouseMenu::fromNetwork));
+
     public static final DeferredHolder<MenuType<?>, MenuType<ReloadFacilityMenu>> RELOAD_FACILITY_MENU =
             MENU_TYPES.register("reload_facility",
                     () -> IMenuTypeExtension.create(ReloadFacilityMenu::fromNetwork));

@@ -524,6 +524,23 @@ public class ShipGirlEntity extends PathfinderMob {
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(ratio > 1.50 ? 0 : 0.30 * speed * ShipGirlRoster.Hull.speedScale(growth.getInt("Level")) * (lowGrowthFuel() ? 0.5 : 1));
     }
 
+    public CompoundTag stationState() {
+        if (growth == null || followerInstance != null || temporaryFollower) return null;
+        CompoundTag state = growth.copy();
+        state.putFloat("Health", getHealth());
+        state.put("Cargo", cargo.saveSlots());
+        return state;
+    }
+
+    public void applyStationState(CompoundTag state) {
+        growth.putInt("Fuel", state.getInt("Fuel"));
+        setHealth(state.getFloat("Health"));
+        growth.put("Cargo", state.getList("Cargo", Tag.TAG_COMPOUND).copy());
+        cargo.clearContent();
+        cargo.loadSlots(growth.getList("Cargo", Tag.TAG_COMPOUND));
+        syncGrowthAttributes();
+    }
+
     private CompoundTag growthSnapshot() {
         CompoundTag state = growth.copy();
         com.piranport.skill.SkillCooldowns.transfer(getPersistentData(), state, level().getGameTime());

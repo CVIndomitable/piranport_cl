@@ -342,6 +342,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.ALUMINUM_INGOT.get());
                         output.accept(ModItems.ALUMINUM_BLOCK.get());
                         output.accept(ModItems.RELOAD_FACILITY.get());
+                        output.accept(MaterialItems.FLEET_STATION.get());
                         output.accept(ModItems.AMMO_WORKBENCH.get());
                         output.accept(ModItems.WEAPON_WORKBENCH.get());
                         output.accept(ModItems.BLUEPRINT_CHEST.get());

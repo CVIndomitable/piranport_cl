@@ -118,6 +118,7 @@ final class ShipGirlInventory extends SimpleContainer {
     }
 
     void loadSlots(ListTag entries) {
+        refund = ItemStack.EMPTY;
         for (var tag : entries) {
             if (!(tag instanceof CompoundTag entry)) continue;
             int i = entry.getInt("Slot");

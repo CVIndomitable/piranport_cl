@@ -26,10 +26,16 @@ import java.util.Map;
 public final class MainlineRewardService {
     private MainlineRewardService() {}
 
-    /** 活动直接发奖与运输船掉落共用同一份补给选择。 */
-    public static ResourceLocation eventBread() {
-        ResourceLocation toast = ResourceLocation.fromNamespaceAndPath("piranport_daily", "toast_bread");
-        return BuiltInRegistries.ITEM.containsKey(toast) ? toast : BuiltInRegistries.ITEM.getKey(Items.BREAD);
+    // 校验和发奖按同一张表选择口粮。缺少港湾生活时暂沿用测试版的原版面包数量。
+    static Map<String, Integer> goldenCatRewards(boolean hasToast) {
+        var rewards = new java.util.LinkedHashMap<String, Integer>();
+        rewards.put("piranport:exp_shell", 16);
+        rewards.put(hasToast ? "piranport_daily:toast_bread" : "minecraft:bread", 16);
+        return rewards;
+    }
+
+    private static Map<String, Integer> goldenCatRewards() {
+        return goldenCatRewards(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse("piranport_daily:toast_bread")));
     }
 
     /** 材料区间含两端，按《副本/21》材料包表。 */
@@ -218,7 +224,8 @@ public final class MainlineRewardService {
         AIRCRAFT_DROPS.values().forEach(ids::addAll);
         BLUEPRINT_POOLS.values().forEach(categories -> categories.values().forEach(
                 pool -> pool.forEach(base -> ids.add(base + "_blueprint"))));
-        ids.addAll(List.of("exp_shell", eventBread().toString(), "fuel", "elite_damage_control"));
+        ids.addAll(goldenCatRewards().keySet());
+        ids.addAll(List.of("fuel", "elite_damage_control"));
         for (String id : ids) {
             ResourceLocation key = parse(id);
             if (key == null || !BuiltInRegistries.ITEM.containsKey(key) || BuiltInRegistries.ITEM.get(key) == Items.AIR) {
@@ -254,8 +261,7 @@ public final class MainlineRewardService {
     public static void grant(ServerPlayer player, StageData stage, double scale, List<String> result) {
         String stageId = stage.stageId();
         if ("goldencatcat".equals(stageId)) {
-            give(player, scale, "piranport:exp_shell", 16, result);
-            give(player, scale, eventBread().toString(), 16, result);
+            goldenCatRewards().forEach((id, count) -> give(player, scale, id, count, result));
             return;
         }
         if ("ulan".equals(stageId)) {

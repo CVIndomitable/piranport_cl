@@ -2,12 +2,8 @@ package com.piranport.dungeon.script;
 
 import com.piranport.PiranPort;
 import com.piranport.dungeon.DungeonConstants;
-import com.piranport.dungeon.entity.LootShipEntity;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.registry.ModEntityTypes;
-import com.piranport.registry.ModItems;
-import com.piranport.dungeon.event.MainlineRewardService;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -15,7 +11,6 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +20,7 @@ import java.util.UUID;
  * Goldencatcat 活动关卡脚本 — 打靶练习关。
  *
  * <p>行为：进入关卡后生成 2~3 艘金猫猫（数量基于玩家人数随机），全部击杀后生成传送门。
- * 通关奖励为经验炮弹与吐司面包。</p>
+ * 经验炮弹与口粮由终点共享奖励统一结算。</p>
  */
 public class GoldencatcatScript implements DungeonScript {
 
@@ -163,19 +158,6 @@ public class GoldencatcatScript implements DungeonScript {
 
         finished = true;
         PiranPort.LOGGER.info("[Goldencatcat] Multi-block portal structure built at {}", center);
-    }
-
-    private void spawnLootShip(ServerLevel level, BlockPos center) {
-        LootShipEntity loot = LootShipEntity.create(level,
-                center.getX() + 0.5, DungeonConstants.SPAWN_Y,
-                center.getZ() + 0.5, 0);
-        List<ItemStack> lootItems = new ArrayList<>();
-        for (UUID uuid : playerUuids) {
-            lootItems.add(new ItemStack(ModItems.EXP_SHELL.get(), 16));
-            lootItems.add(new ItemStack(BuiltInRegistries.ITEM.get(MainlineRewardService.eventBread()), 16));
-        }
-        loot.fillInventory(lootItems);
-        level.addFreshEntity(loot);
     }
 
     private int computeCatCount() {

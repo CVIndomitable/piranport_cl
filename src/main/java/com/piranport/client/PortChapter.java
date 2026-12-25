@@ -9,8 +9,6 @@ import java.util.Set;
 enum PortChapter {
     CORE("core", "piranport:small_ship_core", "Cores and Rigging",
             "Explore transformation, weight, upgrades, outfits and shipgirl orders."),
-    LIFE("life", "piranport_daily:cooking_pot", "Harbor Life",
-            "Grow rice, harvest tea, collect salt and prepare meals."),
     SUPPLY("supply", "piranport:reload_facility", "Production and Supply",
             "Explore workbenches, the reload facility and harbor trades."),
     GUNS("guns", "piranport:single_small_gun", "Guns and Shells",
@@ -24,11 +22,7 @@ enum PortChapter {
     DEFENSE("defense", "piranport:fire_extinguisher", "ASW and Damage Control",
             "Explore submarine detection, smoke screens and damage control."),
     DUNGEON("dungeon", "piranport:dungeon_lectern", "Sea Zones and Dungeons",
-            "Explore the lectern, stage keys, branching routes and checkpoints."),
-    COFFEE("coffee", "piranport_daily:grinder", "Harbor Coffee",
-            "Explore grinding, brewing and milk preparation."),
-    RESOURCES("resources", "piranport_daily:chorus_tree_leaf_pile", "Resource Trees and Leaf Piles",
-            "Browse resource tree leaves and their leaf piles.");
+            "Explore the lectern, stage keys, branching routes and checkpoints.");
 
     final ResourceLocation id;
     private final ResourceLocation icon;
@@ -43,7 +37,7 @@ enum PortChapter {
     }
 
     void register(PonderTagRegistrationHelper<ResourceLocation> helper, Set<ResourceLocation> items) {
-        // 附属可能只注册了部分设备，图标回退到本章第一个有效入口。
+        // 图标回退到本章第一个有效入口。
         ResourceLocation main = items.contains(icon) ? icon : items.iterator().next();
         // 仅用作图标，物品仍在网格内；独立主按钮会在钥匙等满行章节中被挤出屏幕。
         helper.registerTag(id).title(title).description(description)

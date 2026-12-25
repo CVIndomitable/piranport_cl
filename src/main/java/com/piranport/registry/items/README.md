@@ -7,7 +7,7 @@
 ### 已实现的工具类
 
 - **BlockItems.java** - 方块物品注册（如装填设施）
-- 农业、菜品与装饰物品在港区日常的 `com.piranport.daily.registry.ModItems` 注册。
+- 农业、菜品与装饰物品在港湾生活的 `com.piranport.daily.registry.ModItems` 注册。
 - **MaterialItems.java** - 材料物品注册（矿物、合金、零件等）
 
 ### 已删除的工具类（构造器签名不匹配）

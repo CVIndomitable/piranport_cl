@@ -101,7 +101,7 @@ public final class PiranPortCommands {
                                     builder.suggest("artillery");
                                     builder.suggest("deep_ocean");
                                     builder.suggest("ship_girl");
-                                    if (hasDaily()) builder.suggest("trees");
+                                    if (hasTrees()) builder.suggest("trees");
                                     builder.suggest("all");
                                     return builder.buildFuture();
                                 })
@@ -423,7 +423,11 @@ public final class PiranPortCommands {
             return 0;
         }
 
-        if (("stove".equals(type) || "trees".equals(type)) && !hasDaily()) {
+        if ("trees".equals(type) && !hasTrees()) {
+            source.sendFailure(Component.translatable("command.piranport.trees_required"));
+            return 0;
+        }
+        if ("stove".equals(type) && !hasDaily()) {
             source.sendFailure(Component.translatable("command.piranport.daily_required"));
             return 0;
         }
@@ -442,7 +446,7 @@ public final class PiranPortCommands {
                 stacks += giveArtilleryKit(player);
                 stacks += giveDeepOceanKit(player);
                 stacks += giveShipGirlKit(player);
-                if (hasDaily()) stacks += giveTreesKit(player);
+                if (hasTrees()) stacks += giveTreesKit(player);
             }
             default -> {
                 source.sendFailure(Component.literal("Unknown acceptance kit: " + type
@@ -473,8 +477,17 @@ public final class PiranPortCommands {
         return BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("piranport_daily", "stove"));
     }
 
+    private static boolean hasTrees() {
+        return hasDaily() || BuiltInRegistries.ITEM.containsKey(
+                ResourceLocation.fromNamespaceAndPath("piranport_resources", "chorus_tree_sapling"));
+    }
+
     private static int giveDaily(ServerPlayer player, String id, int count) {
-        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath("piranport_daily", id))
+        return giveOptional(player, "piranport_daily", id, count);
+    }
+
+    private static int giveOptional(ServerPlayer player, String namespace, String id, int count) {
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.fromNamespaceAndPath(namespace, id))
                 .map(item -> give(player, item, count)).orElse(0);
     }
 
@@ -549,10 +562,13 @@ public final class PiranPortCommands {
             stacks += giveDaily(player, seed, 8);
         }
         stacks += give(player, Items.OAK_LOG, 8);
-        for (String tree : List.of("peach", "maidenhair", "sago_palm", "gardenia", "chinese_plum", "mapple",
-                "chorus_tree", "slime_tree", "lava_slime_tree")) {
+        for (String tree : List.of("peach", "maidenhair", "sago_palm", "gardenia", "chinese_plum", "mapple")) {
             stacks += giveDaily(player, tree + "_leaves", 8);
             stacks += giveDaily(player, tree + "_sapling", 4);
+        }
+        for (String tree : List.of("chorus_tree", "slime_tree", "lava_slime_tree")) {
+            stacks += giveOptional(player, "piranport_resources", tree + "_leaves", 8);
+            stacks += giveOptional(player, "piranport_resources", tree + "_sapling", 4);
         }
         return stacks;
     }

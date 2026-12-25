@@ -8,13 +8,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 
 import com.piranport.skin.ClientSkinData;
 import com.piranport.dungeon.block.DungeonLecternBlock;
 import com.piranport.dungeon.block.LecternPattern;
-import static com.piranport.client.HarborLifeScenes.Deck;
-import static com.piranport.client.HarborLifeScenes.block;
+import static com.piranport.client.Deck.block;
 import static com.piranport.client.PonderActions.Layout.*;
 import static com.piranport.client.PonderActions.recipe;
 import static com.piranport.client.PonderActions.stack;
@@ -42,14 +40,6 @@ final class HarborWorkshopScenes {
                 skinItems);
         scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::blueprintCopies,
                 "piranport:blueprint_chest", "piranport:improved_engine_blueprint", "piranport:advanced_engine_blueprint");
-        scenes.add(PortChapter.LIFE, "deck5", HarborWorkshopScenes::fieldCrops,
-                "piranport_daily:tomato_seeds", "piranport_daily:tomato", "piranport_daily:soybean_seeds",
-                "piranport_daily:soybean", "piranport_daily:chili_seeds", "piranport_daily:pepper_seeds",
-                "piranport_daily:ginger", "piranport_daily:onion_seeds", "piranport_daily:lettuce_seeds",
-                "piranport_daily:garlic_seeds", "piranport_daily:pineapple_seed", "piranport_daily:lablab_bean_seeds",
-                "piranport_daily:ormosia_seeds", "piranport_daily:celery_seeds", "piranport_daily:rye_seeds");
-        scenes.add(PortChapter.LIFE, "deck5", HarborWorkshopScenes::stoveCooking,
-                "piranport_daily:stove", "piranport_daily:rice", "piranport_daily:cooked_rice");
     }
 
     private static void harborAluminum(SceneBuilder scene, SceneBuildingUtil util) {
@@ -152,46 +142,6 @@ final class HarborWorkshopScenes {
         scene.markAsFinished();
     }
 
-    private static void fieldCrops(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("field_crops", "Sowing and replanting field crops");
-        Deck deck = Deck.open(scene, util);
-        deck.place(2, 1, block("minecraft:dirt"));
-        deck.use(1, "minecraft:iron_hoe");
-        deck.change(2, 1, block("minecraft:farmland").setValue(MOISTURE, 7));
-        deck.place(1, 1, block("minecraft:water"));
-        deck.explain(2, 1, "Till soil near water. Unlike rice, tomatoes grow on farmland.");
-        deck.use(1, "piranport_daily:tomato_seeds");
-        deck.grow("piranport_daily:tomato_crop", AGE_3);
-        deck.explain(2, 2, "Plant tomato seeds on farmland and let the fruit ripen.");
-        deck.breakBlock(2, 2);
-        deck.result(1, "piranport_daily:tomato");
-        deck.use(1, "piranport_daily:tomato_seeds");
-        deck.change(2, 2, block("piranport_daily:tomato_crop"));
-        deck.explain(2, 1, "Harvest ripe tomatoes, then plant saved seeds in the same spot.");
-        scene.markAsFinished();
-    }
-
-    private static void stoveCooking(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("stove_cooking", "Cooking directly on a stove");
-        Deck deck = Deck.open(scene, util);
-        deck.place(2, 1, block("piranport_daily:stove"));
-        deck.use(1, "piranport_daily:rice");
-        deck.change(2, 1, block("piranport_daily:stove").setValue(LIT, true));
-        stoveSlots(scene, 0);
-        deck.explain(2, 1, "Right-click to add one smeltable food at a time. Eight slots can cook in parallel.");
-        deck.use(1, "minecraft:potato");
-        stoveSlots(scene, 1);
-        scene.idle(44);
-        deck.use(1, null);
-        deck.explain(2, 1, "Empty-hand right-click to take back the last unfinished item.");
-        stoveSlots(scene, 2);
-        scene.idle(42);
-        deck.change(2, 1, block("piranport_daily:stove"));
-        scene.world().createItemEntity(new Vec3(2.5, 2.05, 2.5), new Vec3(.03, .18, 0), stack("piranport_daily:cooked_rice"));
-        deck.explain(2, 1, "Cooked food pops out of the top. Pick it up.");
-        scene.markAsFinished();
-    }
-
     private static void keyGrid(SceneBuilder scene, String corner) {
         String a = "aluminum_ingot";
         recipe(scene, CRAFT, "dungeon_key_1_1", 1, corner, a, a, a, "minecraft:copper_ingot", a, a, a, a);
@@ -272,23 +222,6 @@ final class HarborWorkshopScenes {
             if (step == 1 && tick < 35) PonderActions.drag(g, paper, 12, 54, 80, 56, tick / 34f);
             if (step == 2 && tick >= 45) PonderActions.drag(g, original, 8, 24, 80, 56, (tick - 45) / 25f);
             g.pose().popPose();
-        });
-    }
-
-    private static void stoveSlots(SceneBuilder scene, int step) {
-        var rice = stack("piranport_daily:rice");
-        var potato = stack("minecraft:potato");
-        var cooked = stack("piranport_daily:cooked_rice");
-        PonderActions.show(scene, 103, (g, tick) -> {
-            for (int i = 0; i < 8; i++) {
-                var content = ItemStack.EMPTY;
-                if (i == 0 && (step != 0 || tick >= 24)) content = step == 2 && tick >= 42 ? cooked : rice;
-                if (i == 1 && step == 1 && tick >= 22 && tick < 44) content = potato;
-                PonderActions.slot(g, 27 + i % 4 * 21, 11 + i / 4 * 22, content, 0);
-            }
-            if (step == 0 && tick < 24) PonderActions.drag(g, rice, 6, 35, 27, 11, tick / 23f);
-            if (step == 1 && tick < 22) PonderActions.drag(g, potato, 6, 35, 48, 11, tick / 21f);
-            if (step == 1 && tick >= 44 && tick < 72) PonderActions.drag(g, potato, 48, 11, 6, 35, (tick - 44) / 27f);
         });
     }
 }

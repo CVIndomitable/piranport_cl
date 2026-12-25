@@ -71,10 +71,6 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_smoke_candle, "piranport:smoke_candle");
         scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_detection, "piranport:standard_surface_radar", "piranport:standard_aa_radar", "piranport:standard_sonar");
         scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_fire_control, "piranport:standard_fire_control_radar");
-        if (BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse("piranport_daily:stone_mill"))) {
-            HarborLifeScenes.add(scenes);
-            HarborAddonScenes.add(scenes);
-        }
         String[] entrances = java.util.stream.Stream.concat(
                 java.util.stream.Stream.of("piranport:dungeon_lectern"),
                 com.piranport.registry.DungeonKeyItems.ALL_STAGES.stream()
@@ -98,9 +94,6 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.CORE, "deck5", RiggingAppearanceOverlay::story,
                 "piranport:small_ship_core", "piranport:medium_ship_core",
                 "piranport:large_ship_core", "piranport:submarine_ship_core");
-        scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_stone_mill, "piranport_daily:stone_mill", "piranport_daily:cooking_pot", "piranport_daily:cutting_board");
-        scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_cooking_pot, "piranport_daily:stove", "piranport_daily:stone_mill", "piranport_daily:cooking_pot", "piranport_daily:cutting_board");
-        scenes.add(PortChapter.LIFE, "deck5", PortScenes::processing_cutting_board, "piranport_daily:stone_mill", "piranport_daily:cooking_pot", "piranport_daily:cutting_board");
         scenes.add(PortChapter.SUPPLY, "reload_layout", PortScenes::reload_facility_reload_layout, "piranport:reload_facility");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::reload_facility_reload_rules, "piranport:reload_facility");
         scenes.add(PortChapter.CORE, "deck5", PortScenes::skin_core_apply_skin, "piranport:skin_core_4", "piranport:skin_core_18");
@@ -112,7 +105,7 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::torpedo_manual_reload_manual_load, "piranport:quad_torpedo_launcher", "piranport:torpedo_533mm", "piranport:torpedo_reload");
         scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::torpedo_manual_reload_reload_rules, "piranport:quad_torpedo_launcher", "piranport:torpedo_533mm", "piranport:torpedo_reload");
         scenes.add(PortChapter.AIR, "deck9", PortScenes::torpedo_run_torpedo_attack_profile, "piranport:swordfish_torpedo", "piranport:aerial_torpedo");
-        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::villager_economy_trade_cycle, "piranport:hentai_trophy", "piranport:weapon_workbench", "piranport:ammo_workbench", "piranport_daily:stone_mill");
+        scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::villager_economy_trade_cycle, "piranport:hentai_trophy", "piranport:weapon_workbench", "piranport:ammo_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::weapon_workbench_weapon_synthesis, "piranport:weapon_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::weapon_workbench_weapon_in_use, "piranport:weapon_workbench");
     }
@@ -580,82 +573,6 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void processing_stone_mill(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("processing_stone_mill", "Stone Mill: Input, Processing and Output");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport_daily:stone_mill")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
-        PonderActions.recipe(scene, PonderActions.Layout.MILL, "piranport_daily:flour", 1, "minecraft:wheat");
-        scene.overlay().showText(80).text("Right-click the Stone Mill to open its inventory and insert recipe ingredients. Wheat can be ground into flour.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.world().setBlocks(util.select().fromTo(2, 2, 2, 2, 2, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:hopper")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 2, 2, 2, 2, 2), Direction.DOWN);
-        scene.overlay().showText(80).text("Use hoppers above or beside the mill for automatic input. The mill does not collect loose items dropped onto it.").pointAt(new Vec3(2.5, 1.4, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.world().setBlocks(util.select().fromTo(2, 0, 2, 2, 0, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:hopper")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 0, 2, 2, 0, 2), Direction.DOWN);
-        scene.effects().indicateSuccess(new BlockPos(2, 0, 2));
-        scene.overlay().showText(80).text("Automation tip: feed from the top or sides and collect products from the bottom with hoppers or other logistics devices.").pointAt(new Vec3(2.5, 0.8, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.markAsFinished();
-    }
-
-    private static void processing_cooking_pot(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("processing_cooking_pot", "Cooking Pot: Heat and Cooking");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:campfire")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
-        scene.world().setBlocks(util.select().fromTo(2, 2, 2, 2, 2, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport_daily:cooking_pot")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 2, 2, 2, 2, 2), Direction.DOWN);
-        scene.overlay().showText(80).text("The Cooking Pot needs a valid heat source underneath, such as a stove or a lit campfire.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.world().createItemEntity(new Vec3(2.5, 3.5, 2.5), Vec3.ZERO, item("piranport_daily:tofu"));
-        PonderActions.recipe(scene, PonderActions.Layout.POT, "piranport_daily:salted_egg_tofu", 1, "piranport_daily:tofu", "piranport_daily:salt");
-        scene.overlay().showText(80).text("Add tofu and salt for one serving of salted egg tofu. Drop them in from above or use top or side hoppers.").pointAt(new Vec3(2.5, 3.2, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.world().setBlocks(util.select().fromTo(3, 2, 2, 3, 2, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:barrel")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(3, 2, 2, 3, 2, 2), Direction.DOWN);
-        scene.effects().indicateSuccess(new BlockPos(2, 2, 2));
-        scene.world().createItemEntity(new Vec3(3.5, 3.5, 2.5), Vec3.ZERO, item("piranport_daily:salted_egg_tofu"));
-        scene.overlay().showText(80).text("When cooking is complete, products can be ejected into containers beside the pot.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.markAsFinished();
-    }
-
-    private static void processing_cutting_board(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("processing_cutting_board", "Cutting Board: Placing Ingredients and Empty-Hand Cutting");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport_daily:cutting_board")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
-        scene.overlay().showText(80).text("Hold an ingredient with a cutting recipe and right-click the board to place one item. This example uses cooked porkchop.").pointAt(new Vec3(2.5, 1.6, 2.5)).attachKeyFrame();
-        scene.overlay().showControls(new Vec3(2.5, 1.8, 2.5), Pointing.DOWN, 80).rightClick().withItem(item("minecraft:cooked_porkchop"));
-        scene.idle(90);
-        scene.overlay().showControls(new Vec3(2.5, 1.8, 2.5), Pointing.DOWN, 80).rightClick();
-        var pork = item("minecraft:cooked_porkchop");
-        var bacon = item("piranport_daily:bacon").copyWithCount(4);
-        PonderActions.show(scene, 170, (g, tick) -> {
-            PonderActions.slot(g, 12, 24, tick < 80 ? pork : ItemStack.EMPTY, 0);
-            for (int i = 0; i < 4; i++) {
-                int x = 39 + 14 * i;
-                g.fill(x, 28, x + 11, 36, tick >= 20 * (i + 1) ? 0xff239065 : 0xff777777);
-            }
-            PonderActions.slot(g, 104, 24, tick >= 80 ? bacon : ItemStack.EMPTY, 0);
-        });
-        scene.overlay().showText(80).text("Switch to an empty hand and right-click to cut. No knife or other tool is required. Cooked porkchop needs four cuts.").pointAt(new Vec3(2.5, 1.8, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
-        scene.world().createItemEntity(new Vec3(2.5, 1.75, 2.5), Vec3.ZERO, bacon);
-        scene.overlay().showText(80).text("Four bacon items drop when finished. Sneak and right-click with an empty hand to retrieve unfinished ingredients. Check JEI for other recipes.").pointAt(new Vec3(2.5, 1.3, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.markAsFinished();
-    }
-
     private static void reload_facility_reload_layout(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("reload_facility_reload_layout", "Four Slots and Hopper Connections");
         scene.configureBasePlate(0, 0, 5);
@@ -949,11 +866,7 @@ final class PortScenes implements PonderPlugin {
         scene.world().showSection(util.select().fromTo(1, 1, 1, 1, 1, 1), Direction.DOWN);
         scene.world().setBlocks(util.select().fromTo(2, 1, 1, 2, 1, 1), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport:ammo_workbench")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(2, 1, 1, 2, 1, 1), Direction.DOWN);
-        if (BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse("piranport_daily:stone_mill"))) {
-            scene.world().setBlocks(util.select().fromTo(3, 1, 1, 3, 1, 1), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranport_daily:stone_mill")).defaultBlockState(), false);
-            scene.world().showSection(util.select().fromTo(3, 1, 1, 3, 1, 1), Direction.DOWN);
-        }
-        scene.overlay().showText(110).text("The weapon and ammo workbenches attract a weaponsmith and a quartermaster. Harbor Life adds the farmer at the stone mill.").pointAt(new Vec3(2.5, 2.0, 1.5)).attachKeyFrame();
+        scene.overlay().showText(110).text("The weapon and ammo workbenches attract a weaponsmith and a quartermaster.").pointAt(new Vec3(2.5, 2.0, 1.5)).attachKeyFrame();
         scene.idle(120);
         scene.overlay().showControls(new Vec3(3.5, 2.0, 2.5), Pointing.DOWN, 80).rightClick();
         scene.overlay().showText(110).text("Trade with the appropriate villager and raise their profession level. Higher-level offers can exchange trophies for blueprints or certain equipment.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();

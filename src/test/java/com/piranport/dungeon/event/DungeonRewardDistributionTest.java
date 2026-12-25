@@ -31,6 +31,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("mc-bootstrap")
 class DungeonRewardDistributionTest {
+    @Test void goldenCatHasOneRationAndOneShellRewardWithOrWithoutLife() {
+        assertEquals(Map.of("piranport:exp_shell", 16, "minecraft:bread", 16),
+                MainlineRewardService.goldenCatRewards(false));
+        assertEquals(Map.of("piranport:exp_shell", 16, "piranport_daily:toast_bread", 16),
+                MainlineRewardService.goldenCatRewards(true));
+    }
+
     @Test void rewardUsesFrozenPlayerScale() {
         var data = new com.piranport.dungeon.saved.DungeonRaftRewards();
         UUID id = UUID.randomUUID();

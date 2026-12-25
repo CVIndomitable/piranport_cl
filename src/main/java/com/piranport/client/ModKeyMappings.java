@@ -24,6 +24,9 @@ public class ModKeyMappings {
     public static final KeyMapping TOGGLE_AUTO_LAUNCH =
             new KeyMapping("key.piranport.toggle_auto_mode", GLFW.GLFW_KEY_H, CATEGORY);
 
+    public static final KeyMapping ACTIVE_EQUIPMENT =
+            new KeyMapping("key.piranport.active_equipment", GLFW.GLFW_KEY_G, CATEGORY);
+
     public static final KeyMapping MANUAL_RELOAD =
             new KeyMapping("key.piranport.manual_reload", GLFW.GLFW_KEY_R, CATEGORY);
 

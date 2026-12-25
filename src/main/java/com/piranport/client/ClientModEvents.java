@@ -424,6 +424,7 @@ public class ClientModEvents {
         event.register(ModKeyMappings.FIRE_CONTROL_SELECT);
         event.register(ModKeyMappings.TOGGLE_AUTO_LAUNCH);
         event.register(ModKeyMappings.MANUAL_RELOAD);
+        event.register(ModKeyMappings.ACTIVE_EQUIPMENT);
         event.register(ModKeyMappings.SWITCH_AMMO);
     }
 

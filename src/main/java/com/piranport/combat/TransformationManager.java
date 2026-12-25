@@ -364,6 +364,7 @@ public class TransformationManager {
             else if (s.getItem() instanceof EngineItem engine) total += engine.getWeight();
             else if (s.getItem() instanceof TorpedoReloadItem tr) total += tr.getWeight();
             else if (s.getItem() instanceof com.piranport.item.AutoCIWSItem ciws) total += ciws.getWeight();
+            else total += Math.max(0, ActiveEquipment.weight(s.getItem()));
         }
         return total;
     }

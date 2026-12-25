@@ -119,6 +119,10 @@ public class FireControlInputHandler {
      */
     public static void handleManualReloadKey(Minecraft mc, boolean transformed, boolean inReconMode) {
         if (mc.player == null) return;
+        while (ModKeyMappings.ACTIVE_EQUIPMENT.consumeClick()) {
+            if (transformed && !inReconMode) PacketDistributor.sendToServer(
+                    new com.piranport.network.ActiveEquipmentPayload(net.minecraft.client.gui.screens.Screen.hasShiftDown()));
+        }
         while (ModKeyMappings.MANUAL_RELOAD.consumeClick()) {
             if (!transformed || inReconMode) continue;
             PacketDistributor.sendToServer(new ManualReloadPayload());

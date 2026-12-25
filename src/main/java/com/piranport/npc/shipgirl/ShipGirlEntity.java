@@ -607,13 +607,25 @@ public class ShipGirlEntity extends PathfinderMob {
                     return InteractionResult.SUCCESS;
                 }
             }
-            var food = held.getFoodProperties(player);
-            if (food == null) return InteractionResult.PASS;
-            addGrowthRapport(food.saturation() * 0.02);
-            heal((float) Math.ceil(food.nutrition() + food.saturation() / 2));
+            if (!applyFood(player, held)) return InteractionResult.PASS;
         }
         if (!player.getAbilities().instabuild) held.shrink(1);
         return InteractionResult.SUCCESS;
+    }
+
+    public boolean canDine(ServerPlayer player) {
+        return growth != null && !temporaryFollower && isAlive() && level() == player.level()
+                && player.isAlive() && !player.isSpectator() && player.getUUID().equals(getFollowerOwner())
+                && !isFollowingOrder() && getTarget() == null;
+    }
+
+    /** 直接投喂和用餐共用结算，食物由各自的来源扣除。 */
+    public boolean applyFood(Player player, ItemStack stack) {
+        var food = stack.getFoodProperties(player);
+        if (food == null || growth == null || stack.isEmpty()) return false;
+        addGrowthRapport(food.saturation() * 0.02);
+        heal((float) Math.ceil(food.nutrition() + food.saturation() / 2));
+        return true;
     }
 
     public boolean isSmallEscort() {

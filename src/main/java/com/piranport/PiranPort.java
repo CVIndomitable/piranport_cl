@@ -75,6 +75,7 @@ public class PiranPort {
     }
 
     public PiranPort(IEventBus modEventBus, ModContainer modContainer) {
+        modEventBus.addListener(com.piranport.combat.ActiveEquipment::publish);
         ModDataComponents.DATA_COMPONENTS.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
         ModItems.ITEMS.register(modEventBus);

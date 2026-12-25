@@ -496,7 +496,7 @@ public class ShipGirlEntity extends PathfinderMob {
         var type = com.piranport.item.ShipType.valueOf(hull.name());
         double speed = net.minecraft.util.Mth.lerp(Math.min(ratio, 1), type.effectiveEmptySpeed(), type.effectiveFullLoadSpeed());
         speed += equipment(com.piranport.item.EngineItem.class).mapToDouble(com.piranport.item.EngineItem::getSpeedBonus).sum();
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(ratio > 1.50 ? 0 : 0.30 * speed * (lowGrowthFuel() ? 0.5 : 1));
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(ratio > 1.50 ? 0 : 0.30 * speed * ShipGirlRoster.Hull.speedScale(growth.getInt("Level")) * (lowGrowthFuel() ? 0.5 : 1));
     }
 
     private CompoundTag growthSnapshot() {
@@ -548,6 +548,7 @@ public class ShipGirlEntity extends PathfinderMob {
     private InteractionResult interactRaisedFollower(Player player, ItemStack held) {
         if (player.isSpectator()) return InteractionResult.PASS;
         if (held.isEmpty()) {
+            cargo.refundTo(player);
             if (player.isShiftKeyDown()) cycleOrder(player);
             else ((ServerPlayer) player).openMenu(new net.minecraft.world.SimpleMenuProvider(
                     (id, inventory, viewer) -> new ShipGirlMenu(id, inventory, cargo, this), getDisplayName()),

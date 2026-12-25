@@ -22,7 +22,7 @@ public final class ShipGirlMenu extends AbstractContainerMenu {
     private final int[] stats = new int[13];
 
     public static ShipGirlMenu fromNetwork(int id, Inventory inventory, RegistryFriendlyByteBuf buf) {
-        return new ShipGirlMenu(id, inventory, new SimpleContainer(26), null);
+        return new ShipGirlMenu(id, inventory, new SimpleContainer(25), null);
     }
 
     ShipGirlMenu(int id, Inventory inventory, Container cargo, ShipGirlEntity girl) {
@@ -37,14 +37,13 @@ public final class ShipGirlMenu extends AbstractContainerMenu {
                 @Override public void set(int value) { stats[index] = value; }
             });
         }
-        for (int i = 0; i < 26; i++) {
+        for (int i = 0; i < 25; i++) {
             int index = i;
             addSlot(new Slot(cargo, index, 9 + i % 9 * 18, 71 + i / 9 * 18) {
                 @Override public boolean isActive() {
                     return page() == EQUIPMENT && (index < 18
                             || index < 22 && index - 18 < stat(11)
-                            || index >= 22 && index < 25 && index - 22 < stat(12)
-                            || index == 25 && stat(7) != 0);
+                            || index >= 22 && index < 25 && index - 22 < stat(12));
                 }
                 @Override public boolean mayPlace(ItemStack stack) {
                     return isActive() && cargo.canPlaceItem(index, stack);
@@ -86,11 +85,11 @@ public final class ShipGirlMenu extends AbstractContainerMenu {
         if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
-        if (index < 26) {
-            if (!moveItemStackTo(stack, 26, slots.size(), true)) return ItemStack.EMPTY;
+        if (index < 25) {
+            if (!moveItemStackTo(stack, 25, slots.size(), true)) return ItemStack.EMPTY;
         } else {
             if (page() != EQUIPMENT) return ItemStack.EMPTY;
-            moveItemStackTo(stack, 18, 26, false);
+            moveItemStackTo(stack, 18, 25, false);
             if (!stack.isEmpty()) moveItemStackTo(stack, 0, 18, false);
         }
         if (stack.getCount() == original.getCount()) return ItemStack.EMPTY;

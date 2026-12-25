@@ -58,8 +58,8 @@ public enum ShipGirlRoster {
     }
 
     public enum Hull {
-        SMALL(16, 0.2, 8, 4, 2, 2, 60, 12, 64, 32), MEDIUM(24, 0.3, 12, 8, 3, 3, 120, 8, 76, 36),
-        LARGE(32, 0.4, 16, 12, 4, 3, 180, 6, 80, 50), SUBMARINE(10, 0.15, 4, 0, 2, 2, 60, 12, 56, 32);
+        SMALL(16, 10, 8, 4, 2, 2, 60, 12, 64, 32), MEDIUM(24, 14, 12, 8, 3, 3, 120, 8, 76, 36),
+        LARGE(32, 18, 16, 12, 4, 3, 180, 6, 80, 50), SUBMARINE(10, 5, 4, 0, 2, 2, 60, 12, 56, 32);
 
         private final int health;
         private final double growth;
@@ -86,7 +86,10 @@ public enum ShipGirlRoster {
             this.loadGrowth = loadGrowth;
         }
 
-        public double health(int level) { return health + growth * (level - 1); }
+        public double health(int level) { return health + growth * (Math.clamp(level, 1, 100) - 1) / 99; }
+        public static double speedScale(int level) {
+            return 0.82 + 0.18 * (Math.clamp(level, 1, 100) - 1) / 99;
+        }
         public int armor() { return armor; }
         public int toughness() { return toughness; }
         public int weaponSlots() { return weapons; }

@@ -9,6 +9,7 @@ public final class MaidCompatClient {
     private MaidCompatClient() {}
 
     public static void init() {
+        if (net.neoforged.fml.ModList.get().isLoaded("yes_steve_model")) return;
         NeoForge.EVENT_BUS.addListener(MaidCompatClient::onRenderMaid);
     }
 

@@ -165,7 +165,7 @@ public class VillagerTradeHandler {
         addTrade(t.get(2), sellItem("minecraft:emerald", 12, "depth_charge", 8, EMERALD_USES, 2));
 
         // 命名鱼雷、磁性/声导、610 标准与舰载火箭弹：绿宝石交易。
-        addTrade(t.get(2), sellItem("minecraft:emerald", 32, "torpedo_533mm", 8, EMERALD_USES, 2));
+        addTrade(t.get(2), sellItem("minecraft:emerald", 20, "torpedo_533mm", 8, EMERALD_USES, 2));
         addTrade(t.get(2), sellRandomItem("minecraft:emerald", 80,
                 pool("torpedo_533mm_g7a", "torpedo_533mm_mk14", "torpedo_530mm_type95",
                         "torpedo_533mm_53_38"), 8, EMERALD_USES, 2));

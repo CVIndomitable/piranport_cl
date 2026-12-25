@@ -12,13 +12,13 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-/** 前两行为补给，第三行为四个武器格、三个强化格和信物格。 */
+/** 前两行为补给，第三行为四个武器格、三个强化格。 */
 final class ShipGirlInventory extends SimpleContainer {
     private final ShipGirlEntity girl;
     private final ShipGirlRoster.Hull hull;
 
     ShipGirlInventory(ShipGirlEntity girl, ShipGirlRoster.Hull hull) {
-        super(26);
+        super(25);
         this.girl = girl;
         this.hull = hull;
     }
@@ -38,7 +38,7 @@ final class ShipGirlInventory extends SimpleContainer {
                 && (item instanceof ArmorPlateItem || item instanceof EngineItem || item instanceof SonarItem
                 || item instanceof AutoCIWSItem || item instanceof RadarItem || item instanceof FireControlRadarItem
                 || item instanceof DepthChargeLauncherItem);
-        return slot == 25 && girl.isSworn() && stack.is(com.piranport.registry.ModItems.OATH_RING.get());
+        return false;
     }
 
     Stream<ItemStack> equipment() {
@@ -98,17 +98,38 @@ final class ShipGirlInventory extends SimpleContainer {
             entry.put("Stack", stack.save(girl.registryAccess()));
             result.add(entry);
         }
+        if (!refund.isEmpty()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putInt("Slot", -1);
+            entry.put("Stack", refund.save(girl.registryAccess()));
+            result.add(entry);
+        }
         return result;
+    }
+
+    // 旧档额外放入的戒指优先退回补给栏，满仓时随核心保留，待主人取回。
+    private ItemStack refund = ItemStack.EMPTY;
+
+    void refundTo(Player owner) {
+        if (!refund.isEmpty()) {
+            owner.getInventory().placeItemBackInInventory(refund);
+            refund = ItemStack.EMPTY;
+        }
     }
 
     void loadSlots(ListTag entries) {
         for (var tag : entries) {
             if (!(tag instanceof CompoundTag entry)) continue;
             int i = entry.getInt("Slot");
+            if (i == 25 || i == -1) {
+                refund = ItemStack.parse(girl.registryAccess(), entry.getCompound("Stack")).orElse(ItemStack.EMPTY);
+                continue;
+            }
             if (i < 0 || i >= getContainerSize()) continue;
             ItemStack.parse(girl.registryAccess(), entry.getCompound("Stack"))
                     .filter(stack -> canPlaceItem(i, stack)).ifPresent(stack -> setItem(i, stack));
         }
+        refund = storeSupply(refund);
     }
 
 }

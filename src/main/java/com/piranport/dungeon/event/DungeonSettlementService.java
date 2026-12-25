@@ -78,8 +78,8 @@ public final class DungeonSettlementService {
             if (com.piranport.npc.follower.DungeonFollowerManager.isHeavilyDamaged(girl)) continue;
             if (d.startedWithFollower(i.getInstanceId(), n.nodeId(), girl.getUUID())) {
                 girl.awardGrowthExperience(followerXp);
+                girl.addGrowthRapport(0.1);
             }
-            if (completes) girl.addGrowthRapport(0.1);
         }
         // 拾取者与最终战参与者可以是不同玩家。
         for (ServerPlayer p : m.getPresentPlayers(i, l.getServer())) {

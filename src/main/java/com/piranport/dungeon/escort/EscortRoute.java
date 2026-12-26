@@ -40,6 +40,41 @@ public final class EscortRoute {
         this.stallZ = points.get(0).z;
     }
 
+    /** 位置以护航目标为参照，船和目标换场时航线的游标及停滞计时不变。 */
+    public net.minecraft.nbt.CompoundTag save(Vec3 target) {
+        var tag = new net.minecraft.nbt.CompoundTag();
+        var path = new net.minecraft.nbt.ListTag();
+        for (var point : points) {
+            var relative = point.subtract(target);
+            for (double value : new double[]{relative.x, relative.y, relative.z})
+                path.add(net.minecraft.nbt.DoubleTag.valueOf(value));
+        }
+        tag.put("Points", path);
+        tag.putBoolean("Unreachable", unreachable);
+        tag.putInt("Cursor", cursor);
+        tag.putInt("Ticks", ticksSincePlan);
+        tag.putInt("Stall", stallTicks);
+        tag.putDouble("StallX", stallX - target.x);
+        tag.putDouble("StallZ", stallZ - target.z);
+        return tag;
+    }
+
+    public static EscortRoute load(net.minecraft.nbt.CompoundTag tag, Vec3 target) {
+        var path = tag.getList("Points", net.minecraft.nbt.Tag.TAG_DOUBLE);
+        if (path.isEmpty() || path.size() % 3 != 0) throw new IllegalArgumentException("护航航线损坏");
+        var points = new ArrayList<Vec3>();
+        for (int i = 0; i < path.size(); i += 3)
+            points.add(target.add(path.getDouble(i), path.getDouble(i+1), path.getDouble(i+2)));
+        var route = new EscortRoute(points, tag.getBoolean("Unreachable"));
+        route.cursor = tag.getInt("Cursor");
+        if (route.cursor < 0 || route.cursor >= points.size()) throw new IllegalArgumentException("护航航段越界");
+        route.ticksSincePlan = tag.getInt("Ticks");
+        route.stallTicks = tag.getInt("Stall");
+        route.stallX = target.x + tag.getDouble("StallX");
+        route.stallZ = target.z + tag.getDouble("StallZ");
+        return route;
+    }
+
     public static EscortRoute planned(List<Vec3> points) {
         return new EscortRoute(points, false);
     }

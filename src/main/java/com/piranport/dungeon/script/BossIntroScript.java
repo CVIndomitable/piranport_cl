@@ -60,6 +60,7 @@ public class BossIntroScript implements DungeonScript {
 
     private final UUID instanceId;
     private final String nodeId;
+    @Override public String nodeId() { return nodeId; }
     private final String stageDisplayName;
     private final String stageId;
     private final List<UUID> playerUuids;

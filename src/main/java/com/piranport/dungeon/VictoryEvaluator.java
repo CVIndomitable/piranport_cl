@@ -71,9 +71,9 @@ public final class VictoryEvaluator {
             case KILL_ALL -> checkKillAll(level, instance, stage, obj);
             case KILL_BOSS -> stage != null && !stage.bossNodes().isEmpty()
                     && instance.getClearedNodes().containsAll(stage.bossNodes());
-            case SURVIVE -> checkSurvive(level, instance, obj);
+            case SURVIVE -> checkSurvive(level, instance, obj, instance.getCurrentNode());
             case ESCORT -> checkEscort(level, instance);
-            case REACH_POINT -> checkReachPoint(level, instance, stage, obj);
+            case REACH_POINT -> checkReachPoint(level, instance, stage, obj, stage == null ? null : stage.startNode());
             case CAPTURE_FLAG -> checkCaptureFlag(level, instance, stage);
             case DEFEND_POINT, COLLECT_ITEMS, PUZZLE ->
                     // 业务判定由关卡脚本侧填充（决策 §副本/06：业务判定留待关卡脚本）
@@ -94,11 +94,10 @@ public final class VictoryEvaluator {
         // 优先检查当前实例中仍存活的副本实体；节点已清空时允许使用持久化进度兜底。
         if (level != null) {
             String instanceTag = "dungeon_instance_" + instance.getInstanceId();
-            boolean active = level.getEntitiesOfClass(LivingEntity.class,
-                    new AABB(instance.getUsableMinX(), level.getMinBuildHeight(), instance.getUsableMinZ(),
-                            instance.getUsableMaxX() + 1, level.getMaxBuildHeight(), instance.getUsableMaxZ() + 1),
-                    e -> e.isAlive() && e.getTags().contains(instanceTag)).stream().findAny().isPresent();
-            if (active) return false;
+            for (String node : instance.getEnteredNodes()) {
+                if (instance.leased(node) && !level.getEntitiesOfClass(LivingEntity.class, instance.nodeBox(level, node),
+                        e -> e.isAlive() && e.getTags().contains(instanceTag)).isEmpty()) return false;
+            }
         }
         if (!obj.requireAllNodesCleared()) return false;
         for (NodeData n : stage.nodes().values()) {
@@ -112,10 +111,10 @@ public final class VictoryEvaluator {
     }
 
     /** SURVIVE：坚持 N 秒（决策 §副本/06）。 */
-    private static boolean checkSurvive(ServerLevel level, DungeonInstance instance, StageData.VictoryObjectives obj) {
-        if (level == null || obj.surviveSeconds() <= 0 || instance.getCurrentNode() == null) return false;
+    private static boolean checkSurvive(ServerLevel level, DungeonInstance instance, StageData.VictoryObjectives obj, String node) {
+        if (level == null || obj.surviveSeconds() <= 0 || node == null) return false;
         return com.piranport.dungeon.saved.DungeonSettlementData.get(level)
-                .elapsedMillis(instance.getInstanceId(), instance.getCurrentNode()) >= obj.surviveSeconds() * 1000L;
+                .elapsedMillis(instance.getInstanceId(), node) >= obj.surviveSeconds() * 1000L;
     }
 
     /** ESCORT：当前节点是护航节点，且它的运输船已抵达目标点。 */
@@ -183,13 +182,17 @@ public final class VictoryEvaluator {
             }
             return;
         }
+        if (current == null) return;
         for (VictoryCondition condition : stage.victoryConditions()) {
-            if ((condition == VictoryCondition.REACH_POINT
-                    || condition == VictoryCondition.SURVIVE)
-                    && checkSingle(level, instance, condition)) {
+            boolean won = switch (condition) {
+                case REACH_POINT -> checkReachPoint(level, instance, stage, stage.victoryObjectives(), current.nodeId());
+                case SURVIVE -> checkSurvive(level, instance, stage.victoryObjectives(), current.nodeId());
+                default -> false;
+            };
+            if (won) {
                 com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(level,
-                        instance.getNodeSpawnPos(instance.getCurrentNode()).offset(4, 0, 0),
-                        instance.getInstanceId(), instance.getCurrentNode());
+                        instance.getNodeSpawnPos(current.nodeId()).offset(4, 0, 0),
+                        instance.getInstanceId(), current.nodeId());
                 break;
             }
         }
@@ -200,9 +203,9 @@ public final class VictoryEvaluator {
      * 任意 instance 内玩家距离目标点 ≤ 4 格即视为抵达。
      */
     private static boolean checkReachPoint(ServerLevel level, DungeonInstance instance,
-                                           StageData stage, StageData.VictoryObjectives obj) {
-        if (level == null || stage == null || obj.reachPointOffset() == null) return false;
-        BlockPos center = instance.getNodeSpawnPos(stage.startNode());
+                                           StageData stage, StageData.VictoryObjectives obj, String node) {
+        if (level == null || stage == null || !instance.leased(node) || obj.reachPointOffset() == null) return false;
+        BlockPos center = instance.getNodeSpawnPos(node);
         BlockPos target = center.offset(
                 obj.reachPointOffset()[0],
                 obj.reachPointOffset()[1],

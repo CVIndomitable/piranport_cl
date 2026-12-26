@@ -57,6 +57,8 @@ public final class DungeonNodeRouter {
                           ServerPlayer player, ItemStack keyStack, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (dungeonLevel == null) return EntryResult.UNAVAILABLE;
+        if (instance.pooled() && !com.piranport.dungeon.instance.ArenaSnapshots.prepare(dungeonLevel, instance, node.nodeId()))
+            return EntryResult.BUILDING;
         if (instance.hasEnteredNode(node.nodeId())) {
             teleportToNode(player, instance, node.nodeId(), instance.getPlayerSpawnPos(node.nodeId()), player.getYRot(), formation);
         } else {
@@ -183,13 +185,16 @@ public final class DungeonNodeRouter {
     /** 所有重返路径共用副本维度与 HUD 同步；不改变正在运行脚本的当前节点。 */
     public static void teleportToNode(ServerPlayer player, DungeonInstance instance,
                                      String nodeId, BlockPos spawn, float yaw) {
-        teleportToNode(player, instance, nodeId, spawn, yaw, null);
+        var level = DungeonEventHandler.getDungeonLevel(player.server);
+        if (level == null || !com.piranport.dungeon.instance.ArenaSnapshots.prepare(level, instance, nodeId)) return;
+        teleportToNode(player, instance, nodeId, instance.getPlayerSpawnPos(nodeId), yaw, null);
     }
 
     static void teleportToNode(ServerPlayer player, DungeonInstance instance, String nodeId,
                                BlockPos spawn, float yaw, EntryFormation formation) {
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
-        if (dungeonLevel == null) return;
+        if (dungeonLevel == null || !instance.readyForPlay(nodeId)
+                || instance.pooled() && !nodeId.equals(instance.nodeAt(spawn))) return;
         // 入口平台由地形管线生成，进入时不能覆写地图。
         boolean entering = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance;
         if (entering) DungeonBranchRouter.onReentry(player, instance);

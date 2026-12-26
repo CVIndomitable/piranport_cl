@@ -12,6 +12,7 @@ import net.minecraft.world.entity.Entity;
  * survive server restart (otherwise players would be stranded mid-dungeon).
  */
 public interface DungeonScript {
+    default String nodeId() { return ""; }
     /** Called once per server tick. Returns true if persistent state changed this tick. */
     boolean tick(ServerLevel dungeonLevel);
 

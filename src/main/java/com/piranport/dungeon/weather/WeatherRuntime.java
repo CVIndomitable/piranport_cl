@@ -42,7 +42,7 @@ public final class WeatherRuntime {
     public static SceneData effectiveScene(ServerLevel level, DungeonInstance instance, String nodeId) {
         SceneData raw = rawScene(instance, nodeId);
         boolean taihouOnField = raw != null && raw != SceneData.DAY
-                && !level.getEntitiesOfClass(DeepOceanTaihouEntity.class, usableBox(level, instance),
+                && !level.getEntitiesOfClass(DeepOceanTaihouEntity.class, instance.nodeBox(level, nodeId),
                         e -> e.isAlive() && hasNodeTags(e, instance, nodeId)).isEmpty();
         return WeatherRules.effectiveScene(raw, taihouOnField);
     }
@@ -62,13 +62,17 @@ public final class WeatherRuntime {
         UUID group = victim.getFleetGroupId();
         DungeonInstance instance = instanceOf(level, victim);
         if (group == null || instance == null) return false;
-        return !level.getEntitiesOfClass(DeepOceanTaihouEntity.class, usableBox(level, instance),
+        return !level.getEntitiesOfClass(DeepOceanTaihouEntity.class, instance.nodeBox(level, instance.nodeAt(victim.blockPosition())),
                 t -> t.isAlive() && group.equals(t.getFleetGroupId())).isEmpty();
     }
 
     public static void tick(ServerLevel level, DungeonInstance instance) {
         if (instance.getState() != DungeonInstance.State.ACTIVE || instance.getCurrentNode() == null) return;
-        String nodeId = instance.getCurrentNode();
+        if (!instance.pooled()) tickNode(level, instance, instance.getCurrentNode());
+        else for (var node : instance.getEnteredNodes()) if (instance.running(node)) tickNode(level, instance, node);
+    }
+
+    private static void tickNode(ServerLevel level, DungeonInstance instance, String nodeId) {
 
         if (WeatherRules.isLightningTick(level.getGameTime(),
                 ModCommonConfig.WEATHER_STORM_LIGHTNING_PERIOD_TICKS.get())) {
@@ -84,6 +88,7 @@ public final class WeatherRuntime {
         float damage = ModCommonConfig.WEATHER_STORM_LIGHTNING_DAMAGE.get().floatValue();
         int oneIn = ModCommonConfig.WEATHER_STORM_LIGHTNING_ONE_IN.get();
         for (ServerPlayer player : DungeonInstanceManager.get(level).getPresentPlayers(instance, level.getServer())) {
+            if (instance.pooled() && !nodeId.equals(instance.nodeAt(player.blockPosition()))) continue;
             if (level.getRandom().nextInt(oneIn) != 0) continue;
             player.hurt(level.damageSources().lightningBolt(), damage);
         }
@@ -97,7 +102,7 @@ public final class WeatherRuntime {
         boolean glowSubmarines = WeatherRules.highlightsSubmarines(scene);
 
         for (AbstractDeepOceanEntity enemy : level.getEntitiesOfClass(AbstractDeepOceanEntity.class,
-                usableBox(level, instance), e -> e.isAlive() && hasInstanceTag(e, instance))) {
+                instance.nodeBox(level, nodeId), e -> e.isAlive() && hasInstanceTag(e, instance))) {
             boolean inNode = hasNodeTags(enemy, instance, nodeId);
             setFollowRangeMultiplier(enemy, inNode ? followMultiplier : 1.0);
             boolean glow = inNode && (glowAll || (glowSubmarines && enemy instanceof DeepOceanSubmarineEntity));
@@ -125,7 +130,7 @@ public final class WeatherRuntime {
     private static SceneData currentScene(ServerLevel level, ServerPlayer player) {
         DungeonInstance instance = DungeonInstanceManager.get(level).getInstanceForPlayer(player);
         if (instance == null || instance.getCurrentNode() == null) return SceneData.DAY;
-        return effectiveScene(level, instance, instance.getCurrentNode());
+        return effectiveScene(level, instance, instance.pooled() ? instance.nodeAt(player.blockPosition()) : instance.getCurrentNode());
     }
 
     private static SceneData rawScene(DungeonInstance instance, String nodeId) {
@@ -151,8 +156,4 @@ public final class WeatherRuntime {
         return hasInstanceTag(entity, instance) && entity.getTags().contains(NODE_TAG_PREFIX + nodeId);
     }
 
-    private static AABB usableBox(ServerLevel level, DungeonInstance instance) {
-        return new AABB(instance.getUsableMinX(), level.getMinBuildHeight(), instance.getUsableMinZ(),
-                instance.getUsableMaxX() + 1, level.getMaxBuildHeight(), instance.getUsableMaxZ() + 1);
-    }
 }

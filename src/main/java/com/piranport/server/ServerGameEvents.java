@@ -213,6 +213,7 @@ public class ServerGameEvents {
         DungeonInstanceManager mgr = DungeonInstanceManager.get(sl);
         DungeonInstance instance = mgr.getInstance(instanceId);
         if (instance == null || instance.getState() != DungeonInstance.State.ACTIVE
+                || instance.pooled() && !nodeId.equals(instance.nodeAt(entity.blockPosition()))
                 || instance.getClearedNodes().contains(nodeId)) return;
         if (entity.getTags().contains(com.piranport.dungeon.escort.EscortRuntime.TRANSPORT_TAG)) {
             com.piranport.dungeon.escort.EscortRuntime.onTransportLost(sl, instance, nodeId);
@@ -222,7 +223,7 @@ public class ServerGameEvents {
         var objectives = com.piranport.dungeon.saved.DungeonObjectiveData.get(sl);
         objectives.died(instanceId, nodeId, entity.getUUID());
 
-        if (DungeonScriptManager.get(sl.getServer()).getScript(instanceId) != null) return;
+        if (DungeonScriptManager.get(sl.getServer()).getScript(instanceId, nodeId) != null) return;
 
         var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return;

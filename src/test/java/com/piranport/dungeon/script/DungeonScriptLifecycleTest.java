@@ -16,6 +16,27 @@ import static org.junit.jupiter.api.Assertions.*;
 /** 覆盖暂停、恢复、持久化、终结及区块加载边界，防止无人时剧情继续推进。 */
 class DungeonScriptLifecycleTest {
     @Test
+    void movingOneScriptPreservesSiblingAndStage() {
+        var instance = instance(DungeonInstance.State.ACTIVE);
+        var id = instance.getInstanceId();
+        var manager = new DungeonScriptManager();
+        manager.start(id, new UlanScript(instance, "A", java.util.List.of()));
+        manager.start(id, new GoldencatcatScript(instance, "B", java.util.List.of()));
+        manager = DungeonScriptManager.load(manager.save(new CompoundTag(), null), null);
+        var sibling = manager.getScript(id, "B");
+        assertNotNull(sibling);
+        var before = new CompoundTag();
+        manager.getScript(id, "A").writeNbt(before);
+        var destination = new net.minecraft.core.BlockPos(4352, 64, -768);
+        assertTrue(manager.align(id, "A", destination));
+        assertSame(sibling, manager.getScript(id, "B"));
+        var after = new CompoundTag();
+        manager.getScript(id, "A").writeNbt(after);
+        before.put("SpawnPos", net.minecraft.nbt.NbtUtils.writeBlockPos(destination.offset(72, 0, -12)));
+        assertEquals(before, after);
+    }
+
+    @Test
     void suspendedScriptRetainsProgressAndResumesFromSameTimer() {
         DungeonInstance instance = instance(DungeonInstance.State.ACTIVE);
         DungeonScriptManager manager = new DungeonScriptManager();
@@ -31,7 +52,7 @@ class DungeonScriptLifecycleTest {
             manager.tickAll(null, id -> instance, ignored -> true);
         }
         assertEquals(1, script.ticks);
-        assertSame(script, manager.getScript(instance.getInstanceId()));
+        assertSame(script, manager.getScript(instance.getInstanceId(), ""));
         assertFalse(manager.isDirty());
 
         instance.setState(DungeonInstance.State.ACTIVE);
@@ -52,7 +73,7 @@ class DungeonScriptLifecycleTest {
         manager.tickAll(null, id -> instance, ignored -> true);
 
         assertEquals(0, script.ticks);
-        assertNull(manager.getScript(instance.getInstanceId()));
+        assertNull(manager.getScript(instance.getInstanceId(), ""));
         assertTrue(manager.isDirty());
     }
 
@@ -64,7 +85,7 @@ class DungeonScriptLifecycleTest {
         manager.start(id, script);
         manager.tickAll(null, ignored -> null, ignored -> true);
         assertEquals(0, script.ticks);
-        assertNull(manager.getScript(id));
+        assertNull(manager.getScript(id, ""));
     }
 
     @Test
@@ -78,7 +99,7 @@ class DungeonScriptLifecycleTest {
         instance.setState(DungeonInstance.State.ACTIVE);
         manager.tickAll(null, id -> instance, ignored -> false);
         assertEquals(0, script.ticks);
-        assertSame(script, manager.getScript(instance.getInstanceId()));
+        assertSame(script, manager.getScript(instance.getInstanceId(), ""));
 
         manager.tickAll(null, id -> instance, ignored -> true);
         assertEquals(1, script.ticks);
@@ -99,7 +120,7 @@ class DungeonScriptLifecycleTest {
 
         DungeonScriptManager restored = DungeonScriptManager.load(
                 original.save(new CompoundTag(), null), null);
-        CountingScript script = (CountingScript) restored.getScript(instance.getInstanceId());
+        CountingScript script = (CountingScript) restored.getScript(instance.getInstanceId(), "");
         assertNotNull(script);
         restored.tickAll(null, id -> instance, ignored -> true);
         assertEquals(1, script.ticks);
@@ -120,7 +141,7 @@ class DungeonScriptLifecycleTest {
         manager.tickAll(null, id -> instance, ignored -> true);
         manager.tickAll(null, id -> instance, ignored -> true);
         assertEquals(1, script.ticks, "出错后不能逐 tick 重试导致重复副作用");
-        assertSame(script, manager.getScript(instance.getInstanceId()));
+        assertSame(script, manager.getScript(instance.getInstanceId(), ""));
         CompoundTag saved = manager.save(new CompoundTag(), null);
         assertEquals(1, saved.getList("Scripts", Tag.TAG_COMPOUND).size());
     }

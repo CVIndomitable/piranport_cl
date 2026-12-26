@@ -185,7 +185,7 @@ public class DungeonEventHandler {
 
             // 2026-10-18：删除复活确认界面。与不死图腾的原版结算一致——背包里有图腾
             // 就直接消耗并传送回当前节点，不再弹确认框；没有图腾才回讲台。
-            String node = target.getCurrentNode();
+            String node = target.pooled() ? target.nodeAt(player.blockPosition()) : target.getCurrentNode();
             int totemSlot = findTotemSlot(player);
             ServerLevel dungeonLevel = getDungeonLevel(player.server);
             boolean revived = false;
@@ -345,6 +345,7 @@ public class DungeonEventHandler {
     public static void onPortalEntered(ServerPlayer player, DungeonInstance instance, String nodeId,
                                        String targetNodeId) {
         if (!instance.getClearedNodes().contains(nodeId)
+                || instance.pooled() && !nodeId.equals(instance.nodeAt(player.blockPosition()))
                 || DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance) {
             return;
         }
@@ -467,6 +468,11 @@ public class DungeonEventHandler {
 
         DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) player.level());
         DungeonInstance instance = mgr.getInstanceForPlayer(player);
+        long assigned = DungeonNodeBoundary.playerTile(player);
+        if (assigned != DungeonNodeBoundary.tile(player.blockPosition())) {
+            var source = mgr.at(DungeonNodeBoundary.clampInside(player.blockPosition(), assigned));
+            if (source != null && source.getPlayerUuids().contains(player.getUUID())) instance = source;
+        }
         if (instance == null) return;
 
         if (player.tickCount % 1200 == 0) mgr.touch(instance);
@@ -498,7 +504,7 @@ public class DungeonEventHandler {
             }
         }
         if (!groundBelow && player.getY() < com.piranport.dungeon.DungeonConstants.SEA_LEVEL) {
-            String nodeId = instance.getCurrentNode();
+            String nodeId = instance.pooled() ? instance.nodeAt(player.blockPosition()) : instance.getCurrentNode();
             BlockPos spawn = nodeId != null ? instance.getPlayerSpawnPos(nodeId) : null;
             if (spawn != null && DungeonNodeBoundary.tile(spawn) == tile) {
                 player.teleportTo(dungeonLevel, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,

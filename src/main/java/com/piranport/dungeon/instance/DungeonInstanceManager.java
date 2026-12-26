@@ -45,8 +45,16 @@ public class DungeonInstanceManager extends SavedData {
     // 保留 65 版已经分配但尚未插入钥匙的区域，认领后即从迁移表移除。
     private final Map<String, DungeonInstance> legacyReservations = new HashMap<>();
     // 区域索引只记录当前租户。旧版保留区不参与分配。
-    private final Map<Integer, String> slots = new java.util.TreeMap<>();
+    private final Map<Long, DungeonInstance> tenants = new HashMap<>();
+    private final Map<Long, String> slots = new java.util.TreeMap<>();
     private long generation;
+    private MinecraftServer server;
+
+    @Override
+    public boolean isDirty() {
+        // 实体移动及血量变化不会触发实例表 setDirty，世界保存时仍需覆盖所有在场清单。
+        return super.isDirty() || server != null && !tenants.isEmpty();
+    }
     private final Map<Long, DungeonInstance> regions = new HashMap<>();
     private final Set<DungeonInstance> active = new HashSet<>();
     private List<DungeonInstance> activeSnapshot;
@@ -58,13 +66,14 @@ public class DungeonInstanceManager extends SavedData {
 
     private void index(DungeonInstance instance) {
         instances.put(instance.getInstanceId(), instance);
-        if (instance.pooled() && instance.getInstanceIndex() >= 0) {
-            String old = slots.putIfAbsent(instance.getInstanceIndex(), instance.getStageId());
-            if (old != null && !old.equals(instance.getStageId())) throw new IllegalStateException("场地布局冲突");
-            generation = Math.max(generation, instance.epoch());
+        for (var arena : instance.arenas.values()) {
+            generation = Math.max(generation, arena.epoch);
+            if (arena.leased && (tenants.putIfAbsent(arena.tile, instance) != null
+                    || !arena.layout.equals(slots.getOrDefault(arena.tile, arena.layout))))
+                throw new IllegalStateException("节点场地冲突");
         }
         if (instance.getInstanceIndex() >= 0) nextIndex = Math.max(nextIndex, instance.getInstanceIndex() + 1);
-        if (instance.leased() && regions.putIfAbsent(region(instance.getRegionOriginX(), instance.getRegionOriginZ()), instance) != null)
+        if (!instance.pooled() && regions.putIfAbsent(region(instance.getRegionOriginX(), instance.getRegionOriginZ()), instance) != null)
             throw new IllegalStateException("同一场地出现两个活跃实例");
         if (instance.leased() && instance.getState() == DungeonInstance.State.ACTIVE) active.add(instance);
         activeSnapshot = null;
@@ -101,7 +110,6 @@ public class DungeonInstanceManager extends SavedData {
         }
 
         DungeonInstance instance = claimForKey(stageId, lecternPos, lecternDimension);
-        if (!acquire(instance)) return null;
         transition(instance, DungeonInstance.State.ACTIVE);
         return instance;
     }
@@ -128,44 +136,58 @@ public class DungeonInstanceManager extends SavedData {
         return instance;
     }
 
-    public DungeonInstance at(BlockPos pos) { return regions.get(region(pos.getX(), pos.getZ())); }
+    public DungeonInstance at(BlockPos pos) {
+        var tenant = tenants.get(DungeonNodeBoundary.tile(pos));
+        return tenant != null ? tenant : regions.get(region(pos.getX(), pos.getZ()));
+    }
 
-    // 已存档的位置、航线和回访门属于同一固定布局。旧钥匙等待原位，不能套用另一份绝对坐标。
-    public boolean acquire(DungeonInstance instance) {
+    public boolean acquire(DungeonInstance instance, String node) {
         if (instance.getState() == DungeonInstance.State.CLEANUP || instances.get(instance.getInstanceId()) != instance) return false;
-        if (instance.leased()) return true;
-        int slot = instance.getInstanceIndex();
-        if (slot < 0) {
-            for (var entry : slots.entrySet()) {
-                if (entry.getValue().equals(instance.getStageId()) && free(entry.getKey())) {
-                    slot = entry.getKey();
-                    break;
-                }
+        if (!instance.pooled()) return true;
+        if (instance.awaitingLayout()) return false;
+        var stage = DungeonRegistry.INSTANCE.stageFor(instance);
+        if (stage == null || !stage.nodes().containsKey(node)) return false;
+        String layout = NodeArena.layout(stage, stage.nodes().get(node));
+        var arena = instance.arenas.get(node);
+        if (arena != null) {
+            if (!layout.equals(arena.layout)) return false;
+            if (arena.leased) return tenants.get(arena.tile) == instance;
+            if (arena.pinned) return false;
+        }
+        Long tile = null;
+        for (var entry : slots.entrySet()) {
+            if (entry.getValue().equals(layout) && !tenants.containsKey(entry.getKey())) {
+                tile = entry.getKey();
+                break;
             }
-            if (slot < 0) slot = nextIndex++;
-        } else if (!free(slot)) return false;
-        instance.lease(slot, ++generation);
-        TerrainGenerationProgress.onInstanceCreated(instance.getInstanceId(), instance.getStageId(), slot);
-        index(instance);
+        }
+        if (tile == null) {
+            // 沿用旧分配高水位及隔离间距，防止相邻视距提前生成尚未指定布局的区块。
+            int grid = DungeonConstants.GRID_SIZE;
+            int spacing = DungeonConstants.REGION_SIZE;
+            int padding = DungeonConstants.MAP_BORDER_PADDING;
+            if ((long)(nextIndex / grid + 1) * spacing >= 29999984) return false;
+            tile = DungeonNodeBoundary.tile(new BlockPos(nextIndex % grid * spacing + padding, 0,
+                    nextIndex / grid * spacing + padding));
+            nextIndex++;
+            slots.put(tile, layout);
+        }
+        if (arena == null) instance.arenas.put(node, new NodeArena(layout, tile));
+        instance.move(node, tile, ++generation);
+        tenants.put(tile, instance);
         setDirty();
         return true;
     }
 
-    private boolean free(int index) {
-        long key = net.minecraft.world.level.ChunkPos.asLong(Math.floorMod(index, DungeonConstants.GRID_SIZE),
-                Math.floorDiv(index, DungeonConstants.GRID_SIZE));
-        return !regions.containsKey(key);
-    }
-
-    void release(DungeonInstance instance) {
-        if (!instance.pooled() || !instance.leased() || instance.pinned || instance.getState() == DungeonInstance.State.ACTIVE) return;
-        if (!regions.remove(region(instance.getRegionOriginX(), instance.getRegionOriginZ()), instance)) return;
-        instance.release();
+    void release(DungeonInstance instance, String node) {
+        var arena = instance.arenas.get(node);
+        if (arena == null || arena.pinned || !tenants.remove(arena.tile, instance)) return;
+        arena.leased = false;
         setDirty();
     }
 
-    java.util.List<DungeonInstance> tenants() {
-        return regions.values().stream().filter(DungeonInstance::pooled).toList();
+    List<DungeonInstance> tenants() {
+        return tenants.values().stream().distinct().toList();
     }
 
     private DungeonInstance claimForKey(String stageId, BlockPos lecternPos, String lecternDimension) {
@@ -321,11 +343,24 @@ public class DungeonInstanceManager extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         tag.putInt("NextIndex", nextIndex);
+        tag.putLong("Generation", generation);
+        var pool = new ListTag();
+        slots.forEach((tile, layout) -> {
+            var slot = new CompoundTag();
+            slot.putLong("Tile", tile);
+            slot.putString("Layout", layout);
+            pool.add(slot);
+        });
+        tag.put("NodePool", pool);
         ListTag list = new ListTag();
         for (DungeonInstance inst : instances.values()) {
             list.add(inst.save());
         }
         tag.put("Instances", list);
+        if (server != null && !tenants.isEmpty()) {
+            var level = DungeonEventHandler.getDungeonLevel(server);
+            if (level != null) tag.put("Recovery", ArenaSnapshots.recovery(level, this));
+        }
         ListTag reservations = new ListTag();
         for (DungeonInstance inst : legacyReservations.values()) {
             reservations.add(inst.save());
@@ -337,25 +372,46 @@ public class DungeonInstanceManager extends SavedData {
     public static DungeonInstanceManager load(CompoundTag tag, HolderLookup.Provider registries) {
         DungeonInstanceManager mgr = new DungeonInstanceManager();
         mgr.nextIndex = tag.getInt("NextIndex");
+        mgr.generation = tag.getLong("Generation");
+        for (var raw : tag.getList("NodePool", Tag.TAG_COMPOUND)) {
+            var slot = (CompoundTag) raw;
+            if (mgr.slots.put(slot.getLong("Tile"), slot.getString("Layout")) != null)
+                throw new IllegalStateException("场地重复");
+        }
+        var backups = tag.getCompound("Recovery");
         ListTag list = tag.getList("Instances", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             DungeonInstance inst = DungeonInstance.load(list.getCompound(i));
             if (list.getCompound(i).getLong("LastVisit") <= 0) mgr.setDirty();
+            for (var arena : inst.arenas.values()) {
+                String key = Long.toString(arena.tile);
+                if (!arena.leased || arena.pinned || !backups.contains(key, Tag.TAG_COMPOUND)) continue;
+                var backup = backups.getCompound(key);
+                if (backup.getLong("Epoch") != arena.epoch || !inst.getInstanceId().equals(backup.getUUID("Owner"))) continue;
+                NodeArena.read(backup, "Live", arena.parked);
+                arena.unloaded.forEach(arena.parked::putIfAbsent);
+                arena.unloaded.clear();
+                arena.leased = false;
+                mgr.setDirty();
+            }
             mgr.index(inst);
         }
         ListTag reservations = tag.getList("ReservedRegions", Tag.TAG_COMPOUND);
         for (int i = 0; i < reservations.size(); i++) {
             DungeonInstance inst = DungeonInstance.load(reservations.getCompound(i));
+            mgr.nextIndex = Math.max(mgr.nextIndex, inst.getInstanceIndex() + 1);
             if (!mgr.instances.containsKey(inst.getInstanceId())) mgr.legacyReservations.put(inst.getStageId(), inst);
         }
         return mgr;
     }
 
     public static DungeonInstanceManager get(ServerLevel level) {
-        return level.getServer().overworld().getDataStorage().computeIfAbsent(
+        var manager = level.getServer().overworld().getDataStorage().computeIfAbsent(
                 new SavedData.Factory<>(DungeonInstanceManager::new,
                         DungeonInstanceManager::load, null),
                 DATA_NAME);
+        manager.server = level.getServer();
+        return manager;
     }
 
     /**
@@ -382,7 +438,7 @@ public class DungeonInstanceManager extends SavedData {
 
     DungeonInstance memberAt(UUID id, ResourceKey<Level> dimension, BlockPos pos) {
         if (!DungeonEventHandler.DUNGEON_DIMENSION.equals(dimension)) return null;
-        DungeonInstance instance = regions.get(region(pos.getX(), pos.getZ()));
+        DungeonInstance instance = at(pos);
         return instance != null && instance.getState() != DungeonInstance.State.CLEANUP
                 && instance.getPlayerUuids().contains(id) ? instance : null;
     }
@@ -423,6 +479,7 @@ public class DungeonInstanceManager extends SavedData {
 
     /** 使用分配区域而非可玩区，边缘缓冲带中的玩家仍属于原实例。 */
     static boolean isInsideInstance(DungeonInstance instance, ResourceKey<Level> dimension, BlockPos pos) {
+        if (instance.pooled()) return DungeonEventHandler.DUNGEON_DIMENSION.equals(dimension) && instance.nodeAt(pos) != null;
         return instance.leased() && DungeonEventHandler.DUNGEON_DIMENSION.equals(dimension)
                 && Math.floorDiv(pos.getX(), DungeonConstants.REGION_SIZE)
                 == Math.floorDiv(instance.getRegionOriginX(), DungeonConstants.REGION_SIZE)

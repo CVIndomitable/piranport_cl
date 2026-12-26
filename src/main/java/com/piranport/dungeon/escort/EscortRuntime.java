@@ -29,7 +29,7 @@ import java.util.List;
  * 《副本/12》护航节点的副本侧运行时：刷运输船、为运输船规划航线、判定抵达、失败时重置本节点。
  *
  * <p>运输船只靠实体标签找回，不在实例存档里存 UUID：区块卸载或重启后仍能按标签接上。
- * 航线不落盘，重启后由 {@link #tickWaves} 按目标点重新规划。</p>
+ * 旧档缺航线时由 {@link #tickWaves} 按目标点重新规划。</p>
  */
 @net.neoforged.fml.common.EventBusSubscriber(modid = "piranport")
 public final class EscortRuntime {
@@ -275,9 +275,38 @@ public final class EscortRuntime {
     private static void discardNodeEntities(ServerLevel level, DungeonInstance instance, String nodeId) {
         String instanceTag = instanceTag(instance);
         String nodeTag = nodeTag(nodeId);
-        level.getEntitiesOfClass(Entity.class, usableBox(level, instance),
+        level.getEntitiesOfClass(Entity.class, instance.nodeBox(level, nodeId),
                 e -> e.getTags().contains(instanceTag) && e.getTags().contains(nodeTag))
                 .forEach(Entity::discard);
+    }
+
+    // 失败回退没有门实体重复触发。按玩家保存待执行请求，离开来源节点后立即失效。
+    private record ReturnRequest(DungeonInstance instance, String source, String target) {}
+    private static final java.util.Map<java.util.UUID, ReturnRequest> returns = new java.util.HashMap<>();
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void returnAfterFailure(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event) {
+        for (var id : List.copyOf(returns.keySet())) {
+            var request = returns.get(id);
+            var player = event.getServer().getPlayerList().getPlayer(id);
+            var instance = request.instance();
+            if (player == null || !player.isAlive() || player.isSpectator()
+                    || DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance
+                    || !request.source().equals(instance.nodeAt(player.blockPosition()))) {
+                returns.remove(id);
+                continue;
+            }
+            if (com.piranport.dungeon.instance.ArenaSnapshots.prepare(player.serverLevel(), instance, request.target())) {
+                returns.remove(id);
+                DungeonNodeRouter.teleportToNode(player, instance, request.target(),
+                        instance.getPlayerSpawnPos(request.target()), player.getYRot());
+            }
+        }
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void stop(net.neoforged.neoforge.event.server.ServerStoppedEvent event) {
+        returns.clear();
     }
 
     private static void returnPlayersToEntry(ServerLevel level, DungeonInstance instance,
@@ -291,7 +320,7 @@ public final class EscortRuntime {
             if (!instance.getClearedNodes().contains(previous) || !stage.getReachableFrom(previous).contains(nodeId)) {
                 com.piranport.dungeon.event.DungeonEventHandler.teleportToLectern(player, instance);
             } else {
-                DungeonNodeRouter.teleportToNode(player, instance, previous, instance.getPlayerSpawnPos(previous), player.getYRot());
+                returns.put(player.getUUID(), new ReturnRequest(instance, nodeId, previous));
             }
         }
     }
@@ -299,7 +328,7 @@ public final class EscortRuntime {
     private static Entity findTransport(ServerLevel level, DungeonInstance instance, String nodeId) {
         String instanceTag = instanceTag(instance);
         String nodeTag = nodeTag(nodeId);
-        return level.getEntitiesOfClass(Entity.class, usableBox(level, instance),
+        return level.getEntitiesOfClass(Entity.class, instance.nodeBox(level, nodeId),
                         e -> e.isAlive() && e.getTags().contains(TRANSPORT_TAG)
                                 && e.getTags().contains(instanceTag) && e.getTags().contains(nodeTag))
                 .stream().findFirst().orElse(null);
@@ -309,11 +338,6 @@ public final class EscortRuntime {
         BlockPos center = instance.getNodeSpawnPos(node.nodeId());
         int[] offset = node.escort().targetOffset();
         return Vec3.atCenterOf(center.offset(offset[0], offset[1], offset[2]));
-    }
-
-    private static AABB usableBox(ServerLevel level, DungeonInstance instance) {
-        return new AABB(instance.getUsableMinX(), level.getMinBuildHeight(), instance.getUsableMinZ(),
-                instance.getUsableMaxX() + 1, level.getMaxBuildHeight(), instance.getUsableMaxZ() + 1);
     }
 
     private static String instanceTag(DungeonInstance instance) {

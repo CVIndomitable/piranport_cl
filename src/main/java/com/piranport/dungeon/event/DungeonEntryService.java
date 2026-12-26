@@ -190,9 +190,7 @@ public final class DungeonEntryService {
             }
             return;
         }
-        if (!manager.acquire(instance) || !ArenaSnapshots.restore(dungeonLevel, instance)
-                || (!instance.hasEnteredNode(nodeId) || nodeId.equals(stage.startNode()))
-                && !TerrainGenerationPipeline.isReady(dungeonLevel, instance, requested)) {
+        if (!ArenaSnapshots.prepare(dungeonLevel, instance, nodeId)) {
             TerrainEntryQueue.get(player.server).enqueue(player, lecternPos, nodeId, fromCheckpoint,
                     selected, recruits);
             player.displayClientMessage(Component.translatable(

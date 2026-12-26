@@ -18,6 +18,18 @@ class EscortRouteTest {
     }
 
     @Test
+    void relocationKeepsWaypointAndStallTimer() {
+        var route = lShape();
+        route.currentWaypoint(0, 0);
+        route.currentWaypoint(10, 0);
+        for (int i=0; i<59; i++) assertFalse(route.advanceClock(0, 0));
+        var moved = EscortRoute.load(route.save(route.end()), route.end().add(-512, 0, 4096));
+        assertEquals(new Vec3(-502, 64, 4106), moved.currentWaypoint(-512, 4096));
+        assertTrue(moved.advanceClock(-512, 4096));
+        assertEquals(0.75, moved.progress(-502, 4101), EPS);
+    }
+
+    @Test
     void progressIsPathLengthFraction() {
         EscortRoute route = lShape();
         assertEquals(0.0, route.progress(0, 0), EPS);

@@ -89,7 +89,7 @@ public final class DungeonNodeSnapshotService {
      * 因此不会把已经打死的敌人重新复活，也不会重复叠加同一 UUID。</p>
      */
     public static void captureBeforeExit(ServerLevel level, DungeonInstance instance) {
-        if (level == null || instance == null) return;
+        if (level == null || instance == null || instance.pooled()) return;
         StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return;
 
@@ -138,7 +138,7 @@ public final class DungeonNodeSnapshotService {
      * 实际补刷在 {@link #tick(ServerLevel)} 里等区块实体加载完成后执行。
      */
     public static void scheduleRestore(ServerLevel level, DungeonInstance instance, String nodeId) {
-        if (level == null || instance == null || nodeId == null || nodeId.isBlank()) return;
+        if (level == null || instance == null || instance.pooled() || nodeId == null || nodeId.isBlank()) return;
         if (!instance.hasEnteredNode(nodeId) || instance.getClearedNodes().contains(nodeId)) return;
         StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
@@ -159,7 +159,7 @@ public final class DungeonNodeSnapshotService {
         while (it.hasNext()) {
             Pending pending = it.next().getValue();
             DungeonInstance instance = mgr.getInstance(pending.instanceId);
-            if (instance == null || !instance.readyForPlay() || instance.getClearedNodes().contains(pending.nodeId)
+            if (instance == null || !instance.readyForPlay(pending.nodeId) || instance.getClearedNodes().contains(pending.nodeId)
                     || !instance.hasEnteredNode(pending.nodeId)) {
                 it.remove();
                 continue;
@@ -333,7 +333,7 @@ public final class DungeonNodeSnapshotService {
     }
 
     /** 补回 Boss 铭牌与防卡调度：两者都是纯内存状态，实例冻结后需要重新登记。 */
-    private static void onRestored(ServerLevel level, DungeonInstance instance, NodeData node, Entity entity) {
+    static void onRestored(ServerLevel level, DungeonInstance instance, NodeData node, Entity entity) {
         if (node == null || node.type() != NodeData.NodeType.BOSS) return;
         if (!entity.getTags().contains("dungeon_flagship")) return;
         BossAntiStuckScheduler.register(instance, node, List.of(entity));

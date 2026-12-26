@@ -43,6 +43,7 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
 
     private record Placement(BlockPos pos, BlockState state) {}
     private final Map<Long, List<Placement>> plans = new ConcurrentHashMap<>();
+    private final Set<Long> publishedTiles = new HashSet<>();
     private final Set<UUID> registeredInstances = new HashSet<>();
 
     public DungeonOceanGenerator(FlatLevelGeneratorSettings settings) {
@@ -90,6 +91,8 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
         if (registeredInstances.contains(instance.getInstanceId())) return;
         Map<Long, List<Placement>> pending = new HashMap<>();
         for (var node : stage.nodes().values()) {
+            if (!instance.leased(node.nodeId())) continue;
+            if (instance.pooled() && !publishedTiles.add(DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId())))) continue;
             if (abyssal != null && ("chapter_6".equals(stage.chapter()) || "chapter_7".equals(stage.chapter()))) {
                 BlockPos center = instance.getNodeSpawnPos(node.nodeId());
                 int half = DungeonConstants.NODE_AREA_SIZE / 2;
@@ -119,7 +122,7 @@ public final class DungeonOceanGenerator extends FlatLevelSource {
             }
             if (!blocked.isEmpty()) surfaceObstacles.put(key, blocked);
         });
-        registeredInstances.add(instance.getInstanceId());
+        if (!instance.pooled()) registeredInstances.add(instance.getInstanceId());
     }
 
     @Override

@@ -177,6 +177,12 @@ public final class TerrainWorkBudget extends SavedData {
         return allowance;
     }
 
+    // 恢复后给传送和玩家视距票留出接管时间。该票自行到期，不占后续批次的并发窗口。
+    void handoff(ServerChunkCache chunks, ChunkPos pos) {
+        tickets.remove(pos);
+        chunks.addRegionTicket(PREPARE, pos, 0, pos);
+    }
+
     void complete(ServerChunkCache chunks, ChunkPos pos) {
         if (tickets.remove(pos) != null) chunks.removeRegionTicket(PREPARE, pos, 0, pos);
     }

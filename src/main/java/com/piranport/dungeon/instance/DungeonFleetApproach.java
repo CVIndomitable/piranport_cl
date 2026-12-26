@@ -96,6 +96,8 @@ public final class DungeonFleetApproach extends SavedData {
                 || !level.dimension().equals(DungeonEventHandler.DUNGEON_DIMENSION)
                 || !(event.getEntity() instanceof Mob mob) || !mob.getPersistentData().contains(TARGET)) return;
         mob.goalSelector.addGoal(0, new ApproachGoal(mob));
+        var instance = DungeonInstanceManager.get(level).at(mob.blockPosition());
+        if (instance != null && instance.pooled()) track(level, instance, instance.nodeAt(mob.blockPosition()), mob);
     }
 
     @SubscribeEvent
@@ -124,6 +126,10 @@ public final class DungeonFleetApproach extends SavedData {
                 releaseTicket(level, id);
                 it.remove();
                 setDirty();
+                continue;
+            }
+            if (!instance.readyForPlay(journey.node())) {
+                releaseTicket(level, id);
                 continue;
             }
             BlockPos center = instance.getNodeSpawnPos(journey.node());

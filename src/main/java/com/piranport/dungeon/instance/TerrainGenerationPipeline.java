@@ -90,6 +90,7 @@ public final class TerrainGenerationPipeline {
     }
 
     private static boolean prepareEntry(ServerLevel level, DungeonInstance instance, NodeData node, boolean start) {
+        if (!instance.leased(node.nodeId())) return false;
         TerrainGenerationState state = nodeState(level, instance, node);
         if (state.phase() == TerrainGenerationState.Phase.READY) return true;
         if (!ensurePlans(level, instance, start)) return false;
@@ -104,8 +105,9 @@ public final class TerrainGenerationPipeline {
         for (int index = pending.nextSetBit(0); index >= 0 && checked < TerrainWorkBudget.WINDOW;
              index = pending.nextSetBit(index + 1), checked++) {
             ChunkPos pos = new ChunkPos(minX + index % CHUNKS_PER_SIDE, minZ + index / CHUNKS_PER_SIDE);
-            if (chunks.getChunkNow(pos.x, pos.z) != null) {
-                budget.complete(chunks, pos);
+            if (chunks.getChunkNow(pos.x, pos.z) != null && (!instance.pooled() || level.areEntitiesLoaded(pos.toLong()))) {
+                if (instance.pooled()) budget.handoff(chunks, pos);
+                else budget.complete(chunks, pos);
                 state.prepareStartChunk(index);
                 pending.clear(index);
             } else {
@@ -173,7 +175,7 @@ public final class TerrainGenerationPipeline {
 
     private static boolean ensurePlans(ServerLevel level, DungeonInstance instance, boolean start) {
         if (!(level.getChunkSource().getGenerator() instanceof DungeonOceanGenerator generator)) return true;
-        if (generator.hasPlans(instance.getInstanceId())) return true;
+        if (!instance.pooled() && generator.hasPlans(instance.getInstanceId())) return true;
         StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return false;
         var biome = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
@@ -185,11 +187,18 @@ public final class TerrainGenerationPipeline {
 
     public static boolean isReady(ServerLevel level, DungeonInstance instance, NodeData node) {
         // 65 版允许先进入起点再补全整图，升级时这些节点已满足新的入场条件。
-        return instance.hasEnteredNode(node.nodeId())
+        return !instance.pooled() && instance.hasEnteredNode(node.nodeId())
                 || nodeState(level, instance, node).phase() == TerrainGenerationState.Phase.READY;
     }
 
     private static TerrainGenerationState nodeState(ServerLevel level, DungeonInstance instance, NodeData node) {
+        if (instance.pooled()) {
+            var arena = instance.arenas.get(node.nodeId());
+            if (arena == null || !arena.leased) return new TerrainGenerationState();
+            var center = NodeArena.center(arena.tile);
+            arena.terrain.initializeNode(center.getX(), center.getZ(), 0, 0, false, false);
+            return arena.terrain;
+        }
         TerrainGenerationState shared = state(level, instance, null);
         TerrainGenerationState local = state(level, instance, node);
         BlockPos center = instance.getNodeSpawnPos(node.nodeId());

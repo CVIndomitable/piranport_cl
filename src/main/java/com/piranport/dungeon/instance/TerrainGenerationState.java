@@ -26,6 +26,13 @@ public final class TerrainGenerationState extends SavedData {
 
     public TerrainGenerationState() {}
 
+    void resetEntry() {
+        initialized = false;
+        phase = Phase.BASE;
+        cursor = 0;
+        preparedStartChunks.clear();
+    }
+
     public Phase phase() { return phase; }
     public long cursor() { return cursor; }
     public int startX() { return startX; }

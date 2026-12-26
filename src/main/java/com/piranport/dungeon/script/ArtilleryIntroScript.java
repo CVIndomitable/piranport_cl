@@ -62,6 +62,7 @@ public class ArtilleryIntroScript implements DungeonScript {
 
     private final UUID instanceId;
     private final String nodeId;
+    @Override public String nodeId() { return nodeId; }
     private final String stageDisplayName;
     private final List<UUID> playerUuids;
     private final BlockPos spawnPos;

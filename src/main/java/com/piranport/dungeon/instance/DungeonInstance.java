@@ -38,7 +38,7 @@ public class DungeonInstance {
         var pos = com.piranport.dungeon.event.ExplorationChest.location(this);
         chest = new net.minecraft.world.SimpleContainer(27) {
             @Override public boolean stillValid(net.minecraft.world.entity.player.Player p) {
-                return leased && p.level() == level && p.isAlive() && !p.isSpectator() && playerUuids.contains(p.getUUID())
+                return chest == this && leased("D") && p.level() == level && p.isAlive() && !p.isSpectator() && playerUuids.contains(p.getUUID())
                         && p.canInteractWithBlock(pos, 0);
             }
         };
@@ -46,6 +46,7 @@ public class DungeonInstance {
         net.minecraft.world.ContainerHelper.loadAllItems(exploration, loot, level.registryAccess());
         for (int i=0; i<loot.size(); i++) chest.setItem(i,loot.get(i));
         chest.addListener(container -> {
+            if (container != chest || !leased("D")) return;
             for (int i=0;i<loot.size();i++) loot.set(i,container.getItem(i));
             exploration = net.minecraft.world.ContainerHelper.saveAllItems(new CompoundTag(), loot, level.registryAccess());
             DungeonInstanceManager.get(level).setDirty();
@@ -59,36 +60,45 @@ public class DungeonInstance {
     private boolean legacyLayout;
     public boolean legacyLayout() { return legacyLayout; }
 
-    // 旧区域从不进入租用池。新实例首次实际入场时才认领同关卡的固定布局。
-    private int instanceIndex;
-    private boolean leased = true;
+    private final int instanceIndex;
     private boolean pooled;
-    private long epoch;
-    boolean pinned;
-    int idleSeconds;
-    final Map<UUID, CompoundTag> unloaded = new HashMap<>();
-    void pin() { pinned = true; }
-    private final Map<UUID, CompoundTag> parked = new HashMap<>();
+    final Map<String, NodeArena> arenas = new java.util.TreeMap<>();
 
-    public boolean leased() { return leased; }
-    public boolean readyForPlay() { return leased && parked.isEmpty(); }
+    public boolean leased() { return !pooled || arenas.values().stream().anyMatch(a -> a.leased); }
+    public boolean leased(String node) {
+        return !pooled || node != null && arenas.containsKey(node) && arenas.get(node).leased;
+    }
+    public boolean readyForPlay(String node) {
+        return leased(node) && (!pooled || arenas.get(node).parked.isEmpty());
+    }
     public boolean pooled() { return pooled; }
-    long epoch() { return epoch; }
-    Map<UUID, CompoundTag> parked() { return parked; }
+    void reserveLayout() { pooled = true; }
 
-    void reserveLayout() {
-        pooled = true;
-        leased = false;
-        instanceIndex = -1;
+    void move(String node, long tile, long epoch) {
+        NodeArena arena = arenas.get(node);
+        BlockPos delta = NodeArena.center(tile).subtract(NodeArena.center(arena.tile));
+        for (var chart : List.of(chartSpawns, chartPortals)) {
+            var points = chart.get(node);
+            if (points == null) continue;
+            Set<BlockPos> shifted = new HashSet<>();
+            for (var point : points) shifted.add(point.offset(delta));
+            chart.put(node, shifted);
+        }
+        if ("D".equals(node)) chest = null;
+        occupied.remove(node);
+        arena.tile = tile;
+        arena.epoch = epoch;
+        arena.leased = true;
+        arena.idleSeconds = 0;
+        arena.terrain.resetEntry();
     }
 
-    void lease(int index, long generation) {
-        instanceIndex = index;
-        epoch = generation;
-        leased = true;
+    public net.minecraft.world.phys.AABB nodeBox(ServerLevel level, String node) {
+        var center = getNodeSpawnPos(node);
+        return new net.minecraft.world.phys.AABB(center.getX()-256, level.getMinBuildHeight(), center.getZ()-256,
+                center.getX()+256, level.getMaxBuildHeight(), center.getZ()+256);
     }
 
-    void release() { leased = false; }
     private State state;
     private String currentNode;
     private final Set<String> clearedNodes = new java.util.LinkedHashSet<>();
@@ -170,6 +180,12 @@ public class DungeonInstance {
     public String getCurrentNode() { return currentNode; }
     public String nodeAt(BlockPos pos) {
         long tile = DungeonNodeBoundary.tile(pos);
+        if (pooled) {
+            for (var entry : arenas.entrySet()) {
+                if (entry.getValue().leased && entry.getValue().tile == tile) return entry.getKey();
+            }
+            return null;
+        }
         for (String id : enteredNodes) {
             if (DungeonNodeBoundary.tile(getNodeSpawnPos(id)) == tile) return id;
         }
@@ -177,7 +193,7 @@ public class DungeonInstance {
     }
 
     private final Set<String> occupied = new HashSet<>();
-    public boolean running(String node) { return !pooled || occupied.contains(node); }
+    public boolean running(String node) { return !pooled || readyForPlay(node) && occupied.contains(node); }
 
     void updateOccupation(ServerLevel level) {
         occupied.clear();
@@ -326,6 +342,7 @@ public class DungeonInstance {
      * padding buffer surrounding the 2048x2048 usable region (副本/01 §2.1).
      */
     public boolean isInsideUsableArea(BlockPos pos) {
+        if (pooled) return nodeAt(pos) != null;
         return pos.getX() >= getUsableMinX() && pos.getX() <= getUsableMaxX()
                 && pos.getZ() >= getUsableMinZ() && pos.getZ() <= getUsableMaxZ();
     }
@@ -351,6 +368,7 @@ public class DungeonInstance {
      * capacity = 16 nodes, well above the 4-5 nodes used by stage 1-1..7-3 (副本/14).</p>
      */
     public BlockPos getNodeSpawnPos(String nodeId) {
+        if (pooled && nodeId != null && arenas.containsKey(nodeId)) return NodeArena.center(arenas.get(nodeId).tile);
         int nodeIndex = 0;
         com.piranport.dungeon.data.StageData stage =
                 com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(this);
@@ -411,6 +429,7 @@ public class DungeonInstance {
     // ===== NBT Serialization =====
 
     public CompoundTag save() {
+        if (pendingMigration != null) return pendingMigration.copy();
         CompoundTag tag = new CompoundTag();
         tag.putUUID("InstanceId", instanceId);
         tag.putString("StageId", stageId);
@@ -418,15 +437,9 @@ public class DungeonInstance {
         if (exploration != null) tag.put("Exploration", exploration.copy());
         if (pooled) {
             tag.putBoolean("Pooled", true);
-            tag.putBoolean("Pinned", pinned);
-            ListTag inactive = new ListTag();
-            unloaded.values().forEach(state -> inactive.add(state.copy()));
-            tag.put("Unloaded", inactive);
-            tag.putBoolean("Leased", leased);
-            tag.putLong("Epoch", epoch);
-            ListTag stored = new ListTag();
-            parked.values().forEach(state -> stored.add(state.copy()));
-            tag.put("Parked", stored);
+            ListTag nodes = new ListTag();
+            arenas.forEach((node, arena) -> nodes.add(arena.save(node)));
+            tag.put("NodeArenas", nodes);
         }
         tag.putInt("LayoutVersion", legacyLayout ? 0 : 1);
         tag.putString("State", state.name());
@@ -528,6 +541,36 @@ public class DungeonInstance {
         return tag;
     }
 
+    // 旧整关池的原区域永久保留。仍在租用的旧场地可能有仅存在于原版区块的实体，不能凭空清单释放。
+    private CompoundTag pendingMigration;
+    boolean awaitingLayout() { return pendingMigration != null; }
+    private void migrateRegion(CompoundTag tag) {
+        if (instanceIndex < 0) return;
+        var stage = com.piranport.dungeon.data.DungeonRegistry.INSTANCE.stageFor(this);
+        if (stage == null) {
+            pendingMigration = tag.copy();
+            return;
+        }
+        for (var node : stage.nodes().values()) {
+            long tile = DungeonNodeBoundary.tile(getNodeSpawnPos(node.nodeId()));
+            var arena = new NodeArena(NodeArena.layout(stage, node), tile);
+            arena.leased = tag.getBoolean("Leased");
+            arena.pinned = tag.getBoolean("Pinned") || arena.leased;
+            arena.epoch = tag.getLong("Epoch");
+            arenas.put(node.nodeId(), arena);
+        }
+        for (String key : List.of("Parked", "Unloaded")) {
+            for (var raw : tag.getList(key, Tag.TAG_COMPOUND)) {
+                CompoundTag state = (CompoundTag) raw;
+                long tile = DungeonNodeBoundary.tile(DungeonNodeSnapshotService.readPos(state));
+                var arena = arenas.values().stream().filter(a -> a.tile == tile).findFirst().orElseThrow();
+                var target = key.equals("Parked") ? arena.parked : arena.unloaded;
+                if (target.put(state.getUUID("UUID"), arena.local(state)) != null)
+                    throw new IllegalArgumentException("旧战场实体重复");
+            }
+        }
+    }
+
     public static DungeonInstance load(CompoundTag tag) {
         UUID id = tag.getUUID("InstanceId");
         String stageId = tag.getString("StageId");
@@ -537,17 +580,11 @@ public class DungeonInstance {
         inst.legacyLayout = tag.getInt("LayoutVersion") == 0;
         if (tag.getBoolean("Pooled") && !inst.legacyLayout) {
             inst.pooled = true;
-            inst.pinned = tag.getBoolean("Pinned");
-            for (Tag raw : tag.getList("Unloaded", Tag.TAG_COMPOUND)) {
-                CompoundTag state = (CompoundTag) raw;
-                inst.unloaded.put(state.getUUID("UUID"), state.copy());
-            }
-            inst.leased = tag.getBoolean("Leased");
-            inst.epoch = tag.getLong("Epoch");
-            for (Tag raw : tag.getList("Parked", Tag.TAG_COMPOUND)) {
-                CompoundTag state = (CompoundTag) raw;
-                UUID uuid = state.getUUID("UUID");
-                if (inst.parked.put(uuid, state.copy()) != null) throw new IllegalArgumentException("重复的节点实体 " + uuid);
+            if (!tag.contains("NodeArenas")) inst.migrateRegion(tag);
+            for (var raw : tag.getList("NodeArenas", Tag.TAG_COMPOUND)) {
+                var entry = (CompoundTag) raw;
+                if (inst.arenas.put(entry.getString("Node"), NodeArena.load(entry)) != null)
+                    throw new IllegalArgumentException("节点租用记录重复");
             }
         }
 

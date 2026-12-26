@@ -56,6 +56,10 @@ public final class TerrainEntryQueue extends SavedData {
         return requests.stream().anyMatch(request -> instance.equals(request.instance()));
     }
 
+    boolean waitingFor(UUID instance, String node) {
+        return requests.stream().anyMatch(r -> instance.equals(r.instance()) && node.equals(r.node()));
+    }
+
     public void cancel(UUID player) {
         if (requests.removeIf(r -> r.player().equals(player))) setDirty();
     }
@@ -87,8 +91,7 @@ public final class TerrainEntryQueue extends SavedData {
             StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
             NodeData node = stage == null ? null : stage.nodes().get(request.node());
             if (node == null) { it.remove(); changed = true; continue; }
-            if (manager.acquire(instance) && ArenaSnapshots.restore(dungeon, instance)
-                    && TerrainGenerationPipeline.tick(dungeon, instance, node)) {
+            if (ArenaSnapshots.prepare(dungeon, instance, request.node())) {
                 it.remove(); ready.add(request); changed = true;
             }
         }

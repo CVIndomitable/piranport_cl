@@ -75,7 +75,7 @@ public final class InstanceMaintenance {
     }
 
     public static boolean available(net.minecraft.commands.CommandSourceStack source, DungeonInstance instance, int days, long expectedVisit) {
-        if (!source.hasPermission(2) || instance == null) return false;
+        if (!source.hasPermission(2) || instance == null || instance.awaitingLayout() || instance.pooled() && instance.leased()) return false;
         var server = source.getServer();
         var level = DungeonEventHandler.getDungeonLevel(server);
         if (level == null || !eligible(instance, System.currentTimeMillis(), days, expectedVisit,

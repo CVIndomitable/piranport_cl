@@ -76,7 +76,7 @@ public final class TerrainGenerationProgress {
                        TerrainGenerationState state, int remaining) {
         long now = level.getServer().getTickCount();
         String key = instance.getInstanceId() + "|" + node.nodeId();
-        boolean ready = state.phase() == TerrainGenerationState.Phase.READY || instance.hasEnteredNode(node.nodeId());
+        boolean ready = state.phase() == TerrainGenerationState.Phase.READY || !instance.pooled() && instance.hasEnteredNode(node.nodeId());
 
         Track track = TRACKS.get(key);
         if (track == null) {

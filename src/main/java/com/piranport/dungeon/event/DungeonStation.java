@@ -23,6 +23,7 @@ public final class DungeonStation {
         var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return null;
         for (var node : stage.nodes().values()) {
+            if (!instance.leased(node.nodeId())) continue;
             if (node.type() != NodeData.NodeType.COST && node.type() != NodeData.NodeType.RESOURCE) continue;
             if (instance.getClearedNodes().contains(node.nodeId()) || !instance.hasEnteredNode(node.nodeId())) continue;
             if (DungeonNodeBoundary.tile(player.blockPosition()) == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()))) return node;

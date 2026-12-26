@@ -28,6 +28,7 @@ public class GoldencatcatScript implements DungeonScript {
 
     private final UUID instanceId;
     private final String nodeId;
+    @Override public String nodeId() { return nodeId; }
     private final List<UUID> playerUuids;
     private final BlockPos spawnPos;
 

@@ -98,6 +98,7 @@ public final class EscortTransportEntity extends Mob {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (escortTarget != null) {
+            if (escortRoute != null) tag.put("EscortRoute", escortRoute.save(escortTarget));
             tag.putDouble(TAG_ESCORT_X, escortTarget.x);
             tag.putDouble(TAG_ESCORT_Y, escortTarget.y);
             tag.putDouble(TAG_ESCORT_Z, escortTarget.z);
@@ -109,6 +110,7 @@ public final class EscortTransportEntity extends Mob {
         super.readAdditionalSaveData(tag);
         if (tag.contains(TAG_ESCORT_X)) {
             escortTarget = new Vec3(tag.getDouble(TAG_ESCORT_X), tag.getDouble(TAG_ESCORT_Y), tag.getDouble(TAG_ESCORT_Z));
+            escortRoute = tag.contains("EscortRoute") ? EscortRoute.load(tag.getCompound("EscortRoute"), escortTarget) : null;
         }
     }
 }

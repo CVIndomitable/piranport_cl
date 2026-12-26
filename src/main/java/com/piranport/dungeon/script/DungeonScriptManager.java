@@ -33,9 +33,10 @@ public final class DungeonScriptManager extends SavedData {
     /** Defensive upper bound for scripts restored from one SavedData blob. */
     private static final int MAX_SCRIPTS = 256;
 
-    private final Map<UUID, DungeonScript> activeScripts = new HashMap<>();
+    private record Key(UUID instance, String node) {}
+    private final Map<Key, DungeonScript> activeScripts = new HashMap<>();
     /** 异常脚本停止调度但保留存档；重启或显式替换脚本后才重试，避免每 tick 刷屏。 */
-    private final Set<UUID> failedScripts = new HashSet<>();
+    private final Set<Key> failedScripts = new HashSet<>();
 
     public DungeonScriptManager() {}
 
@@ -51,8 +52,9 @@ public final class DungeonScriptManager extends SavedData {
 
     /** Register a new script for a dungeon instance. */
     public void start(UUID instanceId, DungeonScript script) {
-        activeScripts.put(instanceId, script);
-        failedScripts.remove(instanceId);
+        var key = new Key(instanceId, script.nodeId());
+        activeScripts.put(key, script);
+        failedScripts.remove(key);
         setDirty();
         PiranPort.LOGGER.info("Dungeon script started for instance {}: {}",
                 instanceId, script.getClass().getSimpleName());
@@ -60,50 +62,69 @@ public final class DungeonScriptManager extends SavedData {
 
     /** Remove the script for the given instance. */
     public void remove(UUID instanceId) {
-        DungeonScript removed = activeScripts.remove(instanceId);
-        failedScripts.remove(instanceId);
-        if (removed != null) {
-            setDirty();
-            PiranPort.LOGGER.info("Dungeon script removed for instance {}", instanceId);
-        }
+        failedScripts.removeIf(key -> key.instance().equals(instanceId));
+        if (activeScripts.keySet().removeIf(key -> key.instance().equals(instanceId))) setDirty();
     }
 
-    /** Get the active script for an instance, or null. */
-    public DungeonScript getScript(UUID instanceId) {
-        return activeScripts.get(instanceId);
+    public DungeonScript getScript(UUID instanceId, String node) {
+        return activeScripts.get(new Key(instanceId, node));
+    }
+
+    /** 脚本构造器持有不可变位置，换场时从同一阶段的存档重建，保留计时与实体引用。 */
+    public boolean align(UUID id, String node, net.minecraft.core.BlockPos center) {
+        var script = getScript(id, node);
+        if (script == null) return true;
+        var tag = new CompoundTag();
+        script.writeNbt(tag);
+        if (!node.equals(tag.getString("NodeId"))) return true;
+        var spawn = NbtUtils.readBlockPos(tag, "SpawnPos").orElse(null);
+        if (spawn == null) return false;
+        int dx = (center.getX() & ~511) - (spawn.getX() & ~511);
+        int dz = (center.getZ() & ~511) - (spawn.getZ() & ~511);
+        if (dx == 0 && dz == 0) return true;
+        for (var key : java.util.List.of("SpawnPos", "CrateDropPos", "LastDestroyerDeathPos", "BossDeathPos")) {
+            NbtUtils.readBlockPos(tag, key).ifPresent(pos -> tag.put(key, NbtUtils.writeBlockPos(pos.offset(dx, 0, dz))));
+        }
+        var moved = DungeonScriptRegistry.create(script.typeId(), tag);
+        if (moved == null) return false;
+        activeScripts.put(new Key(id, node), moved);
+        setDirty();
+        return true;
     }
 
     /** 唯一的脚本调度入口：先按实际玩家位置校准实例，再推进运行中的剧情。 */
     public void tickAll(ServerLevel dungeonLevel) {
         DungeonInstanceManager instances = DungeonInstanceManager.get(dungeonLevel);
         instances.refreshPlayerPresence(dungeonLevel.getServer());
-        tickAll(dungeonLevel, instances::getInstance, instance -> {
-            // 重连时先等玩家实际出生点的实体区块就绪；节点中心可能在玩家视距之外。
-            String node = instance.getCurrentNode();
-            return node != null && dungeonLevel.areEntitiesLoaded(
+        tickNodes(dungeonLevel, instances::getInstance, (instance, script) -> {
+            String node = instance.pooled() ? script.nodeId() : instance.getCurrentNode();
+            return node != null && instance.running(node) && dungeonLevel.areEntitiesLoaded(
                     new ChunkPos(instance.getPlayerSpawnPos(node)).toLong());
         });
     }
 
-    /** 保留真实调度逻辑，通过实例解析和区块就绪查询隔离服务端依赖。 */
-    void tickAll(ServerLevel dungeonLevel, Function<UUID, DungeonInstance> findInstance,
-                 Predicate<DungeonInstance> isReady) {
+    void tickAll(ServerLevel level, Function<UUID, DungeonInstance> find, Predicate<DungeonInstance> ready) {
+        tickNodes(level, find, (instance, script) -> ready.test(instance));
+    }
+
+    private void tickNodes(ServerLevel dungeonLevel, Function<UUID, DungeonInstance> findInstance,
+                           java.util.function.BiPredicate<DungeonInstance, DungeonScript> isReady) {
         boolean changed = false;
-        Iterator<Map.Entry<UUID, DungeonScript>> iter = activeScripts.entrySet().iterator();
+        Iterator<Map.Entry<Key, DungeonScript>> iter = activeScripts.entrySet().iterator();
         while (iter.hasNext()) {
-            Map.Entry<UUID, DungeonScript> entry = iter.next();
-            UUID instanceId = entry.getKey();
+            Map.Entry<Key, DungeonScript> entry = iter.next();
+            UUID instanceId = entry.getKey().instance();
             DungeonInstance instance = findInstance.apply(instanceId);
             if (instance == null || instance.getState() == DungeonInstance.State.COMPLETED
                     || instance.getState() == DungeonInstance.State.CLEANUP) {
                 iter.remove();
-                failedScripts.remove(instanceId);
+                failedScripts.remove(entry.getKey());
                 changed = true;
                 continue;
             }
             // SUSPENDED 保留原脚本及计时器，恢复后从同一阶段继续；CREATING 也不能提前运行。
             if (instance.getState() != DungeonInstance.State.ACTIVE
-                    || failedScripts.contains(instanceId) || !isReady.test(instance)) continue;
+                    || failedScripts.contains(entry.getKey()) || !isReady.test(instance, entry.getValue())) continue;
 
             DungeonScript script = entry.getValue();
             try {
@@ -115,7 +136,7 @@ public final class DungeonScriptManager extends SavedData {
                     PiranPort.LOGGER.info("Dungeon script finished for instance {}", instanceId);
                 }
             } catch (Exception e) {
-                failedScripts.add(instanceId);
+                failedScripts.add(entry.getKey());
                 PiranPort.LOGGER.error("Dungeon script paused after an error; saved state retained for instance {}",
                         instanceId, e);
             }
@@ -127,7 +148,9 @@ public final class DungeonScriptManager extends SavedData {
      * Notify scripts that a dungeon entity (e.g. destroyer) died.
      */
     public void onEntityDeath(UUID instanceId, Entity entity) {
-        DungeonScript script = activeScripts.get(instanceId);
+        String node = entity.getTags().stream().filter(tag -> tag.startsWith("dungeon_node_"))
+                .map(tag -> tag.substring("dungeon_node_".length())).findFirst().orElse("");
+        DungeonScript script = getScript(instanceId, node);
         if (script != null && script.onEntityDeath(entity)) {
             setDirty();
         }
@@ -136,9 +159,9 @@ public final class DungeonScriptManager extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
-        for (Map.Entry<UUID, DungeonScript> entry : activeScripts.entrySet()) {
+        for (Map.Entry<Key, DungeonScript> entry : activeScripts.entrySet()) {
             CompoundTag e = new CompoundTag();
-            e.put("InstanceId", NbtUtils.createUUID(entry.getKey()));
+            e.put("InstanceId", NbtUtils.createUUID(entry.getKey().instance()));
             e.putString("Type", entry.getValue().typeId());
             CompoundTag data = new CompoundTag();
             try {
@@ -186,7 +209,7 @@ public final class DungeonScriptManager extends SavedData {
                             "Unknown dungeon script type '{}' for instance {}, skipping", type, id);
                     continue;
                 }
-                mgr.activeScripts.put(id, script);
+                mgr.activeScripts.put(new Key(id, script.nodeId()), script);
             } catch (Exception ex) {
                 PiranPort.LOGGER.warn("Invalid dungeon script entry {}, skipping", i, ex);
             }

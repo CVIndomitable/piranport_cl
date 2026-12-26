@@ -141,9 +141,7 @@ public final class DungeonProgressionRouter {
 
         // 地形未就绪时不回主世界：原地推进建造，传送门每 10 tick 会再次调用本方法。
         // 目标节点的地形建好后，下一次调用就会真正传送。
-        if (!instance.hasEnteredNode(targetId)
-                && !NodeBattleField.isTerrainReady(dungeonLevel, instance, target)) {
-            NodeBattleField.tickTerrain(dungeonLevel, instance, target);
+        if (!com.piranport.dungeon.instance.ArenaSnapshots.prepare(dungeonLevel, instance, targetId)) {
             notifyBuilding(player, targetId, dungeonLevel, instance, target);
             return true;
         }
@@ -152,11 +150,8 @@ public final class DungeonProgressionRouter {
         long now = player.server.getTickCount();
         if (waitingForRetry(player.getUUID(), now)) return true;
 
-        String from = stage.nodes().keySet().stream().filter(id -> instance.getClearedNodes().contains(id)
-                && stage.getReachableFrom(id).contains(targetId)
-                && instance.getNodeSpawnPos(id).getX() >> 9 == player.blockPosition().getX() >> 9
-                && instance.getNodeSpawnPos(id).getZ() >> 9 == player.blockPosition().getZ() >> 9)
-                .findFirst().orElse("");
+        String from = instance.nodeAt(player.blockPosition());
+        if (from == null || !instance.getClearedNodes().contains(from) || !stage.getReachableFrom(from).contains(targetId)) from = "";
         var result = DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
         if (result == DungeonNodeRouter.EntryResult.ARRIVED) {
             if (target.type() == NodeData.NodeType.COST || target.escort() != null || target.defense()) {

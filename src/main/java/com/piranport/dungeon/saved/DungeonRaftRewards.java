@@ -48,7 +48,16 @@ public final class DungeonRaftRewards extends SavedData {
         }
     }
 
-    public record Pending(UUID instance, UUID raft, BlockPos pos, double scale) {}
+    public record Pending(UUID instance, UUID raft, BlockPos pos, double scale, String node) {
+        public BlockPos destination(com.piranport.dungeon.instance.DungeonInstance owner) {
+            if (!owner.pooled()) return pos;
+            String target = node.isEmpty() ? owner.getCurrentNode() : node;
+            if (target == null || !owner.readyForPlay(target)) return null;
+            var center = owner.getNodeSpawnPos(target);
+            return new BlockPos((center.getX() & ~511) + (pos.getX() & 511), pos.getY(),
+                    (center.getZ() & ~511) + (pos.getZ() & 511));
+        }
+    }
     private final Map<UUID, List<ItemStack>> loot = new HashMap<>();
     private final Map<UUID, Pending> ready = new HashMap<>();
     private final Set<UUID> claimed = new HashSet<>();
@@ -66,8 +75,12 @@ public final class DungeonRaftRewards extends SavedData {
     }
 
     public boolean finish(UUID id, UUID raft, BlockPos pos, double scale) {
+        return finish(id, raft, pos, scale, "");
+    }
+
+    public boolean finish(UUID id, UUID raft, BlockPos pos, double scale, String node) {
         if (claimed.contains(id) || ready.containsKey(id)) return false;
-        ready.put(id, new Pending(id, raft, pos.immutable(), scale));
+        ready.put(id, new Pending(id, raft, pos.immutable(), scale, node));
         pending.add(id);
         setDirty();
         return true;
@@ -125,6 +138,7 @@ public final class DungeonRaftRewards extends SavedData {
             if (target != null) {
                 entry.putDouble("RewardScale", target.scale());
                 entry.putUUID("Raft", target.raft());
+                entry.putString("Node", target.node());
                 entry.putLong("Anchor", target.pos().asLong());
             }
             var delivery = delivering.get(id);
@@ -167,7 +181,7 @@ public final class DungeonRaftRewards extends SavedData {
                         data.loot.computeIfAbsent(id, ignored -> new ArrayList<>()).add(stack));
             }
             if (entry.hasUUID("Raft")) {
-                data.ready.put(id, new Pending(id, entry.getUUID("Raft"), BlockPos.of(entry.getLong("Anchor")), entry.getDouble("RewardScale")));
+                data.ready.put(id, new Pending(id, entry.getUUID("Raft"), BlockPos.of(entry.getLong("Anchor")), entry.getDouble("RewardScale"), entry.getString("Node")));
                 data.pending.add(id);
             }
         }

@@ -258,7 +258,7 @@ public class NavigationCompassItem extends CompassItem {
         if (instance == null) {
             return null;
         }
-        String currentNode = instance.getCurrentNode();
+        String currentNode = instance.pooled() ? instance.nodeAt(player.blockPosition()) : instance.getCurrentNode();
         if (currentNode == null || instance.getClearedNodes().contains(currentNode)) {
             return null;
         }

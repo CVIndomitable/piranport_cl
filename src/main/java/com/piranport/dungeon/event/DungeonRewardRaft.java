@@ -47,7 +47,7 @@ public final class DungeonRewardRaft {
         BlockPos pos = instance.legacyLayout() ? new BlockPos(exit.getX(), DungeonConstants.SPAWN_Y, exit.getZ() + 5)
                 : exit.offset(-12, 0, 12);
         UUID raft = UUID.randomUUID();
-        if (data.finish(id, raft, pos, scale) && !place(level, id, raft, pos)) {
+        if (data.finish(id, raft, pos, scale, node.nodeId()) && !place(level, id, raft, pos)) {
             PiranPort.LOGGER.warn("Reward raft pending retry for {}", id);
         }
     }
@@ -71,10 +71,11 @@ public final class DungeonRewardRaft {
         DungeonRaftRewards data = DungeonRaftRewards.get(level);
         for (var task : data.pendingSpawns()) {
             var owner = DungeonInstanceManager.get(level).getInstance(task.instance());
-            if (owner == null || !owner.leased() || !owner.readyForPlay() || !level.areEntitiesLoaded(ChunkPos.asLong(task.pos()))
-                    || !level.isPositionEntityTicking(task.pos())) continue;
+            var pos = owner == null ? null : task.destination(owner);
+            if (pos == null || DungeonInstanceManager.get(level).at(pos) != owner || !level.areEntitiesLoaded(ChunkPos.asLong(pos))
+                    || !level.isPositionEntityTicking(pos)) continue;
             Entity existing = level.getEntity(task.raft());
-            if (existing == null) place(level, task.instance(), task.raft(), task.pos());
+            if (existing == null) place(level, task.instance(), task.raft(), pos);
             else if (task.instance().equals(instanceId(existing))) data.spawned(task.instance());
         }
     }
@@ -154,6 +155,7 @@ public final class DungeonRewardRaft {
     public static void onLeave(EntityLeaveLevelEvent event) {
         Entity raft = event.getEntity();
         UUID id = instanceId(raft);
+        if (raft.getRemovalReason() == null || raft.getRemovalReason() == Entity.RemovalReason.UNLOADED_TO_CHUNK) return;
         if (id != null && raft.level() instanceof ServerLevel level) {
             DungeonRaftRewards.get(level).retry(id, raft.getUUID());
         }

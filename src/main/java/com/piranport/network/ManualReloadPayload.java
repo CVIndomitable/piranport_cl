@@ -14,12 +14,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public record ManualReloadPayload() implements CustomPacketPayload {
-    private static final Logger LOGGER = LoggerFactory.getLogger(ManualReloadPayload.class);
-
     public static final Type<ManualReloadPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "manual_reload"));
 
@@ -34,12 +30,8 @@ public record ManualReloadPayload() implements CustomPacketPayload {
     public static void handle(ManualReloadPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             Player player = context.player();
-            LOGGER.info("[SERVER] ManualReloadPayload received - player: {}", player == null ? "null" : player.getName().getString());
             if (player == null) return;
-            if (!TransformationManager.isPlayerTransformed(player)) {
-                LOGGER.info("[SERVER] Player not transformed, ignoring");
-                return;
-            }
+            if (!TransformationManager.isPlayerTransformed(player)) return;
 
             Inventory inv = player.getInventory();
 
@@ -62,9 +54,6 @@ public record ManualReloadPayload() implements CustomPacketPayload {
 
             ItemStack mainHand = player.getMainHandItem();
             ItemStack offHand = inv.offhand.get(0);
-            LOGGER.info("[SERVER] MainHand: {}, OffHand: {}", mainHand.getItem(), offHand.getItem());
-            LOGGER.info("[SERVER] MainHand item class: {}", mainHand.getItem().getClass().getName());
-            LOGGER.info("[SERVER] Is mainHand ArtilleryItem? {}", mainHand.getItem() instanceof com.piranport.artillery.ArtilleryItem);
 
             if (mainHand.getItem() instanceof TorpedoLauncherItem) {
                 ReloadHelper.reloadTorpedoLauncher(player, inv, mainHand, inv.selected, coreStack, coreSlot);
@@ -113,7 +102,6 @@ public record ManualReloadPayload() implements CustomPacketPayload {
                     || offHand.getItem() instanceof com.piranport.artillery.ArtilleryItem) {
                 return;
             }
-            LOGGER.info("[SERVER] No valid weapon found for manual reload");
         });
     }
 }

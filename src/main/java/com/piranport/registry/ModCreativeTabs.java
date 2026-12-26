@@ -1,11 +1,15 @@
 package com.piranport.registry;
 
 import com.piranport.PiranPort;
+import com.piranport.skill.SkillEnchantments;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -19,9 +23,9 @@ public class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CORE_TAB =
             CREATIVE_TABS.register("core_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.piranport.core"))
-                    // 链式排序：皮兰港 10 个标签页从 core_tab 起首尾相接，整串挂在原版最后一个
+                    // 链式排序：皮兰港标签页从 core_tab 起首尾相接，整串挂在原版最后一个
                     // 原版普通标签的最后一个是 SPAWN_EGGS；从这里接入，避免被原版标签夹在中间。
-                    // 其余 9 个各自 withTabsBefore 接到本模组的上一个标签，见下。
+                    // 其余标签页各自 withTabsBefore 接到本模组的上一个标签，见下。
                     .withTabsBefore(CreativeModeTabs.SPAWN_EGGS)
                     .icon(() -> ModItems.MEDIUM_SHIP_CORE.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -33,11 +37,22 @@ public class ModCreativeTabs {
                         output.accept(ModItems.FUEL.get());
                     }).build());
 
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SKILL_BOOKS_TAB =
+            CREATIVE_TABS.register("skill_books_tab", () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.piranport.skill_books"))
+                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("core_tab")))
+                    .icon(Items.ENCHANTED_BOOK::getDefaultInstance)
+                    .displayItems((parameters, output) -> parameters.holders()
+                            .lookupOrThrow(Registries.ENCHANTMENT).get(SkillEnchantments.SKILLS)
+                            .ifPresent(skills -> skills.forEach(skill -> output.accept(
+                                    EnchantedBookItem.createForEnchantment(new EnchantmentInstance(skill, 1))))))
+                    .build());
+
     // ===== 武器 — 火炮 / 鱼雷发射器 / 导弹发射器 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WEAPONS_TAB =
             CREATIVE_TABS.register("weapons_tab", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.piranport.weapons"))
-                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("core_tab")))  // 链式排序：紧接 core_tab
+                    .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("skill_books_tab")))
                     .icon(() -> ModItems.MEDIUM_GUN.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
                         // Guns（medium_gun 仍未并入 07 表，单独放）

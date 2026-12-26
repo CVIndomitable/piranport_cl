@@ -27,6 +27,8 @@ final class HarborWorkshopScenes {
                         .flatMap(n -> java.util.stream.Stream.of("piranport:flag_" + n, "piranport:skin_pack_" + n)),
                 java.util.stream.IntStream.rangeClosed(1, ClientSkinData.MAX_SKIN_ID)
                         .mapToObj(i -> "piranport:skin_core_" + i)).toArray(String[]::new);
+        scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::fleetSupply, "piranport:fleet_station");
+        scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::fleetOutfitting, "piranport:fleet_station");
         scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::harborAluminum,
                 "piranport:bauxite_ore", "piranport:raw_aluminum", "piranport:aluminum_ingot",
                 "piranport:aluminum_block");
@@ -40,6 +42,60 @@ final class HarborWorkshopScenes {
                 skinItems);
         scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::blueprintCopies,
                 "piranport:blueprint_chest", "piranport:improved_engine_blueprint", "piranport:advanced_engine_blueprint");
+    }
+
+    private static void fleetSupply(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("fleet_supply", "Fleet Supply Station: repair and resupply");
+        Deck deck = Deck.open(scene, util);
+        deck.place(2, 1, block("minecraft:crafting_table"));
+        String iron = "minecraft:iron_ingot";
+        recipe(scene, CRAFT, "fleet_station", 1, iron, iron, iron,
+                "minecraft:bucket", "minecraft:chest", "minecraft:bucket", iron, "minecraft:redstone", iron);
+        deck.explain(2, 1, "Craft the station with five iron ingots, two empty buckets, a chest and redstone dust.");
+        deck.change(2, 1, block("piranport:fleet_station"));
+        deck.use(1, null);
+        deck.explain(2, 1, "Right-click the station in the Overworld. In Fleet, select your followers within 32 blocks of the station.");
+        fleetPanel(scene, "fleet", "shipgirl_core", "shipgirl_core");
+        deck.explain(2, 1, "You can also select cores in your inventory or in storage if both deposits and withdrawals are allowed.");
+        fleetPanel(scene, "service", "minecraft:iron_ingot", "aluminum_ingot", "fuel");
+        deck.explain(2, 1, "Preview Repair + fuel. Each ingot restores up to 10 HP, iron first, then aluminum. Each barrel adds 10 fuel.");
+        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
+        deck.explain(2, 1, "Check the costs and click Confirm. If supplies run short or conditions change, preview the whole batch again.");
+        fleetPanel(scene, "ammo", "small_he_shell");
+        deck.explain(2, 1, "Click ammo in your inventory, then Load ammo. Each shipgirl needs a free slot for up to 16 rounds.");
+        deck.explain(2, 1, "Check the total rounds and click Confirm. The station remembers your ammo choice.");
+        scene.markAsFinished();
+    }
+
+    private static void fleetOutfitting(SceneBuilder scene, SceneBuildingUtil util) {
+        scene.title("fleet_outfitting", "Fleet Supply Station: gear and cargo");
+        Deck deck = Deck.open(scene, util);
+        deck.place(2, 1, block("piranport:fleet_station"));
+        deck.use(1, null);
+        fleetPanel(scene, "gear", "single_small_gun");
+        deck.explain(2, 1, "Select just one shipgirl. Switch to Gear and click the equipment you want from storage.");
+        fleetPanel(scene, "swap", "single_small_gun");
+        deck.explain(2, 1, "Return to Fleet and click Fit gear. If that slot type is full, the first item goes back to storage.");
+        deck.explain(2, 1, "Make sure storage allows deposits and withdrawals and has room for returned gear. Click Confirm.");
+        deck.place(3, 1, block("minecraft:chest").setValue(HORIZONTAL_FACING, Direction.SOUTH));
+        deck.explain(3, 1, "To unload, place an accessible chest directly beside the station at the same height.");
+        fleetPanel(scene, "unload", "minecraft:cobblestone", "minecraft:chest");
+        deck.explain(2, 1, "Select shipgirls, click Unload, then Confirm. Only ordinary unmodified stackable vanilla goods move. Gear stays equipped.");
+        scene.markAsFinished();
+    }
+
+    private static void fleetPanel(SceneBuilder scene, String action, String... items) {
+        ItemStack[] icons = java.util.Arrays.stream(items).map(PonderActions::stack).toArray(ItemStack[]::new);
+        var label = Component.translatable("warehouse.piranport." + action);
+        PonderActions.show(scene, 100, (g, tick) -> {
+            int left = 66 - (icons.length - 1) * 12 - 8;
+            for (int i = 0; i < icons.length; i++) {
+                PonderActions.slot(g, left + i * 24, 9, icons[i], tick >= 15 + i * 10 ? 0xffffce52 : 0);
+            }
+            g.fill(16, 34, 116, 54, tick >= 60 ? 0xff367663 : 0xff20343e);
+            g.drawCenteredString(Minecraft.getInstance().font, label, 66, 40, 0xffffffff);
+            PonderActions.drag(g, ItemStack.EMPTY, left - 4, 5, 72, 30, (tick - 25) / 35f);
+        });
     }
 
     private static void harborAluminum(SceneBuilder scene, SceneBuildingUtil util) {

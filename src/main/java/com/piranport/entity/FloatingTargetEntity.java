@@ -10,8 +10,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A floating target dummy that sits on water and can be equipped with armor.
- * Extends ArmorStand so it renders with the armor stand model and supports
- * all vanilla armor slot behavior.
+ * Uses vanilla armor slots with a custom scarecrow renderer.
  */
 public class FloatingTargetEntity extends ArmorStand {
 

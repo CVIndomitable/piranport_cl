@@ -1,6 +1,7 @@
 package com.piranport.client;
 
 import com.piranport.client.model.CarrierAirframeModel;
+import com.piranport.client.model.FloatingTargetModel;
 
 import com.piranport.PiranPort;
 import com.piranport.client.AircraftRenderer;
@@ -484,6 +485,7 @@ public class ClientModEvents {
 
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(FloatingTargetModel.LAYER, FloatingTargetModel::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.B25Model.LAYER_LOCATION,
                 com.piranport.client.model.B25Model::createBodyLayer);
         event.registerLayerDefinition(com.piranport.client.model.F4FModel.LAYER_LOCATION,
@@ -560,7 +562,7 @@ public class ClientModEvents {
         event.registerEntityRenderer(ModEntityTypes.AIRCRAFT_DROP.get(),
                 net.minecraft.client.renderer.entity.ItemEntityRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.FLOATING_TARGET.get(),
-                net.minecraft.client.renderer.entity.ArmorStandRenderer::new);
+                FloatingTargetRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.AERIAL_BOMB.get(),
                 ThrownItemRenderer::new);
         event.registerEntityRenderer(ModEntityTypes.BULLET.get(),

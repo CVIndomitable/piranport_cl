@@ -130,9 +130,10 @@ public class VillagerTradeHandler {
                         "mk14_harpoon_launcher_blueprint", "sy1_launcher_blueprint"),
                 1, TROPHY_USES, 3));
 
-        // 专家：舰娘专属主炮与伞。
+        // 专家：初雪的主炮、大凤的伞与神秘武器。
         addTrade(t.get(4), sellItem("piranport:hentai_trophy", 12, "hatsuyuki_main_gun", 1, TROPHY_USES, 4));
         addTrade(t.get(4), sellItem("piranport:hentai_trophy", 12, "taihou_umbrella", 1, TROPHY_USES, 4));
+        addTrade(t.get(4), sellItem("piranport:hentai_trophy", 12, "mysterious_weapon", 1, TROPHY_USES, 4));
 
         // 大师：无法合成的火炮 / 发射器 / 飞机，每次随机 1 件（与 Boss 掉落并行）。
         addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 32,

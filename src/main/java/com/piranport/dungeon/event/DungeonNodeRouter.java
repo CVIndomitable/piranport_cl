@@ -186,8 +186,9 @@ public final class DungeonNodeRouter {
     public static void teleportToNode(ServerPlayer player, DungeonInstance instance,
                                      String nodeId, BlockPos spawn, float yaw) {
         var level = DungeonEventHandler.getDungeonLevel(player.server);
+        var offset = spawn.subtract(instance.getNodeSpawnPos(nodeId));
         if (level == null || !com.piranport.dungeon.instance.ArenaSnapshots.prepare(level, instance, nodeId)) return;
-        teleportToNode(player, instance, nodeId, instance.getPlayerSpawnPos(nodeId), yaw, null);
+        teleportToNode(player, instance, nodeId, instance.getNodeSpawnPos(nodeId).offset(offset), yaw, null);
     }
 
     static void teleportToNode(ServerPlayer player, DungeonInstance instance, String nodeId,

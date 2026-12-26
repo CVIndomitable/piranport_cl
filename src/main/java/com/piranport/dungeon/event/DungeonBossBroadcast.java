@@ -72,8 +72,9 @@ public final class DungeonBossBroadcast {
         tracked.recipients.clear();
     }
 
-    /** instanceId → 当前 Boss。纯内存：重启后由下一次生成重新登记，铭牌只是表现层。 */
-    private static final Map<UUID, TrackedBoss> BOSSES = new HashMap<>();
+    // 分流后各节点独立登记。客户端共用一个铭牌槽，仍按《副本/22》优先对全实例通报首领。
+    private record Key(UUID instance, String node) {}
+    private static final Map<Key, TrackedBoss> BOSSES = new java.util.LinkedHashMap<>();
 
     /** Boss 节点激活瞬间：对实例内所有在场玩家发标题 + 音效 + 节点名。 */
     public static void announceBossNode(MinecraftServer server, DungeonInstance instance, NodeData node) {
@@ -100,9 +101,10 @@ public final class DungeonBossBroadcast {
             if (e instanceof LivingEntity && e.getTags().contains("dungeon_flagship")) {
                 String shipType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                         .getKey(e.getType()).getPath().replace('_', ' ');
-                TrackedBoss current = BOSSES.get(instance.getInstanceId());
-                if (current == null || !current.nodeId.equals(node.nodeId())) {
-                    BOSSES.put(instance.getInstanceId(), new TrackedBoss(e.getUUID(), node.nodeId(), shipType));
+                Key key = new Key(instance.getInstanceId(), node.nodeId());
+                TrackedBoss current = BOSSES.get(key);
+                if (current == null) {
+                    BOSSES.put(key, new TrackedBoss(e.getUUID(), node.nodeId(), shipType));
                 } else if (!current.bossUuid.equals(e.getUUID())) {
                     current.partners.put(e.getUUID(), shipType);
                 }
@@ -113,7 +115,7 @@ public final class DungeonBossBroadcast {
     /** 护航节点刷出运输船后登记：血量同样以 Boss 条显示给实例内全员。 */
     public static void trackEscort(DungeonInstance instance, Entity transport, String nodeId) {
         String shipType = transport.getType().getDescription().getString();
-        BOSSES.put(instance.getInstanceId(), new TrackedBoss(transport.getUUID(), nodeId, shipType));
+        BOSSES.put(new Key(instance.getInstanceId(), nodeId), new TrackedBoss(transport.getUUID(), nodeId, shipType));
     }
 
     /** 每 5 tick 推一次铭牌；Boss 死亡/消失后推一次 visible=false 收起。 */
@@ -121,15 +123,22 @@ public final class DungeonBossBroadcast {
         if (BOSSES.isEmpty()) return;
         MinecraftServer server = dungeonLevel.getServer();
         DungeonInstanceManager mgr = DungeonInstanceManager.get(dungeonLevel);
-        Iterator<Map.Entry<UUID, TrackedBoss>> it = BOSSES.entrySet().iterator();
+        var overlays = new HashMap<UUID, DungeonBossOverlayPayload>();
+        var selected = new HashMap<UUID, TrackedBoss>();
+        Iterator<Map.Entry<Key, TrackedBoss>> it = BOSSES.entrySet().iterator();
         while (it.hasNext()) {
-            Map.Entry<UUID, TrackedBoss> entry = it.next();
-            DungeonInstance instance = mgr.getInstance(entry.getKey());
+            Map.Entry<Key, TrackedBoss> entry = it.next();
+            DungeonInstance instance = mgr.getInstance(entry.getKey().instance());
             TrackedBoss tracked = entry.getValue();
-            if (instance == null || instance.getState() == DungeonInstance.State.CLEANUP) {
+            if (instance == null || instance.getState() == DungeonInstance.State.CLEANUP
+                    || !instance.leased(tracked.nodeId)) {
                 // 实例已结束：实例对象没了，只能按接收者记录补发隐藏，否则客户端血条永久残留。
                 hideFor(server, tracked);
                 it.remove();
+                continue;
+            }
+            if (instance.pooled() && !instance.running(tracked.nodeId)) {
+                hideFor(server, tracked);
                 continue;
             }
             Entity boss = dungeonLevel.getEntity(tracked.bossUuid);
@@ -166,27 +175,33 @@ public final class DungeonBossBroadcast {
             DungeonBossOverlayPayload payload = new DungeonBossOverlayPayload(name, tracked.shipType,
                     stage == null ? "" : stage.chapter(), segment, health, maxHealth, alive, false);
 
-            java.util.Set<UUID> present = new java.util.HashSet<>();
-            for (ServerPlayer player : mgr.getPresentPlayers(instance, server)) {
-                present.add(player.getUUID());
-                tracked.recipients.add(player.getUUID());
-                PacketDistributor.sendToPlayer(player, payload);
-            }
-            // 已经离开实例的玩家：补发隐藏，避免他们把铭牌带回主世界。
-            if (!tracked.recipients.isEmpty()) {
-                DungeonBossOverlayPayload hidden = hiddenPayload();
-                for (UUID id : new java.util.ArrayList<>(tracked.recipients)) {
-                    if (present.contains(id)) continue;
-                    ServerPlayer player = server.getPlayerList().getPlayer(id);
-                    if (player != null) PacketDistributor.sendToPlayer(player, hidden);
-                    tracked.recipients.remove(id);
-                }
-            }
-            if (!alive) {
+            if (!alive || nodeCleared) {
                 hideFor(server, tracked);
                 it.remove();
+                continue;
+            }
+            UUID id = instance.getInstanceId();
+            boolean flagship = stage != null && stage.bossNodes().contains(tracked.nodeId);
+            if (!selected.containsKey(id) || flagship) {
+                selected.put(id, tracked);
+                overlays.put(id, payload);
             }
         }
+        // 先撤下旧铭牌再统一发本轮结果，避免旧节点的隐藏包覆盖刚恢复的目标。
+        for (var entry : BOSSES.entrySet()) {
+            if (entry.getValue() != selected.get(entry.getKey().instance())) hideFor(server, entry.getValue());
+        }
+        selected.forEach((id, tracked) -> {
+            var players = mgr.getPresentPlayers(mgr.getInstance(id), server);
+            java.util.Set<UUID> present = new java.util.HashSet<>();
+            for (ServerPlayer player : players) {
+                present.add(player.getUUID());
+                PacketDistributor.sendToPlayer(player, overlays.get(id));
+            }
+            tracked.recipients.removeAll(present);
+            hideFor(server, tracked);
+            tracked.recipients.addAll(present);
+        });
     }
 
     public static void clearSession() { BOSSES.clear(); }

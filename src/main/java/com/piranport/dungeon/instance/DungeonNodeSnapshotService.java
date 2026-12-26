@@ -334,6 +334,10 @@ public final class DungeonNodeSnapshotService {
 
     /** 补回 Boss 铭牌与防卡调度：两者都是纯内存状态，实例冻结后需要重新登记。 */
     static void onRestored(ServerLevel level, DungeonInstance instance, NodeData node, Entity entity) {
+        if (node != null && entity.getTags().contains(EscortRuntime.TRANSPORT_TAG)) {
+            DungeonBossBroadcast.trackEscort(instance, entity, node.nodeId());
+            return;
+        }
         if (node == null || node.type() != NodeData.NodeType.BOSS) return;
         if (!entity.getTags().contains("dungeon_flagship")) return;
         BossAntiStuckScheduler.register(instance, node, List.of(entity));

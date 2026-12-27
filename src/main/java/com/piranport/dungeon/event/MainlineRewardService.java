@@ -101,8 +101,9 @@ public final class MainlineRewardService {
             "delusion_1", "delusion_2", "delusion_2", "delusion_3", "delusion_3", "delusion_4",
             "hell_1", "hell_2", "hell_2", "hell_3", "hell_3", "hell_4");
 
-    /** 关卡额外材料，既不算进材料包，也不替代蓝图与勋章。 */
+    /** 关卡额外补给，既不算进材料包，也不替代蓝图与勋章。 */
     private static final Map<String, Amount> STAGE_EXTRAS = Map.of(
+            "1-1", new Amount("piranport:medium_he_shell", 8, 8),
             "1-3", new Amount("minecraft:gunpowder", 8, 8),
             "1-4", new Amount("minecraft:copper_ingot", 8, 8),
             "2-1", new Amount("minecraft:gunpowder", 12, 12),
@@ -376,9 +377,6 @@ public final class MainlineRewardService {
     }
 
     private static void giveBossDrops(ServerPlayer player, String stageId, double scale, List<ItemStack> result) {
-        if ("2-4".equals(stageId)) {
-            giveScaled(player, scale, new ItemStack(ModItems.SHOUKAKU_SCYTHE.get()), result);
-        }
         for (Amount drop : BOSS_DROPS.getOrDefault(stageId, List.of())) {
             give(player, scale, drop.item(), roll(player.getRandom(), drop), result);
         }

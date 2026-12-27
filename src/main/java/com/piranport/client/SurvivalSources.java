@@ -1,5 +1,6 @@
 package com.piranport.client;
 
+import com.piranport.handler.VillagerTradeHandler;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -13,7 +14,8 @@ import java.util.function.BiConsumer;
 public final class SurvivalSources {
     private SurvivalSources() {}
 
-    private static final Map<String, List<String>> SOURCES = Map.ofEntries(
+    private static final Map<String, List<String>> SOURCES = withSpecialWeapons(Map.ofEntries(
+            Map.entry("medium_he_shell", List.of("patrol_shells")),
             Map.entry("bofors_twin_120mm_gun_blueprint", List.of("improved", "smith", "cost")),
             Map.entry("british_quad_14inch_gun_blueprint", List.of("improved", "smith", "cost")),
             Map.entry("british_single_18inch_gun_blueprint", List.of("improved", "smith", "cost")),
@@ -104,7 +106,15 @@ public final class SurvivalSources {
             Map.entry("us_twin_16inch_gun_kai_blueprint", List.of("improved", "smith", "cost")),
             Map.entry("us_twin_18inch_gun_blueprint", List.of("improved", "smith", "cost")),
             Map.entry("us_twin_5inch_dp_gun_blueprint", List.of("improved", "smith", "cost"))
-    );
+    ));
+
+    private static Map<String, List<String>> withSpecialWeapons(Map<String, List<String>> otherSources) {
+        var sources = new java.util.HashMap<>(otherSources);
+        for (String id : VillagerTradeHandler.SPECIAL_WEAPONS) {
+            sources.put(id, List.of("special_weapon"));
+        }
+        return Map.copyOf(sources);
+    }
 
     public static List<String> keys(ItemStack stack) {
         var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
@@ -112,7 +122,10 @@ public final class SurvivalSources {
     }
 
     public static Component text(String key) {
-        return Component.translatable("tooltip.piranport.source." + key);
+        String translation = "tooltip.piranport.source." + key;
+        return "special_weapon".equals(key)
+                ? Component.translatable(translation, VillagerTradeHandler.SPECIAL_WEAPON_PRICE)
+                : Component.translatable(translation);
     }
 
     public static void forEach(BiConsumer<ItemStack, Component[]> consumer) {

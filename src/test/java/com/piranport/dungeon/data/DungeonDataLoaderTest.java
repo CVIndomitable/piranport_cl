@@ -59,6 +59,22 @@ class DungeonDataLoaderTest {
     }
 
     @Test
+    void patrolLowersEnemyDifficultyWithoutReducingTutorialSupport() throws Exception {
+        loadBundledData();
+        StageData patrol = DungeonRegistry.INSTANCE.getStage("1-1");
+        assertEquals(1.0f, patrol.difficultyScale());
+        for (String id : java.util.List.of("A", "D", "E")) {
+            NodeData node = patrol.nodes().get(id);
+            assertEquals(0.70, node.difficultyScale(), 1e-6, id);
+            assertEquals(1, node.waves());
+            assertTrue(node.requiresAllEnemies(patrol));
+        }
+        assertEquals("B", patrol.nodes().get("A").branchDefault());
+        assertTrue(patrol.getReachableFrom("C").contains("E"));
+        assertFalse(patrol.getReachableFrom("C").contains("D"));
+    }
+
+    @Test
     void bundledDungeonDataFormsAValidCompleteSnapshot() throws Exception {
         loadBundledData();
         assertTrue(DungeonRegistry.INSTANCE.hasStage("1-1"));

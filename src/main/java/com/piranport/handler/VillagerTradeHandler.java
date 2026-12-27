@@ -48,6 +48,13 @@ import java.util.stream.Collectors;
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
 public class VillagerTradeHandler {
 
+    /** 生存模式仅由专家武器匠出售。Shift 来源与 JEI 共用这份名单和基础价。 */
+    public static final List<String> SPECIAL_WEAPONS = List.of(
+            "hatsuyuki_main_gun", "taihou_umbrella", "mysterious_weapon",
+            "richelieu_command_sword", "shoukaku_scythe", "eugen_shield",
+            "gungnir", "unicorn_harp", "kirin_headband");
+    public static final int SPECIAL_WEAPON_PRICE = 12;
+
     /** 等级经验（村民侧），按原版各级经验量级取。 */
     private static final int[] XP = {0, 2, 10, 20, 15, 30};
     /** 绿宝石交易补货前最大次数（终端可调，global.villager_trade.emerald_uses，默认 12）。 */
@@ -130,10 +137,10 @@ public class VillagerTradeHandler {
                         "mk14_harpoon_launcher_blueprint", "sy1_launcher_blueprint"),
                 1, TROPHY_USES, 3));
 
-        // 专家：初雪的主炮、大凤的伞与神秘武器。
-        addTrade(t.get(4), sellItem("piranport:hentai_trophy", 12, "hatsuyuki_main_gun", 1, TROPHY_USES, 4));
-        addTrade(t.get(4), sellItem("piranport:hentai_trophy", 12, "taihou_umbrella", 1, TROPHY_USES, 4));
-        addTrade(t.get(4), sellItem("piranport:hentai_trophy", 12, "mysterious_weapon", 1, TROPHY_USES, 4));
+        // 每件单独作为候选，避免在成交时随机替换玩家选中的商品。
+        for (String id : SPECIAL_WEAPONS) {
+            addTrade(t.get(4), sellItem("piranport:hentai_trophy", SPECIAL_WEAPON_PRICE, id, 1, TROPHY_USES, 4));
+        }
 
         // 大师：无法合成的火炮 / 发射器 / 飞机，每次随机 1 件（与 Boss 掉落并行）。
         addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 32,

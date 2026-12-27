@@ -257,7 +257,7 @@ public final class SpecialtyItems {
                             .durability(1200)
                             .attributes(EugenShieldItem.createAttributes())));
 
-    // ===== Shoukaku's Scythe (策划 §3.5 表 3.5; 深海翔鹤/旗舰掉落) =====
+    // ===== 翔鹤的镰刀（专家级皮兰港武器匠交易） =====
     public static final DeferredItem<ShoukakuScytheItem> SHOUKAKU_SCYTHE =
             ITEMS.register("shoukaku_scythe",
                     () -> new ShoukakuScytheItem(new Item.Properties().stacksTo(1)

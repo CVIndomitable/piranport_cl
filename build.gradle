@@ -90,17 +90,21 @@ configurations {
 
 // A local Create distribution already provides Ponder at runtime.
 var createMods = fileTree('run/mods') { include 'create-1.21.1-*.jar' }
-var ponderFile = 'ponder-neoforge-1.0.82+mc1.21.1.jar'
+var ponderVersion = '1.0.82+mc1.21.1'
+var ponderModule = "net.createmod.ponder:ponder-neoforge:$ponderVersion"
+var ponderFile = "ponder-neoforge-${ponderVersion}.jar"
 var extractPonder = tasks.register('extractPonder', Sync) {
     from(createMods.collect { zipTree(it) }) { include "META-INF/jarjar/$ponderFile" }
     into layout.buildDirectory.dir('ponder-api')
 }
 
 dependencies {
+    // Ponder 在客户端注册必需通道。专服也随包加载同一实现，和 Create 按 Maven 坐标去重。
+    jarJar(ponderModule) { transitive = false }
     if (!createMods.empty) {
         compileOnly files(layout.buildDirectory.file("ponder-api/META-INF/jarjar/$ponderFile")).builtBy(extractPonder)
     } else {
-        implementation 'net.createmod.ponder:ponder-neoforge:1.0.82+mc1.21.1'
+        implementation ponderModule
     }
 
     // JEI — soft dependency, compile-time API + runtime

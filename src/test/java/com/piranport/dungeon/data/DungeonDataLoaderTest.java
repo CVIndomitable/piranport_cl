@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import com.piranport.dungeon.event.DungeonEntryRules;
 import com.piranport.dungeon.event.NodeCaption;
 import com.piranport.dungeon.instance.DungeonInstance;
+import com.piranport.dungeon.instance.DungeonScaling;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -62,10 +63,14 @@ class DungeonDataLoaderTest {
     void patrolLowersEnemyDifficultyWithoutReducingTutorialSupport() throws Exception {
         loadBundledData();
         StageData patrol = DungeonRegistry.INSTANCE.getStage("1-1");
-        assertEquals(1.0f, patrol.difficultyScale());
+        // 关卡兜底与战斗节点均为 0.7，不能叠乘，也不能缩减教学补给。
+        assertEquals(0.70f, patrol.difficultyScale());
+        assertEquals(java.util.List.of(new NodeData.RewardEntry("minecraft:iron_ingot", 8),
+                new NodeData.RewardEntry("minecraft:coal", 4)), patrol.nodes().get("B").rewards());
         for (String id : java.util.List.of("A", "D", "E")) {
             NodeData node = patrol.nodes().get(id);
             assertEquals(0.70, node.difficultyScale(), 1e-6, id);
+            assertEquals(0.70, DungeonScaling.effectiveDifficulty(node.difficultyScale(), patrol.difficultyScale()), 1e-6, id);
             assertEquals(1, node.waves());
             assertTrue(node.requiresAllEnemies(patrol));
         }

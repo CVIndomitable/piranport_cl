@@ -6,6 +6,7 @@ import com.piranport.dungeon.key.DungeonProgress;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 
 import java.util.HashMap;
 import java.util.HashSet;

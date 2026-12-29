@@ -3,6 +3,10 @@
   "values": [
     "piranport:bauxite_ore",
     "piranport:aluminum_block",
-    "piranport:fleet_station"
+    "piranport:fleet_station",
+    "piranport:reload_facility",
+    "piranport:ammo_workbench",
+    "piranport:weapon_workbench",
+    "piranport:dungeon_lectern"
   ]
 }

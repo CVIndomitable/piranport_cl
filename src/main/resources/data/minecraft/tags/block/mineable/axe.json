@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "piranport:blueprint_chest",
+    "piranport:confidential_cargo"
+  ]
+}

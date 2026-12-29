@@ -132,13 +132,25 @@ public final class DungeonNodeMapRenderer {
                 var effect = effectName(node);
                 gfx.drawCenteredString(font, effect, x, y-NODE_RADIUS-12, isCleared ? 0xff7ddba4 : 0xffffcf78);
             }
-            gfx.drawString(font, nodeId, x - font.width(nodeId) / 2, y + NODE_RADIUS + 3,
-                    COLOR_TEXT, false);
+            // 节点只显示类型；内部 A/B/C 仅用于配置和点击命中，不泄露给玩家。
+            Component typeLabel = typeLabel(node);
+            gfx.drawCenteredString(font, typeLabel, x, y + NODE_RADIUS + 3,
+                    node.type() == NodeData.NodeType.BOSS ? 0xffff8a80 : COLOR_TEXT);
         }
     }
 
+    private static Component typeLabel(NodeData node) {
+        String key = switch (node.type()) {
+            case BATTLE -> "dungeon.piranport.node_type.battle";
+            case BOSS -> "dungeon.piranport.node_type.boss";
+            case RESOURCE -> "dungeon.piranport.node_type.resource";
+            case COST -> "dungeon.piranport.node_type.cost";
+            case DETOUR -> "dungeon.piranport.node_type.detour";
+        };
+        return Component.translatable(key);
+    }
+
     /**
-     * 圆形命中检测：返回鼠标命中的节点 id，未命中返回 null。
      * 命中半径比绘制半径略大，便于点击小节点。
      */
     static net.minecraft.network.chat.Component effectName(NodeData node) {

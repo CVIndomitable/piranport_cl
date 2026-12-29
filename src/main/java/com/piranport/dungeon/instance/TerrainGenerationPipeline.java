@@ -296,19 +296,35 @@ public final class TerrainGenerationPipeline {
         add.accept(playerSpawn.above(), Blocks.AIR.defaultBlockState());
         if (node.type() == NodeData.NodeType.RESOURCE || node.type() == NodeData.NodeType.COST) {
             boolean fee = node.type() == NodeData.NodeType.COST;
-            for (int x = -8; x <= 8; x++) for (int z = -8; z <= 20; z++) {
+            // 站房是独立实景节点：封闭玻璃墙与采光顶阻止游出，同时保留海景和柜台操作空间。
+            for (int x = -40; x <= 40; x++) for (int z = -24; z <= 24; z++) {
+                boolean boundary = Math.abs(x) == 40 || Math.abs(z) == 24;
                 add.accept(playerSpawn.offset(x, -1, z), (z <= 8 ? Blocks.OAK_PLANKS : Blocks.SPRUCE_PLANKS).defaultBlockState());
-                if (z < 9) continue;
-                if (Math.abs(x) == 8 || z == 20) for (int y = 0; y <= 6; y++)
-                    add.accept(playerSpawn.offset(x, y, z), Blocks.STONE_BRICKS.defaultBlockState());
-                add.accept(playerSpawn.offset(x, 7, z), Blocks.DARK_OAK_PLANKS.defaultBlockState());
-                if (z == 9) {
-                    if (Math.abs(x) <= 4) add.accept(playerSpawn.offset(x, 0, z), Blocks.POLISHED_ANDESITE.defaultBlockState());
-                    Block sign = fee ? (x % 2 == 0 ? Blocks.YELLOW_CONCRETE : Blocks.BLACK_CONCRETE)
-                            : (Math.abs(x) <= 1 ? Blocks.WHITE_CONCRETE : Blocks.GREEN_CONCRETE);
-                    for (int y = 5; y <= 6; y++) add.accept(playerSpawn.offset(x, y, z), sign.defaultBlockState());
+                if (boundary) {
+                    for (int y = 0; y <= 15; y++) {
+                        boolean post = x % 8 == 0 || z % 8 == 0;
+                        add.accept(playerSpawn.offset(x, y, z), post ? Blocks.DARK_OAK_LOG.defaultBlockState()
+                                : Blocks.GLASS_PANE.defaultBlockState());
+                    }
+                    add.accept(playerSpawn.offset(x, 16, z), Blocks.GLASS.defaultBlockState());
                 }
             }
+            for (int x = -39; x <= 39; x++) for (int z = -23; z <= 23; z++)
+                add.accept(playerSpawn.offset(x, 16, z), Blocks.GLASS.defaultBlockState());
+            // 绿色补给横楣或黄黑收费横楣，直接使用可读的整段色带，避免依赖黑屏提示。
+            Block fascia = fee ? Blocks.YELLOW_CONCRETE : Blocks.GREEN_CONCRETE;
+            for (int x = -39; x <= 39; x++) {
+                add.accept(playerSpawn.offset(x, 14, -24), fascia.defaultBlockState());
+                if (fee && x % 2 == 0) add.accept(playerSpawn.offset(x, 14, -24), Blocks.BLACK_CONCRETE.defaultBlockState());
+            }
+            // 柜台操作位固定在出生点南侧，前方留出多人并排交互空间。
+            for (int x = -4; x <= 4; x++) {
+                add.accept(playerSpawn.offset(x, 0, 9), Blocks.POLISHED_ANDESITE.defaultBlockState());
+                add.accept(playerSpawn.offset(x, 5, 9), fascia.defaultBlockState());
+                add.accept(playerSpawn.offset(x, 6, 9), fascia.defaultBlockState());
+            }
+            for (int x = -8; x <= 8; x++) for (int z = 10; z <= 20; z++)
+                add.accept(playerSpawn.offset(x, -1, z), Blocks.SPRUCE_PLANKS.defaultBlockState());
         }
     }
 

@@ -771,7 +771,7 @@ public final class BallisticSolver {
      * 区别只是把积分步数当作返回值。跨过目标点的那一 tick 内做线性插值，否则远距离下
      * 整 tick 量化会让读数比实际偏大最多 1 tick（0.05 秒）。
      *
-     * <p><b>为什么单独算而不塞进 {@link Result}</b>：飞行时间只服务于 HUD 读数，
+     * <p><b>为什么单独算而不塞进 {@link Result}</b>：开镜读数和火控提前量需要飞行时间，
      * 解算器内部（误差评估、缓存键、超射程判定）都不需要它；放进 Result 会污染缓存语义。
      * 调用方拿到仰角后再回代一次即可，代价是一次与误差评估同量级的积分。
      *
@@ -787,6 +787,13 @@ public final class BallisticSolver {
 
     public static double flightTimeTicks(double v0, double angle, double dragCoeff, double gravity,
                                          double targetX, double vz0, int timeScale) {
+        return flightTimeSegments(v0, angle, dragCoeff, gravity, targetX, vz0,
+                simulationStepLimit(v0, targetX)) * timeScale;
+    }
+
+    /** 开镜读数和预瞄共用跨点时刻，各自限制积分步数；时间倍率由调用方只换算一次。 */
+    private static double flightTimeSegments(double v0, double angle, double dragCoeff, double gravity,
+                                             double targetX, double vz0, int maxSteps) {
         if (!Double.isFinite(v0) || v0 <= 0.0
                 || !Double.isFinite(angle) || !Double.isFinite(targetX) || targetX <= 0.0) {
             return Double.NaN;
@@ -796,7 +803,6 @@ public final class BallisticSolver {
         double vz = vz0;
         double x = 0.0;
         double y = 0.0;
-        int maxSteps = simulationStepLimit(v0, targetX);
 
         for (int step = 0; step < maxSteps; step++) {
             Velocity dragged = applyLinearDrag(vx, vy, vz, dragCoeff);
@@ -813,8 +819,7 @@ public final class BallisticSolver {
                 // step 是 0 基索引：prevX 是第 step tick 结束时的位置，
                 // 因此跨点时刻 = step + 本 tick 内的插值比例
                 // 子步沿同一线段匀速，交点的线性插值比例不变。
-                double segments = dx < 1.0e-9 ? step + 1.0 : step + (targetX - prevX) / dx;
-                return segments * timeScale;
+                return dx < 1.0e-9 ? step + 1.0 : step + (targetX - prevX) / dx;
             }
 
             vx *= VANILLA_AIR_DRAG;
@@ -1080,8 +1085,8 @@ public final class BallisticSolver {
     private record FlightEstimate(double ticks, boolean solvable) {}
 
     /**
-     * 估算炮弹到达目标水平距离所需 tick，沿用炮弹实体「先自定义阻力、后原版 0.99」的顺序。
-     * 仅供客户端预测显示，不参与服务端弹道判定。
+     * 估算炮弹到达目标水平距离所需的未缩放 tick，保留跨点时刻的小数部分。
+     * 客户端用它计算提前量，准星对准预瞄圈时会将预测点用于开火。
      */
     public static double estimateFlightTicks(net.minecraft.world.phys.Vec3 origin, net.minecraft.world.phys.Vec3 target,
                                              double speed, double drag, double gravity,
@@ -1105,18 +1110,11 @@ public final class BallisticSolver {
         if (horizontalDistance < 0.05) return new FlightEstimate(1.0, true);
         Result solution = solve(speed, drag, gravity, horizontalDistance, delta.y,
                 0.0, minAngle, maxAngle);
-        double angle = solution.angle();
-        boolean solvable = !solution.outOfRange();
-        double horizontalVelocity = Math.max(0.01, speed * Math.cos(angle));
-        double travelled = 0.0;
-        double customDrag = 1.0 / (1.0 + Math.max(0.0, drag));
-        for (int tick = 1; tick <= PREDICT_MAX_FLIGHT_TICKS; tick++) {
-            horizontalVelocity *= customDrag;
-            travelled += horizontalVelocity;
-            if (travelled >= horizontalDistance) return new FlightEstimate(tick, solvable);
-            horizontalVelocity *= 0.99;
-        }
-        return new FlightEstimate(PREDICT_MAX_FLIGHT_TICKS, false);
+        // 按跨过目标的瞬间计算提前量，不能向上取整，否则横移目标会被多预判近一整段。
+        double ticks = flightTimeSegments(speed, solution.angle(), drag, gravity, horizontalDistance,
+                0.0, PREDICT_MAX_FLIGHT_TICKS);
+        if (!Double.isFinite(ticks)) return new FlightEstimate(PREDICT_MAX_FLIGHT_TICKS, false);
+        return new FlightEstimate(ticks, !solution.outOfRange());
     }
 
     /**

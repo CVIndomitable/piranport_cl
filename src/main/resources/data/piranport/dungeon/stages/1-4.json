@@ -99,5 +99,6 @@
   ],
   "victory_objectives": {
     "require_all_nodes_cleared": false
-  }
+  },
+  "difficulty_scale": 0.95
 }

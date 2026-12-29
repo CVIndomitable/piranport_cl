@@ -112,5 +112,6 @@
       "unlock_condition": "boss_defeated"
     }
   ],
-  "chapter_mechanism": "anti_submarine"
+  "chapter_mechanism": "anti_submarine",
+  "difficulty_scale": 1.38
 }

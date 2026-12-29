@@ -148,5 +148,6 @@
       "unlock_condition": "boss_defeated"
     }
   ],
-  "chapter_mechanism": "multi_mission"
+  "chapter_mechanism": "multi_mission",
+  "difficulty_scale": 1.18
 }

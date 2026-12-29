@@ -3,8 +3,8 @@ package com.piranport.dungeon.client;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -97,8 +97,21 @@ public final class ClientPortalTransit {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || overlayStrength <= 0.0F) return;
         float screenEffectScale = mc.options.screenEffectScale().get().floatValue();
-        if (screenEffectScale >= 1.0F) return;
-        renderConfusionLike(guiGraphics, overlayStrength * (1.0F - screenEffectScale));
+        if (overlayStrength > 0.0F && screenEffectScale < 1.0F) {
+            renderConfusionLike(guiGraphics, overlayStrength * (1.0F - screenEffectScale));
+        }
+        if (active) {
+            int width = guiGraphics.guiWidth();
+            int height = guiGraphics.guiHeight();
+            float progress = 1.0F - remainingTicks / (float) TRANSIT_TICKS;
+            int barWidth = Math.min(180, width / 3);
+            int left = (width - barWidth) / 2;
+            int y = Math.max(12, height / 2 + 28);
+            guiGraphics.fill(left, y, left + barWidth, y + 4, 0x99202020);
+            guiGraphics.fill(left, y, left + Math.round(barWidth * Mth.clamp(progress, 0.0F, 1.0F)), y + 4, 0xFFB66CFF);
+            guiGraphics.drawCenteredString(mc.font,
+                    Component.translatable("dungeon.piranport.portal.transiting"), width / 2, y - 14, 0xFFE8D7FF);
+        }
     }
 
     /** {@code GameRenderer#renderConfusionOverlay} 的同款绘制（同贴图、同缩放、同混合）。 */

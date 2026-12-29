@@ -118,13 +118,18 @@ public final class DungeonNodeRouter {
                 return;
             }
         }
-        // 主线程操作柜台，只有第一次成功清点才划账，其他请求看到已清状态。
-        BlockPos exit = instance.getPlayerSpawnPos(id).offset(36, 0, 0);
-        com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(player.serverLevel(),
-                exit, instance.getInstanceId(), id);
-        if (!instance.getClearedNodes().contains(id)) return;
+        // 先扣除费用，再提交节点结算；出口创建失败时立即回滚，避免节点已清而费用未扣。
         costs.forEach((item, amount) -> removeItems(player, item, amount));
         player.getInventory().setChanged();
+        BlockPos exit = instance.getPlayerSpawnPos(id).offset(36, 0, 0);
+        var portal = com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(
+                player.serverLevel(), exit, instance.getInstanceId(), id);
+        if (portal == null || !instance.getClearedNodes().contains(id)) {
+            costs.forEach((item, amount) -> player.getInventory().add(new ItemStack(item, amount)));
+            player.getInventory().setChanged();
+            player.sendSystemMessage(Component.translatable("dungeon.piranport.station.settlement_failed"));
+            return;
+        }
         if (node.type() == NodeData.NodeType.RESOURCE) {
             player.sendSystemMessage(Component.translatable("dungeon.piranport.resource_collected"));
         } else if (!node.costMessage().isEmpty()) player.sendSystemMessage(Component.literal(node.costMessage()));

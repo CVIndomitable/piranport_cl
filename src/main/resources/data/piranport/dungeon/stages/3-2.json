@@ -87,5 +87,6 @@
       "unlock_condition": "boss_defeated"
     }
   ],
-  "chapter_mechanism": "multi_mechanic"
+  "chapter_mechanism": "multi_mechanic",
+  "difficulty_scale": 1.12
 }

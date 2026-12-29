@@ -8,38 +8,18 @@
       "terrain_type": "T1",
       "display_x": 30,
       "display_y": 200,
-      "detour": {
-        "target_offset": [
-          184,
-          0,
-          0
-        ]
-      },
+      "detour": {"target_offset": [184, 0, 0]},
       "enemies": "main_5_3_a",
       "waves": 1,
       "branch_default": "C",
-      "branches": [
-        {
-          "to": "B",
-          "when": {
-            "role": "声呐",
-            "carry": "piranport:depth_charge"
-          }
-        }
-      ]
+      "branches": [{"to": "B", "when": {"role": "声呐", "carry": "piranport:depth_charge"}}]
     },
     "C": {
       "type": "detour",
       "terrain_type": "T3",
       "display_x": 95,
       "display_y": 130,
-      "detour": {
-        "target_offset": [
-          184,
-          0,
-          0
-        ]
-      },
+      "detour": {"target_offset": [184, 0, 0]},
       "enemies": "main_5_3_c",
       "waves": 1
     },
@@ -73,54 +53,20 @@
     }
   },
   "edges": [
-    {
-      "from": "A",
-      "to": "C"
-    },
-    {
-      "from": "A",
-      "to": "B"
-    },
-    {
-      "from": "C",
-      "to": "F"
-    },
-    {
-      "from": "F",
-      "to": "D"
-    },
-    {
-      "from": "B",
-      "to": "D"
-    }
+    {"from": "A", "to": "C"},
+    {"from": "A", "to": "B"},
+    {"from": "C", "to": "F"},
+    {"from": "F", "to": "D"},
+    {"from": "B", "to": "D"}
   ],
   "start_node": "A",
   "boss_nodes": [],
-  "victory_conditions": [
-    "kill_all"
-  ],
-  "victory_objectives": {
-    "require_all_nodes_cleared": false
-  },
+  "victory_conditions": ["kill_all"],
+  "victory_objectives": {"require_all_nodes_cleared": false},
   "checkpoints": [
-    {
-      "id": "cp_5-3_F",
-      "node_id": "F",
-      "pos_x": 12,
-      "pos_y": 64,
-      "pos_z": -12,
-      "facing": "east",
-      "unlock_condition": "boss_defeated"
-    },
-    {
-      "id": "cp_5-3_B",
-      "node_id": "B",
-      "pos_x": 12,
-      "pos_y": 64,
-      "pos_z": -12,
-      "facing": "east",
-      "unlock_condition": "boss_defeated"
-    }
+    {"id": "cp_5-3_F", "node_id": "F", "pos_x": 12, "pos_y": 64, "pos_z": -12, "facing": "east", "unlock_condition": "boss_defeated"},
+    {"id": "cp_5-3_B", "node_id": "B", "pos_x": 12, "pos_y": 64, "pos_z": -12, "facing": "east", "unlock_condition": "boss_defeated"}
   ],
-  "chapter_mechanism": "anti_submarine"
+  "chapter_mechanism": "anti_submarine",
+  "difficulty_scale": 1.30
 }

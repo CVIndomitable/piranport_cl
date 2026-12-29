@@ -86,5 +86,6 @@
       "unlock_condition": "boss_defeated"
     }
   ],
-  "chapter_mechanism": "air_defense"
+  "chapter_mechanism": "air_defense",
+  "difficulty_scale": 1.05
 }

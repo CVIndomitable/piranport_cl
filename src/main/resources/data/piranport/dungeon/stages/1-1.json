@@ -5,7 +5,7 @@
   "nodes": {
     "A": {
       "type": "battle",
-      "difficulty_scale": 0.70,
+      "difficulty_scale": 0.7,
       "terrain_type": "T1",
       "display_x": 30,
       "display_y": 200,
@@ -51,7 +51,7 @@
     },
     "D": {
       "type": "battle",
-      "difficulty_scale": 0.70,
+      "difficulty_scale": 0.7,
       "terrain_type": "T1",
       "display_x": 225,
       "display_y": 130,
@@ -61,7 +61,7 @@
     },
     "E": {
       "type": "battle",
-      "difficulty_scale": 0.70,
+      "difficulty_scale": 0.7,
       "terrain_type": "T2",
       "display_x": 290,
       "display_y": 200,
@@ -119,5 +119,6 @@
       "facing": "east",
       "unlock_condition": "boss_defeated"
     }
-  ]
+  ],
+  "difficulty_scale": 0.7
 }

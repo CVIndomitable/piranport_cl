@@ -98,5 +98,6 @@
       "unlock_condition": "boss_defeated"
     }
   ],
-  "chapter_mechanism": "anti_missile"
+  "chapter_mechanism": "anti_missile",
+  "difficulty_scale": 1.45
 }

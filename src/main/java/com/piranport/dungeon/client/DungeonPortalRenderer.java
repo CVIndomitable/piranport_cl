@@ -188,12 +188,12 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     private static List<Row> buildRows(DungeonPortalEntity entity, NodeData source, NodeData targetNode,
                                        BranchDoors.Door door) {
         String target = entity.getTargetNodeId();
-        if (targetNode == null) return List.of(new Row(Component.literal("→ " + target), COLOR_TITLE));
+        if (targetNode == null) return List.of(new Row(Component.translatable("dungeon.piranport.node_type.portal"), COLOR_TITLE));
         BranchDoors.State state = door == null ? null : door.state();
 
         List<Row> rows = new ArrayList<>();
         boolean cleared = state == BranchDoors.State.DARK && door.unmetMask() == 0;
-        rows.add(new Row(Component.literal("→ " + targetNode.label()),
+        rows.add(new Row(Component.translatable(nodeTypeKey(targetNode.type())),
                 state == null || state == BranchDoors.State.LIT ? COLOR_TITLE : COLOR_DIM));
 
         if (state == BranchDoors.State.PASSED) {
@@ -237,7 +237,16 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
         return rows;
     }
 
-    /** 门对应的展示规则：优先用服务端定格的 ruleIndex，无快照时取第一条指向该目标的规则。 */
+    private static String nodeTypeKey(NodeData.NodeType type) {
+        return switch (type) {
+            case BATTLE -> "dungeon.piranport.node_type.battle";
+            case BOSS -> "dungeon.piranport.node_type.boss";
+            case RESOURCE -> "dungeon.piranport.node_type.resource";
+            case COST -> "dungeon.piranport.node_type.cost";
+            case DETOUR -> "dungeon.piranport.node_type.detour";
+        };
+    }
+
     private static BranchRule ruleFor(NodeData source, BranchDoors.Door door, String target) {
         if (source == null) return null;
         List<BranchRule> rules = source.branches();

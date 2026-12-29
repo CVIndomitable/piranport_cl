@@ -93,7 +93,7 @@ public final class ArenaSnapshots {
 
     private static CompoundTag snapshot(DungeonInstance instance, Entity entity) {
         var arena = instance.arenas.get(instance.nodeAt(entity.blockPosition()));
-        if (entity.isPassenger() || entity.isVehicle() || entity instanceof ShipGirlEntity
+        if (entity.isPassenger() || entity.isVehicle()
                 || !instance.isInsideUsableArea(entity.blockPosition())) return null;
         var data = entity.getPersistentData();
         if (!data.hasUUID(OWNER) || !instance.getInstanceId().equals(data.getUUID(OWNER))
@@ -166,7 +166,7 @@ public final class ArenaSnapshots {
         List<Entity> live = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
             if (DungeonNodeBoundary.tile(entity.blockPosition()) != arena.tile) continue;
-            if (entity instanceof Player || entity instanceof ShipGirlEntity || !entity.isAlive()) return;
+            if (entity instanceof Player || !entity.isAlive()) return;
             var state = snapshot(instance, entity);
             // 临时隐藏的区块有可能不经过重新入场事件就恢复可见，此时以活实体的最新状态为准。
             if (state == null || arena.parked.containsKey(entity.getUUID())) {

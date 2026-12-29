@@ -1,5 +1,6 @@
 package com.piranport.combat;
 
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -500,6 +501,40 @@ class BallisticSolverTest {
                 "落弹时间应与独立物理的跨点时刻逐位一致");
         // 量级自检：v0=2、30 格、约 13° 低弹道，约 18 tick ≈ 0.9 秒
         assertEquals(0.91, ticks / 20.0, 0.1, "落弹秒数量级不对");
+    }
+
+    @Test
+    void cannonLeadUsesFractionalCrossingBeforeTimeScaling() {
+        // 日本12厘米单装炮：用单轮预测隔离首次跨点时间，不让下一轮距离修正干扰断言。
+        double speed = 2.5, drag = 0.015F, gravity = 9.8F / 196.0;
+        double min = BallisticSolver.UNRESTRICTED_MIN_ANGLE, max = Math.toRadians(60);
+        Vec3 aim = new Vec3(30.0, 3.0, 0.0);
+        Vec3 velocity = new Vec3(0.0, 0.0, 0.4);
+        var solution = BallisticSolver.solve(speed, drag, gravity, aim.x, aim.y, 0.0, min, max);
+        assertFalse(solution.outOfRange());
+        double ticks = independentCrossingTick(speed, solution.angle(), drag, gravity, aim.x);
+        assertTrue(Math.abs(ticks - Math.rint(ticks)) > 1.0e-3, "样例必须落在两个整刻之间");
+        assertEquals(ticks, BallisticSolver.estimateFlightTicks(Vec3.ZERO, aim, speed, drag, gravity,
+                min, max), 1.0e-9);
+        for (int scale : new int[]{1, 3}) {
+            var impact = BallisticSolver.predictImpact(Vec3.ZERO, aim, velocity, speed, drag, gravity,
+                    min, max, 1, scale);
+            assertTrue(impact.solvable());
+            assertEquals(velocity.z * ticks * scale, impact.point().z, 1.0e-9,
+                    "提前量应按小数跨点时刻计算，时间倍率只乘一次");
+        }
+    }
+
+    @Test
+    void unreachableCannonLeadStaysFiniteAndUnsolvable() {
+        Vec3 aim = new Vec3(400.0, 0.0, 0.0);
+        double min = BallisticSolver.UNRESTRICTED_MIN_ANGLE, max = Math.toRadians(60);
+        assertEquals(400.0, BallisticSolver.estimateFlightTicks(Vec3.ZERO, aim, 1.0, 0.05, 0.05,
+                min, max), 0.0);
+        var impact = BallisticSolver.predictImpact(Vec3.ZERO, aim, new Vec3(0, 0, 0.4),
+                1.0, 0.05, 0.05, min, max, 2);
+        assertFalse(impact.solvable());
+        assertTrue(Double.isFinite(impact.point().z));
     }
 
     /** 落弹时间随距离单调递增：HUD 读数不能出现「更远反而更快」。 */

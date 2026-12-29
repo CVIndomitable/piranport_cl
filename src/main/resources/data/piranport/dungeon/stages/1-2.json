@@ -108,5 +108,6 @@
       "facing": "east",
       "unlock_condition": "boss_defeated"
     }
-  ]
+  ],
+  "difficulty_scale": 0.85
 }

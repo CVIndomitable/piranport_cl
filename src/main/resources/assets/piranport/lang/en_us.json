@@ -1978,6 +1978,7 @@
   "message.piranport.weapon_selected": "Selected: %s",
   "message.piranport.weather_no_landing": "Aircraft cannot land at night and were lost",
   "message.piranport.weather_no_launch": "Aircraft cannot be launched in a storm",
+  "message.piranport.workbench_craft_interrupted": "Weapon crafting was interrupted. Check your inventory and the ground near the workbench.",
   "message.piranport.workbench_in_use": "Workbench is in use by another player",
   "piranport.ship_core.data_corrupted": "Ship core data corrupted, auto-repaired",
   "skin.piranport.1": "Skin I",

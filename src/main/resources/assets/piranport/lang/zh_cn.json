@@ -1978,6 +1978,7 @@
   "message.piranport.weapon_selected": "已选择: %s",
   "message.piranport.weather_no_landing": "夜战中舰载机无法降落，已损失",
   "message.piranport.weather_no_launch": "暴风雨中无法放飞舰载机",
+  "message.piranport.workbench_craft_interrupted": "武器合成已中断。请检查背包和工作台附近的掉落物。",
   "message.piranport.workbench_in_use": "合成台正在被其他玩家使用",
   "piranport.ship_core.data_corrupted": "舰装核心数据损坏，已自动修复",
   "skin.piranport.1": "皮肤 I",

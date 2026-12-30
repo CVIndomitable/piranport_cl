@@ -5,6 +5,8 @@ import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,8 +42,18 @@ final class HarborWorkshopScenes {
                 "piranportr:town_scroll", "piranportr:dungeon_lectern");
         scenes.add(PortChapter.CORE, "deck5", HarborWorkshopScenes::skinPackChoice,
                 skinItems);
-        scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::blueprintCopies,
-                "piranportr:blueprint_chest", "piranportr:improved_engine_blueprint", "piranportr:advanced_engine_blueprint");
+        scenes.add(PortChapter.SUPPLY, "deck5",
+                (scene, util) -> blueprintCopies(scene, util, "piranportr:improved_engine_blueprint"),
+                "piranportr:blueprint_chest");
+        // 蓝图按注册名与成品一一对应。仅收集主体蓝图，不在注册思索时初始化工作台配方。
+        for (var id : BuiltInRegistries.ITEM.keySet()) {
+            if (!id.getNamespace().equals("piranportr") || !id.getPath().endsWith("_blueprint")) continue;
+            String blueprint = id.toString();
+            scenes.add(PortChapter.SUPPLY, "deck5",
+                    (scene, util) -> blueprintUse(scene, util, id), blueprint);
+            scenes.add(PortChapter.SUPPLY, "deck5",
+                    (scene, util) -> blueprintCopies(scene, util, blueprint), blueprint);
+        }
     }
 
     private static void fleetSupply(SceneBuilder scene, SceneBuildingUtil util) {
@@ -182,18 +194,54 @@ final class HarborWorkshopScenes {
         scene.markAsFinished();
     }
 
-    private static void blueprintCopies(SceneBuilder scene, SceneBuildingUtil util) {
+    private static void blueprintUse(SceneBuilder scene, SceneBuildingUtil util, ResourceLocation id) {
+        boolean creative = id.getPath().equals("creative_blueprint");
+        boolean ammo = id.getPath().endsWith("_shell_blueprint");
+        String bench = ammo ? "piranportr:ammo_workbench" : "piranportr:weapon_workbench";
+        if (creative) scene.title("blueprint_creative", "Creative blueprint");
+        else if (ammo) scene.title("blueprint_ammo", "Ammunition blueprints");
+        else scene.title("blueprint_equipment", "Equipment blueprints");
+        Deck deck = Deck.open(scene, util);
+        deck.place(2, 1, block(bench));
+        deck.use(1, id.toString());
+        if (creative) {
+            deck.explain(2, 1, "This testing blueprint substitutes for any required equipment blueprint in the weapon workbench.");
+            deck.change(2, 1, block("piranportr:ammo_workbench"));
+            deck.use(1, id.toString());
+            deck.explain(2, 1, "It also fits the ammo workbench. You still need the recipe materials.");
+        } else {
+            String output = id.toString().substring(0, id.toString().length() - "_blueprint".length());
+            var plan = stack(id.toString());
+            var product = stack(output);
+            PonderActions.show(scene, 220, (g, tick) -> {
+                PonderActions.slot(g, 14, 23, tick < 35 ? ItemStack.EMPTY : plan, 0xff79efb0);
+                if (tick < 35) PonderActions.drag(g, plan, 52, 41, 14, 23, tick / 34f);
+                PonderActions.arrow(g, 55, 31, Math.clamp(tick - 90, 0, 20));
+                PonderActions.slot(g, 100, 23, tick < 110 ? ItemStack.EMPTY : product, 0);
+            });
+            deck.explain(2, 1, ammo
+                    ? "Select the matching shell and caliber at the ammo workbench. Put the blueprint in the dedicated slot on the right."
+                    : "Select the matching equipment at the weapon workbench. Put its blueprint in the blueprint slot.");
+            deck.result(1, output);
+            deck.explain(2, 1, ammo
+                    ? "Supply the recipe materials. Crafting consumes materials and leaves the blueprint ready for the next batch."
+                    : "Supply the listed materials and meet any stage requirement. The blueprint stays in its slot after crafting.");
+        }
+        scene.markAsFinished();
+    }
+
+    private static void blueprintCopies(SceneBuilder scene, SceneBuildingUtil util, String blueprint) {
         scene.title("blueprint_copies", "Filing and copying blueprints");
         Deck deck = Deck.open(scene, util);
         deck.place(2, 1, block("piranportr:blueprint_chest"));
         deck.use(1, null);
-        copyPanel(scene, 0);
+        copyPanel(scene, blueprint, 0);
         deck.explain(2, 1, "Open the chest. The top row holds nine different originals, one per type.");
-        copyPanel(scene, 1);
+        copyPanel(scene, blueprint, 1);
         deck.explain(2, 1, "Place paper in the separate slot below.");
-        copyPanel(scene, 2);
+        copyPanel(scene, blueprint, 2);
         scene.idle(48);
-        deck.result(1, "piranportr:improved_engine_blueprint");
+        deck.result(1, blueprint);
         deck.explain(2, 1, "Switch to copies. Taking a copy spends one sheet of paper and leaves the original in the chest.");
         scene.markAsFinished();
     }
@@ -261,8 +309,8 @@ final class HarborWorkshopScenes {
         });
     }
 
-    private static void copyPanel(SceneBuilder scene, int step) {
-        var original = stack("improved_engine_blueprint");
+    private static void copyPanel(SceneBuilder scene, String blueprint, int step) {
+        var original = stack(blueprint);
         var paper = stack("minecraft:paper");
         PonderActions.show(scene, 110, (g, tick) -> {
             var key = step == 2 ? "gui.piranportr.blueprint_chest.tab_copy" : "gui.piranportr.blueprint_chest.tab_view";

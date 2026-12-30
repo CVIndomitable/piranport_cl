@@ -1,6 +1,7 @@
 # CLAUDE.md — 皮兰港 (Piran Port) Minecraft Mod
 
-基于战舰少女R世界观的 Minecraft 综合模组（同人项目，All Rights Reserved）：玩家扮演舰娘，装备舰载武器，与深海敌人战斗。
+基于战舰少女R世界观的 Minecraft 综合同人模组：玩家扮演舰娘，装备舰载武器，与深海敌人战斗。
+自有代码 [MIT](LICENSE)，已核实的 AI 资源 CC BY 4.0，手绘物品贴图保留权利。新增或替换资源时按[资源许可](LICENSE-ASSETS.md)核对来源并同步[清单](ASSETS-CC-BY.txt)；第三方内容见[声明](NOTICE.md)。
 Mod ID `piranportr`，包名 `com.piranport`；Java 21 / NeoForge 21.1.265 / MC 1.21.1 / ModDevGradle。
 
 ## 分支与文档

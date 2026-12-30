@@ -192,6 +192,13 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
 
+// 让发行包和仓库使用同一份代码许可、资源清单与第三方声明。
+tasks.named('jar', Jar).configure {
+    into('META-INF') {
+        from 'LICENSE', 'NOTICE.md', 'LICENSE-ASSETS.md', 'ASSETS-CC-BY.txt'
+    }
+}
+
 publishing {
     publications {
         register('mavenJava', MavenPublication) {

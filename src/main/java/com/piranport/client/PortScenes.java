@@ -99,12 +99,13 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DUNGEON, "lectern_left", PortScenes::dungeon_nodes_progression, entrances);
         HarborWorkshopScenes.add(scenes, entrances);
         scenes.add(PortChapter.SUPPLY, "deck5", DebugTerminalLesson::story, "piranportr:debug_terminal");
-        String[] cores = {"piranportr:small_ship_core", "piranportr:medium_ship_core",
-                "piranportr:large_ship_core", "piranportr:submarine_ship_core"};
-        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::voyage, cores);
+        String[] surfaceCores = {"piranportr:small_ship_core", "piranportr:medium_ship_core",
+                "piranportr:large_ship_core"};
+        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::voyage, surfaceCores);
+        scenes.add(PortChapter.CORE, "deck5", SubmarineLesson::story, "piranportr:submarine_ship_core");
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::fuel, "piranportr:fuel");
-        scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_weight, cores);
-        scenes.add(PortChapter.CORE, "deck5", RiggingAppearanceOverlay::story, cores);
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_weight, surfaceCores);
+        scenes.add(PortChapter.CORE, "deck5", RiggingAppearanceOverlay::story, surfaceCores);
         scenes.add(PortChapter.SUPPLY, "reload_layout", PortScenes::reload_facility_reload_layout, "piranportr:reload_facility");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::reload_facility_reload_rules, "piranportr:reload_facility");
         scenes.add(PortChapter.CORE, "deck5", PortScenes::skin_core_apply_skin, "piranportr:skin_core_4", "piranportr:skin_core_18");

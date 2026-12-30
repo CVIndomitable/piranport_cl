@@ -21,6 +21,7 @@ final class TutorialCardOverlay extends PonderElementBase implements PonderOverl
     private static final int CARD_LEFT = 184;
     private static final Set<String> FULL_CANVAS_TUTORIALS = Set.of(
             "asw_defense_detect_and_attack",
+            "submarine_core",
             "debug_terminal",
             "enhancement_slot_install_enhancement",
             "enhancement_slot_remove_enhancement",

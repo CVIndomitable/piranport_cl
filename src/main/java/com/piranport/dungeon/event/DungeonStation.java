@@ -74,7 +74,7 @@ public final class DungeonStation {
         String prefix = instance.getInstanceId() + "/" + node.nodeId() + "/";
         String from = path.startsWith(prefix) ? path.substring(prefix.length()) : "";
         var stage = DungeonRegistry.INSTANCE.stageFor(instance);
-        if (stage == null || !instance.getClearedNodes().contains(from)
+        if (stage == null || !instance.hasOpenExit(from)
                 || !stage.getReachableFrom(from).contains(node.nodeId())) {
             cancelReturn(player, pending);
             if (player.tickCount % 40 == 0) player.displayClientMessage(
@@ -95,7 +95,7 @@ public final class DungeonStation {
         PortalTransitPayload.sendStop(player);
         // 传送前再次确认实例、来路和门权限，防止计时期间队友支付或节点状态变化造成越权。
         var current = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player);
-        if (current != instance || !instance.getClearedNodes().contains(from)
+        if (current != instance || !instance.hasOpenExit(from)
                 || !stage.getReachableFrom(from).contains(node.nodeId())) return;
         DungeonNodeRouter.teleportToNode(player, instance, from, instance.getPlayerSpawnPos(from), player.getYRot());
     }

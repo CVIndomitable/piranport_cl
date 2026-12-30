@@ -92,6 +92,7 @@
   "entity.piranportr.deep_ocean_tirpitz": "Tirpitz",
   "entity.piranportr.deep_ocean_shoukaku": "Shoukaku",
   "dungeon.piranportr.pay_here": "Pay at the south counter or return free through the western lights",
+  "dungeon.piranportr.optional_supply": "Enter the portal or use the south counter for supplies first",
   "dungeon.piranportr.collect_here": "Use the south counter for supplies",
   "key.piranportr.active_equipment": "Rigging ability (sneak to cycle)",
   "command.piranportr.trees_required": "The tree kit requires Harbor Life or Resource Trees.",

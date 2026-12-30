@@ -332,7 +332,7 @@ public class DungeonEventHandler {
 
     /** 玩家走近已清分歧节点的门群时，定格并发送本次进本的亮灭结果。 */
     public static void onPortalApproached(ServerPlayer player, DungeonInstance instance, NodeData node) {
-        if (!instance.getClearedNodes().contains(node.nodeId())
+        if (!instance.hasOpenExit(node.nodeId())
                 || DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance) {
             return;
         }
@@ -344,7 +344,7 @@ public class DungeonEventHandler {
      */
     public static void onPortalEntered(ServerPlayer player, DungeonInstance instance, String nodeId,
                                        String targetNodeId) {
-        if (!instance.getClearedNodes().contains(nodeId)
+        if (!instance.hasOpenExit(nodeId)
                 || instance.pooled() && !nodeId.equals(instance.nodeAt(player.blockPosition()))
                 || DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player) != instance) {
             return;

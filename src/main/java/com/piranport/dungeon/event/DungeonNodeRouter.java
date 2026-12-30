@@ -72,9 +72,18 @@ public final class DungeonNodeRouter {
             if (result != EntryResult.ARRIVED) return result;
         }
         // 传送可能被其他模组中止。只有实际抵达目标节点才能提交分歧选择。
-        return player.serverLevel() == dungeonLevel && DungeonNodeBoundary.tile(player.blockPosition())
-                == DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()))
-                ? EntryResult.ARRIVED : EntryResult.NOT_ARRIVED;
+        if (player.serverLevel() != dungeonLevel || DungeonNodeBoundary.tile(player.blockPosition())
+                != DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()))) return EntryResult.NOT_ARRIVED;
+        if (shouldOpenSupplyExit(instance, node, player.getUUID())) {
+            com.piranport.dungeon.block.PortalStructureHelper.openSupplyExit(dungeonLevel, instance, node.nodeId());
+        }
+        return EntryResult.ARRIVED;
+    }
+
+    static boolean shouldOpenSupplyExit(DungeonInstance instance, NodeData node, java.util.UUID player) {
+        return node.type() == NodeData.NodeType.RESOURCE && !instance.legacyLayout()
+                && instance.getState() == DungeonInstance.State.ACTIVE && !instance.hasOpenExit(node.nodeId())
+                && instance.getPlayerUuids().size() == 1 && instance.getPlayerUuids().contains(player);
     }
 
     private static EntryResult enterStation(DungeonInstance instance, NodeData node,
@@ -245,6 +254,11 @@ public final class DungeonNodeRouter {
         StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         NodeData node = stage == null ? null : stage.nodes().get(nodeId);
         String objectiveKey = node == null ? "" : NodeCaption.objectiveKey(stage, node);
+        if (node != null && node.type() == NodeData.NodeType.RESOURCE
+                && (instance.hasOpenExit(nodeId) || shouldOpenSupplyExit(instance, node, player.getUUID()))) {
+            objectiveKey = instance.getClearedNodes().contains(nodeId)
+                    ? "" : "dungeon.piranportr.optional_supply";
+        }
         String sceneKey = NodeCaption.sceneKey(WeatherRuntime.effectiveScene(dungeonLevel, instance, nodeId));
         PacketDistributor.sendToPlayer(player, new DungeonStatePayload(
                 stage == null ? instance.getStageId() : stage.displayName(),

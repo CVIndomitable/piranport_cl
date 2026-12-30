@@ -131,7 +131,8 @@ public final class DungeonProgressionRouter {
         NodeData target = stage.nodes().get(targetId);
         ServerLevel dungeonLevel = DungeonEventHandler.getDungeonLevel(player.server);
         if (target == null || dungeonLevel == null) return false;
-        if (!DungeonEntryRules.canEnter(instance, stage, targetId)) {
+        String from = instance.nodeAt(player.blockPosition());
+        if (!DungeonEntryRules.canEnterFromPortal(instance, stage, targetId, from)) {
             // 典型：队友正在打当前节点，推进规则暂时不允许。留在门里等，不送回主世界。
             notifyBlocked(player, targetId);
             return true;
@@ -150,8 +151,7 @@ public final class DungeonProgressionRouter {
         long now = player.server.getTickCount();
         if (waitingForRetry(player.getUUID(), now)) return true;
 
-        String from = instance.nodeAt(player.blockPosition());
-        if (from == null || !instance.getClearedNodes().contains(from) || !stage.getReachableFrom(from).contains(targetId)) from = "";
+        if (from == null || !instance.hasOpenExit(from) || !stage.getReachableFrom(from).contains(targetId)) from = "";
         var result = DungeonNodeRouter.enterNode(player.serverLevel(), instance, target, stage, player, key);
         if (result == DungeonNodeRouter.EntryResult.ARRIVED) {
             if (target.type() == NodeData.NodeType.COST || target.escort() != null || target.defense()) {

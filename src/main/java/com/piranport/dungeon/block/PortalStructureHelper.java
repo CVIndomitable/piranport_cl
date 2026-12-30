@@ -35,6 +35,7 @@ import java.util.UUID;
 public class PortalStructureHelper {
 
     // Portal frame structure dimensions
+    private static final int STATION_EXIT_X = -124;
     public static final int FRAME_WIDTH = 4;
     public static final int FRAME_HEIGHT = 5;
     public static final int FRAME_DEPTH = 4;
@@ -346,16 +347,32 @@ public class PortalStructureHelper {
             var node = stage == null ? null : stage.nodes().get(nodeId);
             if (node == null) return null;
             int x = switch (node.type()) {
-                case COST, RESOURCE -> -124;
+                case COST, RESOURCE -> STATION_EXIT_X;
                 default -> node.completesByArrival() ? 208 : 24;
             };
             cornerPos = instance.getNodeSpawnPos(nodeId).offset(x, 0, 0);
         }
+        boolean alreadyOpen = instance.hasOpenExit(nodeId) && !instance.getClearedNodes().contains(nodeId);
         com.piranport.dungeon.event.DungeonEventHandler.onNodeCompleted(level, instance, nodeId, cornerPos);
 
         // 《副本/22》多后继节点：每个未清后继一扇门，玩家走进哪扇就去哪个节点。
         // 单后继/无后继保持原来的单门（target=null 时由 DungeonProgressionRouter 自动选路）。
         if (!instance.getClearedNodes().contains(nodeId)) return null;
+        if (alreadyOpen) return instance.chartPortals(nodeId).stream().findFirst().orElse(cornerPos);
+        return buildExits(level, cornerPos, instance, nodeId);
+    }
+
+    /** 只放置出口，不触发节点结算。 */
+    public static void openSupplyExit(ServerLevel level, DungeonInstance instance, String nodeId) {
+        BlockPos corner = instance.getNodeSpawnPos(nodeId).offset(STATION_EXIT_X, 0, 0);
+        if (buildExits(level, corner, instance, nodeId) != null) {
+            instance.recordSupplyExit(nodeId);
+            com.piranport.dungeon.instance.DungeonInstanceManager.get(level).setDirty();
+        }
+    }
+
+    private static BlockPos buildExits(ServerLevel level, BlockPos cornerPos, DungeonInstance instance, String nodeId) {
+        UUID instanceId = instance.getInstanceId();
         List<String> targets = instance.getState() == DungeonInstance.State.COMPLETED
                 ? List.of() : doorTargets(instance, nodeId);
         if (targets.size() <= 1) {

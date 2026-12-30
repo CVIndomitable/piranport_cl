@@ -12,6 +12,7 @@
   "hud.piranportr.dungeon.objective.boss": "Sink marked bosses",
   "hud.piranportr.dungeon.objective.defense": "Enter the ring and defend the buoy",
   "dungeon.piranportr.portal.transiting": "Transiting · move to cancel",
+  "dungeon.piranportr.node_type.battle": "Battle",
   "dungeon.piranportr.node_type.boss": "Boss",
   "dungeon.piranportr.node_type.resource": "Supply",
   "dungeon.piranportr.node_type.cost": "Toll",

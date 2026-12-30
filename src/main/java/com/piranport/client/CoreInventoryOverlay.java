@@ -111,7 +111,7 @@ final class CoreInventoryOverlay extends TutorialOverlay {
             }
         }
         player.tickCount = tick;
-        player.yBodyRotO = player.yBodyRot = player.yHeadRotO = player.yHeadRot = inOffhand ? 138 : 166;
+        TutorialActors.face(player, inOffhand ? 162 : 166);
         g.flush();
         InventoryScreen.renderEntityInInventory(g, 51, 44, inOffhand ? 24 : 30, new Vector3f(0, .94f, 0),
                 new Quaternionf().rotationZ(Mth.PI).rotateX(.1f), null, player);

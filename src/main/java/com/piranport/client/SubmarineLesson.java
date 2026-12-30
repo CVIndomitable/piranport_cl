@@ -58,7 +58,7 @@ final class SubmarineLesson extends TutorialOverlay {
             g.fill(8, y - 1, 18, y + 2, 0xffffd06e);
         }
         boolean fired = step == 4 && t >= 25 || step == 5;
-        AswTutorialOverlay.actor(g, fired ? spent : ready, x, y, 22, 117, time);
+        TutorialActors.draw(g, fired ? spent : ready, x, y, 22, 162, time);
         if (step == 0) {
             PonderActions.slot(g, 114, 104, core, 0xff7dedc1);
             if (t < 65) PonderActions.drag(g, fuel, 47, 104, 114, 104, ease(t, 5, 50));

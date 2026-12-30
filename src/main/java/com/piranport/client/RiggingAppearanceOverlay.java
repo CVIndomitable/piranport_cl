@@ -102,10 +102,7 @@ final class RiggingAppearanceOverlay extends PonderElementBase implements Ponder
             slot(g, -34 + 19 * i, look.slot(i), !ItemStack.isSameItem(look.slot(i), previous.slot(i)), accent);
         }
         // 以场景时间转身，暂停、跳转均不读取客户端墙钟。
-        float yaw = 38 * Mth.sin(t * 2 * Mth.PI);
-        preview.yBodyRot = preview.yBodyRotO = preview.yHeadRot = preview.yHeadRotO = yaw;
-        preview.setYRot(yaw);
-        preview.yRotO = yaw;
+        TutorialActors.face(preview, 180 + 22 * Mth.sin(t * 2 * Mth.PI));
         preview.tickCount = scene.getCurrentTime();
         g.flush();
         InventoryScreen.renderEntityInInventory(g, -70, -10, 35, new Vector3f(0, .94f, 0),

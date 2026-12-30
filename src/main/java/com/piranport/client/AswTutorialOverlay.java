@@ -150,7 +150,7 @@ final class AswTutorialOverlay extends TutorialOverlay {
         return Math.round(Mth.lerp(u, 39, WATER) - 99 * u * (1 - u));
     }
 
-    private static void actor(GuiGraphics g, LivingEntity actor, float x, float y, int scale, float yaw, float time) {
+    static void actor(GuiGraphics g, LivingEntity actor, float x, float y, int scale, float yaw, float time) {
         actor.tickCount = (int) time;
         actor.yBodyRotO = actor.yBodyRot = actor.yHeadRotO = actor.yHeadRot = yaw;
         actor.yRotO = yaw;
@@ -160,7 +160,7 @@ final class AswTutorialOverlay extends TutorialOverlay {
                 new Quaternionf().rotationZ(Mth.PI).rotateX(.10f), null, actor);
     }
 
-    private static void sea(GuiGraphics g, float time) {
+    static void sea(GuiGraphics g, float time) {
         g.fill(0, 0, 176, 166, 0xff0f1f30);
         g.fillGradient(1, 1, 175, WATER, 0xff5196cb, 0xffe2f5ee);
         g.fillGradient(1, WATER, 175, 165, 0xff1889a2, 0xff092342);

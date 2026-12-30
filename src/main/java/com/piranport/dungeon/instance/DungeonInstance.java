@@ -210,6 +210,17 @@ public class DungeonInstance {
             if (id != null && !clearedNodes.contains(id)) occupied.add(id);
         }
     }
+    // 单人补给房先开放出口，柜台登记才记入通关和奖励。后加入的队友沿用已开的门。
+    private final Set<String> openSupplyExits = new HashSet<>();
+
+    public boolean hasOpenExit(String node) {
+        return clearedNodes.contains(node) || openSupplyExits.contains(node);
+    }
+
+    public void recordSupplyExit(String node) {
+        openSupplyExits.add(node);
+    }
+
     public Set<String> getClearedNodes() { return java.util.Collections.unmodifiableSet(clearedNodes); }
     public Set<String> getEnteredNodes() { return java.util.Collections.unmodifiableSet(enteredNodes); }
     public boolean hasEnteredNode(String node) { return enteredNodes.contains(node); }
@@ -464,6 +475,7 @@ public class DungeonInstance {
         for (String node : enteredNodes) {
             CompoundTag entry = new CompoundTag();
             entry.putString("Node", node);
+            if (openSupplyExits.contains(node)) entry.putBoolean("SupplyExitOpen", true);
             entry.putLongArray("ChartSpawns", chartSpawns(node).stream().mapToLong(BlockPos::asLong).toArray());
             entry.putLongArray("ChartPortals", chartPortals(node).stream().mapToLong(BlockPos::asLong).toArray());
             enteredList.add(entry);
@@ -614,6 +626,7 @@ public class DungeonInstance {
             CompoundTag entry = enteredList.getCompound(i);
             String node = entry.getString("Node");
             inst.enteredNodes.add(node);
+            if (entry.getBoolean("SupplyExitOpen")) inst.recordSupplyExit(node);
             for (long pos : entry.getLongArray("ChartSpawns")) inst.recordEnemySpawn(node, BlockPos.of(pos));
             for (long pos : entry.getLongArray("ChartPortals")) inst.recordPortal(node, BlockPos.of(pos));
         }

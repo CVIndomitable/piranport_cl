@@ -13,6 +13,10 @@ public final class DungeonEntryRules {
     private DungeonEntryRules() {}
 
     public static boolean canEnter(DungeonInstance instance, StageData stage, String nodeId) {
+        return canEnterFromPortal(instance, stage, nodeId, null);
+    }
+
+    static boolean canEnterFromPortal(DungeonInstance instance, StageData stage, String nodeId, String source) {
         if (!stage.nodes().containsKey(nodeId)) return false;
         if (instance == null) return stage.startNode().equals(nodeId);
         if (instance.getState() == DungeonInstance.State.CLEANUP
@@ -21,6 +25,8 @@ public final class DungeonEntryRules {
         if ("7-4".equals(stage.stageId()) && !instance.legacyLayout() && "D".equals(nodeId)
                 && instance.getClearedNodes().contains("C") && !instance.hasEnteredNode("D")) return false;
         if (instance.hasEnteredNode(nodeId)) return true;
+        if (source != null && instance.hasOpenExit(source) && !instance.getClearedNodes().contains(source)
+                && stage.getReachableFrom(source).contains(nodeId)) return true;
         String current = instance.getCurrentNode();
         if (!instance.pooled() && current != null && !instance.getClearedNodes().contains(current)) return false;
         if (instance.getClearedNodes().isEmpty()) return stage.startNode().equals(nodeId);

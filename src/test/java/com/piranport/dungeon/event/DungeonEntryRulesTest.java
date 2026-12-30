@@ -74,6 +74,37 @@ class DungeonEntryRulesTest {
         assertNotEquals(pos, other);
     }
 
+    @Test
+    void onlySoloSupplyOpensEarlyAndTheDoorDoesNotSettleRewards() {
+        var run = instance(0);
+        UUID player = UUID.randomUUID();
+        run.addPlayer(player);
+        run.beginNode("A");
+        var supply = TestNodes.plain("A", NodeData.NodeType.RESOURCE, null,
+                List.of(), List.of(), "", 0, 0, null, TerrainType.T1_OCEAN, Set.of(), SceneData.DAY);
+        var cost = TestNodes.plain("A", NodeData.NodeType.COST, null,
+                List.of(), List.of(), "", 0, 0, null, TerrainType.T1_OCEAN, Set.of(), SceneData.DAY);
+        assertTrue(DungeonNodeRouter.shouldOpenSupplyExit(run, supply, player));
+        assertFalse(DungeonNodeRouter.shouldOpenSupplyExit(run, cost, player));
+        assertFalse(DungeonNodeRouter.shouldOpenSupplyExit(run, node, player));
+        assertFalse(DungeonEntryRules.canEnterFromPortal(run, stage, "B", "A"));
+        run.recordSupplyExit("A");
+        assertFalse(DungeonNodeRouter.shouldOpenSupplyExit(run, supply, player));
+        var restored = DungeonInstance.load(run.save());
+        assertTrue(restored.hasOpenExit("A"));
+        assertTrue(restored.getClearedNodes().isEmpty());
+        assertFalse(DungeonEntryRules.canEnter(restored, stage, "B"));
+        assertTrue(DungeonEntryRules.canEnterFromPortal(restored, stage, "B", "A"));
+        assertTrue(restored.clearNode("A"));
+        assertFalse(restored.clearNode("A"));
+
+        run = instance(1);
+        run.addPlayer(player);
+        run.addPlayer(UUID.randomUUID());
+        run.beginNode("A");
+        assertFalse(DungeonNodeRouter.shouldOpenSupplyExit(run, supply, player));
+    }
+
     private DungeonInstance instance(int index) {
         DungeonInstance instance = new DungeonInstance(UUID.randomUUID(), "test", index);
         instance.setState(DungeonInstance.State.ACTIVE);

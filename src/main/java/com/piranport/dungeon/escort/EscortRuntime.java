@@ -317,7 +317,7 @@ public final class EscortRuntime {
             String path = player.getPersistentData().getString("PiranStationFrom");
             String prefix = instance.getInstanceId() + "/" + nodeId + "/";
             String previous = path.startsWith(prefix) ? path.substring(prefix.length()) : "";
-            if (!instance.getClearedNodes().contains(previous) || !stage.getReachableFrom(previous).contains(nodeId)) {
+            if (!instance.hasOpenExit(previous) || !stage.getReachableFrom(previous).contains(nodeId)) {
                 com.piranport.dungeon.event.DungeonEventHandler.teleportToLectern(player, instance);
             } else {
                 returns.put(player.getUUID(), new ReturnRequest(instance, nodeId, previous));

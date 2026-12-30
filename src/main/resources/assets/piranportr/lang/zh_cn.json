@@ -77,6 +77,7 @@
   "entity.piranportr.deep_ocean_tirpitz": "提尔比兹",
   "entity.piranportr.deep_ocean_shoukaku": "翔鹤",
   "dungeon.piranportr.pay_here": "右键南侧柜台缴费，向西进入白光可免费返回",
+  "dungeon.piranportr.optional_supply": "可直接进传送门，或先右键南侧柜台领取补给",
   "dungeon.piranportr.collect_here": "右键南侧柜台领取补给",
   "key.piranportr.active_equipment": "舰装能力（潜行切换）",
   "command.piranportr.trees_required": "请安装港湾生活或资源树以使用树木验收套件。",

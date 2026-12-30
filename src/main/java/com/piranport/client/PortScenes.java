@@ -52,6 +52,12 @@ final class PortScenes implements PonderPlugin {
             }) {
                 return;
             }
+            // 装备和弹药各留一张示例，创造模式蓝图只从物品直接打开。
+            if (chapter == PortChapter.SUPPLY && item.getPath().endsWith("_blueprint")
+                    && !item.getPath().equals("improved_engine_blueprint")
+                    && !item.getPath().equals("small_vt_shell_blueprint")) {
+                return;
+            }
             if (chapter == PortChapter.CORE) {
                 String path = item.getPath();
                 // 水面舰共用小型舰装核心入口，潜艇核心单列。

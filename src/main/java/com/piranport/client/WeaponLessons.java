@@ -65,7 +65,11 @@ final class WeaponLessons {
         if (item instanceof DepthChargeLauncherItem) return WeaponTopic.DEPTH;
         if (item instanceof AircraftItem) return aircraft(id);
         if (item instanceof SonarItem) return WeaponTopic.SONAR;
-        if (item instanceof RadarItem) return WeaponTopic.RADAR;
+        if (item instanceof ArmorPlateItem) return WeaponTopic.ARMOR;
+        if (item instanceof EngineItem) return WeaponTopic.ENGINE;
+        if (item instanceof TorpedoReloadItem) return WeaponTopic.RELOAD;
+        if (item instanceof RadarItem radar) return radar.getBaseTarget() == RadarItem.RadarTarget.AIR
+                ? WeaponTopic.AIR_RADAR : WeaponTopic.RADAR;
         if (item instanceof FireControlRadarItem) return WeaponTopic.FIRE_CONTROL;
         if (item instanceof SwordItem || item instanceof HatsuyukiMainGunItem) return WeaponTopic.MELEE;
         if (item instanceof GungnirItem) return WeaponTopic.SPEAR;
@@ -151,6 +155,14 @@ final class WeaponLessons {
         ShellLessons.register(scenes, List.of(guns));
 
         for (var topic : WeaponTopic.values()) {
+            var chapter = EnhancementLesson.chapterFor(topic);
+            if (chapter != null) {
+                String[] parts = subjects(topic);
+                variants(scenes, chapter, parts, item -> (scene, util) -> new EnhancementLesson(topic, item).start(scene));
+                variants(scenes, chapter, parts, item -> (scene, util) -> CoreInventoryOverlay.install(scene, item));
+                variants(scenes, chapter, parts, item -> (scene, util) -> CoreInventoryOverlay.remove(scene, item));
+                continue;
+            }
             if (topic.chapter == null) continue;
             variants(scenes, topic.chapter, subjects(topic), subject -> {
                 Item weapon = exampleWeapon(topic, subject);
@@ -167,7 +179,7 @@ final class WeaponLessons {
         }
         var reload = new ArrayList<>(List.of(subjects(WeaponTopic.TUBES)));
         types.forEach(type -> reload.addAll(items(type)));
-        reload.add("piranportr:torpedo_reload");
+        reload.addAll(items(WeaponTopic.RELOAD));
         variants(scenes, ORDNANCE, reload.toArray(String[]::new), subject -> {
             var pair = TorpedoExample.forItem(subject);
             return (scene, util) -> new TorpedoReloadLesson(pair).start(scene);
@@ -176,7 +188,7 @@ final class WeaponLessons {
         scenes.add(ORDNANCE, "deck5", PortScenes::air_defense_automatic_defense,
                 subjects(WeaponTopic.CIWS, WeaponTopic.ANTI_AIR));
         scenes.add(DETECTION, "deck5", PortScenes::detection_equipment_detection,
-                subjects(WeaponTopic.RADAR, WeaponTopic.SONAR));
+                subjects(WeaponTopic.RADAR, WeaponTopic.AIR_RADAR, WeaponTopic.SONAR));
         scenes.add(DETECTION, "deck5", PortScenes::detection_equipment_fire_control,
                 subjects(WeaponTopic.FIRE_CONTROL));
         scenes.add(DEFENSE, "deck5", PortScenes::damage_control_flare_launcher, subjects(WeaponTopic.FLARE));

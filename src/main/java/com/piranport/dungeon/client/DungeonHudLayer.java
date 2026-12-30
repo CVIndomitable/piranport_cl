@@ -45,6 +45,7 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
     /** 夺旗占领进度 0–100；负数表示当前节点不是夺旗节点，不画进度条。 */
     private static float captureProgress = -1f;
     private static net.minecraft.core.BlockPos captureFlag;
+    private static net.minecraft.core.BlockPos detourTarget;
 
     public static void setDungeonState(String stageName, String nodeName, long elapsedMillis,
                                        String objectiveKey, String sceneKey) {
@@ -57,6 +58,7 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
         currentNodeName = nodeName;
         inDungeon = true;
         if (objectiveKey != null && !objectiveKey.isEmpty()) {
+            detourTarget = null;
             captionObjectiveKey = objectiveKey;
             captionSceneKey = sceneKey == null ? "" : sceneKey;
             captionUntilMillis = System.currentTimeMillis() + CAPTION_DURATION_MILLIS;
@@ -74,12 +76,14 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
         captionUntilMillis = 0;
         captureProgress = -1f;
         captureFlag = null;
+        detourTarget = null;
         clearBossOverlay();
     }
 
     public static void setCaptureProgress(float percent, net.minecraft.core.BlockPos flag) {
         captureProgress = percent < 0f ? -1f : Math.min(100f, percent);
         captureFlag = percent < 0f ? null : flag;
+        detourTarget = percent == com.piranport.dungeon.network.CaptureProgressPayload.DETOUR_TARGET ? flag : null;
     }
 
     static net.minecraft.core.BlockPos captureFlag() { return captureFlag; }
@@ -190,6 +194,15 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
 
         if (System.currentTimeMillis() < captionUntilMillis) {
             renderEntryCaption(gfx, font, screenWidth, gfx.guiHeight());
+        }
+
+        if (detourTarget != null && mc.player.isAlive() && !mc.player.isSpectator()) {
+            double dx = detourTarget.getX() + 0.5 - mc.player.getX();
+            double dz = detourTarget.getZ() + 0.5 - mc.player.getZ();
+            var direction = Component.translatable(DetourBearing.key(dx, dz, mc.player.getYRot()));
+            gfx.drawCenteredString(font, Component.translatable("hud.piranportr.dungeon.detour.guide",
+                    direction, Math.round(Math.hypot(dx, dz))), screenWidth / 2,
+                    bossVisible && !bossName.isEmpty() ? 76 : 32, 0xFFFFD700);
         }
 
         if (captureProgress >= 0f) {

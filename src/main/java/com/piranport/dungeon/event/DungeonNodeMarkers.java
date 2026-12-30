@@ -75,8 +75,7 @@ public final class DungeonNodeMarkers {
     private static Vec3 targetOf(DungeonInstance instance, NodeData node) {
         if (node.escort() != null) return EscortRuntime.targetPoint(instance, node);
         BlockPos center = instance.getNodeSpawnPos(node.nodeId());
-        int[] offset = node.detour().targetOffset();
-        return Vec3.atCenterOf(center.offset(offset[0], offset[1], offset[2]));
+        return Vec3.atCenterOf(node.detourTarget(center));
     }
 
     private static void drawFlagRing(MinecraftServer server, ServerLevel level, DungeonInstanceManager mgr,

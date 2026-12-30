@@ -129,8 +129,7 @@ public final class VictoryEvaluator {
     /** 到达类节点的胜利判定：护航看运输船，迂回看玩家（与 checkReachPoint 同一抵达规则）。 */
     private static boolean arrivedAtTarget(ServerLevel level, DungeonInstance instance, NodeData node) {
         if (node.escort() != null) return EscortRuntime.hasArrived(level, instance, node);
-        int[] offset = node.detour().targetOffset();
-        BlockPos target = instance.getNodeSpawnPos(node.nodeId()).offset(offset[0], offset[1], offset[2]);
+        BlockPos target = node.detourTarget(instance.getNodeSpawnPos(node.nodeId()));
         return !level.getEntitiesOfClass(Player.class, new AABB(target).inflate(8.0),
                 p -> isParticipant(p, instance) && inFlag(p, target, 8) && Math.abs(p.getY() - target.getY()) <= 2).isEmpty();
     }

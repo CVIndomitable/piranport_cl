@@ -27,6 +27,8 @@
   "dungeon.piranportr.resource_collected": "Supplies collected",
   "dungeon.piranportr.support.suppress": "Weaken escort",
   "block.piranportr.dungeon_checkpoint": "Dungeon Checkpoint",
+  "block.piranportr.dungeon_supply_counter": "Supply Counter",
+  "block.piranportr.dungeon_toll_counter": "Toll Counter",
   "block.piranportr.dungeon_node_wall": "Dungeon Node Barrier",
   "block.piranportr.fleet_station": "Fleet Supply Station",
   "warehouse.piranportr.name": "Ship store",

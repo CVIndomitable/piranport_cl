@@ -27,6 +27,8 @@
   "dungeon.piranportr.resource_collected": "已领取补给",
   "dungeon.piranportr.support.suppress": "削弱护卫",
   "block.piranportr.dungeon_checkpoint": "副本记录点",
+  "block.piranportr.dungeon_supply_counter": "补给柜台",
+  "block.piranportr.dungeon_toll_counter": "收费柜台",
   "block.piranportr.dungeon_node_wall": "副本节点屏障",
   "block.piranportr.fleet_station": "舰队补给站",
   "warehouse.piranportr.name": "舰船仓库",

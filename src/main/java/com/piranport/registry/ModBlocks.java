@@ -23,6 +23,16 @@ public class ModBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(-1.0F, 3600000.0F)
                     .noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK));
 
+    public static final DeferredBlock<Block> DUNGEON_SUPPLY_COUNTER = BLOCKS.registerSimpleBlock("dungeon_supply_counter",
+            counterProperties(MapColor.COLOR_GREEN, SoundType.WOOD));
+    public static final DeferredBlock<Block> DUNGEON_TOLL_COUNTER = BLOCKS.registerSimpleBlock("dungeon_toll_counter",
+            counterProperties(MapColor.COLOR_YELLOW, SoundType.METAL));
+
+    private static BlockBehaviour.Properties counterProperties(MapColor color, SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(color).sound(sound).strength(-1.0F, 3600000.0F)
+                .noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK);
+    }
+
     public static final DeferredBlock<Block> BAUXITE_ORE = BLOCKS.register("bauxite_ore",
             () -> new DropExperienceBlock(UniformInt.of(1, 3),
                     BlockBehaviour.Properties.of()

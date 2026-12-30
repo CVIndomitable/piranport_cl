@@ -8,6 +8,7 @@ import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.data.TerrainType;
+import com.piranport.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -318,8 +319,10 @@ public final class TerrainGenerationPipeline {
                 if (fee && x % 2 == 0) add.accept(playerSpawn.offset(x, 14, -24), Blocks.BLACK_CONCRETE.defaultBlockState());
             }
             // 柜台操作位固定在出生点南侧，前方留出多人并排交互空间。
+            BlockState counter = (fee ? ModBlocks.DUNGEON_TOLL_COUNTER : ModBlocks.DUNGEON_SUPPLY_COUNTER)
+                    .get().defaultBlockState();
             for (int x = -4; x <= 4; x++) {
-                add.accept(playerSpawn.offset(x, 0, 9), Blocks.POLISHED_ANDESITE.defaultBlockState());
+                add.accept(playerSpawn.offset(x, 0, 9), counter);
                 add.accept(playerSpawn.offset(x, 5, 9), fascia.defaultBlockState());
                 add.accept(playerSpawn.offset(x, 6, 9), fascia.defaultBlockState());
             }

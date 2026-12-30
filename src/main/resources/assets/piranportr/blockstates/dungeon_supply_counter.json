@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "piranportr:block/dungeon_supply_counter"
+    }
+  }
+}

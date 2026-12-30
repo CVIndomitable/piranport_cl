@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "piranportr:block/dungeon_toll_counter",
+    "top": "piranportr:block/dungeon_toll_counter_top",
+    "bottom": "piranportr:block/dungeon_toll_counter_bottom"
+  }
+}

@@ -2406,7 +2406,7 @@
   "piranportr.ponder.detection_equipment_detection.text_2": "Surface radar detects surface targets; air radar detects airborne targets. Detection range varies by model.",
   "piranportr.ponder.detection_equipment_detection.text_3": "Core sonar also marks nearby non-player creatures, including friendly and land creatures. Identify a contact before attacking.",
   "piranportr.ponder.detection_equipment_fire_control.header": "Target Lock and Shell Tracking",
-  "piranportr.ponder.detection_equipment_fire_control.text_1": "A detection highlight is not a fire-control lock. Aim at the target and use fire-control select (middle mouse by default) to lock it.",
+  "piranportr.ponder.detection_equipment_fire_control.text_1": "Detection highlights do not lock targets. Middle-click to add enemies. Only sneak + middle-click can lock an ally or friendly creature as your sole target.",
   "piranportr.ponder.detection_equipment_fire_control.text_2": "Fire-control radar does not provide passive highlights. With a target locked, it gives fired shells limited tracking near the target.",
   "piranportr.ponder.detection_equipment_fire_control.text_3": "Detect, lock, aim and fire. Fire-control radar does not guarantee a hit; the Deep Ocean destroyer is the demonstration target.",
   "piranportr.ponder.dungeon_lectern_entry_abandoned_portal.header": "Lectern and Dungeon Key",

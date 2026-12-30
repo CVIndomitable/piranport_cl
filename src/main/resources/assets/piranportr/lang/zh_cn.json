@@ -2406,7 +2406,7 @@
   "piranportr.ponder.detection_equipment_detection.text_2": "对海雷达探测水面及水上目标，对空雷达探测空中目标；不同型号的探测距离不同。",
   "piranportr.ponder.detection_equipment_detection.text_3": "舰装被动声呐还会标记附近非玩家生物，包括友方和陆地生物；发现标记后先辨认目标。",
   "piranportr.ponder.detection_equipment_fire_control.header": "锁定与炮弹追踪",
-  "piranportr.ponder.detection_equipment_fire_control.text_1": "探测高亮不等于火控锁定。对准目标使用火控选择键（默认鼠标中键）建立锁定。",
+  "piranportr.ponder.detection_equipment_fire_control.text_1": "探测高亮不等于火控锁定。中键追加敌方目标，蹲下按中键单选，只有单选时才能锁定友军或友好生物。",
   "piranportr.ponder.detection_equipment_fire_control.text_2": "火控雷达不负责被动高亮；装备后对已锁定目标开炮，炮弹接近目标时可获得有限追踪。",
   "piranportr.ponder.detection_equipment_fire_control.text_3": "先发现、再锁定、再瞄准开火。火控雷达不能保证命中；演示目标是深海驱逐舰。",
   "piranportr.ponder.dungeon_lectern_entry_abandoned_portal.header": "书台与副本钥匙",

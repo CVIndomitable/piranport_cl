@@ -1,6 +1,10 @@
 package com.piranport.combat;
 
+import com.piranport.dungeon.instance.DungeonInstanceManager;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.entity.AircraftEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
@@ -44,6 +48,34 @@ public final class CombatTargeting {
         if (target instanceof LivingEntity living && living instanceof Enemy) return true;
 
         return false;
+    }
+
+    /** 手动加选允许非同队的对战玩家。飞机归属和副本队伍均以服务端为准。 */
+    public static boolean canAppendFireControlTarget(ServerPlayer player, Entity target) {
+        if (!target.isAlive() || player.isAlliedTo(target) || target.isAlliedTo(player)) return false;
+        if (target instanceof Player other) return canTargetPlayer(player, other);
+        if (target instanceof AircraftEntity aircraft) {
+            if (aircraft.isFollowerAircraft()) return false;
+            Player owner = aircraft.getOwner();
+            return owner != null ? canTargetPlayer(player, owner)
+                    : aircraft.getOwnerUUID() == null && aircraft.isAutonomous();
+        }
+        if (!(target instanceof Enemy)) return false;
+        // 部分模组的召唤物也实现 Enemy，需额外检查主人。
+        if (target instanceof OwnableEntity unit && unit.getOwnerUUID() != null) {
+            if (player.getUUID().equals(unit.getOwnerUUID())) return false;
+            LivingEntity owner = unit.getOwner();
+            if (owner instanceof Player other) return canTargetPlayer(player, other);
+            if (owner != null && player.isAlliedTo(owner)) return false;
+        }
+        return true;
+    }
+
+    private static boolean canTargetPlayer(ServerPlayer player, Player other) {
+        if (player == other || player.isAlliedTo(other) || !player.canHarmPlayer(other)) return false;
+        if (!DungeonNodeBoundary.applies(player.level())) return true;
+        var instance = DungeonInstanceManager.get(player.serverLevel()).getInstanceForPlayer(player);
+        return instance == null || !instance.getPlayerUuids().contains(other.getUUID());
     }
 
     /**

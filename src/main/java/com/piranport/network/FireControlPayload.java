@@ -2,6 +2,7 @@ package com.piranport.network;
 
 import com.piranport.PiranPort;
 import com.piranport.aviation.FireControlManager;
+import com.piranport.aviation.ReconManager;
 import com.piranport.combat.CombatTargeting;
 import com.piranport.config.ModEquipmentConfig;
 import io.netty.buffer.ByteBuf;
@@ -24,6 +25,10 @@ public record FireControlPayload(FireAction action, UUID targetUUID) implements 
 
     public enum FireAction {
         LOCK, ADD, CANCEL;
+
+        boolean allowsFriendlyTarget(boolean sneaking, boolean inRecon) {
+            return this == LOCK && sneaking && !inRecon;
+        }
 
         static final StreamCodec<ByteBuf, FireAction> STREAM_CODEC =
                 ByteBufCodecs.VAR_INT.map(i -> {
@@ -81,6 +86,9 @@ public record FireControlPayload(FireAction action, UUID targetUUID) implements 
                         && !(entity instanceof net.minecraft.world.Container)
                         && (entity instanceof LivingEntity || entity instanceof AircraftEntity);
                 if (validTarget && player.distanceTo(entity) <= lockRange) {
+                    // 侦察左键也发 LOCK，下降键不能让它绕过友方保护。
+                    if (!payload.action().allowsFriendlyTarget(player.isShiftKeyDown(), ReconManager.isInRecon(playerUUID))
+                            && !CombatTargeting.canAppendFireControlTarget(player, entity)) return;
                     // 视线检查：防止客户端伪造透视锁定
                     Vec3 eyePos = player.getEyePosition();
                     // 统一瞄点：取目标眼睛位置做视线检查，与实弹瞄准口径一致（见 CombatTargeting#aimPoint）。

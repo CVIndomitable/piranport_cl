@@ -48,6 +48,7 @@ final class PortScenes implements PonderPlugin {
             // 作战章节每幕只展示首个已注册物品，同一代表的多幕由集合去重。
             if (!firstValid && switch (chapter) {
                 case GUNS, ORDNANCE, AIR, DETECTION, DEFENSE, SPECIAL -> true;
+                case CORE -> EnhancementLesson.isCorePart(BuiltInRegistries.ITEM.get(item));
                 default -> false;
             }) {
                 return;
@@ -98,10 +99,6 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DUNGEON, "lectern_left", PortScenes::dungeon_nodes_progression, entrances);
         HarborWorkshopScenes.add(scenes, entrances);
         scenes.add(PortChapter.SUPPLY, "deck5", DebugTerminalLesson::story, "piranportr:debug_terminal");
-        String[] enhancements = {"piranportr:small_armor_plate", "piranportr:standard_engine",
-                "piranportr:standard_sonar", "piranportr:torpedo_reload"};
-        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::install, enhancements);
-        scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::remove, enhancements);
         String[] cores = {"piranportr:small_ship_core", "piranportr:medium_ship_core",
                 "piranportr:large_ship_core", "piranportr:submarine_ship_core"};
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::voyage, cores);

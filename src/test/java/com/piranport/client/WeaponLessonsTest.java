@@ -13,7 +13,9 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -56,6 +58,37 @@ class WeaponLessonsTest {
         for (var path : Set.of("terrier_launcher", "mk14_harpoon_launcher", "medium_ap_shell", "advanced_sonar")) {
             assertFalse(representatives.contains(ResourceLocation.parse("piranportr:" + path)), path);
         }
+    }
+
+    @Test
+    void enhancementFamiliesHaveSeparateLessonsAndSharedInventorySteps() {
+        var families = new EnumMap<WeaponTopic, Set<ResourceLocation>>(WeaponTopic.class);
+        var entries = new HashMap<ResourceLocation, Integer>();
+        PortScenes.forEachScene((chapter, deck, board, id, first) -> {
+            Item item = BuiltInRegistries.ITEM.get(id);
+            if (!isEnhancement(item)) return;
+            var topic = WeaponLessons.classify(id, item);
+            assertNotNull(topic, id.toString());
+            var intended = EnhancementLesson.chapterFor(topic);
+            assertNotNull(intended, id.toString());
+            if (entries.merge(id, 1, Integer::sum) <= 3) assertEquals(intended, chapter, id.toString());
+            if (first) families.computeIfAbsent(topic, ignored -> new HashSet<>()).add(id);
+        });
+        assertEquals(8, families.size());
+        families.forEach((topic, ids) -> assertEquals(Set.of(ResourceLocation.parse("piranportr:" + topic.icon)), ids));
+        for (var id : BuiltInRegistries.ITEM.keySet()) {
+            if (!id.getNamespace().equals("piranportr")) continue;
+            Item item = BuiltInRegistries.ITEM.get(id);
+            if (isEnhancement(item)) {
+                assertTrue(entries.getOrDefault(id, 0) >= 3, id.toString());
+            }
+        }
+    }
+
+    private static boolean isEnhancement(Item item) {
+        return item instanceof ArmorPlateItem || item instanceof EngineItem || item instanceof SonarItem
+                || item instanceof RadarItem || item instanceof FireControlRadarItem
+                || item instanceof TorpedoReloadItem || item instanceof AutoCIWSItem;
     }
 
     @Test

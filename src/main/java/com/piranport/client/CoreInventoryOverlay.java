@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
 import org.joml.Quaternionf;
@@ -42,31 +43,31 @@ final class CoreInventoryOverlay extends TutorialOverlay {
     private final ItemStack part, before, after;
     private RiggingPreviewPlayer plain, equipped;
 
-    static void install(SceneBuilder scene, SceneBuildingUtil util) {
-        new CoreInventoryOverlay(Lesson.INSTALL, "enhancement_slot_install_enhancement", 56, 64, 95)
+    static void install(SceneBuilder scene, Item equipment) {
+        new CoreInventoryOverlay(Lesson.INSTALL, new ItemStack(equipment), "enhancement_slot_install_enhancement", 56, 64, 95)
                 .play(scene, "Installing an Enhancement");
     }
 
-    static void remove(SceneBuilder scene, SceneBuildingUtil util) {
-        new CoreInventoryOverlay(Lesson.REMOVE, "enhancement_slot_remove_enhancement", 64, 84)
+    static void remove(SceneBuilder scene, Item equipment) {
+        new CoreInventoryOverlay(Lesson.REMOVE, new ItemStack(equipment), "enhancement_slot_remove_enhancement", 64, 84)
                 .play(scene, "Removing an Enhancement");
     }
 
     static void fuel(SceneBuilder scene, SceneBuildingUtil util) {
-        new CoreInventoryOverlay(Lesson.FUEL, "enhancement_slot_fuel_drop", 56, 64, 74, 124)
+        new CoreInventoryOverlay(Lesson.FUEL, PonderActions.stack("fuel"), "enhancement_slot_fuel_drop", 56, 64, 74, 124)
                 .play(scene, "Refueling in Your Inventory");
     }
 
     static void voyage(SceneBuilder scene, SceneBuildingUtil util) {
-        new CoreInventoryOverlay(Lesson.VOYAGE, "first_voyage_fuel_and_transform", 56, 64, 74, 96, 92)
+        new CoreInventoryOverlay(Lesson.VOYAGE, PonderActions.stack("fuel"), "first_voyage_fuel_and_transform", 56, 64, 74, 96, 92)
                 .play(scene, "Fuel and Transformation");
     }
 
-    private CoreInventoryOverlay(Lesson lesson, String id, int... durations) {
+    private CoreInventoryOverlay(Lesson lesson, ItemStack part, String id, int... durations) {
         super(id, durations);
         this.lesson = lesson;
         boolean fuel = lesson == Lesson.FUEL || lesson == Lesson.VOYAGE;
-        part = PonderActions.stack(fuel ? "fuel" : "standard_engine");
+        this.part = part;
         before = PonderActions.stack(lesson == Lesson.VOYAGE ? "small_ship_core" : "medium_ship_core");
         int capacity = ((ShipCoreItem) before.getItem()).getShipType().effectiveFuelCapacity();
         int gain = fuel ? ShipFuel.plan(part, capacity).points() : 0;

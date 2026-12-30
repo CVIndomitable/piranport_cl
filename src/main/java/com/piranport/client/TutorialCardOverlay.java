@@ -31,7 +31,8 @@ final class TutorialCardOverlay extends PonderElementBase implements PonderOverl
     );
 
     private static boolean fullCanvas(String id) {
-        return id.startsWith("weapon_lesson_") || FULL_CANVAS_TUTORIALS.contains(id);
+        return id.startsWith("weapon_lesson_") || id.startsWith("equipment_lesson_")
+                || FULL_CANVAS_TUTORIALS.contains(id);
     }
 
     static PonderStoryBoard wrap(PonderStoryBoard story) {

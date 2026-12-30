@@ -12,6 +12,7 @@
   "hud.piranportr.dungeon.objective.boss": "击沉标记的首领",
   "hud.piranportr.dungeon.objective.defense": "进入浮标圈，守住浮标",
   "dungeon.piranportr.portal.transiting": "正在转场 · 移开取消",
+  "dungeon.piranportr.node_type.battle": "战斗点",
   "dungeon.piranportr.node_type.boss": "Boss 点",
   "dungeon.piranportr.node_type.resource": "补给点",
   "dungeon.piranportr.node_type.cost": "收费点",

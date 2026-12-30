@@ -39,7 +39,7 @@
 1. 安装 Minecraft 1.21.1 与 NeoForge 21.1.265。
 2. 将 `piranportr-1.1.79-dev.jar` 放入 `mods/` 文件夹。
 3. 从 1.1.78-dev 起，本体内含 Ponder 1.0.82。专服和客户端都使用新版成品，无需另装 Ponder。客户端仍需兼容的 Flywheel（已验证 1.0.6），装有提供它的机械动力时无需重复安装。
-4. 按需选装 **港湾生活**（`piranportr_daily`，含咖啡和六种景观树）、**资源树**（`piranportr_resources`）、**港务工程**（`piranportr_engineering`）或 **航空管制**（`piranportr_air_control`）。工程和管制目前只提供模组入口。升级请备份并使用新世界，移除旧版港区日常、咖啡和资源树。
+4. 按需选装 **皮兰港：港湾生活**（`piranportr_daily`，含咖啡和六种景观树）、**资源树**（`piranportr_resources`）、**皮兰港：港务工程**（`piranportr_engineering`）或 **皮兰港：航空管制**（`piranportr_air_control`）。工程和管制目前只提供模组入口。升级请备份并使用新世界，移除旧版港区日常、咖啡和资源树。
 
 矾土矿与铝材料在设施栏，机密货物在遗迹栏。主体保留武器匠和后勤员，石磨与农夫由港湾生活提供。生活和资源树分别携带思索场景，树木验收套件按实际安装的包发放。
 

@@ -60,6 +60,10 @@ abstract class TutorialOverlay extends PonderElementBase implements PonderOverla
     abstract void draw(GuiGraphics g, int step, float t, float time);
 
     final void caption(GuiGraphics g, int step, ItemStack icon, Component action, boolean pressed) {
+        caption(g, step, icon, action, pressed, "piranportr.ponder." + id + ".text_" + (step + 1));
+    }
+
+    final void caption(GuiGraphics g, int step, ItemStack icon, Component action, boolean pressed, String textKey) {
         var font = Minecraft.getInstance().font;
         int left = 190;
         g.fill(left - 6, 12, WIDTH, 154, 0xee111b27);
@@ -69,7 +73,7 @@ abstract class TutorialOverlay extends PonderElementBase implements PonderOverla
         }
         PonderActions.icon(g, left, 29, icon);
         g.drawWordWrap(font, icon.getHoverName(), left + 21, 33, 87, 0xffffd78a);
-        g.drawWordWrap(font, Component.translatable("piranportr.ponder." + id + ".text_" + (step + 1)),
+        g.drawWordWrap(font, Component.translatable(textKey),
                 left, 59, 105, 0xfff0f6fc);
         if (action != null) {
             int y = pressed ? 131 : 129;

@@ -1228,7 +1228,20 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     // ===== 供包内辅助类/上下文使用的访问器 =====
 
     int getFuelCapacity() { return fuelCapacity; }
-    int getCurrentFuel() { return currentFuel; }
+    public int getCurrentFuel() { return currentFuel; }
+
+    // Orders expire automatically if the issuing station stops ticking.
+    Vec3 patrolCenter;
+    double patrolRadius;
+    long patrolUntil;
+
+    public void patrol(Player pilot, Vec3 center, int radius) {
+        if (pilot != getOwner() || pilot.level() != level() || isFollowerAircraft()
+                || getAircraftClass() != AircraftClass.FIGHTER || radius < 16 || radius > 32) return;
+        patrolCenter = center;
+        patrolRadius = radius;
+        patrolUntil = level().getGameTime() + 2;
+    }
     boolean hasFuel() { return currentFuel > 0; }
     void consumeFuel() { if (currentFuel > 0) currentFuel--; }
     void setCurrentFuel(int value) { this.currentFuel = Math.max(0, Math.min(fuelCapacity, value)); }

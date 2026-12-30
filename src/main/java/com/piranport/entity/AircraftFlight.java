@@ -197,6 +197,10 @@ final class AircraftFlight {
             return;
         }
 
+        if (owner != null && craft.patrolCenter != null && craft.patrolUntil >= craft.level().getGameTime()) {
+            orbit(craft, craft.patrolCenter, craft.patrolCenter.y, craft.patrolRadius);
+            return;
+        }
         // FOLLOW：围绕玩家的侦察机盘旋；没有侦察机则退回玩家/母舰
         if (owner != null && craft.attackMode == AircraftAttackMode.FOLLOW) {
             if (craft.tickCount - craft.reconCacheTick > 20
@@ -216,10 +220,13 @@ final class AircraftFlight {
     }
 
     private static void orbit(AircraftEntity craft, Vec3 center, double targetY) {
+        orbit(craft, center, targetY, ModEquipmentConfig.AIRCRAFT_ORBIT_RADIUS.get());
+    }
+
+    private static void orbit(AircraftEntity craft, Vec3 center, double targetY, double radius) {
         double phase = craft.phaseSpeedCoefficient();
         craft.orbitAngle += craft.panelSpeed()
                 * ModEquipmentConfig.AIRCRAFT_ORBIT_ANGULAR_RATE.get() * phase;
-        double radius = ModEquipmentConfig.AIRCRAFT_ORBIT_RADIUS.get();
         Vec3 target = new Vec3(
                 center.x + Math.cos(craft.orbitAngle) * radius,
                 targetY,

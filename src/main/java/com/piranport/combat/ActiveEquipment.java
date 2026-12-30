@@ -33,7 +33,7 @@ public final class ActiveEquipment {
                                 ? stack -> girl.canDine(player) && girl.applyFood(player, stack) : null);
     }
 
-    private static Predicate<ServerPlayer> register(Item item, Map.Entry<Integer, Consumer<ServerPlayer>> spec) {
+    public static Predicate<ServerPlayer> register(Item item, Map.Entry<Integer, Consumer<ServerPlayer>> spec) {
         if (spec.getKey() < 0 || ABILITIES.putIfAbsent(item, new Ability(spec.getKey(), spec.getValue())) != null)
             throw new IllegalArgumentException(item.toString());
         return player -> equipped(player).contains(item);

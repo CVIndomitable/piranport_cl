@@ -1,6 +1,7 @@
 package com.piranport.server;
 
 import com.piranport.PiranPort;
+import com.piranport.dungeon.network.CaptureProgressPayload;
 import com.piranport.aviation.AircraftIndex;
 import com.piranport.aviation.FireControlManager;
 import com.piranport.aviation.ReconManager;
@@ -155,7 +156,14 @@ public class ServerGameEvents {
                     instance.getElapsedMillis(), "", ""));
             float progress = com.piranport.dungeon.event.DungeonNodeMarkers.captureProgressPercent(dungeonLevel, instance, player);
             BlockPos flag = progress < 0 ? BlockPos.ZERO : instance.getNodeSpawnPos(currentNode).above(3);
-            PacketDistributor.sendToPlayer(player, new com.piranport.dungeon.network.CaptureProgressPayload(progress, flag));
+            var node = stage == null || currentNode == null ? null : stage.nodes().get(currentNode);
+            if (node != null && node.detour() != null && player.level() == dungeonLevel
+                    && instance.getState() == DungeonInstance.State.ACTIVE && instance.running(currentNode)
+                    && !instance.getClearedNodes().contains(currentNode)) {
+                progress = CaptureProgressPayload.DETOUR_TARGET;
+                flag = node.detourTarget(instance.getNodeSpawnPos(currentNode));
+            }
+            PacketDistributor.sendToPlayer(player, new CaptureProgressPayload(progress, flag));
         }
     }
 
@@ -221,6 +229,7 @@ public class ServerGameEvents {
         }
         com.piranport.dungeon.event.DungeonSettlementService.recordKill(sl, instance, nodeId, entity.getUUID());
         var objectives = com.piranport.dungeon.saved.DungeonObjectiveData.get(sl);
+        boolean tracked = objectives.isTrackedAlive(instanceId, nodeId, entity.getUUID());
         objectives.died(instanceId, nodeId, entity.getUUID());
 
         if (DungeonScriptManager.get(sl.getServer()).getScript(instanceId, nodeId) != null) return;
@@ -244,6 +253,17 @@ public class ServerGameEvents {
                             "dungeon.piranportr.next_wave", wave + 1, total), true);
                 }
                 return;
+            }
+        }
+
+        // 只在最后一艘登记敌舰死亡时提醒，避免其他带节点标签的实体死亡重复触发。
+        if (tracked && node != null && node.detour() != null && objectives.defeated(instanceId, nodeId, true)) {
+            for (ServerPlayer player : mgr.getPresentPlayers(instance, sl.getServer())) {
+                if (player.level() == sl && player.isAlive() && !player.isSpectator()
+                        && nodeId.equals(instance.nodeAt(player.blockPosition()))) {
+                    player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                            "hud.piranportr.dungeon.detour.cleared"), true);
+                }
             }
         }
 

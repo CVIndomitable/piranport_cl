@@ -1,6 +1,8 @@
 package com.piranport.skin;
 
 import com.piranport.PiranPort;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -22,6 +24,14 @@ public class ClientSkinData {
 
     public static int getActiveSkin(UUID playerUuid) {
         return activeSkins.getOrDefault(playerUuid, 0);
+    }
+
+    /** 第一人称手臂和第三人称覆盖层共用同步结果，卸下核心后立即回退。 */
+    @Nullable
+    public static ResourceLocation getActiveTexture(UUID playerUuid) {
+        int skinId = getActiveSkin(playerUuid);
+        if (skinId <= 0 || skinId > MAX_SKIN_ID) return null;
+        return ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "textures/skin/skin_" + skinId + ".png");
     }
 
     public static void setActiveSkin(UUID playerUuid, int skinId) {

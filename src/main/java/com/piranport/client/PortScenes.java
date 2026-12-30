@@ -52,11 +52,17 @@ final class PortScenes implements PonderPlugin {
             }) {
                 return;
             }
-            // 皮肤核心 4 同时演示选包、换装和注意事项，可代表整组皮肤物品。
-            String path = item.getPath();
-            if (chapter == PortChapter.CORE && (path.startsWith("flag_") || path.startsWith("skin_pack_")
-                    || (path.startsWith("skin_core_") && !path.equals("skin_core_4")))) {
-                return;
+            if (chapter == PortChapter.CORE) {
+                String path = item.getPath();
+                // 水面舰共用小型舰装核心入口，潜艇核心单列。
+                if (path.equals("medium_ship_core") || path.equals("large_ship_core")) {
+                    return;
+                }
+                // 皮肤核心 4 同时演示选包、换装和注意事项，可代表整组皮肤物品。
+                if (path.startsWith("flag_") || path.startsWith("skin_pack_")
+                        || (path.startsWith("skin_core_") && !path.equals("skin_core_4"))) {
+                    return;
+                }
             }
             chapters.computeIfAbsent(chapter, ignored -> new LinkedHashSet<>()).add(item);
         });
@@ -106,10 +112,8 @@ final class PortScenes implements PonderPlugin {
                 "piranportr:large_ship_core", "piranportr:submarine_ship_core"};
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::voyage, cores);
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::fuel, "piranportr:fuel");
-        scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_weight, "piranportr:small_ship_core", "piranportr:medium_ship_core", "piranportr:large_ship_core", "piranportr:submarine_ship_core");
-        scenes.add(PortChapter.CORE, "deck5", RiggingAppearanceOverlay::story,
-                "piranportr:small_ship_core", "piranportr:medium_ship_core",
-                "piranportr:large_ship_core", "piranportr:submarine_ship_core");
+        scenes.add(PortChapter.CORE, "deck5", PortScenes::first_voyage_weight, cores);
+        scenes.add(PortChapter.CORE, "deck5", RiggingAppearanceOverlay::story, cores);
         scenes.add(PortChapter.SUPPLY, "reload_layout", PortScenes::reload_facility_reload_layout, "piranportr:reload_facility");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::reload_facility_reload_rules, "piranportr:reload_facility");
         scenes.add(PortChapter.CORE, "deck5", PortScenes::skin_core_apply_skin, "piranportr:skin_core_4", "piranportr:skin_core_18");

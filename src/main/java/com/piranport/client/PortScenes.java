@@ -26,13 +26,15 @@ final class PortScenes implements PonderPlugin {
 
     @FunctionalInterface
     interface SceneList {
-        void accept(PortChapter chapter, String deck, PonderStoryBoard story, ResourceLocation item);
+        void accept(PortChapter chapter, String deck, PonderStoryBoard story, ResourceLocation item, boolean firstValid);
 
         default void add(PortChapter chapter, String deck, PonderStoryBoard story, String... items) {
+            boolean firstValid = true;
             for (String item : items) {
                 var id = ResourceLocation.parse(item);
                 if (BuiltInRegistries.ITEM.containsKey(id)) {
-                    accept(chapter, deck, story, id);
+                    accept(chapter, deck, story, id, firstValid);
+                    firstValid = false;
                 }
             }
         }
@@ -42,7 +44,14 @@ final class PortScenes implements PonderPlugin {
     public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
         // 仅精简章节网格，物品上的思索仍按完整清单注册。
         var chapters = new EnumMap<PortChapter, Set<ResourceLocation>>(PortChapter.class);
-        forEachScene((chapter, deck, story, item) -> {
+        forEachScene((chapter, deck, story, item, firstValid) -> {
+            // 作战章节每幕只展示首个已注册物品，同一代表的多幕由集合去重。
+            if (!firstValid && switch (chapter) {
+                case GUNS, ORDNANCE, AIR, DETECTION, DEFENSE -> true;
+                default -> false;
+            }) {
+                return;
+            }
             // 皮肤核心 4 同时演示选包、换装和注意事项，可代表整组皮肤物品。
             String path = item.getPath();
             if (chapter == PortChapter.CORE && (path.startsWith("flag_") || path.startsWith("skin_pack_")
@@ -56,19 +65,19 @@ final class PortScenes implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        forEachScene((chapter, deck, story, item) ->
+        forEachScene((chapter, deck, story, item, firstValid) ->
                 helper.addStoryBoard(item, deck, TutorialCardOverlay.wrap(story), chapter.id));
     }
 
     private static void forEachScene(SceneList scenes) {
         scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::air_defense_automatic_defense, "piranportr:us_twin_oerlikon_20mm", "piranportr:seacat_launcher", "piranportr:seacat_missile");
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_open_wheel, "piranportr:single_small_gun", "piranportr:small_he_shell", "piranportr:small_ap_shell", "piranportr:small_vt_shell", "piranportr:small_type3_shell");
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::shell_effects, "piranportr:single_small_gun", "piranportr:small_he_shell", "piranportr:small_ap_shell",
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_open_wheel, "piranportr:small_he_shell", "piranportr:single_small_gun", "piranportr:small_ap_shell", "piranportr:small_vt_shell", "piranportr:small_type3_shell");
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::shell_effects, "piranportr:small_he_shell", "piranportr:single_small_gun", "piranportr:small_ap_shell",
                 "piranportr:small_vt_shell", "piranportr:small_type3_shell", "piranportr:medium_type3_shell", "piranportr:large_type3_shell");
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_wheel_limits, "piranportr:single_small_gun", "piranportr:small_he_shell", "piranportr:small_ap_shell", "piranportr:small_vt_shell", "piranportr:small_type3_shell");
+        scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_wheel_limits, "piranportr:small_he_shell", "piranportr:single_small_gun", "piranportr:small_ap_shell", "piranportr:small_vt_shell", "piranportr:small_type3_shell");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_categories, "piranportr:ammo_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_automation, "piranportr:ammo_workbench");
-        scenes.add(PortChapter.DEFENSE, "deck5", AswTutorialOverlay::story, "piranportr:standard_sonar", "piranportr:swordfish_asw", "piranportr:depth_charge_launcher", "piranportr:depth_charge");
+        scenes.add(PortChapter.DEFENSE, "deck5", AswTutorialOverlay::story, "piranportr:depth_charge_launcher", "piranportr:standard_sonar", "piranportr:swordfish_asw", "piranportr:depth_charge");
         scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_sortie_supplies, "piranportr:f4f_wildcat", "piranportr:fuel", "piranportr:aerial_bomb", "piranportr:aerial_torpedo");
         scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_reload_bar, "piranportr:f4f_wildcat", "piranportr:fuel", "piranportr:aerial_bomb", "piranportr:aerial_torpedo");
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::cannon_cycle_aim_fire_reload, "piranportr:single_small_gun");

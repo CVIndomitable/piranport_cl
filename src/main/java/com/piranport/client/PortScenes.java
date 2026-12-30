@@ -47,7 +47,7 @@ final class PortScenes implements PonderPlugin {
         forEachScene((chapter, deck, story, item, firstValid) -> {
             // 作战章节每幕只展示首个已注册物品，同一代表的多幕由集合去重。
             if (!firstValid && switch (chapter) {
-                case GUNS, ORDNANCE, AIR, DETECTION, DEFENSE -> true;
+                case GUNS, ORDNANCE, AIR, DETECTION, DEFENSE, SPECIAL -> true;
                 default -> false;
             }) {
                 return;
@@ -81,21 +81,13 @@ final class PortScenes implements PonderPlugin {
                 helper.addStoryBoard(item, deck, TutorialCardOverlay.wrap(story), chapter.id));
     }
 
-    private static void forEachScene(SceneList scenes) {
-        scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::air_defense_automatic_defense, "piranportr:us_twin_oerlikon_20mm", "piranportr:seacat_launcher", "piranportr:seacat_missile");
-        ShellLessons.register(scenes);
+    static void forEachScene(SceneList scenes) {
+        WeaponLessons.register(scenes);
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_categories, "piranportr:ammo_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_automation, "piranportr:ammo_workbench");
-        scenes.add(PortChapter.DEFENSE, "deck5", AswTutorialOverlay::story, "piranportr:depth_charge_launcher", "piranportr:standard_sonar", "piranportr:swordfish_asw", "piranportr:depth_charge");
-        scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_sortie_supplies, "piranportr:f4f_wildcat", "piranportr:fuel", "piranportr:aerial_bomb", "piranportr:aerial_torpedo");
-        scenes.add(PortChapter.AIR, "deck5", PortScenes::aviation_servicing_reload_bar, "piranportr:f4f_wildcat", "piranportr:fuel", "piranportr:aerial_bomb", "piranportr:aerial_torpedo");
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::cannon_cycle_aim_fire_reload, "piranportr:single_small_gun");
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_fire_extinguisher, "piranportr:fire_extinguisher");
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_quick_repair, "piranportr:quick_repair");
-        scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_flare_launcher, "piranportr:flare_launcher");
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::damage_control_smoke_candle, "piranportr:smoke_candle");
-        scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_detection, "piranportr:standard_surface_radar", "piranportr:standard_aa_radar", "piranportr:standard_sonar");
-        scenes.add(PortChapter.DETECTION, "deck5", PortScenes::detection_equipment_fire_control, "piranportr:standard_fire_control_radar");
         String[] entrances = java.util.stream.Stream.concat(
                 java.util.stream.Stream.of("piranportr:dungeon_lectern"),
                 com.piranport.registry.DungeonKeyItems.ALL_STAGES.stream()
@@ -110,8 +102,6 @@ final class PortScenes implements PonderPlugin {
                 "piranportr:standard_sonar", "piranportr:torpedo_reload"};
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::install, enhancements);
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::remove, enhancements);
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_basic, "piranportr:single_small_gun");
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::fire_control_scope_toggle, "piranportr:single_small_gun");
         String[] cores = {"piranportr:small_ship_core", "piranportr:medium_ship_core",
                 "piranportr:large_ship_core", "piranportr:submarine_ship_core"};
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::voyage, cores);
@@ -125,10 +115,6 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::smoke_candle_smoke_place, "piranportr:smoke_candle");
         scenes.add(PortChapter.DEFENSE, "deck5", PortScenes::smoke_candle_smoke_effect, "piranportr:smoke_candle");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::supply_chain_production_and_loading, "piranportr:ammo_workbench", "piranportr:weapon_workbench", "piranportr:reload_facility");
-        scenes.add(PortChapter.ORDNANCE, "deck5", TorpedoGuidanceOverlay::story, "piranportr:torpedo_533mm", "piranportr:magnetic_torpedo_533mm", "piranportr:acoustic_torpedo_533mm", "piranportr:wire_guided_torpedo_533mm");
-        scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::torpedo_manual_reload_manual_load, "piranportr:quad_torpedo_launcher", "piranportr:torpedo_533mm", "piranportr:torpedo_reload");
-        scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::torpedo_manual_reload_reload_rules, "piranportr:quad_torpedo_launcher", "piranportr:torpedo_533mm", "piranportr:torpedo_reload");
-        scenes.add(PortChapter.AIR, "deck9", PortScenes::torpedo_run_torpedo_attack_profile, "piranportr:swordfish_torpedo", "piranportr:aerial_torpedo");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::villager_economy_trade_cycle, "piranportr:hentai_trophy", "piranportr:weapon_workbench", "piranportr:ammo_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::weapon_workbench_weapon_synthesis, "piranportr:weapon_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::weapon_workbench_weapon_in_use, "piranportr:weapon_workbench");
@@ -175,7 +161,7 @@ final class PortScenes implements PonderPlugin {
         });
     }
 
-    private static void air_defense_automatic_defense(SceneBuilder scene, SceneBuildingUtil util) {
+    static void air_defense_automatic_defense(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("air_defense_automatic_defense", "Automatic Air Defense");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -235,7 +221,7 @@ final class PortScenes implements PonderPlugin {
         scene.showBasePlate();
         scene.idle(20);
         scene.world().createItemEntity(new Vec3(2, 1, 2), Vec3.ZERO, item("piranportr:single_small_gun"));
-        scene.overlay().showText(80).text("The wheel only works while transformed, cannon in main hand, and not in recon view. Empty hand or a torpedo launcher gets no response from Tab.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
+        scene.overlay().showText(80).text("Outside recon view, transform and hold a gun, torpedo launcher or level bomber in your main hand to open the wheel.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.overlay().showText(80).text("Small guns take small shells, medium take medium, large take large. The wheel never offers a caliber your gun can't chamber.").pointAt(new Vec3(2.5, 2.8, 2.5)).attachKeyFrame();
         scene.idle(90);
@@ -285,7 +271,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void aviation_servicing_sortie_supplies(SceneBuilder scene, SceneBuildingUtil util) {
+    static void aviation_servicing_sortie_supplies(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("aviation_servicing_sortie_supplies", "Stock Up Before Sortie");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -303,7 +289,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void aviation_servicing_reload_bar(SceneBuilder scene, SceneBuildingUtil util) {
+    static void aviation_servicing_reload_bar(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("aviation_servicing_reload_bar", "How the Servicing Bar Resolves");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -319,7 +305,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void cannon_cycle_aim_fire_reload(SceneBuilder scene, SceneBuildingUtil util) {
+    static void cannon_cycle_aim_fire_reload(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("cannon_cycle_aim_fire_reload", "Select, Aim and Fire");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -398,7 +384,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void damage_control_flare_launcher(SceneBuilder scene, SceneBuildingUtil util) {
+    static void damage_control_flare_launcher(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("damage_control_flare_launcher", "Flare Launcher");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -437,7 +423,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void detection_equipment_detection(SceneBuilder scene, SceneBuildingUtil util) {
+    static void detection_equipment_detection(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("detection_equipment_detection", "Choosing Detection Equipment");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -458,7 +444,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void detection_equipment_fire_control(SceneBuilder scene, SceneBuildingUtil util) {
+    static void detection_equipment_fire_control(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("detection_equipment_fire_control", "Target Lock and Shell Tracking");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -549,7 +535,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void fire_control_scope_basic(SceneBuilder scene, SceneBuildingUtil util) {
+    static void fire_control_scope_basic(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("fire_control_scope_basic", "Scope & Landing Indicator");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -568,7 +554,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void fire_control_scope_toggle(SceneBuilder scene, SceneBuildingUtil util) {
+    static void fire_control_scope_toggle(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("fire_control_scope_toggle", "Keybinds & Configuration");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -610,7 +596,7 @@ final class PortScenes implements PonderPlugin {
         scene.idle(90);
         scene.world().showSection(util.select().fromTo(2, 3, 2, 2, 3, 2), Direction.DOWN);
         panel.show(scene, ReloadLayoutOverlay.Step.TOP);
-        scene.overlay().showText(80).text("The top hopper feeds the left slot. It accepts torpedo launchers and reload-capable anti-ship missile launchers.").pointAt(new Vec3(2.5, 3.5, 2.5)).attachKeyFrame();
+        scene.overlay().showText(80).text("The top hopper feeds the left slot. Load torpedo, anti-ship missile or rocket launchers here. Anti-air launchers use inventory ammo.").pointAt(new Vec3(2.5, 3.5, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.world().showSection(util.select().fromTo(3, 2, 2, 3, 2, 2), Direction.WEST);
         scene.world().showSection(util.select().fromTo(1, 2, 2, 1, 2, 2), Direction.EAST);
@@ -632,7 +618,7 @@ final class PortScenes implements PonderPlugin {
         scene.idle(20);
         scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranportr:reload_facility")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
-        scene.overlay().showText(80).text("A launcher must be empty or fully loaded — partially loaded launchers are rejected.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
+        scene.overlay().showText(80).text("Insert an empty torpedo launcher and enough matching torpedoes for every tube. This facility rejects full or partly loaded torpedo launchers.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.world().createItemEntity(new Vec3(3.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:torpedo_610mm"));
         scene.world().createItemEntity(new Vec3(3.5, 2.5, 1.5), Vec3.ZERO, item("piranportr:torpedo_533mm"));
@@ -746,7 +732,7 @@ final class PortScenes implements PonderPlugin {
         scene.idle(110);
         scene.world().setBlocks(util.select().fromTo(2, 1, 2, 2, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranportr:weapon_workbench")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(2, 1, 2, 2, 1, 2), Direction.DOWN);
-        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:quad_torpedo_launcher"));
+        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:quad_533mm_torpedo"));
         scene.overlay().showText(100).text("Make the weapon at the weapon workbench. Consult JEI for materials, blueprints and individual recipes.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(110);
         scene.world().setBlocks(util.select().fromTo(3, 1, 2, 3, 1, 2), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranportr:reload_facility")).defaultBlockState(), false);
@@ -760,67 +746,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void torpedo_choices_guidance_choices(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("torpedo_choices_guidance_choices", "Straight Running and Guidance");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().setBlocks(util.select().fromTo(0, 1, 0, 4, 1, 4), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:water")).defaultBlockState(), false);
-        scene.world().showSection(util.select().fromTo(0, 1, 0, 4, 1, 4), Direction.DOWN);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
-        scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:torpedo_533mm"));
-        scene.overlay().showText(100).text("Standard torpedoes run straight. Against a moving target, lead it based on its heading and the torpedo's travel time.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        scene.world().createItemEntity(new Vec3(1.5, 3.0, 1.5), Vec3.ZERO, item("piranportr:magnetic_torpedo_533mm"));
-        scene.overlay().showText(100).text("Magnetic torpedoes can detonate near a target, but still need a well-aimed course and lead.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        scene.world().createItemEntity(new Vec3(2.5, 3.0, 1.5), Vec3.ZERO, item("piranportr:acoustic_torpedo_533mm"));
-        scene.overlay().showText(110).text("Acoustic torpedoes search for and turn toward targets, but detection and turning are limited. Sneaking targets are harder to detect.").pointAt(new Vec3(2.5, 3.0, 1.5)).attachKeyFrame();
-        scene.idle(120);
-        scene.world().createItemEntity(new Vec3(3.5, 3.0, 1.5), Vec3.ZERO, item("piranportr:wire_guided_torpedo_533mm"));
-        scene.overlay().showText(110).text("Guide a wire-guided torpedo from its own view; right-click exits guidance. Beyond the wire limit it disconnects and continues straight.").pointAt(new Vec3(3.5, 3.0, 1.5)).attachKeyFrame();
-        scene.idle(120);
-        scene.effects().indicateSuccess(new BlockPos(3, 1, 2));
-        scene.overlay().showText(100).text("Choose a suitable type and load it into a matching-caliber launcher. The Deep Ocean destroyer is the attack target.").pointAt(new Vec3(3.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(110);
-        scene.markAsFinished();
-    }
-
-    private static void torpedo_manual_reload_manual_load(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("torpedo_manual_reload_manual_load", "Drag Torpedoes onto the Launcher");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:quad_torpedo_launcher"));
-        scene.overlay().showText(80).text("No Reload Facility? You can still load torpedoes — as long as your transformed ship core carries a Torpedo Reload enhancement.").pointAt(new Vec3(2.5, 2.6, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.world().createItemEntity(new Vec3(3.5, 3.5, 2.5), Vec3.ZERO, item("piranportr:torpedo_533mm"));
-        scene.overlay().showText(90).text("Pick up torpedoes in the inventory and right-click them onto an empty launcher: it loads every tube at once, and the caliber must match the launcher.").pointAt(new Vec3(3.5, 3.4, 2.5)).attachKeyFrame();
-        scene.idle(100);
-        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
-        scene.overlay().showText(80).text("A full launcher is ready to fire right away. Without the Torpedo Reload enhancement this gesture does nothing — pre-load at a Reload Facility instead.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.markAsFinished();
-    }
-
-    private static void torpedo_manual_reload_reload_rules(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("torpedo_manual_reload_reload_rules", "Full-Swap and Partial-Load Rules");
-        scene.configureBasePlate(0, 0, 5);
-        scene.showBasePlate();
-        scene.idle(20);
-        scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:quad_torpedo_launcher"));
-        scene.overlay().showText(80).text("A half-spent launcher refuses top-ups — fire it dry or swap the whole load. There is no partial reload.").pointAt(new Vec3(2.5, 2.6, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.world().createItemEntity(new Vec3(3.5, 3.5, 2.5), Vec3.ZERO, item("piranportr:torpedo_533mm_mk17"));
-        scene.overlay().showText(90).text("Dragging a different torpedo type onto a full launcher swaps the whole salvo: the old fish go back to your bag, the new ones fill every tube. You still need enough for a complete load.").pointAt(new Vec3(3.5, 3.4, 2.5)).attachKeyFrame();
-        scene.idle(100);
-        scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
-        scene.overlay().showText(80).text("Re-dragging the same type is refused (already full). Same rules as the Reload Facility — the facility just automates what you can do by hand.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
-        scene.idle(90);
-        scene.markAsFinished();
-    }
-
-    private static void torpedo_run_torpedo_attack_profile(SceneBuilder scene, SceneBuildingUtil util) {
+    static void torpedo_run_torpedo_attack_profile(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("torpedo_run_torpedo_attack_profile", "Full Torpedo Run");
         scene.configureBasePlate(0, 0, 9);
         scene.showBasePlate();

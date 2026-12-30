@@ -30,13 +30,17 @@ final class TutorialCardOverlay extends PonderElementBase implements PonderOverl
             "rigging_appearance"
     );
 
+    private static boolean fullCanvas(String id) {
+        return id.startsWith("weapon_lesson_") || FULL_CANVAS_TUTORIALS.contains(id);
+    }
+
     static PonderStoryBoard wrap(PonderStoryBoard story) {
         return (builder, util) -> {
             TutorialCardOverlay card = new TutorialCardOverlay();
             // This instruction is queued before the scene's own instructions so it is
             // re-added whenever Ponder resets or seeks back to the start.
             builder.addInstruction(scene -> {
-                if (!FULL_CANVAS_TUTORIALS.contains(scene.getId().getPath())) {
+                if (!fullCanvas(scene.getId().getPath())) {
                     scene.addElement(card);
                     card.setVisible(true);
                 }
@@ -48,7 +52,7 @@ final class TutorialCardOverlay extends PonderElementBase implements PonderOverl
     @Override
     public void render(PonderScene scene, PonderUI ui, GuiGraphics g, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || FULL_CANVAS_TUTORIALS.contains(scene.getId().getPath())) return;
+        if (minecraft.level == null || fullCanvas(scene.getId().getPath())) return;
         if (scene.getKeyframeCount() == 0) return;
         // The custom card carries the same localized keyframe copy. Hide Ponder's
         // floating speech balloon so it cannot cover the scene or overlap this card.

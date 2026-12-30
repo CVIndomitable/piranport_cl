@@ -107,7 +107,10 @@ dependencies {
     // Ponder 在客户端注册必需通道。专服也随包加载同一实现，和 Create 按 Maven 坐标去重。
     jarJar(ponderModule) { transitive = false }
     if (!createMods.empty) {
-        compileOnly files(layout.buildDirectory.file("ponder-api/META-INF/jarjar/$ponderFile")).builtBy(extractPonder)
+        def ponderApi = files(layout.buildDirectory.file("ponder-api/META-INF/jarjar/$ponderFile")).builtBy(extractPonder)
+        compileOnly ponderApi
+        // 独立注册表测试没有运行目录中的 Create，显式加入同一份思索 API。
+        testImplementation ponderApi
     } else {
         implementation ponderModule
     }

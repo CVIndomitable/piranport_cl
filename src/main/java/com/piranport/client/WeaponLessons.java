@@ -71,11 +71,14 @@ final class WeaponLessons {
         if (item instanceof RadarItem radar) return radar.getBaseTarget() == RadarItem.RadarTarget.AIR
                 ? WeaponTopic.AIR_RADAR : WeaponTopic.RADAR;
         if (item instanceof FireControlRadarItem) return WeaponTopic.FIRE_CONTROL;
-        if (item instanceof SwordItem || item instanceof HatsuyukiMainGunItem) return WeaponTopic.MELEE;
+        if (item instanceof HatsuyukiMainGunItem) return WeaponTopic.AXE;
+        if (item instanceof SwordItem) return WeaponTopic.MELEE;
         if (item instanceof GungnirItem) return WeaponTopic.SPEAR;
         if (item instanceof MysteriousWeaponItem) return WeaponTopic.RAIL;
         if (item instanceof EugenShieldItem) return WeaponTopic.SHIELD;
         if (item instanceof TaihouUmbrellaItem) return WeaponTopic.UMBRELLA;
+        if (item instanceof UnicornHarpItem) return WeaponTopic.HARP;
+        if (item instanceof KirinHeadbandItem) return WeaponTopic.HEADBAND;
         return null;
     }
 
@@ -164,6 +167,11 @@ final class WeaponLessons {
                 continue;
             }
             if (topic.chapter == null) continue;
+            if (topic.chapter == SPECIAL) {
+                variants(scenes, SPECIAL, subjects(topic), item -> (scene, util) ->
+                        new SpecialWeaponLesson(topic, item).start(scene));
+                continue;
+            }
             variants(scenes, topic.chapter, subjects(topic), subject -> {
                 Item weapon = exampleWeapon(topic, subject);
                 return (scene, util) -> new WeaponLessonOverlay(topic, weapon).start(scene);

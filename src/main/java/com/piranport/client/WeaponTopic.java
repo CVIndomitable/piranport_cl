@@ -21,11 +21,14 @@ enum WeaponTopic {
     AIR_ASW(AIR, "swordfish_asw", "depth_charge"),
     RECON(AIR, "type0_recon", "fuel"),
     NUCLEAR(AIR, "nuclear_aerial_bomb", "b25_bomber"),
-    MELEE(SPECIAL, "richelieu_command_sword", "hatsuyuki_main_gun"),
-    SPEAR(SPECIAL, "gungnir", "gungnir"),
-    RAIL(SPECIAL, "mysterious_weapon", "minecraft:iron_ingot"),
-    SHIELD(SPECIAL, "eugen_shield", "minecraft:arrow"),
-    UMBRELLA(SPECIAL, "taihou_umbrella", "minecraft:arrow");
+    MELEE(SPECIAL, "richelieu_command_sword"),
+    AXE(SPECIAL, "hatsuyuki_main_gun"),
+    SPEAR(SPECIAL, "gungnir"),
+    RAIL(SPECIAL, "mysterious_weapon"),
+    SHIELD(SPECIAL, "eugen_shield"),
+    UMBRELLA(SPECIAL, "taihou_umbrella"),
+    HARP(SPECIAL, "unicorn_harp"),
+    HEADBAND(SPECIAL, "kirin_headband");
 
     final PortChapter chapter;
     final String icon;
@@ -33,6 +36,10 @@ enum WeaponTopic {
 
     WeaponTopic(String icon) {
         this(null, icon, null);
+    }
+
+    WeaponTopic(PortChapter chapter, String icon) {
+        this(chapter, icon, null);
     }
 
     WeaponTopic(PortChapter chapter, String icon, String companion) {

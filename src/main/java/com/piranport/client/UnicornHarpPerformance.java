@@ -51,6 +51,16 @@ public final class UnicornHarpPerformance {
         }
     }
 
+    // 只在这一帧借用真实的拨弦姿势。思索暂停或回放时不向世界发送音符和演奏事件。
+    static void preview(RiggingPreviewPlayer player, int start, Runnable draw) {
+        ACTIVE.put(player, new Performance(InteractionHand.MAIN_HAND, start));
+        try {
+            draw.run();
+        } finally {
+            ACTIVE.remove(player);
+        }
+    }
+
     private static boolean playing(AbstractClientPlayer player, Performance p) {
         return p != null && player.isAlive() && !player.isRemoved() && !player.isSpectator()
                 && player.level() == Minecraft.getInstance().level && player.tickCount - p.start < DURATION

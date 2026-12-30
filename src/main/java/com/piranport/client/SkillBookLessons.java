@@ -72,7 +72,7 @@ public enum SkillBookLessons {
         private final ItemStack anvil = new ItemStack(Items.ANVIL);
 
         Lesson(ItemStack original) {
-            super(SkillBookLessons.this.id, 120, 120, 130);
+            super(SkillBookLessons.this.id, 120, 120, 130, 120);
             book = original.copy();
             book.set(DataComponents.CUSTOM_NAME, Component.translatable("enchantment.piranportr." + id));
             result.set(DataComponents.ENCHANTMENTS, book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY));
@@ -80,11 +80,19 @@ public enum SkillBookLessons {
 
         @Override
         void draw(GuiGraphics g, int step, float t, float time) {
-            caption(g, step, book, null, false, step == 2 ? "piranportr.ponder.skill_book.apply"
+            caption(g, step, book, null, false, step == 3 ? "piranportr.ponder.skill_book.obtain"
+                    : step == 2 ? "piranportr.ponder.skill_book.apply"
                     : "piranportr.ponder." + id + ".text_" + (step + 1));
             g.fill(5, 25, 176, 142, 0xff132536);
             g.fill(5, 25, 176, 27, 0xff63c6c8);
             var font = Minecraft.getInstance().font;
+            if (step == 3) {
+                PonderActions.icon(g, 40, 48, new ItemStack(Items.FISHING_ROD));
+                PonderActions.icon(g, 40, 86, new ItemStack(Items.CHEST));
+                PonderActions.arrow(g, 80, 75, Math.round(20 * ease(t, 0, 22)));
+                if (t >= 22) PonderActions.icon(g, 120, 67, book);
+                return;
+            }
             if (step == 2) {
                 PonderActions.icon(g, 82, 36, anvil);
                 PonderActions.slot(g, 22, 72, core, 0);

@@ -210,6 +210,19 @@ public final class MainlineRewardService {
             "3-4", List.of("tbf_asw")
     );
 
+    /** 思索只提示一个可获得该物品的关卡，不改变结算或抽取权重。 */
+    public static String exampleRewardStage(String path) {
+        var fixed = BOSS_DROPS.entrySet().stream()
+                .filter(entry -> entry.getValue().stream().anyMatch(drop -> drop.item().equals(path)))
+                .map(Map.Entry::getKey).sorted().findFirst();
+        if (fixed.isPresent()) return fixed.get();
+        if (!path.endsWith("_blueprint")) return "";
+        String base = path.substring(0, path.length() - "_blueprint".length());
+        return BLUEPRINT_POOLS.entrySet().stream()
+                .filter(entry -> entry.getValue().values().stream().anyMatch(pool -> pool.contains(base)))
+                .map(Map.Entry::getKey).sorted().findFirst().orElse("");
+    }
+
     /** 商品目录按内容来源判断，与购买者个人进度无关。 */
     public static boolean hasMainlineBlueprint(String equipmentId) {
         return BLUEPRINT_POOLS.values().stream()

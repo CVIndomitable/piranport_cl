@@ -36,9 +36,19 @@ final class TutorialCardOverlay extends PonderElementBase implements PonderOverl
                 || FULL_CANVAS_TUTORIALS.contains(id);
     }
 
+    private final String rewardStage;
+
+    private TutorialCardOverlay(String rewardStage) {
+        this.rewardStage = rewardStage;
+    }
+
     static PonderStoryBoard wrap(PonderStoryBoard story) {
+        return wrap(story, "");
+    }
+
+    static PonderStoryBoard wrap(PonderStoryBoard story, String rewardStage) {
         return (builder, util) -> {
-            TutorialCardOverlay card = new TutorialCardOverlay();
+            TutorialCardOverlay card = new TutorialCardOverlay(rewardStage);
             // This instruction is queued before the scene's own instructions so it is
             // re-added whenever Ponder resets or seeks back to the start.
             builder.addInstruction(scene -> {
@@ -68,6 +78,9 @@ final class TutorialCardOverlay extends PonderElementBase implements PonderOverl
         }
         String body = scene.getString("text_" + (step + 1));
         if (body == null || body.isBlank()) return;
+        if (!rewardStage.isEmpty()) {
+            body = Component.translatable("piranportr.ponder.reward_stage", rewardStage).getString() + " " + body;
+        }
 
         float scale = Math.min(1.65f, Math.min((ui.width - 82f) / WIDTH, (ui.height - 108f) / HEIGHT));
         if (scale <= 0) return;

@@ -31,6 +31,15 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("mc-bootstrap")
 class DungeonRewardDistributionTest {
+    @Test void acquisitionHintsDistinguishEquipmentFromBlueprints() {
+        assertEquals("4-4", MainlineRewardService.exampleRewardStage("japanese_triple_460mm_gun"));
+        assertEquals("7-3", MainlineRewardService.exampleRewardStage("f2h_banshee"));
+        assertEquals("7-1", MainlineRewardService.exampleRewardStage("torpedo_reload_blueprint"));
+        assertEquals("4-2", MainlineRewardService.exampleRewardStage("improved_engine_blueprint"));
+        assertEquals("", MainlineRewardService.exampleRewardStage("improved_engine"));
+        assertEquals("", MainlineRewardService.exampleRewardStage("f4u_corsair_ice"));
+    }
+
     @Test void goldenCatHasOneRationAndOneShellRewardWithOrWithoutLife() {
         assertEquals(Map.of("piranportr:exp_shell", 16, "minecraft:bread", 16),
                 MainlineRewardService.goldenCatRewards(false));

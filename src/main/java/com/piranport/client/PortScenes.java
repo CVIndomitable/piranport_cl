@@ -80,8 +80,15 @@ final class PortScenes implements PonderPlugin {
 
     @Override
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        forEachScene((chapter, deck, story, item, firstValid) ->
-                helper.addStoryBoard(item, deck, TutorialCardOverlay.wrap(story), chapter.id));
+        Set<ResourceLocation> covered = new LinkedHashSet<>();
+        forEachScene((chapter, deck, story, item, firstValid) -> {
+            covered.add(item);
+            helper.addStoryBoard(item, deck, TutorialCardOverlay.wrap(story), chapter.id);
+        });
+        // 每个入口只追加一幕，保持原操作教程的顺序和章节目录。
+        for (var item : covered) {
+            helper.addStoryBoard(item, "deck5", Acquisition.story(item));
+        }
     }
 
     static void forEachScene(SceneList scenes) {

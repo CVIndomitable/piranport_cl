@@ -40,10 +40,17 @@ final class PortScenes implements PonderPlugin {
 
     @Override
     public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
-        // 索引与动画共用入口清单，多幕物品在每章只列一次，不显示空章节。
+        // 仅精简章节网格，物品上的思索仍按完整清单注册。
         var chapters = new EnumMap<PortChapter, Set<ResourceLocation>>(PortChapter.class);
-        forEachScene((chapter, deck, story, item) ->
-                chapters.computeIfAbsent(chapter, ignored -> new LinkedHashSet<>()).add(item));
+        forEachScene((chapter, deck, story, item) -> {
+            // 皮肤核心 4 同时演示选包、换装和注意事项，可代表整组皮肤物品。
+            String path = item.getPath();
+            if (chapter == PortChapter.CORE && (path.startsWith("flag_") || path.startsWith("skin_pack_")
+                    || (path.startsWith("skin_core_") && !path.equals("skin_core_4")))) {
+                return;
+            }
+            chapters.computeIfAbsent(chapter, ignored -> new LinkedHashSet<>()).add(item);
+        });
         chapters.forEach((chapter, items) -> chapter.register(helper, items));
     }
 

@@ -15,10 +15,9 @@ final class ShellLessons {
     private ShellLessons() {}
 
     // 思索在进入存档前注册，使用内置定义的稳定顺序，每组首件作为章节入口。
-    static void register(PortScenes.SceneList scenes) {
+    static void register(PortScenes.SceneList scenes, List<String> guns) {
         var groups = new EnumMap<AmmoBehavior, List<String>>(AmmoBehavior.class);
-        var wheel = new ArrayList<String>();
-        wheel.add("piranportr:single_small_gun");
+        var wheel = new ArrayList<>(guns);
         for (var shell : AmmoDefinitionService.builtInInOrder()) {
             String id = shell.itemId().toString();
             groups.computeIfAbsent(shell.behavior(), ignored -> new ArrayList<>()).add(id);
@@ -32,8 +31,7 @@ final class ShellLessons {
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_wheel_limits, wheelItems);
 
         // 对比演示只附在舰炮与两种防空弹之后。
-        var comparison = new ArrayList<String>();
-        comparison.add(wheel.getFirst());
+        var comparison = new ArrayList<>(guns);
         comparison.addAll(groups.get(AmmoBehavior.VT));
         comparison.addAll(groups.get(AmmoBehavior.TYPE3));
         scenes.add(PortChapter.GUNS, "deck5", PortScenes::shell_effects, comparison.toArray(String[]::new));

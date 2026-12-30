@@ -21,6 +21,8 @@ enum PortChapter {
             "Explore radar, sonar and the fire control display."),
     DEFENSE("defense", "piranportr:fire_extinguisher", "ASW and Damage Control",
             "Explore submarine detection, smoke screens and damage control."),
+    SPECIAL("special_weapons", "piranportr:gungnir", "Special Weapons",
+            "Learn melee attacks, blocking, throwing and ranged weapons."),
     DUNGEON("dungeon", "piranportr:dungeon_lectern", "Sea Zones and Dungeons",
             "Explore the lectern, stage keys, branching routes and checkpoints.");
 

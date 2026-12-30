@@ -1,7 +1,5 @@
 package com.piranport.client;
 
-import com.piranport.component.LoadedAmmo;
-import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModEntityTypes;
 import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
@@ -28,22 +26,32 @@ final class TorpedoGuidanceOverlay extends TutorialOverlay {
             "textures/entity/follower/normal/skin_8.png"), null, null, null, PlayerSkin.Model.SLIM, false);
 
     private final ItemStack[] torpedoes = new ItemStack[TORPEDO_IDS.length];
-    private final ItemStack launcher = PonderActions.stack("quad_torpedo_launcher");
+    private final ItemStack launcher;
     private RiggingPreviewPlayer sailor;
     private com.piranport.npc.deepocean.DeepOceanDestroyerEntity target;
 
-    private TorpedoGuidanceOverlay() {
-        super("torpedo_choices_guidance_choices", 100, 100, 110, 110, 100);
+    private final int focus;
+
+    private TorpedoGuidanceOverlay(int focus, TorpedoExample pair) {
+        super(focus < 0 ? "torpedo_choices_guidance_choices" : "weapon_lesson_" + TORPEDO_IDS[focus],
+                focus < 0 ? new int[]{100, 100, 110, 110, 100} : new int[]{130});
+        this.focus = focus;
         for (int i = 0; i < TORPEDO_IDS.length; i++) torpedoes[i] = PonderActions.stack(TORPEDO_IDS[i]);
-        launcher.set(ModDataComponents.LOADED_AMMO.get(), new LoadedAmmo(4, "piranportr:torpedo_533mm"));
+        if (focus >= 0) torpedoes[focus] = new ItemStack(pair.ammo());
+        launcher = pair.loaded();
     }
 
     static void story(SceneBuilder scene, SceneBuildingUtil util) {
-        new TorpedoGuidanceOverlay().play(scene, "Straight Running and Guidance");
+        new TorpedoGuidanceOverlay(-1, TorpedoExample.standard()).play(scene, "Straight Running and Guidance");
+    }
+
+    static void focused(SceneBuilder scene, int focus, TorpedoExample pair) {
+        new TorpedoGuidanceOverlay(focus, pair).play(scene, new ItemStack(pair.ammo()).getHoverName().getString());
     }
 
     @Override
     void draw(GuiGraphics g, int step, float t, float time) {
+        if (focus >= 0) step = focus;
         var mc = Minecraft.getInstance();
         if (sailor == null || sailor.level() != mc.level) {
             sailor = new RiggingPreviewPlayer(mc.level, SKIN);
@@ -112,7 +120,9 @@ final class TorpedoGuidanceOverlay extends TutorialOverlay {
         }
 
         ItemStack subject = step < 4 ? torpedoes[step] : launcher;
-        caption(g, step, subject, null, false);
+        caption(g, focus < 0 ? step : 0, subject, null, false,
+                launcher.isEmpty() ? "piranportr.ponder.weapon_lesson_tubes.unavailable"
+                        : "piranportr.ponder.torpedo_choices_guidance_choices.text_" + (step + 1));
     }
 
     private static void sea(GuiGraphics g, float time) {

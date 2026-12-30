@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    { "item": "piranportr:f4u_corsair_ice" },
+    { "item": "minecraft:snowball" },
+    { "item": "minecraft:sugar" },
+    { "tag": "c:buckets/milk" }
+  ],
+  "result": {
+    "id": "minecraft:snowball",
+    "count": 16
+  }
+}

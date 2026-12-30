@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public class TownScrollScreen extends Screen {
 
     public TownScrollScreen() {
-        super(Component.translatable("gui.piranport.town_scroll.title"));
+        super(Component.translatable("gui.piranportr.town_scroll.title"));
     }
 
     @Override
@@ -23,7 +23,7 @@ public class TownScrollScreen extends Screen {
         int cy = height / 2;
 
         addRenderableWidget(Button.builder(
-                Component.translatable("gui.piranport.town_scroll.confirm"),
+                Component.translatable("gui.piranportr.town_scroll.confirm"),
                 btn -> {
                     PacketDistributor.sendToServer(new TownScrollUsePayload());
                     onClose();
@@ -31,7 +31,7 @@ public class TownScrollScreen extends Screen {
         ).bounds(cx - 55, cy + 10, 50, 20).build());
 
         addRenderableWidget(Button.builder(
-                Component.translatable("gui.piranport.town_scroll.cancel"),
+                Component.translatable("gui.piranportr.town_scroll.cancel"),
                 btn -> onClose()
         ).bounds(cx + 5, cy + 10, 50, 20).build());
     }
@@ -53,7 +53,7 @@ public class TownScrollScreen extends Screen {
         // their blur/post-processing pass between the panel and widget layers.
         gfx.drawCenteredString(font, title, cx, cy - 36, 0xFFFFD700);
         gfx.drawCenteredString(font,
-                Component.translatable("gui.piranport.town_scroll.question"),
+                Component.translatable("gui.piranportr.town_scroll.question"),
                 cx, cy - 18, 0xFFFFFFFF);
     }
 }

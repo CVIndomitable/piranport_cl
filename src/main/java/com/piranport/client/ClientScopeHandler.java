@@ -400,9 +400,9 @@ public final class ClientScopeHandler {
     public static boolean hasValidTarget() { return hasValidTarget; }
 
     public static String getTargetKindTranslationKey() {
-        return !hasValidTarget ? "hud.piranport.scope.target.miss"
-                : aimedAtLead ? "hud.piranport.scope.target.lead"
-                : aimedAtEntity ? "hud.piranport.scope.target.entity" : "hud.piranport.scope.target.surface";
+        return !hasValidTarget ? "hud.piranportr.scope.target.miss"
+                : aimedAtLead ? "hud.piranportr.scope.target.lead"
+                : aimedAtEntity ? "hud.piranportr.scope.target.entity" : "hud.piranportr.scope.target.surface";
     }
 
     /** 上一次客户端解算的发射仰角（弧度） */

@@ -38,7 +38,7 @@ public class ShoukakuScytheItem extends SwordItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context,
                                 List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.piranport.shoukaku_scythe.desc")
+        tooltip.add(Component.translatable("tooltip.piranportr.shoukaku_scythe.desc")
                 .withStyle(ChatFormatting.DARK_PURPLE));
     }
 }

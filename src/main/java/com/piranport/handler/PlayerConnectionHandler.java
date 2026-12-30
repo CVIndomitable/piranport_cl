@@ -107,7 +107,7 @@ public class PlayerConnectionHandler {
 
         if (ModAdvancements.awardGuide(joiner, "root")) {
             // 发送按键组件，交给客户端按自己的绑定显示；专服不加载思索或客户端类。
-            joiner.sendSystemMessage(Component.translatable("message.piranport.guide.welcome",
+            joiner.sendSystemMessage(Component.translatable("message.piranportr.guide.welcome",
                     Component.keybind("key.advancements").withStyle(ChatFormatting.GOLD),
                     Component.keybind("key.ponder.ponder").withStyle(ChatFormatting.GOLD)));
         }

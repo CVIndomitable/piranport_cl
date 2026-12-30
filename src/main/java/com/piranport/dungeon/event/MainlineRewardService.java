@@ -29,13 +29,13 @@ public final class MainlineRewardService {
     // 校验和发奖按同一张表选择口粮。缺少港湾生活时暂沿用测试版的原版面包数量。
     static Map<String, Integer> goldenCatRewards(boolean hasToast) {
         var rewards = new java.util.LinkedHashMap<String, Integer>();
-        rewards.put("piranport:exp_shell", 16);
-        rewards.put(hasToast ? "piranport_daily:toast_bread" : "minecraft:bread", 16);
+        rewards.put("piranportr:exp_shell", 16);
+        rewards.put(hasToast ? "piranportr_daily:toast_bread" : "minecraft:bread", 16);
         return rewards;
     }
 
     private static Map<String, Integer> goldenCatRewards() {
-        return goldenCatRewards(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse("piranport_daily:toast_bread")));
+        return goldenCatRewards(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse("piranportr_daily:toast_bread")));
     }
 
     /** 材料区间含两端，按《副本/21》材料包表。 */
@@ -62,30 +62,30 @@ public final class MainlineRewardService {
             2, List.of(new Amount("minecraft:iron_ingot", 16, 28),
                     new Amount("minecraft:copper_ingot", 8, 12),
                     new Amount("minecraft:gunpowder", 8, 16),
-                    new Amount("piranport:aluminum_ingot", 4, 8)),
+                    new Amount("piranportr:aluminum_ingot", 4, 8)),
             3, List.of(new Amount("minecraft:iron_ingot", 24, 36),
-                    new Amount("piranport:aluminum_ingot", 8, 16),
+                    new Amount("piranportr:aluminum_ingot", 8, 16),
                     new Amount("minecraft:gunpowder", 12, 20),
                     new Amount("minecraft:redstone", 8, 16)),
             4, List.of(new Amount("minecraft:iron_ingot", 32, 48),
-                    new Amount("piranport:aluminum_ingot", 12, 20),
+                    new Amount("piranportr:aluminum_ingot", 12, 20),
                     new Amount("minecraft:gold_ingot", 4, 8),
-                    new Amount("piranport:fuel", 4, 8)),
+                    new Amount("piranportr:fuel", 4, 8)),
             5, List.of(new Amount("minecraft:iron_ingot", 40, 56),
                     new Amount("minecraft:diamond", 1, 3),
                     new Amount("minecraft:gold_ingot", 6, 12),
-                    new Amount("piranport:fuel", 6, 12)),
+                    new Amount("piranportr:fuel", 6, 12)),
             6, List.of(new Amount("minecraft:iron_ingot", 48, 64),
                     new Amount("minecraft:diamond", 2, 4),
                     new Amount("minecraft:ghast_tear", 1, 2),
                     new Amount("minecraft:shulker_shell", 1, 2),
-                    new Amount("piranport:fuel", 8, 16)),
+                    new Amount("piranportr:fuel", 8, 16)),
             7, List.of(new Amount("minecraft:iron_ingot", 48, 64),
                     new Amount("minecraft:netherite_scrap", 1, 2),
                     new Amount("minecraft:echo_shard", 1, 3),
                     new Amount("minecraft:ghast_tear", 1, 3),
                     new Amount("minecraft:shulker_shell", 1, 2),
-                    new Amount("piranport:fuel", 8, 16))
+                    new Amount("piranportr:fuel", 8, 16))
     );
 
     /**
@@ -103,13 +103,13 @@ public final class MainlineRewardService {
 
     /** 关卡额外补给，既不算进材料包，也不替代蓝图与勋章。 */
     private static final Map<String, Amount> STAGE_EXTRAS = Map.of(
-            "1-1", new Amount("piranport:medium_he_shell", 8, 8),
+            "1-1", new Amount("piranportr:medium_he_shell", 8, 8),
             "1-3", new Amount("minecraft:gunpowder", 8, 8),
             "1-4", new Amount("minecraft:copper_ingot", 8, 8),
             "2-1", new Amount("minecraft:gunpowder", 12, 12),
-            "2-2", new Amount("piranport:aluminum_ingot", 8, 8),
-            "2-3", new Amount("piranport:aluminum_ingot", 8, 8),
-            "2-4", new Amount("piranport:fuel", 4, 4)
+            "2-2", new Amount("piranportr:aluminum_ingot", 8, 8),
+            "2-3", new Amount("piranportr:aluminum_ingot", 8, 8),
+            "2-4", new Amount("piranportr:fuel", 4, 4)
     );
 
     enum Category {
@@ -266,14 +266,14 @@ public final class MainlineRewardService {
             return;
         }
         if ("ulan".equals(stageId)) {
-            give(player, scale, "piranport:fuel", 4, result);
+            give(player, scale, "piranportr:fuel", 4, result);
             return;
         }
 
         // 《副本/18》妄想舰队 / 地狱群岛：不套主线奖励，只发燃料桶并递进下一关钥匙。
         Integer eventFuel = EVENT_FUEL_REWARDS.get(stageId);
         if (eventFuel != null) {
-            give(player, scale, "piranport:fuel", eventFuel, result);
+            give(player, scale, "piranportr:fuel", eventFuel, result);
             String nextStage = EVENT_NEXT_KEYS.get(stageId);
             if (nextStage != null) {
                 ItemStack key = new ItemStack(ModItems.DUNGEON_KEY.get());
@@ -325,7 +325,7 @@ public final class MainlineRewardService {
         // 4-3 及以后，每次通关独立 40% 给精英损害管制小队 ×1。
         if (chapter > 4 || (chapter == 4 && stageNumber(stageId) >= 3)) {
             if (player.getRandom().nextFloat() < 0.40f) {
-                give(player, scale, "piranport:elite_damage_control", 1, result);
+                give(player, scale, "piranportr:elite_damage_control", 1, result);
             }
         }
 
@@ -416,6 +416,6 @@ public final class MainlineRewardService {
 
     private static ResourceLocation parse(String id) {
         if (id == null || id.isEmpty()) return null;
-        return ResourceLocation.tryParse(id.indexOf(':') >= 0 ? id : "piranport:" + id);
+        return ResourceLocation.tryParse(id.indexOf(':') >= 0 ? id : "piranportr:" + id);
     }
 }

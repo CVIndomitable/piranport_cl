@@ -31,7 +31,7 @@ class ClientBridgeTest {
     void soundAndLecternArgumentsReachTypedClientImplementation() {
         RecordingBridge recording = new RecordingBridge();
         ClientHooks.install(recording);
-        SoundEvent sound = SoundEvent.createVariableRangeEvent(ResourceLocation.parse("piranport:test"));
+        SoundEvent sound = SoundEvent.createVariableRangeEvent(ResourceLocation.parse("piranportr:test"));
         BlockPos pos = new BlockPos(1, 64, 2);
 
         ClientHooks.playSound(sound, 0.5f, 1.5f);

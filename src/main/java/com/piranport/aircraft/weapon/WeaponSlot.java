@@ -26,7 +26,7 @@ public class WeaponSlot {
     private final SlotType slotType;
 
     /**
-     * 当前装载的弹药类型（物品注册ID），如 "piranport:aerial_bomb"
+     * 当前装载的弹药类型（物品注册ID），如 "piranportr:aerial_bomb"
      * null 或空字符串表示未装载
      */
     @Nullable
@@ -57,7 +57,7 @@ public class WeaponSlot {
 
     /**
      * 装载弹药到武器槽
-     * @param ammoType 弹药物品ID（如 "piranport:aerial_bomb"）
+     * @param ammoType 弹药物品ID（如 "piranportr:aerial_bomb"）
      * @param capacity 弹药容量
      */
     public void loadAmmo(String ammoType, int capacity) {

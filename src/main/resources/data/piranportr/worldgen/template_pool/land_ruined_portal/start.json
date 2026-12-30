@@ -1,0 +1,33 @@
+{
+  "name": "piranportr:land_ruined_portal/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:land_ruined_portal_intact",
+        "processors": "piranportr:land_ruined_portal_processors",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:land_ruined_portal_mossy",
+        "processors": "piranportr:land_ruined_portal_processors",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:land_ruined_portal_cracked",
+        "processors": "piranportr:land_ruined_portal_processors",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

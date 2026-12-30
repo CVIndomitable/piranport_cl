@@ -7,21 +7,21 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.Set;
 
 enum PortChapter {
-    CORE("core", "piranport:small_ship_core", "Cores and Rigging",
+    CORE("core", "piranportr:small_ship_core", "Cores and Rigging",
             "Explore transformation, weight, upgrades, outfits and shipgirl orders."),
-    SUPPLY("supply", "piranport:reload_facility", "Production and Supply",
+    SUPPLY("supply", "piranportr:reload_facility", "Production and Supply",
             "Explore workbenches, the reload facility and harbor trades."),
-    GUNS("guns", "piranport:single_small_gun", "Guns and Shells",
+    GUNS("guns", "piranportr:single_small_gun", "Guns and Shells",
             "Explore gun controls, the shell selection wheel and the aiming view."),
-    ORDNANCE("ordnance", "piranport:torpedo_533mm", "Torpedoes and Missiles",
+    ORDNANCE("ordnance", "piranportr:torpedo_533mm", "Torpedoes and Missiles",
             "Browse torpedo types, reload rules and automatic air defense."),
-    AIR("air", "piranport:f4f_wildcat", "Carrier Aviation",
+    AIR("air", "piranportr:f4f_wildcat", "Carrier Aviation",
             "Explore aircraft servicing, sortie supplies and attack runs."),
-    DETECTION("detection", "piranport:standard_surface_radar", "Detection and Fire Control",
+    DETECTION("detection", "piranportr:standard_surface_radar", "Detection and Fire Control",
             "Explore radar, sonar and the fire control display."),
-    DEFENSE("defense", "piranport:fire_extinguisher", "ASW and Damage Control",
+    DEFENSE("defense", "piranportr:fire_extinguisher", "ASW and Damage Control",
             "Explore submarine detection, smoke screens and damage control."),
-    DUNGEON("dungeon", "piranport:dungeon_lectern", "Sea Zones and Dungeons",
+    DUNGEON("dungeon", "piranportr:dungeon_lectern", "Sea Zones and Dungeons",
             "Explore the lectern, stage keys, branching routes and checkpoints.");
 
     final ResourceLocation id;
@@ -30,7 +30,7 @@ enum PortChapter {
     private final String description;
 
     PortChapter(String path, String icon, String title, String description) {
-        this.id = ResourceLocation.fromNamespaceAndPath("piranport", path);
+        this.id = ResourceLocation.fromNamespaceAndPath("piranportr", path);
         this.icon = ResourceLocation.parse(icon);
         this.title = title;
         this.description = description;

@@ -90,7 +90,7 @@ public final class ReconChunks {
         int next = factor == 0 ? 2 : factor < 0.999 ? 1 : 0;
         if (next != 0 && (notice != next || tick % 30 == 0)) {
             owner.displayClientMessage(net.minecraft.network.chat.Component.translatable(next == 2
-                    ? "message.piranport.recon_wait" : "message.piranport.recon_slow"), true);
+                    ? "message.piranportr.recon_wait" : "message.piranportr.recon_slow"), true);
         }
         notice = next;
     }

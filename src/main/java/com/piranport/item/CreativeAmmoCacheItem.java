@@ -49,10 +49,10 @@ public class CreativeAmmoCacheItem extends Item {
                                 List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         CreativeAmmoSelection selection = CreativeAmmoCache.selection(stack);
         tooltipComponents.add(Component.translatable(
-                        "tooltip.piranport.creative_ammo_cache.selected", selection.itemIds().size())
+                        "tooltip.piranportr.creative_ammo_cache.selected", selection.itemIds().size())
                 .withStyle(ChatFormatting.AQUA));
         tooltipComponents.add(Component.translatable(
-                        "tooltip.piranport.creative_ammo_cache.use")
+                        "tooltip.piranportr.creative_ammo_cache.use")
                 .withStyle(ChatFormatting.GRAY));
     }
 }

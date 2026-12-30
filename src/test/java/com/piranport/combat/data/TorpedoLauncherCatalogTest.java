@@ -33,11 +33,11 @@ class TorpedoLauncherCatalogTest {
         var registries = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
         var expected = new ItemStack(ModItems.TRIPLE_533MM_TORPEDO.get());
         expected.setDamageValue(17);
-        var loadedAmmo = new LoadedAmmo(3, "piranport:torpedo_533mm");
+        var loadedAmmo = new LoadedAmmo(3, "piranportr:torpedo_533mm");
         expected.set(ModDataComponents.LOADED_AMMO.get(), loadedAmmo);
         var saved = expected.save(registries);
         assertInstanceOf(net.minecraft.nbt.CompoundTag.class, saved)
-                .putString("id", "piranport:triple_torpedo_launcher");
+                .putString("id", "piranportr:triple_torpedo_launcher");
 
         var actual = ItemStack.parse(registries, saved).orElseThrow();
         assertFalse(BuiltInRegistries.ITEM.containsKey(PiranPort.modId("triple_torpedo_launcher")));

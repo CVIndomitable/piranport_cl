@@ -1,0 +1,9 @@
+{
+  "parent": "piranportr:custom/confidential_cargo",
+  "textures": {
+    "all": "piranportr:block/confidential_cargo",
+    "particle": "piranportr:block/confidential_cargo",
+    "0": "piranportr:block/confidential_cargo"
+  },
+  "render_type": "solid"
+}

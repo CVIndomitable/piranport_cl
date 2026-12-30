@@ -19,9 +19,9 @@ import static org.junit.jupiter.api.Assertions.*;
 class WarehouseMenuTest {
     @BeforeAll static void register() { ModRegistryFixture.bootstrap(); }
     @Test void checkBothDirectionsWithExactDimensionNames() {
-        var rules = List.of("piranport:dungeon,true,false","example:locked,false,default");
-        assertTrue(WarehouseMenu.permission("piranport:dungeon", false, true, rules));
-        assertFalse(WarehouseMenu.permission("piranport:dungeon", true, true, rules));
+        var rules = List.of("piranportr:dungeon,true,false","example:locked,false,default");
+        assertTrue(WarehouseMenu.permission("piranportr:dungeon", false, true, rules));
+        assertFalse(WarehouseMenu.permission("piranportr:dungeon", true, true, rules));
         assertTrue(WarehouseMenu.permission("other:dungeon", true, true, rules));
         assertFalse(WarehouseMenu.permission("example:locked", false, true, rules));
         assertTrue(WarehouseMenu.permission("example:locked", true, true, rules));

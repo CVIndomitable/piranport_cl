@@ -22,12 +22,12 @@ public final class ActiveEquipment {
     private static final Map<ServerPlayer, Item> SELECTED = new WeakHashMap<>();
 
     public static void publish(InterModEnqueueEvent event) {
-        for (String addon : new String[]{"piranport_daily", "piranport_engineering"}) {
+        for (String addon : new String[]{"piranportr_daily", "piranportr_engineering"}) {
             InterModComms.sendTo(addon, "register_active_v1", () ->
                     (BiFunction<Item, Map.Entry<Integer, Consumer<ServerPlayer>>, Predicate<ServerPlayer>>) ActiveEquipment::register);
         }
         // null 表示不具备用餐资格。实际扣餐前再次校验，不能复用过期的授权。
-        InterModComms.sendTo("piranport_daily", "meal_v1", () ->
+        InterModComms.sendTo("piranportr_daily", "meal_v1", () ->
                 (BiFunction<Mob, ServerPlayer, Predicate<ItemStack>>) (mob, player) ->
                         mob instanceof ShipGirlEntity girl && girl.canDine(player)
                                 ? stack -> girl.canDine(player) && girl.applyFood(player, stack) : null);

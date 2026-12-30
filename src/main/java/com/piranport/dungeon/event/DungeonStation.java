@@ -18,7 +18,7 @@ import java.util.UUID;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-@EventBusSubscriber(modid = "piranport")
+@EventBusSubscriber(modid = "piranportr")
 public final class DungeonStation {
     private record ReturnTransit(UUID instanceId, String nodeId, String from, long startedAt) {}
     private static final Map<UUID, ReturnTransit> RETURN_TRANSITS = new HashMap<>();
@@ -78,7 +78,7 @@ public final class DungeonStation {
                 || !stage.getReachableFrom(from).contains(node.nodeId())) {
             cancelReturn(player, pending);
             if (player.tickCount % 40 == 0) player.displayClientMessage(
-                    Component.translatable("dungeon.piranport.station.return_unavailable"), true);
+                    Component.translatable("dungeon.piranportr.station.return_unavailable"), true);
             return;
         }
 

@@ -75,7 +75,7 @@ public class AircraftFireStrategy {
         ItemStack aircraftStack = weaponSlot == 40 ? inv.offhand.get(0) : inv.items.get(weaponSlot);
 
         if (com.piranport.dungeon.weather.WeatherRuntime.blocksLaunch(level, player)) {
-            player.displayClientMessage(Component.translatable("message.piranport.weather_no_launch"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.weather_no_launch"), true);
             return;
         }
 
@@ -84,20 +84,20 @@ public class AircraftFireStrategy {
         AircraftState launchState = AircraftDefinitionService.stateOf(aircraftStack);
         AircraftDefinition definition = AircraftDefinitionService.resolve(aircraftStack);
         if (definition == null || launchState.currentFuel() <= 0) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_fuel"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_fuel"), true);
             return;
         }
 
         AircraftAttackMode attackMode = AircraftAttackMode.FOCUS;
         String payloadType = launchState.nuclearPayload()
-                ? "piranport:nuclear_aerial_bomb"
+                ? "piranportr:nuclear_aerial_bomb"
                 : definition.payloadItem() == null ? "" : definition.payloadItem().toString();
 
         // 对海挂载未装填则拒绝放飞，创造模式同样适用。
         // 装填由 R 键读条完成，见 tryStartAircraftReload —— 放飞不再扫描背包消耗挂载物，
         // 挂载物只作装填消耗品，避免"装填后放飞又被扣一次"的双重消耗。
         if (definition.requiresPayload() && !launchState.payloadLoaded()) {
-            player.displayClientMessage(Component.translatable("message.piranport.aircraft_not_loaded"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.aircraft_not_loaded"), true);
             com.piranport.debug.PiranPortDebug.aircraftLaunchFailed(
                     player, weaponSlot, aircraftStack, "NO_PAYLOAD");
             return;
@@ -157,7 +157,7 @@ public class AircraftFireStrategy {
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.6f, 1.3f);
         player.displayClientMessage(
-                Component.translatable("message.piranport.aircraft_launched", aircraftStack.getHoverName()), true);
+                Component.translatable("message.piranportr.aircraft_launched", aircraftStack.getHoverName()), true);
     }
 
     public enum LaunchStyle {
@@ -548,11 +548,11 @@ public class AircraftFireStrategy {
 
         WeaponCooldown cooldown = aircraftStack.get(ModDataComponents.WEAPON_COOLDOWN.get());
         if (cooldown != null && cooldown.isOnCooldown(now)) {
-            player.displayClientMessage(Component.translatable("message.piranport.weapon_reloading"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.weapon_reloading"), true);
             return;
         }
         if (isReadyForSortie(state, definition, stats)) {
-            player.displayClientMessage(Component.translatable("message.piranport.aircraft_already_loaded"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.aircraft_already_loaded"), true);
             return;
         }
         if (!suppliesAvailable(player, inv, weaponSlot, coreSlot, definition, state, stats)) {
@@ -562,7 +562,7 @@ public class AircraftFireStrategy {
         startSortiePreparation(player, aircraftStack, stats, now);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.4f, 1.6f);
-        player.displayClientMessage(Component.translatable("message.piranport.reload_start"), true);
+        player.displayClientMessage(Component.translatable("message.piranportr.reload_start"), true);
     }
 
     private static void startSortiePreparation(Player player, ItemStack aircraftStack,
@@ -674,13 +674,13 @@ public class AircraftFireStrategy {
         if (AircraftSortieReadiness.needsPayload(definition, state)
                 && !payloadInfinite
                 && findPayloadSlot(inv, payload, weaponSlot, coreSlot) < 0) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return false;
         }
         if (AircraftSortieReadiness.needsFuel(state, stats)
                 && !fuelInfinite
                 && findPayloadSlot(inv, ModItems.FUEL.get(), weaponSlot, coreSlot) < 0) {
-            player.displayClientMessage(Component.translatable("message.piranport.aircraft_no_fuel_item"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.aircraft_no_fuel_item"), true);
             return false;
         }
         return true;
@@ -705,10 +705,10 @@ public class AircraftFireStrategy {
         SelectedAmmoType selected = aircraftStack.get(ModDataComponents.SELECTED_AMMO_TYPE.get());
         if (definition.aircraftClass() == AircraftClass.LEVEL_BOMBER
                 && selected != null && selected.hasSelection()) {
-            if ("piranport:aerial_bomb".equals(selected.ammoItemId())) {
+            if ("piranportr:aerial_bomb".equals(selected.ammoItemId())) {
                 return payloadItem(definition);
             }
-            if ("piranport:nuclear_aerial_bomb".equals(selected.ammoItemId())
+            if ("piranportr:nuclear_aerial_bomb".equals(selected.ammoItemId())
                     && definition.canCarryNuclearBomb()) {
                 return ModItems.NUCLEAR_AERIAL_BOMB.get();
             }
@@ -752,12 +752,12 @@ public class AircraftFireStrategy {
                 ? findPayloadSlot(inv, ModItems.FUEL.get(), weaponSlot, coreSlot) : -1;
 
         if (needsPayload && !payloadInfinite && payloadSlot < 0) {
-            if (warn) player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            if (warn) player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return false;
         }
         if (needsFuel && !fuelInfinite && fuelSlot < 0) {
             if (warn) player.displayClientMessage(
-                    Component.translatable("message.piranport.aircraft_no_fuel_item"), true);
+                    Component.translatable("message.piranportr.aircraft_no_fuel_item"), true);
             return false;
         }
 
@@ -778,7 +778,7 @@ public class AircraftFireStrategy {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5f, 1.4f);
         if (warn) {
-            player.displayClientMessage(Component.translatable("message.piranport.aircraft_loaded",
+            player.displayClientMessage(Component.translatable("message.piranportr.aircraft_loaded",
                     aircraftStack.getHoverName()), true);
         }
         return true;

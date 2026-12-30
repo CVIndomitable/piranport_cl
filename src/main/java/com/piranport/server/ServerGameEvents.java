@@ -241,7 +241,7 @@ public class ServerGameEvents {
             if (com.piranport.dungeon.instance.NodeBattleField.trySpawnNextWave(sl, instance, node)) {
                 for (ServerPlayer player : mgr.getPresentPlayers(instance, sl.getServer())) {
                     player.displayClientMessage(net.minecraft.network.chat.Component.translatable(
-                            "dungeon.piranport.next_wave", wave + 1, total), true);
+                            "dungeon.piranportr.next_wave", wave + 1, total), true);
                 }
                 return;
             }
@@ -257,7 +257,7 @@ public class ServerGameEvents {
                 if (player != null && mgr.getInstanceForPlayer(player) == instance) {
                     player.displayClientMessage(
                             net.minecraft.network.chat.Component.translatable(
-                                    "dungeon.piranport.node_cleared"), true);
+                                    "dungeon.piranportr.node_cleared"), true);
                 }
             }
         }

@@ -380,7 +380,7 @@ public class ReloadFacilityBlockEntity extends BlockEntity implements MenuProvid
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.piranport.reload_facility");
+        return Component.translatable("container.piranportr.reload_facility");
     }
 
     @Override

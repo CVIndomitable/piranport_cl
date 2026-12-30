@@ -213,7 +213,7 @@ public class ArtilleryIntroScript implements DungeonScript {
         // Initial setup (tick 1 OR first tick after reload if nothing was spawned yet)
         if (!titleSent) {
             sendTitleToAll(level);
-            sendActionBar(level, Component.translatable("dungeon.piranport.artillery_intro.incoming"));
+            sendActionBar(level, Component.translatable("dungeon.piranportr.artillery_intro.incoming"));
             changed = true;
         }
         if (transportPlaneUuid == null && !crateSpawned) {
@@ -250,7 +250,7 @@ public class ArtilleryIntroScript implements DungeonScript {
         }
 
         if (crateLanded) {
-            sendActionBar(level, Component.translatable("dungeon.piranport.artillery_intro.crate_landed"));
+            sendActionBar(level, Component.translatable("dungeon.piranportr.artillery_intro.crate_landed"));
             phase = Phase.LOOTING;
             lootingTicks = 0;
             PiranPort.LOGGER.info("[ArtilleryIntro] Phase 1 → 2 (crate landed), instance={}", instanceId);
@@ -270,7 +270,7 @@ public class ArtilleryIntroScript implements DungeonScript {
                     Component.literal(stageDisplayName).withStyle(
                             ChatFormatting.GOLD, ChatFormatting.BOLD)));
             player.connection.send(new ClientboundSetSubtitleTextPacket(
-                    Component.translatable("dungeon.piranport.artillery_intro.subtitle")
+                    Component.translatable("dungeon.piranportr.artillery_intro.subtitle")
                             .withStyle(ChatFormatting.YELLOW)));
         }
     }
@@ -311,7 +311,7 @@ public class ArtilleryIntroScript implements DungeonScript {
         level.addFreshEntity(crate);
         airdropCrateUuid = crate.getUUID();
         crateSpawned = true;
-        sendActionBar(level, Component.translatable("dungeon.piranport.artillery_intro.crate_dropping"));
+        sendActionBar(level, Component.translatable("dungeon.piranportr.artillery_intro.crate_dropping"));
     }
 
     private void fillCrateSupplies(ServerLevel level, LootShipEntity crate) {
@@ -407,7 +407,7 @@ public class ArtilleryIntroScript implements DungeonScript {
         if (lootingTicks % 100 == 0) {
             int remaining = (lootingTimeout - lootingTicks) / 20;
             sendActionBar(level, Component.translatable(
-                    "dungeon.piranport.artillery_intro.looting", remaining));
+                    "dungeon.piranportr.artillery_intro.looting", remaining));
         }
         return false;
     }
@@ -417,7 +417,7 @@ public class ArtilleryIntroScript implements DungeonScript {
         battleStartTick = tickCounter;
         PiranPort.LOGGER.info("[ArtilleryIntro] Phase 2 → 3 ({}), instance={}", reason, instanceId);
         spawnDestroyers(level);
-        sendActionBar(level, Component.translatable("dungeon.piranport.artillery_intro.battle_start"));
+        sendActionBar(level, Component.translatable("dungeon.piranportr.artillery_intro.battle_start"));
     }
 
     // ========== Phase 3: Battle ==========
@@ -498,7 +498,7 @@ public class ArtilleryIntroScript implements DungeonScript {
         if (entity.level() instanceof ServerLevel sl) {
             int remaining = totalDestroyers - destroyersKilled;
             sendActionBar(sl, Component.translatable(
-                    "dungeon.piranport.artillery_intro.kills",
+                    "dungeon.piranportr.artillery_intro.kills",
                     destroyersKilled, totalDestroyers, remaining));
 
             if (remaining <= 0) {
@@ -523,7 +523,7 @@ public class ArtilleryIntroScript implements DungeonScript {
         // Phase 27：策划 §10.7 - Boss 击杀后生成战利品箱船（红色烟雾信标）
         spawnBossLootShip(level, portalPos);
 
-        sendActionBar(level, Component.translatable("dungeon.piranport.artillery_intro.cleared"));
+        sendActionBar(level, Component.translatable("dungeon.piranportr.artillery_intro.cleared"));
         phase = Phase.COMPLETED;
         finished = true;
 

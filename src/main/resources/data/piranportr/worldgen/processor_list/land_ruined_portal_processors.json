@@ -1,0 +1,8 @@
+{
+  "processors": [
+    {
+      "processor_type": "piranportr:loot_chest_processor",
+      "loot_table": "piranportr:chests/land_ruined_portal"
+    }
+  ]
+}

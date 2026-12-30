@@ -28,7 +28,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class TaskMaidRigging implements IRangedAttackTask {
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath("piranport", "maid_rigging");
+    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath("piranportr", "maid_rigging");
     private static final float SEARCH_RADIUS = 32f;
     private static final TargetingConditions SIGHT_CONDITIONS = TargetingConditions.forCombat().range(SEARCH_RADIUS);
     private static final AtomicReference<ItemStack> ICON = new AtomicReference<>(ItemStack.EMPTY);
@@ -40,12 +40,12 @@ public class TaskMaidRigging implements IRangedAttackTask {
 
     @Override
     public MutableComponent getName() {
-        return Component.translatable("task.piranport.maid_rigging.name");
+        return Component.translatable("task.piranportr.maid_rigging.name");
     }
 
     @Override
     public List<String> getDescription(EntityMaid maid) {
-        return List.of("task.piranport.maid_rigging.desc");
+        return List.of("task.piranportr.maid_rigging.desc");
     }
 
     @Override
@@ -56,7 +56,7 @@ public class TaskMaidRigging implements IRangedAttackTask {
             if (!current.isEmpty()) return current;
 
             Item item = BuiltInRegistries.ITEM.get(
-                    ResourceLocation.fromNamespaceAndPath("piranport", "medium_cannon"));
+                    ResourceLocation.fromNamespaceAndPath("piranportr", "medium_cannon"));
             return item != null ? new ItemStack(item) : ItemStack.EMPTY;
         });
         return ICON.get();

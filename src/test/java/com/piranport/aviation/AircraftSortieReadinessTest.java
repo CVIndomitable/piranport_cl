@@ -15,7 +15,7 @@ class AircraftSortieReadinessTest {
                                                  AircraftDefinition.AttackProfile profile,
                                                  String payloadPath, String visualId) {
         return new AircraftDefinition(
-                ResourceLocation.parse("piranport:readiness_test"),
+                ResourceLocation.parse("piranportr:readiness_test"),
                 type, profile,
                 payloadPath == null ? null : ResourceLocation.parse(payloadPath),
                 visualId, 100, 4, 10.0F, 1.0F, 10, 15, 40, null);
@@ -41,7 +41,7 @@ class AircraftSortieReadinessTest {
     void attackerNeedsFuelAndPayload() {
         AircraftDefinition attacker = definition(AircraftClass.TORPEDO_BOMBER,
                 AircraftDefinition.AttackProfile.TORPEDO,
-                "piranport:aerial_torpedo", "torpedo_bomber");
+                "piranportr:aerial_torpedo", "torpedo_bomber");
         ResolvedAircraftStats stats = AircraftStatsService.resolve(attacker);
 
         AircraftState fueledOnly = state(100, false);

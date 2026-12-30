@@ -82,7 +82,7 @@ public class ClientGameEvents {
         int load = TransformationManager.getItemLoad(event.getItemStack());
         if (load == 0) return;
         event.getToolTip().add(
-                Component.translatable("tooltip.piranport.weight", load)
+                Component.translatable("tooltip.piranportr.weight", load)
                         .withStyle(ChatFormatting.GRAY)
         );
     }

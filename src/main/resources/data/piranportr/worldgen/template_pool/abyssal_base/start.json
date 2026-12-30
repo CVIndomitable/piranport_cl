@@ -1,0 +1,24 @@
+{
+  "name": "piranportr:abyssal_base/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:abyssal_base_1",
+        "processors": "piranportr:abyssal_base_processors",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:abyssal_base_2",
+        "processors": "piranportr:abyssal_base_processors",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

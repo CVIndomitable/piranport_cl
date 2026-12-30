@@ -76,8 +76,8 @@ public class DungeonPortalBlock extends BaseEntityBlock {
         // 给玩家可见反馈，避免"点了没反应"再次成为困惑来源。
         serverPlayer.displayClientMessage(
                 Component.translatable(portalBE.findKeyedLectern() == null
-                        ? "block.piranport.dungeon_portal.waiting_for_activation"
-                        : "block.piranport.dungeon_portal.walk_in_hint"), true);
+                        ? "block.piranportr.dungeon_portal.waiting_for_activation"
+                        : "block.piranportr.dungeon_portal.walk_in_hint"), true);
         return InteractionResult.CONSUME;
     }
 
@@ -99,7 +99,7 @@ public class DungeonPortalBlock extends BaseEntityBlock {
      * 的前提下的约定。本 BE 没有渲染器，不覆写的话区块渲染阶段会直接跳过方块模型，
      * 表现就是"只有碰撞箱、方块透明"。mod 里其他 BaseEntityBlock 都覆写了这一项。
      *
-     * <p>客户端日志里的「'piranport:blockstates/dungeon_portal.json' missing model for variant」
+     * <p>客户端日志里的「'piranportr:blockstates/dungeon_portal.json' missing model for variant」
      * 与这一项是同一个症状的两个成因，必须同时修：只补 blockstate/模型仍会因 INVISIBLE 被跳过。</p>
      */
     @Override

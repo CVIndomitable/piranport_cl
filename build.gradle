@@ -39,6 +39,11 @@ base {
     archivesName = mod_id
 }
 
+// 增量构建可能留下旧的 assets/data 目录，避免把空命名空间带进发行包。
+tasks.named('jar', Jar) {
+    includeEmptyDirs = false
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 neoForge {
@@ -164,7 +169,7 @@ tasks.named('test', Test).configure {
     dependsOn mcBootstrapTest
     dependsOn tasks.named('jar')
     inputs.files(tasks.named('jar')).withPropertyName('piranportModJar')
-    systemProperty 'piranport.modJar', tasks.named('jar', Jar).get().archiveFile.get().asFile.absolutePath
+    systemProperty 'piranportr.modJar', tasks.named('jar', Jar).get().archiveFile.get().asFile.absolutePath
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

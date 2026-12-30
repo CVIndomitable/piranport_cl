@@ -19,7 +19,7 @@ import java.util.function.Predicate;
 /** 核心与随行舰娘共用的单次加注结果。余物按每件输入计算。 */
 public record ShipFuel(int points, int count, ItemStack remainder) {
     private static final TagKey<Fluid> FUELS = TagKey.create(Registries.FLUID,
-            ResourceLocation.fromNamespaceAndPath("piranport", "ship_fuels"));
+            ResourceLocation.fromNamespaceAndPath("piranportr", "ship_fuels"));
     private static final int MB_PER_POINT = 100;
     private static final int TICKS_PER_POINT = 200;
     private static final ShipFuel BLOCKED = new ShipFuel(0, 0, ItemStack.EMPTY);

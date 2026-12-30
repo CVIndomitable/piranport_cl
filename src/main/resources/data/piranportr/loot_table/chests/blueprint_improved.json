@@ -1,0 +1,275 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:bofors_twin_120mm_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:british_quad_14inch_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:british_single_18inch_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:british_triple_16inch_gun_kai_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:british_twin_15inch_gun_kai_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:btd_destroyer_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:depth_charge_launcher_advanced_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:f4u_corsair_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:f6f_hellcat_rocket_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:french_quad_37mm_aa_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:german_triple_283mm_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:german_twin_203mm_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:improved_aa_radar_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:improved_engine_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:improved_fire_control_radar_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:improved_sonar_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:improved_surface_radar_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:italian_triple_320mm_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:italian_triple_381mm_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:japanese_28_tube_aa_rocket_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:large_type3_shell_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:medium_type3_shell_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:mk16_triple_6inch_gun_flashless_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:octuple_pom_pom_40mm_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:oto_twin_76mm_rapid_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quad_61cm_torpedo_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quad_torpedo_launcher_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quintuple_21in_torpedo_mk35_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quintuple_533mm_torpedo_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quintuple_533mm_torpedo_mk17_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quintuple_61cm_torpedo_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quintuple_torpedo_launcher_53_56_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quintuple_torpedo_launcher_53_65_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:quintuple_torpedo_launcher_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:saiun_recon_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:sm24_zif_twin_57mm_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:small_type3_shell_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:soviet_triple_180mm_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:suisei_bomber_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:tbf_asw_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:tbf_torpedo_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:tenzan_torpedo_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:torpedo_launcher_61cm_type9_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:type79_twin_100mm_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_mk16dp_twin_6inch_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_quad_bofors_40mm_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_triple_12inch_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_triple_16inch_gun_mk6_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_triple_6inch_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_triple_8inch_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_twin_16inch_gun_kai_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_twin_18inch_gun_blueprint",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "piranportr:us_twin_5inch_dp_gun_blueprint",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

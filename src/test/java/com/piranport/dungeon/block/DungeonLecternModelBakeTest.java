@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DungeonLecternModelBakeTest {
 
-    private static final String ASSETS = "/assets/piranport";
+    private static final String ASSETS = "/assets/piranportr";
 
     /**
      * 最小反序列化上下文：只支持原版 {@link BlockElement} / {@link BlockElementFace}

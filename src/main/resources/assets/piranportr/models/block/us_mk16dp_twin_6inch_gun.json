@@ -1,0 +1,9 @@
+{
+  "parent": "piranportr:custom/us_mk16dp_twin_6inch_gun",
+  "textures": {
+    "all": "piranportr:block/us_mk16dp_twin_6inch_gun",
+    "particle": "piranportr:block/us_mk16dp_twin_6inch_gun",
+    "0": "piranportr:block/us_mk16dp_twin_6inch_gun"
+  },
+  "render_type": "solid"
+}

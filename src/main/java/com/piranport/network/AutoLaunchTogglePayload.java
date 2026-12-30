@@ -38,8 +38,8 @@ public record AutoLaunchTogglePayload(int coreSlot) implements CustomPacketPaylo
                 next.writeToStack(coreStack);
                 player.getInventory().setItem(slot, coreStack);
                 player.displayClientMessage(Component.translatable(
-                        next == AutoModeState.ON ? "message.piranport.auto_mode_on"
-                                                 : "message.piranport.auto_mode_off"), true);
+                        next == AutoModeState.ON ? "message.piranportr.auto_mode_on"
+                                                 : "message.piranportr.auto_mode_off"), true);
             }
         });
     }

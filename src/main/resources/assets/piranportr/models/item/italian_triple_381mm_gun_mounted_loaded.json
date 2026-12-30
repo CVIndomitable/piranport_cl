@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/italian_triple_381mm_gun_mounted",
+  "textures": {
+    "end": "piranportr:item/port_cube_loaded"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "enemy_set_id": "boss_goldencatcat",
+  "spawn_list": [
+    { "entity": "piranportr:goldencatcat", "count": 2 }
+  ],
+  "flagship": {
+    "entity": "piranportr:goldencatcat",
+    "count": 1
+  },
+  "formation": "single_line"
+}

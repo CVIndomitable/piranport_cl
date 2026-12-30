@@ -60,7 +60,7 @@ class LecternPatternTest {
     @Test
     void chartFaceIsTintedForBlockColor() throws Exception {
         try (InputStream in = getClass().getResourceAsStream(
-                "/assets/piranport/models/block/dungeon_lectern.json")) {
+                "/assets/piranportr/models/block/dungeon_lectern.json")) {
             assertNotNull(in);
             JsonObject model = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
             boolean tinted = false;

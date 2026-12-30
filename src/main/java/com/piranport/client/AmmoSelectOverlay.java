@@ -214,7 +214,7 @@ public class AmmoSelectOverlay {
         }
 
         // 中央提示文字
-        Component hint = Component.translatable("gui.piranport.ammo_select_hint");
+        Component hint = Component.translatable("gui.piranportr.ammo_select_hint");
         gui.drawCenteredString(mc.font, hint, cx, (int) Math.round(cy - radius - 20), 0xCCCCCC);
     }
 

@@ -45,27 +45,27 @@ public class DungeonLecternRenderer implements BlockEntityRenderer<DungeonLecter
         List<Component> lines = new ArrayList<>();
         String stage = be.getLabelStage();
         lines.add(stage.isEmpty()
-                ? Component.translatable("block.piranport.dungeon_lectern.label.unknown_stage")
+                ? Component.translatable("block.piranportr.dungeon_lectern.label.unknown_stage")
                 : Component.literal(stage));
         // 钥匙失效时没有实例，节点/人数信息无意义。
         if (status != LecternPattern.Status.INVALID) {
             lines.add(be.isLabelCompleted()
-                    ? Component.translatable("block.piranport.dungeon_lectern.label.cleared")
-                    : Component.translatable("block.piranport.dungeon_lectern.label.not_cleared",
+                    ? Component.translatable("block.piranportr.dungeon_lectern.label.cleared")
+                    : Component.translatable("block.piranportr.dungeon_lectern.label.not_cleared",
                             be.getLabelCleared()));
-            lines.add(Component.translatable("block.piranport.dungeon_lectern.label.players",
+            lines.add(Component.translatable("block.piranportr.dungeon_lectern.label.players",
                     be.getLabelPresent()));
         }
         switch (status) {
             case BUILDING -> {
                 if (be.getQueueAhead() > 0) {
-                    lines.add(Component.translatable("block.piranport.dungeon_lectern.label.queued", be.getQueueAhead()));
+                    lines.add(Component.translatable("block.piranportr.dungeon_lectern.label.queued", be.getQueueAhead()));
                     break;
                 }
                 lines.add(buildBar(be.getBuildPercent()));
-                lines.add(Component.translatable("block.piranport.dungeon_lectern.label.building"));
+                lines.add(Component.translatable("block.piranportr.dungeon_lectern.label.building"));
             }
-            case INVALID -> lines.add(Component.translatable("block.piranport.dungeon_lectern.label.invalid"));
+            case INVALID -> lines.add(Component.translatable("block.piranportr.dungeon_lectern.label.invalid"));
             default -> { }
         }
 

@@ -1,0 +1,21 @@
+{
+  "enemy_set_id": "hell_4_m",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_taihou",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_shinano",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_high_battleship",
+      "count": 1
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_zuikaku",
+    "count": 1
+  }
+}

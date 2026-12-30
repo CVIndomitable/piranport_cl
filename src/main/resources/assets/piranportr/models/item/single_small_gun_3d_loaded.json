@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/single_small_gun_3d",
+  "textures": {
+    "skin": "piranportr:item/single_small_gun_mc_loaded"
+  }
+}

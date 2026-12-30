@@ -105,9 +105,9 @@ public class ShipRiggingLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
     }
 
     static final ModelResourceLocation RADAR = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath("piranport", "item/rigging_radar"));
+            ResourceLocation.fromNamespaceAndPath("piranportr", "item/rigging_radar"));
     static final ModelResourceLocation SONAR = ModelResourceLocation.standalone(
-            ResourceLocation.fromNamespaceAndPath("piranport", "item/rigging_sonar"));
+            ResourceLocation.fromNamespaceAndPath("piranportr", "item/rigging_sonar"));
 
     /**
      * 按挂点摆一个 3D 物品模型（BEWLR 武器炮塔 / 鱼雷发射器）。

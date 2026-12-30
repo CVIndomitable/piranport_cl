@@ -1,0 +1,17 @@
+{
+  "type": "piranportr:dungeon",
+  "generator": {
+    "type": "piranportr:dungeon_ocean",
+    "settings": {
+      "biome": "minecraft:the_void",
+      "lakes": false,
+      "features": false,
+      "layers": [
+        {
+          "block": "minecraft:air",
+          "height": 1
+        }
+      ]
+    }
+  }
+}

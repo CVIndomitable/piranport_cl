@@ -156,7 +156,7 @@ public final class DungeonBranchRouter {
 
         switch (door.state()) {
             case HIDDEN -> {
-                player.displayClientMessage(Component.translatable("dungeon.piranport.branch.closed"), true);
+                player.displayClientMessage(Component.translatable("dungeon.piranportr.branch.closed"), true);
                 return true;
             }
             case DARK -> {
@@ -171,7 +171,7 @@ public final class DungeonBranchRouter {
                 DungeonNodeRouter.teleportToNode(player, instance, target,
                         instance.getPlayerSpawnPos(target), player.getYRot());
             } else {
-                player.displayClientMessage(Component.translatable("dungeon.piranport.branch.closed"), true);
+                player.displayClientMessage(Component.translatable("dungeon.piranportr.branch.closed"), true);
             }
             return true;
         }
@@ -201,7 +201,7 @@ public final class DungeonBranchRouter {
     /** 暗门：已清目标只提示“已清”；条件未满足则标题列出缺的条件。 */
     private static void notifyDark(ServerPlayer player, NodeData fromNode, Door door) {
         if (door.unmetMask() == 0 || door.ruleIndex() < 0) {
-            player.displayClientMessage(Component.translatable("dungeon.piranport.branch.target_cleared"), true);
+            player.displayClientMessage(Component.translatable("dungeon.piranportr.branch.target_cleared"), true);
             return;
         }
         BranchRule rule = fromNode.branches().get(door.ruleIndex());
@@ -211,7 +211,7 @@ public final class DungeonBranchRouter {
         }
         player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 40, 10));
         player.connection.send(new ClientboundSetTitleTextPacket(
-                Component.translatable("dungeon.piranport.branch.dark_title",
+                Component.translatable("dungeon.piranportr.branch.dark_title",
                         BranchDoorText.join(missing)).withStyle(ChatFormatting.RED)));
     }
 

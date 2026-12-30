@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.UUID;
 
 public final class DungeonContinueScreen extends Screen {
-    private static final String KEY = "dungeon.piranport.formation.";
+    private static final String KEY = "dungeon.piranportr.formation.";
     private final BlockPos pos;
     private final Set<UUID> selected = new LinkedHashSet<>();
     private OpenContinueScreenPayload formation;
@@ -181,9 +181,9 @@ public final class DungeonContinueScreen extends Screen {
             var member = formation.members().get(i);
             int y = 31 + (i - page * size) * 24;
             var character = ShipGirlRoster.byId(member.character());
-            var name = Component.translatable("shipgirl.piranport." + member.character());
+            var name = Component.translatable("shipgirl.piranportr." + member.character());
             if (character != null) name.append("  ").append(Component.translatable(
-                    "dungeon.piranport.followers." + character.shipClass()));
+                    "dungeon.piranportr.followers." + character.shipClass()));
             drawClipped(gfx, name, x, y, panel - 88, 0xFFFFFF);
             drawClipped(gfx, text("details", member.level(), member.affection(), member.health(), text(member.status())),
                     x, y + 10, panel - 88, 0xC8DEE5);
@@ -200,7 +200,7 @@ public final class DungeonContinueScreen extends Screen {
         if (info.aircraft()) enemies.add(text("air").getString());
         if (!info.shipTypes().isEmpty()) {
             enemies.clear();
-            for (String type : info.shipTypes()) enemies.add(Component.translatable("dungeon.piranport.type." + type).getString());
+            for (String type : info.shipTypes()) enemies.add(Component.translatable("dungeon.piranportr.type." + type).getString());
         }
         if (!enemies.isEmpty()) lines.add(text("enemies", String.join(" / ", enemies)));
         if (info.asw()) lines.add(requirement("asw", (roles & 1) != 0));

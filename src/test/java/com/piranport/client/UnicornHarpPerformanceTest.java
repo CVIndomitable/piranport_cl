@@ -79,17 +79,17 @@ class UnicornHarpPerformanceTest {
         assertEquals("neoforge:separate_transforms", m.get("loader").getAsString());
         JsonObject base = m.getAsJsonObject("base");
         assertEquals("minecraft:item/generated", base.get("parent").getAsString());
-        assertEquals("piranport:item/unicorn_harp", base.getAsJsonObject("textures").get("layer0").getAsString());
+        assertEquals("piranportr:item/unicorn_harp", base.getAsJsonObject("textures").get("layer0").getAsString());
         var hands = m.getAsJsonObject("perspectives");
         assertEquals(Set.of("firstperson_lefthand", "firstperson_righthand", "thirdperson_lefthand", "thirdperson_righthand"), hands.keySet());
-        for (String hand : hands.keySet()) assertEquals("piranport:item/unicorn_harp_held", hands.getAsJsonObject(hand).get("parent").getAsString());
+        for (String hand : hands.keySet()) assertEquals("piranportr:item/unicorn_harp_held", hands.getAsJsonObject(hand).get("parent").getAsString());
         var sculpt = model("unicorn_harp_held");
         assertFalse(sculpt.getAsJsonArray("elements").isEmpty());
-        assertEquals("piranport:item/unicorn_harp_held", sculpt.getAsJsonObject("textures").get("skin").getAsString());
+        assertEquals("piranportr:item/unicorn_harp_held", sculpt.getAsJsonObject("textures").get("skin").getAsString());
     }
 
     private JsonObject model(String name) throws Exception {
-        try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/assets/piranport/models/item/" + name + ".json"));
+        try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/assets/piranportr/models/item/" + name + ".json"));
              var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }

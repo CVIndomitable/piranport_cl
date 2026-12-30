@@ -124,7 +124,7 @@ class PayloadCodecRoundtripTest {
     @Test
     void aircraftDefinitionSyncRoundtrip() {
         var definition = new com.piranport.aviation.AircraftDefinition(
-                net.minecraft.resources.ResourceLocation.parse("piranport:seafire"),
+                net.minecraft.resources.ResourceLocation.parse("piranportr:seafire"),
                 com.piranport.aviation.AircraftClass.FIGHTER,
                 com.piranport.aviation.AircraftDefinition.AttackProfile.GUN,
                 null, "fighter", 1200, 64, 3.0F, 0.9F, 12, 20, 5, null);
@@ -380,7 +380,7 @@ class PayloadCodecRoundtripTest {
 
     @Test
     void aircraftSnapshotIsBoundedAndAtomic() {
-        var entry = new AircraftDefinitionSyncPayload.Entry("piranport:test", "{}");
+        var entry = new AircraftDefinitionSyncPayload.Entry("piranportr:test", "{}");
         var full = new AircraftDefinitionSyncPayload(java.util.Collections.nCopies(256, entry));
         assertEquals(full, roundtrip(AircraftDefinitionSyncPayload.STREAM_CODEC, full));
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,

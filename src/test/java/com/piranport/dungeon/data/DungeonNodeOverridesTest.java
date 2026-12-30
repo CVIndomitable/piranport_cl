@@ -22,9 +22,9 @@ class DungeonNodeOverridesTest {
 
     private static final String STAGE = "1-1";
     private static final String NODE = "A";
-    private static final String DESTROYER = "piranport:deep_ocean_destroyer";
-    private static final String CRUISER = "piranport:deep_ocean_light_cruiser";
-    private static final String BATTLESHIP = "piranport:deep_ocean_battleship";
+    private static final String DESTROYER = "piranportr:deep_ocean_destroyer";
+    private static final String CRUISER = "piranportr:deep_ocean_light_cruiser";
+    private static final String BATTLESHIP = "piranportr:deep_ocean_battleship";
 
     @AfterEach
     void clearOverrides() {

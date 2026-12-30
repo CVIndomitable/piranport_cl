@@ -35,8 +35,8 @@ public final class AbyssalBaseStructure extends Structure {
 
     private static final int MAX_ATTEMPTS = 24;
     private static final Map<String, List<BlockPos>> APPROACHES = Map.of(
-            "piranport:abyssal_base_1", List.of(new BlockPos(10, 0, 0), new BlockPos(10, 0, 20)),
-            "piranport:abyssal_base_2", List.of(new BlockPos(12, 0, 3), new BlockPos(12, 0, 21)));
+            "piranportr:abyssal_base_1", List.of(new BlockPos(10, 0, 0), new BlockPos(10, 0, 20)),
+            "piranportr:abyssal_base_2", List.of(new BlockPos(12, 0, 3), new BlockPos(12, 0, 21)));
 
     private final Holder<StructureTemplatePool> startPool;
     private final HeightProvider startHeight;
@@ -99,7 +99,7 @@ public final class AbyssalBaseStructure extends Structure {
                     || id.equals("minecraft:structure_block") || id.equals("minecraft:jigsaw")) continue;
             var coords = block.getList("pos", Tag.TAG_INT);
             BlockPos pos = worldPosition(piece, new BlockPos(coords.getInt(0), coords.getInt(1), coords.getInt(2)));
-            if (id.equals("minecraft:chest") || id.equals("piranport:dungeon_lectern")) {
+            if (id.equals("minecraft:chest") || id.equals("piranportr:dungeon_lectern")) {
                 if (pos.getY() < firstFree(context, pos, Heightmap.Types.OCEAN_FLOOR_WG)
                         || pos.getY() < seaLevel - 2) return false;
             }

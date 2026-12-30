@@ -47,6 +47,6 @@ public class QuickRepairItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context,
                                 List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.piranport.quick_repair.tooltip"));
+        tooltip.add(Component.translatable("item.piranportr.quick_repair.tooltip"));
     }
 }

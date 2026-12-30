@@ -1,0 +1,44 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:compacting",
+  "ingredients": [
+    {
+      "item": "piranportr:aluminum_nugget"
+    },
+    {
+      "item": "piranportr:aluminum_nugget"
+    },
+    {
+      "item": "piranportr:aluminum_nugget"
+    },
+    {
+      "item": "piranportr:aluminum_nugget"
+    },
+    {
+      "item": "piranportr:aluminum_nugget"
+    },
+    {
+      "item": "piranportr:aluminum_nugget"
+    },
+    {
+      "item": "piranportr:aluminum_nugget"
+    },
+    {
+      "item": "piranportr:aluminum_nugget"
+    },
+    {
+      "item": "piranportr:aluminum_nugget"
+    }
+  ],
+  "results": [
+    {
+      "id": "piranportr:aluminum_ingot",
+      "count": 1
+    }
+  ]
+}

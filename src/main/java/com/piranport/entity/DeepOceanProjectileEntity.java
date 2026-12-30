@@ -216,7 +216,7 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
             var armor = living.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
             if (armor != null) {
                 var id = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                        "piranport", "abyssal_armor_penetration/" + getUUID());
+                        "piranportr", "abyssal_armor_penetration/" + getUUID());
                 armor.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
                         id, -armor.getValue() * armorIgnore,
                         net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));

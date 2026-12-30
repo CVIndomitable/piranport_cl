@@ -48,7 +48,7 @@ public class SkinCoreItem extends Item {
                 // Same skin already active → revert, don't consume (player already has it in hand)
                 SkinManager.clearActiveSkin(sp);
                 sp.displayClientMessage(
-                        Component.translatable("message.piranport.skin_removed"), true);
+                        Component.translatable("message.piranportr.skin_removed"), true);
             } else {
                 // Return old skin core if switching
                 if (currentSkin > 0) {
@@ -58,8 +58,8 @@ public class SkinCoreItem extends Item {
                 SkinManager.setActiveSkin(sp, skinId);
                 stack.shrink(1);
                 sp.displayClientMessage(
-                        Component.translatable("message.piranport.skin_applied",
-                                Component.translatable("skin.piranport." + skinId)), true);
+                        Component.translatable("message.piranportr.skin_applied",
+                                Component.translatable("skin.piranportr." + skinId)), true);
             }
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
@@ -67,8 +67,8 @@ public class SkinCoreItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.piranport.skin_core",
-                        Component.translatable("skin.piranport." + skinId))
+        tooltip.add(Component.translatable("tooltip.piranportr.skin_core",
+                        Component.translatable("skin.piranportr." + skinId))
                 .withStyle(ChatFormatting.AQUA));
     }
 }

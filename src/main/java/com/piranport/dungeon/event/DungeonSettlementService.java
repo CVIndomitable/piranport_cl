@@ -88,7 +88,7 @@ public final class DungeonSettlementService {
         // 拾取者与最终战参与者可以是不同玩家。
         for (ServerPlayer p : m.getPresentPlayers(i, l.getServer())) {
             if (!p.isAlive() || p.isSpectator()) continue;
-            if (completes) p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("dungeon.piranport.raft.ready"));
+            if (completes) p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("dungeon.piranportr.raft.ready"));
             UUID id = p.getUUID();
             boolean firstClear = false;
             if (participated(completes, tile, com.piranport.dungeon.instance.DungeonNodeBoundary.tile(p.blockPosition()))) {

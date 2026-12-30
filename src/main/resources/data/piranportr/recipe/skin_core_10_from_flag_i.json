@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "piranportr:skin_pack_i"
+  },
+  "result": {
+    "id": "piranportr:skin_core_10",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/quintuple_torpedo_launcher_53_56_3d",
+  "textures": {
+    "cap": "piranportr:item/quintuple_torpedo_launcher_53_56_cap_loaded"
+  }
+}

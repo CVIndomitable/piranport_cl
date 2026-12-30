@@ -310,37 +310,37 @@ public final class SpecialtyItems {
     public static final DeferredItem<TooltipItem> FLAG_J =
             ITEMS.register("flag_j",
                     () -> new TooltipItem(new Item.Properties(),
-                            "tooltip.piranport.flag"));
+                            "tooltip.piranportr.flag"));
     public static final DeferredItem<TooltipItem> FLAG_E =
             ITEMS.register("flag_e",
                     () -> new TooltipItem(new Item.Properties(),
-                            "tooltip.piranport.flag"));
+                            "tooltip.piranportr.flag"));
     public static final DeferredItem<TooltipItem> FLAG_U =
             ITEMS.register("flag_u",
                     () -> new TooltipItem(new Item.Properties(),
-                            "tooltip.piranport.flag"));
+                            "tooltip.piranportr.flag"));
     public static final DeferredItem<TooltipItem> FLAG_G =
             ITEMS.register("flag_g",
                     () -> new TooltipItem(new Item.Properties(),
-                            "tooltip.piranport.flag"));
+                            "tooltip.piranportr.flag"));
     public static final DeferredItem<TooltipItem> FLAG_F =
             ITEMS.register("flag_f",
                     () -> new TooltipItem(new Item.Properties(),
-                            "tooltip.piranport.flag"));
+                            "tooltip.piranportr.flag"));
     public static final DeferredItem<TooltipItem> FLAG_I =
             ITEMS.register("flag_i",
                     () -> new TooltipItem(new Item.Properties(),
-                            "tooltip.piranport.flag"));
+                            "tooltip.piranportr.flag"));
     public static final DeferredItem<TooltipItem> FLAG_C =
             ITEMS.register("flag_c",
                     () -> new TooltipItem(new Item.Properties(),
-                            "tooltip.piranport.flag"));
+                            "tooltip.piranportr.flag"));
 
     // Experience Shell (经验炮弹)
     public static final DeferredItem<ExperienceShellItem> EXP_SHELL =
             ITEMS.register("exp_shell",
                     () -> new ExperienceShellItem(new Item.Properties(),
-                            "tooltip.piranport.exp_shell"));
+                            "tooltip.piranportr.exp_shell"));
 
     // ===== Deep Ocean Spawn Eggs (深海生成蛋) =====
     public static final DeferredItem<SpawnEggItem> DEEP_OCEAN_NU_SPAWN_EGG =

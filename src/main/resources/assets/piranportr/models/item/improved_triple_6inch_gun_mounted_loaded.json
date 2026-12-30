@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/improved_triple_6inch_gun_mounted",
+  "textures": {
+    "muzzle": "piranportr:item/improved_triple_6inch_gun_turret_loaded"
+  }
+}

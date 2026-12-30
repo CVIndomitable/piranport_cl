@@ -31,7 +31,7 @@ public class DebugTerminalItem extends Item {
             boolean admin = ConfigToolPermissions.canUse(serverPlayer);
             if (serverPlayer.isShiftKeyDown() && !admin) {
                 serverPlayer.sendSystemMessage(
-                        Component.translatable("message.piranport.debug_terminal.admin_required")
+                        Component.translatable("message.piranportr.debug_terminal.admin_required")
                                 .withStyle(ChatFormatting.RED));
                 return InteractionResultHolder.fail(stack);
             }
@@ -40,14 +40,14 @@ public class DebugTerminalItem extends Item {
                 long cooldownMs = PiranPortDebug.snapshot(serverPlayer);
                 serverPlayer.sendSystemMessage(Component.translatable(
                         cooldownMs > 0
-                                ? "message.piranport.snapshot.cooldown"
-                                : "message.piranport.snapshot.done"));
+                                ? "message.piranportr.snapshot.cooldown"
+                                : "message.piranportr.snapshot.done"));
                 return InteractionResultHolder.sidedSuccess(stack, false);
             }
 
             serverPlayer.openMenu(new SimpleMenuProvider(
                     (id, inv, p) -> new DebugTerminalMenu(id, inv, admin),
-                    Component.translatable("gui.piranport.debug_terminal")
+                    Component.translatable("gui.piranportr.debug_terminal")
             ), buf -> buf.writeBoolean(admin));
         }
 
@@ -56,9 +56,9 @@ public class DebugTerminalItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.piranport.debug_terminal.desc")
+        tooltip.add(Component.translatable("tooltip.piranportr.debug_terminal.desc")
                 .withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable("tooltip.piranport.debug_terminal.admin_only")
+        tooltip.add(Component.translatable("tooltip.piranportr.debug_terminal.admin_only")
                 .withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
     }
 }

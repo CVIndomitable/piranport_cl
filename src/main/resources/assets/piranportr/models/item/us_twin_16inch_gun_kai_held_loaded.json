@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/us_twin_16inch_gun_kai_held",
+  "textures": {
+    "muzzle": "piranportr:item/us_twin_16inch_gun_kai_turret_loaded"
+  }
+}

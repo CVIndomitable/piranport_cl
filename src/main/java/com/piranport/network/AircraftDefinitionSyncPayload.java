@@ -22,7 +22,7 @@ import java.util.Map;
 /**
  * S2C: 同步飞机定义。
  *
- * <p>客户端的资源管理器只暴露 {@code assets/}，看不到 {@code data/piranport/aircraft/*.json}，
+ * <p>客户端的资源管理器只暴露 {@code assets/}，看不到 {@code data/piranportr/aircraft/*.json}，
  * 因此定义由服务端在登录/数据重载后统一下发。客户端只把结果写入
  * {@link AircraftDefinitionService}，用于物品 tooltip、调试终端和只读查询；
  * 实体渲染使用同步过来的 {@code visual_id}，不依赖这份定义。

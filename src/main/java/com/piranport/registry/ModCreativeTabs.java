@@ -22,7 +22,7 @@ public class ModCreativeTabs {
     // ===== 核心 — 舰装核心 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CORE_TAB =
             CREATIVE_TABS.register("core_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.core"))
+                    .title(Component.translatable("itemGroup.piranportr.core"))
                     // 链式排序：皮兰港标签页从 core_tab 起首尾相接，整串挂在原版最后一个
                     // 原版普通标签的最后一个是 SPAWN_EGGS；从这里接入，避免被原版标签夹在中间。
                     // 其余标签页各自 withTabsBefore 接到本模组的上一个标签，见下。
@@ -39,7 +39,7 @@ public class ModCreativeTabs {
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SKILL_BOOKS_TAB =
             CREATIVE_TABS.register("skill_books_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.skill_books"))
+                    .title(Component.translatable("itemGroup.piranportr.skill_books"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("core_tab")))
                     .icon(Items.ENCHANTED_BOOK::getDefaultInstance)
                     .displayItems((parameters, output) -> parameters.holders()
@@ -51,7 +51,7 @@ public class ModCreativeTabs {
     // ===== 武器 — 火炮 / 鱼雷发射器 / 导弹发射器 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WEAPONS_TAB =
             CREATIVE_TABS.register("weapons_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.weapons"))
+                    .title(Component.translatable("itemGroup.piranportr.weapons"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("skill_books_tab")))
                     .icon(() -> ModItems.MEDIUM_GUN.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -85,7 +85,7 @@ public class ModCreativeTabs {
     // ===== 航空 — 飞机 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AVIATION_TAB =
             CREATIVE_TABS.register("aviation_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.aviation"))
+                    .title(Component.translatable("itemGroup.piranportr.aviation"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("weapons_tab")))  // 链式排序：紧接 weapons_tab
                     .icon(() -> ModItems.SEAFIRE.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -138,7 +138,7 @@ public class ModCreativeTabs {
     // ===== 强化 — 装甲 / 声纳 / 动力 / 皮肤 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ENHANCEMENT_TAB =
             CREATIVE_TABS.register("enhancement_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.enhancement"))
+                    .title(Component.translatable("itemGroup.piranportr.enhancement"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("aviation_tab")))  // 链式排序：紧接 aviation_tab
                     .icon(() -> ModItems.MEDIUM_ARMOR_PLATE.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -221,7 +221,7 @@ public class ModCreativeTabs {
     // ===== 弹药 — 炮弹 / 鱼雷弹药 / 航空弹药 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> AMMO_TAB =
             CREATIVE_TABS.register("ammo_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.ammo"))
+                    .title(Component.translatable("itemGroup.piranportr.ammo"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("enhancement_tab")))  // 链式排序：紧接 enhancement_tab
                     .icon(() -> ModItems.MEDIUM_HE_SHELL.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -289,7 +289,7 @@ public class ModCreativeTabs {
     // ===== 道具 — 工具 / 副本道具 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> PROPS_TAB =
             CREATIVE_TABS.register("props_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.props"))
+                    .title(Component.translatable("itemGroup.piranportr.props"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("ammo_tab")))  // 链式排序：紧接 ammo_tab
                     .icon(() -> ModItems.HENTAI_TROPHY.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -331,7 +331,7 @@ public class ModCreativeTabs {
     // ===== 副本钥匙 — 通用活动钥匙 + 30 把主线关卡钥匙 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DUNGEON_KEYS_TAB =
             CREATIVE_TABS.register("dungeon_keys_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.dungeon_keys"))
+                    .title(Component.translatable("itemGroup.piranportr.dungeon_keys"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("props_tab")))  // 链式排序：紧接 props_tab
                     .icon(() -> DungeonKeyItems.stageKey("1-1").getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -348,7 +348,7 @@ public class ModCreativeTabs {
     // ===== 设施 — 装填设施 / 合成台 / 蓝图 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> FACILITY_TAB =
             CREATIVE_TABS.register("facility_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.facility"))
+                    .title(Component.translatable("itemGroup.piranportr.facility"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("dungeon_keys_tab")))  // 链式排序：紧接 dungeon_keys_tab
                     .icon(() -> ModItems.WEAPON_WORKBENCH.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -376,7 +376,7 @@ public class ModCreativeTabs {
     // ===== 遗迹 — 深渊方块/国旗/档案 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> RUINS_TAB =
             CREATIVE_TABS.register("ruins_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.ruins"))
+                    .title(Component.translatable("itemGroup.piranportr.ruins"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("facility_tab")))  // 链式排序：紧接 facility_tab
                     .icon(() -> ModItems.EXP_SHELL.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
@@ -398,7 +398,7 @@ public class ModCreativeTabs {
     // ===== 刷怪蛋 — 所有刷怪蛋 =====
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SPAWN_EGGS_TAB =
             CREATIVE_TABS.register("spawn_eggs_tab", () -> CreativeModeTab.builder()
-                    .title(Component.translatable("itemGroup.piranport.spawn_eggs"))
+                    .title(Component.translatable("itemGroup.piranportr.spawn_eggs"))
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("ruins_tab")))  // 链式排序：紧接 ruins_tab
                     .icon(() -> ModItems.DEEP_OCEAN_NU_SPAWN_EGG.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {

@@ -91,7 +91,7 @@ public class AircraftItem extends Item {
 
         WeaponCategory cat = stack.get(ModDataComponents.WEAPON_CATEGORY.get());
         if (cat != null) {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.weapon_category." + cat.getSerializedName())
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.weapon_category." + cat.getSerializedName())
                     .withStyle(net.minecraft.ChatFormatting.DARK_GREEN));
         }
         AircraftDefinition definition = AircraftDefinitionService.resolve(stack);
@@ -99,20 +99,20 @@ public class AircraftItem extends Item {
             ResolvedAircraftStats stats = AircraftStatsService.resolve(definition);
             AircraftState state = AircraftDefinitionService.stateOf(stack);
             tooltipComponents.add(Component.translatable(
-                            "tooltip.piranport.aircraft_type."
+                            "tooltip.piranportr.aircraft_type."
                                     + definition.aircraftClass().getSerializedName())
                     .withStyle(net.minecraft.ChatFormatting.GOLD));
             if (ClientHooks.isClient() && ClientHooks.hasShiftDown()) {
                 if (stats.damage() > 0) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.aircraft_damage",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.aircraft_damage",
                             String.format("%.1f", stats.damage()))
                             .withStyle(net.minecraft.ChatFormatting.RED));
                 }
-                tooltipComponents.add(Component.translatable("tooltip.piranport.aircraft_speed",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.aircraft_speed",
                         String.format("%.1f", stats.speed()))
                         .withStyle(net.minecraft.ChatFormatting.GREEN));
             } else if (ClientHooks.isClient()) {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             }
             // 一架飞机只输出一条状态：装填中 > 已装填 > 未装填。
@@ -125,12 +125,12 @@ public class AircraftItem extends Item {
             boolean reloading = level != null && cooldown != null
                     && cooldown.isOnCooldown(level.getGameTime());
             if (reloading) {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.weapon_reloading")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.weapon_reloading")
                         .withStyle(net.minecraft.ChatFormatting.YELLOW));
             } else {
                 tooltipComponents.add(Component.translatable(ready
-                                ? "tooltip.piranport.weapon_ready"
-                                : "tooltip.piranport.weapon_not_loaded")
+                                ? "tooltip.piranportr.weapon_ready"
+                                : "tooltip.piranportr.weapon_not_loaded")
                         .withStyle(ready ? net.minecraft.ChatFormatting.GREEN
                                 : net.minecraft.ChatFormatting.RED));
             }

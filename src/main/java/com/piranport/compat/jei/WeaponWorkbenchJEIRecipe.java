@@ -21,12 +21,12 @@ public record WeaponWorkbenchJEIRecipe(
 ) {
     /** 页签顺序与 WeaponWorkbenchScreen 的 TAB_TOOLTIPS 保持一致。 */
     private static final String[] TAB_KEYS = {
-            "gui.piranport.workbench.tab.cannon",
-            "gui.piranport.workbench.tab.torpedo",
-            "gui.piranport.workbench.tab.missile",
-            "gui.piranport.workbench.tab.depth_charge",
-            "gui.piranport.workbench.tab.aircraft",
-            "gui.piranport.workbench.tab.equipment"
+            "gui.piranportr.workbench.tab.cannon",
+            "gui.piranportr.workbench.tab.torpedo",
+            "gui.piranportr.workbench.tab.missile",
+            "gui.piranportr.workbench.tab.depth_charge",
+            "gui.piranportr.workbench.tab.aircraft",
+            "gui.piranportr.workbench.tab.equipment"
     };
 
     public static WeaponWorkbenchJEIRecipe fromRecipe(WeaponWorkbenchRecipe recipe) {

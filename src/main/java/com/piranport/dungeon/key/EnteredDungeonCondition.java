@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 战利品条件 {@code piranport:entered_dungeon}：开箱玩家是否带「已进入过副本」标记。
+ * 战利品条件 {@code piranportr:entered_dungeon}：开箱玩家是否带「已进入过副本」标记。
  *
  * <p>用于书台遗迹箱子（策划决策/副本/17 §二）：{@code "entered": false} 发 1-1 钥匙，
  * {@code "entered": true} 发金猫猫钥匙。没有开箱实体（如漏斗触发）时按「未进入」处理。

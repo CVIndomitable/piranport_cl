@@ -9,8 +9,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class ReloadFacilityScreen extends AbstractContainerScreen<ReloadFacilityMenu> {
     public static final int SLOT_SPACING = 36;
-    private static final ResourceLocation LAUNCHER_HINT = ResourceLocation.fromNamespaceAndPath("piranport", "textures/gui/launcher_hint.png");
-    private static final ResourceLocation TORPEDO_HINT = ResourceLocation.fromNamespaceAndPath("piranport", "textures/gui/torpedo_hint.png");
+    private static final ResourceLocation LAUNCHER_HINT = ResourceLocation.fromNamespaceAndPath("piranportr", "textures/gui/launcher_hint.png");
+    private static final ResourceLocation TORPEDO_HINT = ResourceLocation.fromNamespaceAndPath("piranportr", "textures/gui/torpedo_hint.png");
 
     public ReloadFacilityScreen(ReloadFacilityMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);

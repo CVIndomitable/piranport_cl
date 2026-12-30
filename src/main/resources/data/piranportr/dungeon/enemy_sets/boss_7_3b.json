@@ -1,0 +1,29 @@
+{
+  "enemy_set_id": "boss_7_3b",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_battleship",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_heavy_cruiser",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_high_air_defense_destroyer",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_light_cruiser",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_destroyer",
+      "count": 2
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_battleship",
+    "count": 1
+  }
+}

@@ -158,30 +158,30 @@ public class MissileLauncherItem extends Item {
                 int effCooldown = getCooldownTicks();
                 // 伤害
                 if (effArmorPen > 0) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.missile.damage_ap",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.missile.damage_ap",
                             String.format("%.0f", effDamage), String.format("%.0f", effArmorPen))
                             .withStyle(ChatFormatting.RED));
                 } else {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.missile.damage",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.missile.damage",
                             String.format("%.0f", effDamage)).withStyle(ChatFormatting.RED));
                 }
                 // 连装数（反舰/火箭）
                 if (isManualReload() && effBurst > 1) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.missile.burst", effBurst)
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.missile.burst", effBurst)
                             .withStyle(ChatFormatting.AQUA));
                 }
                 // 爆炸（防空/火箭）
                 if (missileType != MissileEntity.MissileType.ANTI_SHIP) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.missile.explosion",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.missile.explosion",
                             String.format("%.1f", getExplosionPower())).withStyle(ChatFormatting.GOLD));
                 }
                 // 装填时间（防空导弹有冷却）
                 if (effCooldown > 0) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.cooldown",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.cooldown",
                             String.format("%.1f", effCooldown / 20.0)).withStyle(ChatFormatting.YELLOW));
                 }
             } else {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
         }

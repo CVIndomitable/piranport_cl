@@ -38,7 +38,7 @@ public record ManualReloadPayload() implements CustomPacketPayload {
             // 查找已变身的舰装核心
             ItemStack coreStack = TransformationManager.findTransformedCore(player);
             if (coreStack.isEmpty()) {
-                player.displayClientMessage(Component.translatable("message.piranport.no_core"), true);
+                player.displayClientMessage(Component.translatable("message.piranportr.no_core"), true);
                 return;
             }
             // 核心所在槽位：头盔模式传 -2（不在背包中，不参与背包扫描排除）
@@ -81,7 +81,7 @@ public record ManualReloadPayload() implements CustomPacketPayload {
             }
             if (mainHand.getItem() instanceof MissileLauncherItem || offHand.getItem() instanceof MissileLauncherItem) {
                 player.displayClientMessage(
-                        Component.translatable("message.piranport.use_reload_facility"), true);
+                        Component.translatable("message.piranportr.use_reload_facility"), true);
                 return;
             }
 

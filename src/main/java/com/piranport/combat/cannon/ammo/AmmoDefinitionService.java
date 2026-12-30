@@ -99,7 +99,7 @@ public final class AmmoDefinitionService {
 
     private static void register(Map<ResourceLocation, AmmoDefinition> map, String path,
                                  AmmoBehavior behavior, CannonAmmoRules.CaliberFamily family) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranport", path);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranportr", path);
         map.put(id, new AmmoDefinition(id, behavior, family));
     }
 
@@ -107,7 +107,7 @@ public final class AmmoDefinitionService {
                                  AmmoBehavior behavior, CannonAmmoRules.CaliberFamily family,
                                  float damageMultiplier, float explosionMultiplier, float armorIgnore,
                                  boolean underwaterExplosion, AmmoBehaviorStrategy.ImpactKind impactKind) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranport", path);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranportr", path);
         map.put(id, new AmmoDefinition(id, behavior, java.util.Optional.of(family), damageMultiplier,
                 explosionMultiplier, armorIgnore, underwaterExplosion, java.util.Optional.ofNullable(impactKind)));
     }

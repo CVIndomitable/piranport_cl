@@ -48,13 +48,7 @@ import org.slf4j.Logger;
  *  14. ModAttachmentTypes    — 数据附着类型
  *  15. ModCompats             — 第三方模组兼容（女仆/地牢等）
  *
- * 配置文件（COMMON 类型，运行时热重载安全）：
- *   piranport-common.toml       — 通用开关（友伤/爆炸破坏/水面行走等）
- *   piranport-artillery.toml    — 火炮数值与弹道覆盖（旧武器配置已废弃）
- *   piranport-aircraft.toml     — 飞机数值（伤害/冷却/航速/血量）
- *   piranport-ships.toml        — 舰装数值（护甲/速度/击退抗性）
- *   piranport-projectiles.toml  — 弹药数值（鱼雷/深弹/炸弹/火箭）
- *   piranport-equipment.toml    — 装备数值（声纳/雷达/火控/装甲板）
+ * 通用配置 piranportr-common.toml 管理爆炸破坏与仓库存取规则。
  *
  * 事件处理（通过 @EventBusSubscriber 自动注册）：
  *   CommonEvents    — 实体属性/击杀/方块交互等通用事件
@@ -67,7 +61,7 @@ import org.slf4j.Logger;
  */
 @Mod(PiranPort.MOD_ID)
 public class PiranPort {
-    public static final String MOD_ID = "piranport";
+    public static final String MOD_ID = "piranportr";
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public static ResourceLocation modId(String path) {

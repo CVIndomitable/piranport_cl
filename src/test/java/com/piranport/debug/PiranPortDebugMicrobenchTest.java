@@ -103,7 +103,7 @@ class PiranPortDebugMicrobenchTest {
         }
         long elapsedNs = bestOfRounds(() -> {
             for (int i = 0; i < ITERATIONS; i++) {
-                PiranPortDebug.error("Component READ FAIL | item=piranport:test ex=RuntimeException: msg={}", i);
+                PiranPortDebug.error("Component READ FAIL | item=piranportr:test ex=RuntimeException: msg={}", i);
             }
         });
         System.out.printf("[Microbench] error() x %d: %,d ns (avg %.0f ns/call, best of %d rounds)%n",

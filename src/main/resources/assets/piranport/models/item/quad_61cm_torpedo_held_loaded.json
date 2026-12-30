@@ -1,6 +1,0 @@
-{
-  "parent": "piranport:item/quad_61cm_torpedo_held",
-  "textures": {
-    "end": "piranport:item/port_cube_loaded"
-  }
-}

@@ -29,7 +29,7 @@ public final class TerminalParameterCsv {
     private TerminalParameterCsv() {}
 
     private static Path directory(ServerLevel level) {
-        return level.getServer().getServerDirectory().resolve("config/piranport/exports");
+        return level.getServer().getServerDirectory().resolve("config/piranportr/exports");
     }
 
     public static String export(ServerLevel level, TerminalParametersSavedData data) throws IOException {

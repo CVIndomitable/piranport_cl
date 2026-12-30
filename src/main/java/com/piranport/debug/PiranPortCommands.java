@@ -189,7 +189,7 @@ public final class PiranPortCommands {
         if (variantCount <= 0) return 0;
 
         int variant = 1 + level.random.nextInt(variantCount);
-        ResourceLocation templateId = ResourceLocation.fromNamespaceAndPath("piranport", type + "_" + variant);
+        ResourceLocation templateId = ResourceLocation.fromNamespaceAndPath("piranportr", type + "_" + variant);
 
         Optional<StructureTemplate> template = level.getStructureManager().get(templateId);
         if (template.isEmpty()) {
@@ -217,7 +217,7 @@ public final class PiranPortCommands {
     }
 
     private static ResourceLocation lootTableForRuin(String type) {
-        return ResourceLocation.fromNamespaceAndPath("piranport", "chests/" + type);
+        return ResourceLocation.fromNamespaceAndPath("piranportr", "chests/" + type);
     }
 
     private static float integrityForRuin(String type) {
@@ -238,10 +238,10 @@ public final class PiranPortCommands {
             return 0;
         }
 
-        ResourceLocation rl = ResourceLocation.fromNamespaceAndPath("piranport", entityId);
+        ResourceLocation rl = ResourceLocation.fromNamespaceAndPath("piranportr", entityId);
         Optional<EntityType<?>> optType = BuiltInRegistries.ENTITY_TYPE.getOptional(rl);
         if (optType.isEmpty()) {
-            source.sendFailure(Component.literal("Unknown entity type: piranport:" + entityId));
+            source.sendFailure(Component.literal("Unknown entity type: piranportr:" + entityId));
             return 0;
         }
         ServerLevel level = player.serverLevel();
@@ -261,7 +261,7 @@ public final class PiranPortCommands {
             // 唯一可靠的办法是看造出来的实体本身。
             if (!(entity instanceof AbstractDeepOceanEntity abyssal)) {
                 source.sendFailure(Component.literal(
-                        "§c该实体不是深海敌舰，禁止用此指令生成: piranport:" + entityId));
+                        "§c该实体不是深海敌舰，禁止用此指令生成: piranportr:" + entityId));
                 // 已建的空编组留给 FleetGroupManager 惰性清理
                 return 0;
             }
@@ -293,7 +293,7 @@ public final class PiranPortCommands {
         }
 
         int finalSpawned = spawned;
-        source.sendSuccess(() -> Component.literal("Spawned " + finalSpawned + "x piranport:" + entityId), true);
+        source.sendSuccess(() -> Component.literal("Spawned " + finalSpawned + "x piranportr:" + entityId), true);
         return spawned;
     }
 
@@ -319,7 +319,7 @@ public final class PiranPortCommands {
         for (FloatingTargetEntity target : targets) {
             MissileEntity missile = new MissileEntity(level,
                     MissileEntity.MissileType.ANTI_SHIP, 20f, 0f, 2.0f,
-                    "piranport:sy1_missile");
+                    "piranportr:sy1_missile");
 
             double startX = target.getX();
             double startY = target.getY() + target.getBbHeight() / 2;
@@ -401,7 +401,7 @@ public final class PiranPortCommands {
                     target.getZ());
 
             var aircraft = AircraftLaunchService.createAutonomous(
-                    level, spawnPos, "piranport:b25_bomber", null, null);
+                    level, spawnPos, "piranportr:b25_bomber", null, null);
             level.addFreshEntity(aircraft);
             launched++;
         }
@@ -424,11 +424,11 @@ public final class PiranPortCommands {
         }
 
         if ("trees".equals(type) && !hasTrees()) {
-            source.sendFailure(Component.translatable("command.piranport.trees_required"));
+            source.sendFailure(Component.translatable("command.piranportr.trees_required"));
             return 0;
         }
         if ("stove".equals(type) && !hasDaily()) {
-            source.sendFailure(Component.translatable("command.piranport.daily_required"));
+            source.sendFailure(Component.translatable("command.piranportr.daily_required"));
             return 0;
         }
         int stacks;
@@ -474,16 +474,16 @@ public final class PiranPortCommands {
     }
 
     private static boolean hasDaily() {
-        return BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("piranport_daily", "stove"));
+        return BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath("piranportr_daily", "stove"));
     }
 
     private static boolean hasTrees() {
         return hasDaily() || BuiltInRegistries.ITEM.containsKey(
-                ResourceLocation.fromNamespaceAndPath("piranport_resources", "chorus_tree_sapling"));
+                ResourceLocation.fromNamespaceAndPath("piranportr_resources", "chorus_tree_sapling"));
     }
 
     private static int giveDaily(ServerPlayer player, String id, int count) {
-        return giveOptional(player, "piranport_daily", id, count);
+        return giveOptional(player, "piranportr_daily", id, count);
     }
 
     private static int giveOptional(ServerPlayer player, String namespace, String id, int count) {
@@ -567,8 +567,8 @@ public final class PiranPortCommands {
             stacks += giveDaily(player, tree + "_sapling", 4);
         }
         for (String tree : List.of("chorus_tree", "slime_tree", "lava_slime_tree")) {
-            stacks += giveOptional(player, "piranport_resources", tree + "_leaves", 8);
-            stacks += giveOptional(player, "piranport_resources", tree + "_sapling", 4);
+            stacks += giveOptional(player, "piranportr_resources", tree + "_leaves", 8);
+            stacks += giveOptional(player, "piranportr_resources", tree + "_sapling", 4);
         }
         return stacks;
     }
@@ -630,14 +630,14 @@ public final class PiranPortCommands {
 
     private static int locateRuin(CommandSourceStack source, String type) {
         // 白名单必须与 spawn_ruin 的建议列表一致。原实现直接把参数拼进 ID 发给玩家，
-        // 玩家敲 /ppd locate_ruin xxx 会拿到一条 /locate structure piranport:xxx 的
+        // 玩家敲 /ppd locate_ruin xxx 会拿到一条 /locate structure piranportr:xxx 的
         // "用法提示"——这个提示指向一个不存在的结构，且永远返回成功，看起来像指令坏了。
         if (!LOCATE_RUIN_TYPES.contains(type)) {
             source.sendFailure(Component.literal("Unknown ruin type: " + type
                     + " (supported: " + String.join(", ", LOCATE_RUIN_TYPES) + ")"));
             return 0;
         }
-        String structureId = "piranport:" + type;
+        String structureId = "piranportr:" + type;
         // 结构是否真的注册过要另外查一次：白名单只挡拼写错误，挡不住
         // "名单里有但 worldgen 未注册" 的档位（改名/未启用时就会这样）。
         //
@@ -645,7 +645,7 @@ public final class PiranPortCommands {
         // 未命中时是 Optional.empty() 而**不是 null**，拿 != null 判是死的。
         if (source.getServer().registryAccess()
                 .registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE)
-                .getOptional(ResourceLocation.fromNamespaceAndPath("piranport", type))
+                .getOptional(ResourceLocation.fromNamespaceAndPath("piranportr", type))
                 .isEmpty()) {
             source.sendFailure(Component.literal("§c该结构未注册: " + structureId));
             return 0;

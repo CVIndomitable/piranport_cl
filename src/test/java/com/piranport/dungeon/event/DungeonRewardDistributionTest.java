@@ -32,9 +32,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("mc-bootstrap")
 class DungeonRewardDistributionTest {
     @Test void goldenCatHasOneRationAndOneShellRewardWithOrWithoutLife() {
-        assertEquals(Map.of("piranport:exp_shell", 16, "minecraft:bread", 16),
+        assertEquals(Map.of("piranportr:exp_shell", 16, "minecraft:bread", 16),
                 MainlineRewardService.goldenCatRewards(false));
-        assertEquals(Map.of("piranport:exp_shell", 16, "piranport_daily:toast_bread", 16),
+        assertEquals(Map.of("piranportr:exp_shell", 16, "piranportr_daily:toast_bread", 16),
                 MainlineRewardService.goldenCatRewards(true));
     }
 
@@ -165,7 +165,7 @@ class DungeonRewardDistributionTest {
             var expected = new HashSet<String>();
             BuiltInRegistries.ITEM.entrySet().forEach(entry -> {
                 var id = entry.getKey().location();
-                if (id.getNamespace().equals("piranport") && id.getPath().endsWith("_blueprint")
+                if (id.getNamespace().equals("piranportr") && id.getPath().endsWith("_blueprint")
                         && !id.getPath().equals("torpedo_reload_blueprint")
                         && !id.getPath().endsWith("_weapon_blueprint")
                         && !List.of("medium_artillery_blueprint", "large_artillery_blueprint").contains(id.getPath())
@@ -173,7 +173,7 @@ class DungeonRewardDistributionTest {
                     expected.add(id.toString());
                 }
             });
-            var poolPath = Path.of("src/main/resources/data/piranport/loot_table/chests",
+            var poolPath = Path.of("src/main/resources/data/piranportr/loot_table/chests",
                     "blueprint_" + tier.getKey() + ".json");
             var pools = JsonParser.parseString(Files.readString(poolPath)).getAsJsonObject().getAsJsonArray("pools");
             assertEquals(1, pools.size());

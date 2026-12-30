@@ -55,7 +55,7 @@ public class CreativeAmmoCacheScreen extends Screen {
     private int maxScroll;
 
     public CreativeAmmoCacheScreen(InteractionHand hand) {
-        super(Component.translatable("gui.piranport.creative_ammo_cache.title"));
+        super(Component.translatable("gui.piranportr.creative_ammo_cache.title"));
         this.hand = hand;
     }
 
@@ -98,15 +98,15 @@ public class CreativeAmmoCacheScreen extends Screen {
         int bx = panelX + (PANEL_W - (bw * 3 + gap * 2)) / 2;
 
         addRenderableWidget(Button.builder(
-                        Component.translatable("gui.piranport.creative_ammo_cache.select_all"),
+                        Component.translatable("gui.piranportr.creative_ammo_cache.select_all"),
                         b -> selectAll())
                 .bounds(bx, buttonY, bw, 18).build());
         addRenderableWidget(Button.builder(
-                        Component.translatable("gui.piranport.creative_ammo_cache.clear"),
+                        Component.translatable("gui.piranportr.creative_ammo_cache.clear"),
                         b -> clearAll())
                 .bounds(bx + bw + gap, buttonY, bw, 18).build());
         addRenderableWidget(Button.builder(
-                        Component.translatable("gui.piranport.creative_ammo_cache.done"),
+                        Component.translatable("gui.piranportr.creative_ammo_cache.done"),
                         b -> onClose())
                 .bounds(bx + (bw + gap) * 2, buttonY, bw, 18).build());
     }

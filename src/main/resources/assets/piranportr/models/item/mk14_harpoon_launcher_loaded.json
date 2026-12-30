@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "piranportr:item/mk14_harpoon_launcher_loaded"
+  }
+}

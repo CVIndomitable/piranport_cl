@@ -24,7 +24,7 @@ final class TorpedoGuidanceOverlay extends TutorialOverlay {
     private static final String[] TORPEDO_IDS = {
             "torpedo_533mm", "magnetic_torpedo_533mm", "acoustic_torpedo_533mm", "wire_guided_torpedo_533mm"
     };
-    private static final PlayerSkin SKIN = new PlayerSkin(ResourceLocation.fromNamespaceAndPath("piranport",
+    private static final PlayerSkin SKIN = new PlayerSkin(ResourceLocation.fromNamespaceAndPath("piranportr",
             "textures/entity/follower/normal/skin_8.png"), null, null, null, PlayerSkin.Model.SLIM, false);
 
     private final ItemStack[] torpedoes = new ItemStack[TORPEDO_IDS.length];
@@ -35,7 +35,7 @@ final class TorpedoGuidanceOverlay extends TutorialOverlay {
     private TorpedoGuidanceOverlay() {
         super("torpedo_choices_guidance_choices", 100, 100, 110, 110, 100);
         for (int i = 0; i < TORPEDO_IDS.length; i++) torpedoes[i] = PonderActions.stack(TORPEDO_IDS[i]);
-        launcher.set(ModDataComponents.LOADED_AMMO.get(), new LoadedAmmo(4, "piranport:torpedo_533mm"));
+        launcher.set(ModDataComponents.LOADED_AMMO.get(), new LoadedAmmo(4, "piranportr:torpedo_533mm"));
     }
 
     static void story(SceneBuilder scene, SceneBuildingUtil util) {

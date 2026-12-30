@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record WarehousePayload(int menu, String query) implements CustomPacketPayload {
-    public static final Type<WarehousePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("piranport", "warehouse"));
+    public static final Type<WarehousePayload> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("piranportr", "warehouse"));
     public static final StreamCodec<ByteBuf, WarehousePayload> CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, WarehousePayload::menu, ByteBufCodecs.stringUtf8(48), WarehousePayload::query,
             WarehousePayload::new);

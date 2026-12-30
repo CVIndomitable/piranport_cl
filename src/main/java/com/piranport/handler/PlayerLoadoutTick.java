@@ -72,9 +72,9 @@ final class PlayerLoadoutTick {
                     if (cached == null || cached != -999) {
                         lastWeaponLoad.put(player.getUUID(), -999);
                         player.sendSystemMessage(
-                            Component.translatable("message.piranport.no_fuel_enhanced"));
+                            Component.translatable("message.piranportr.no_fuel_enhanced"));
                         player.displayClientMessage(
-                            Component.translatable("message.piranport.no_fuel"), true);
+                            Component.translatable("message.piranportr.no_fuel"), true);
                     }
                     return;
                 }

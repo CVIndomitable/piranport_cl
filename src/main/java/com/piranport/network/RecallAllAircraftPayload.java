@@ -69,7 +69,7 @@ public record RecallAllAircraftPayload() implements CustomPacketPayload {
                 // 同步清空结果，避免客户端火控 HUD 继续显示已取消的目标。
                 FireControlSyncPayload.syncTo(sp);
                 sp.displayClientMessage(
-                        Component.translatable("message.piranport.aircraft_recalled", recalled), true);
+                        Component.translatable("message.piranportr.aircraft_recalled", recalled), true);
             }
         });
     }

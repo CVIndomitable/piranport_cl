@@ -52,18 +52,18 @@ public class FireControlRadarItem extends Item {
                                 List<Component> tooltip, TooltipFlag flag) {
         WeaponCategory cat = stack.get(ModDataComponents.WEAPON_CATEGORY.get());
         if (cat != null) {
-            tooltip.add(Component.translatable("tooltip.piranport.weapon_category." + cat.getSerializedName())
+            tooltip.add(Component.translatable("tooltip.piranportr.weapon_category." + cat.getSerializedName())
                     .withStyle(ChatFormatting.DARK_GREEN));
         }
         if (ClientHooks.isClient()) {
             if (ClientHooks.hasShiftDown()) {
                 var tracking = com.piranport.combat.cannon.FireControlRadarTracking.forLevel(level);
-                tooltip.add(Component.translatable("tooltip.piranport.fire_control_radar.tracking",
+                tooltip.add(Component.translatable("tooltip.piranportr.fire_control_radar.tracking",
                                 level, String.format("%.0f", tracking.range()),
                                 String.format("%.2f", tracking.turnCoefficient()))
                         .withStyle(ChatFormatting.AQUA));
             } else {
-                tooltip.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltip.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
         }

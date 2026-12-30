@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {"item": "piranportr:aluminum_ingot"},
+    {"item": "piranportr:aluminum_ingot"},
+    {"item": "piranportr:aluminum_ingot"},
+    {"item": "minecraft:diamond"}
+  ],
+  "result": {"id": "piranportr:oath_ring", "count": 1}
+}

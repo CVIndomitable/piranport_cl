@@ -42,7 +42,7 @@ class AircraftWeaponStatusTooltipTest {
         assertTrue(tooltip.contains("AircraftSortieReadiness.isReady(state, definition, stats)"),
                 "状态行必须按出击准备判定，而不是只看油量");
         assertTrue(tooltip.contains("cooldown.isOnCooldown(level.getGameTime())")
-                        && tooltip.contains("tooltip.piranport.weapon_reloading"),
+                        && tooltip.contains("tooltip.piranportr.weapon_reloading"),
                 "读条期间应显示「装填中」，且仍只占一行");
         assertFalse(tooltip.contains("ShipCoreCombat.appendWeaponCooldownTooltip("),
                 "状态行只能由 AircraftItem 输出一次，不能再调用通用装填提示追加第二行");

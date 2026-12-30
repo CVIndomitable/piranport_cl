@@ -1,7 +1,0 @@
-{
-  "parent": "piranport:custom/shell_medium",
-  "textures": {
-    "0": "piranport:item/shell_projectile",
-    "particle": "piranport:item/shell_projectile"
-  }
-}

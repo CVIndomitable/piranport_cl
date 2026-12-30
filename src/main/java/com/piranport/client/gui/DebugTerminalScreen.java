@@ -95,7 +95,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     }
 
     private static Component label(String suffix) {
-        return Component.translatable("gui.piranport.debug_terminal." + suffix);
+        return Component.translatable("gui.piranportr.debug_terminal." + suffix);
     }
 
     private int left() { return (width - imageWidth) / 2; }
@@ -438,7 +438,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
 
     private String targetIdentity(String group, String target) {
         if ("ammo".equals(group) && target != null && !target.contains(":")) {
-            return "piranport:" + target;
+            return "piranportr:" + target;
         }
         return target;
     }
@@ -504,10 +504,10 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     }
 
     private String parameterName(TerminalParameterSpec spec) {
-        String key = "gui.piranport.debug_terminal.parameter." + spec.key();
+        String key = "gui.piranportr.debug_terminal.parameter." + spec.key();
         String translated = Component.translatable(key).getString();
         if (!translated.equals(key)) return translated;
-        // 节点生成数量：实体名优先走 entity.piranport.<path>，新舰种无需逐条补翻译。
+        // 节点生成数量：实体名优先走 entity.piranportr.<path>，新舰种无需逐条补翻译。
         if (spec.property().startsWith("spawn_")) {
             String entityName = spawnEntityName(spec.property());
             if (entityName != null) return entityName + "数量";
@@ -518,10 +518,10 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     /** 从 spawn_<entity_path> 解析实体中文名；没有实体翻译时回退到属性翻译。 */
     private String spawnEntityName(String property) {
         String path = property.substring("spawn_".length());
-        String entityKey = "entity.piranport." + path;
+        String entityKey = "entity.piranportr." + path;
         String entityName = Component.translatable(entityKey).getString();
         if (!entityName.equals(entityKey)) return entityName;
-        String propKey = "gui.piranport.debug_terminal.property." + property;
+        String propKey = "gui.piranportr.debug_terminal.property." + property;
         String propName = Component.translatable(propKey).getString();
         if (!propName.equals(propKey)) {
             return propName.endsWith("数量")
@@ -537,7 +537,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     }
 
     private Component parameterDescription(TerminalParameterSpec spec) {
-        String descriptionKey = "gui.piranport.debug_terminal.description." + spec.key();
+        String descriptionKey = "gui.piranportr.debug_terminal.description." + spec.key();
         Component translated = Component.translatable(descriptionKey);
         if (!translated.getString().equals(descriptionKey)) return translated;
         // 节点生成数量统一用同一句说明；具体舰种名由 spawnEntityName 解析。
@@ -545,7 +545,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
             return Component.literal("控制该节点生成多少" + spawnEntityName(spec.property())
                     + "；设为 0 表示不生成。");
         }
-        String propertyDescriptionKey = "gui.piranport.debug_terminal.description.property."
+        String propertyDescriptionKey = "gui.piranportr.debug_terminal.description.property."
                 + spec.property();
         Component propertyDescription = Component.translatable(propertyDescriptionKey);
         if (!propertyDescription.getString().equals(propertyDescriptionKey)) return propertyDescription;
@@ -554,7 +554,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
                 : String.format(Locale.ROOT, "范围 %.4g–%.4g", spec.displayMin(), spec.displayMax());
         String unit = unitSuffix(spec);
         String value = unit.isEmpty() ? range : range + " " + unit;
-        return Component.translatable("gui.piranport.debug_terminal.description.fallback",
+        return Component.translatable("gui.piranportr.debug_terminal.description.fallback",
                 parameterName(spec), value);
     }
 
@@ -576,7 +576,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
             return rawTarget;
         }
         String path = rawTarget;
-        String namespace = "piranport";
+        String namespace = "piranportr";
         int colon = rawTarget.indexOf(':');
         if (colon > 0 && colon < rawTarget.length() - 1) {
             namespace = rawTarget.substring(0, colon);
@@ -616,11 +616,11 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
         String itemLeaf = lastPathSegment(itemPath);
         List<String> keys = new ArrayList<>();
         if ("core".equals(group)) {
-            keys.add("gui.piranport.debug_terminal.ship_type." + path);
+            keys.add("gui.piranportr.debug_terminal.ship_type." + path);
         }
-        keys.add("gui.piranport.debug_terminal.target." + group + "." + path);
+        keys.add("gui.piranportr.debug_terminal.target." + group + "." + path);
         if (!leaf.equals(path)) {
-            keys.add("gui.piranport.debug_terminal.target." + group + "." + leaf);
+            keys.add("gui.piranportr.debug_terminal.target." + group + "." + leaf);
         }
         keys.add("item." + namespace + "." + itemPath);
         if (!itemLeaf.equals(itemPath)) {
@@ -640,13 +640,13 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     }
 
     /**
-     * 缺翻译时的可读回退名：保留完整路径（namespace 非 piranport 时连带 namespace），
+     * 缺翻译时的可读回退名：保留完整路径（namespace 非 piranportr 时连带 namespace），
      * 只把下划线与路径分隔符换成空格，确保不同 target 仍有区分度。
      */
     static String readableTargetName(String namespace, String path, String rawTarget) {
         String readable = path.replace('/', ' ').replace('_', ' ').trim();
         if (readable.isEmpty()) readable = rawTarget.trim();
-        return "piranport".equals(namespace) ? readable : namespace + ": " + readable;
+        return "piranportr".equals(namespace) ? readable : namespace + ": " + readable;
     }
 
     /**
@@ -670,7 +670,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     }
 
     private String translated(String suffix, String fallback) {
-        String key = "gui.piranport.debug_terminal." + suffix;
+        String key = "gui.piranportr.debug_terminal." + suffix;
         String value = Component.translatable(key).getString();
         return value.equals(key) ? fallback : value;
     }
@@ -727,7 +727,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
                     ? multiplierSpec.baseValue() : rawCurrentValue(multiplierSpec));
             double result = panelSpeed * 20.0 * multiplier;
             return Double.isFinite(result)
-                    ? Component.translatable("gui.piranport.debug_terminal.speed_value",
+                    ? Component.translatable("gui.piranportr.debug_terminal.speed_value",
                             String.format(Locale.ROOT, "%.2f", result)).getString()
                     : "";
         } catch (NumberFormatException ignored) {

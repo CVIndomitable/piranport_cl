@@ -60,8 +60,8 @@ class TorpedoReloadGateTest {
 
     @Test
     void fireRequiresFullChamber() {
-        assertTrue(TorpedoFireStrategy.hasFullSalvo(new LoadedAmmo(5, "piranport:torpedo_533mm"), 5));
-        assertFalse(TorpedoFireStrategy.hasFullSalvo(new LoadedAmmo(4, "piranport:torpedo_533mm"), 5),
+        assertTrue(TorpedoFireStrategy.hasFullSalvo(new LoadedAmmo(5, "piranportr:torpedo_533mm"), 5));
+        assertFalse(TorpedoFireStrategy.hasFullSalvo(new LoadedAmmo(4, "piranportr:torpedo_533mm"), 5),
                 "不满管不得发射");
         assertFalse(TorpedoFireStrategy.hasFullSalvo(LoadedAmmo.EMPTY, 5), "空膛不得发射");
     }

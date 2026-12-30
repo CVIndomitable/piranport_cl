@@ -60,8 +60,8 @@ public final class ShipGirlCoreItem extends Item {
         var data = stack.get(ModDataComponents.SHIPGIRL_STATE.get());
         if (data == null) return super.getName(stack);
         var character = ShipGirlRoster.byId(data.copyTag().getString("Character"));
-        return character == null ? super.getName(stack) : Component.translatable("item.piranport.named_shipgirl_core",
-                Component.translatable("shipgirl.piranport." + character.id()));
+        return character == null ? super.getName(stack) : Component.translatable("item.piranportr.named_shipgirl_core",
+                Component.translatable("shipgirl.piranportr." + character.id()));
     }
 
     @Override
@@ -101,7 +101,7 @@ public final class ShipGirlCoreItem extends Item {
         girl.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), 0);
         girl.loadGrowth(data, stack.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
         if (!level.noCollision(girl) || !level.addFreshEntity(girl)) {
-            player.displayClientMessage(Component.translatable("message.piranport.shipgirl_core_no_space"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.shipgirl_core_no_space"), true);
             return false;
         }
         deployed.update(girl);

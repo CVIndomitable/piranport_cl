@@ -27,12 +27,12 @@ class DungeonDataLoaderTest {
     }
 
     private void loadBundledData() throws Exception {
-        Path root = Path.of("src/main/resources/data/piranport/dungeon");
+        Path root = Path.of("src/main/resources/data/piranportr/dungeon");
         Map<ResourceLocation, JsonElement> resources = new HashMap<>();
         try (var paths = Files.walk(root)) {
             for (Path path : paths.filter(p -> p.toString().endsWith(".json")).toList()) {
                 String id = root.relativize(path).toString().replace(".json", "");
-                resources.put(ResourceLocation.fromNamespaceAndPath("piranport", id),
+                resources.put(ResourceLocation.fromNamespaceAndPath("piranportr", id),
                         JsonParser.parseString(Files.readString(path)));
             }
         }
@@ -107,8 +107,8 @@ class DungeonDataLoaderTest {
         assertEquals(NodeData.NodeType.BOSS, battle.type());
         assertTrue(battle.script() == null || battle.script().isEmpty());
         EnemySetData pair = DungeonRegistry.INSTANCE.getEnemySet(battle.enemies());
-        assertEquals(new EnemySetData.SpawnEntry("piranport:deep_ocean_bismarck", 1), pair.flagship());
-        assertEquals(java.util.List.of(new EnemySetData.SpawnEntry("piranport:deep_ocean_savoy", 1, true)), pair.spawnList());
+        assertEquals(new EnemySetData.SpawnEntry("piranportr:deep_ocean_bismarck", 1), pair.flagship());
+        assertEquals(java.util.List.of(new EnemySetData.SpawnEntry("piranportr:deep_ocean_savoy", 1, true)), pair.spawnList());
         assertTrue(DungeonNodeOverrides.aggregateSpawnCounts(pair).isEmpty());
         StageData crossroads = DungeonRegistry.INSTANCE.getStage("4-1");
         assertEquals(16, crossroads.nodes().get("A").flagRadius(crossroads));
@@ -217,7 +217,7 @@ class DungeonDataLoaderTest {
         loader.apply(escortResources("[0, 0, -40]"), null, null);
         StageData stage = DungeonRegistry.INSTANCE.getStage("test");
         NodeData.EscortSpec escort = stage.nodes().get("A").escort();
-        assertEquals("piranport:deep_ocean_transport", escort.entityId());
+        assertEquals("piranportr:deep_ocean_transport", escort.entityId());
         assertArrayEquals(new int[]{0, 0, -40}, escort.targetOffset());
         assertNull(stage.nodes().get("B").escort());
     }
@@ -260,7 +260,7 @@ class DungeonDataLoaderTest {
     void escortAndDetourCannotCoexistOnOneNode() {
         assertThrows(IllegalArgumentException.class,
                 () -> loader.apply(singleNodeResources("{\"type\":\"detour\","
-                        + "\"escort\":{\"entity\":\"piranport:deep_ocean_transport\",\"target_offset\":[0,0,60]},"
+                        + "\"escort\":{\"entity\":\"piranportr:deep_ocean_transport\",\"target_offset\":[0,0,60]},"
                         + "\"detour\":{\"target_offset\":[0,0,60]}}"), null, null));
         assertFalse(DungeonRegistry.INSTANCE.hasStage("test"));
     }
@@ -285,7 +285,7 @@ class DungeonDataLoaderTest {
                 """));
         resources.put(id("stages/test"), JsonParser.parseString("""
                 {"stage_id":"test","chapter":"test","display_name":"test","start_node":"A",
-                 "nodes":{"A":{"type":"battle","escort":{"entity":"piranport:deep_ocean_transport",
+                 "nodes":{"A":{"type":"battle","escort":{"entity":"piranportr:deep_ocean_transport",
                                 "target_offset":%s}},"B":{"type":"resource"}},
                  "edges":[{"from":"A","to":"B"}],"boss_nodes":[]}
                 """.formatted(targetOffset)));
@@ -306,6 +306,6 @@ class DungeonDataLoaderTest {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("piranport", path);
+        return ResourceLocation.fromNamespaceAndPath("piranportr", path);
     }
 }

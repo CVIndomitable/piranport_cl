@@ -97,7 +97,7 @@ public class TownScrollItem extends MapItem {
         if (level.isClientSide()) {
             if (ClientHooks.isInReconMode()) {
                 player.displayClientMessage(
-                        Component.translatable("item.piranport.town_scroll.recon_blocked"), true);
+                        Component.translatable("item.piranportr.town_scroll.recon_blocked"), true);
                 return InteractionResultHolder.fail(stack);
             }
             // Open confirmation screen client-side
@@ -134,7 +134,7 @@ public class TownScrollItem extends MapItem {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context,
                                  List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("item.piranport.town_scroll.tooltip"));
+        tooltip.add(Component.translatable("item.piranportr.town_scroll.tooltip"));
     }
 
     public static void clearSession() { PENDING.clear(); }

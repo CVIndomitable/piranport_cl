@@ -67,7 +67,7 @@ public final class DungeonEntryService {
          */
         void report(ServerPlayer player, Object... args) {
             player.displayClientMessage(
-                    Component.translatable("dungeon.piranport.entry_blocked." + key, args), false);
+                    Component.translatable("dungeon.piranportr.entry_blocked." + key, args), false);
         }
     }
 
@@ -146,7 +146,7 @@ public final class DungeonEntryService {
             if (DungeonEntryRules.canEnter(instance, stage, nodeId)) {
                 // 节点图可达但被分歧带路挡住：告诉玩家自己的路线
                 player.displayClientMessage(Component.translatable(
-                        "dungeon.piranport.branch.blocked", nodeId), false);
+                        "dungeon.piranportr.branch.blocked", nodeId), false);
                 return;
             }
             Reject.REJECTED.report(player);
@@ -159,7 +159,7 @@ public final class DungeonEntryService {
             return;
         }
         if (!FollowerSummonPool.canAfford(player, recruits)) {
-            player.displayClientMessage(Component.translatable("dungeon.piranport.followers.unaffordable"), true);
+            player.displayClientMessage(Component.translatable("dungeon.piranportr.followers.unaffordable"), true);
             return;
         }
 
@@ -194,7 +194,7 @@ public final class DungeonEntryService {
             TerrainEntryQueue.get(player.server).enqueue(player, lecternPos, nodeId, fromCheckpoint,
                     selected, recruits);
             player.displayClientMessage(Component.translatable(
-                    "dungeon.piranport.advance_building", stage.nodeLabel(nodeId)), true);
+                    "dungeon.piranportr.advance_building", stage.nodeLabel(nodeId)), true);
             return;
         }
         var returnAnchor = net.minecraft.core.GlobalPos.of(player.level().dimension(), lecternPos);

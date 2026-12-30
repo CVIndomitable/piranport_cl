@@ -16,12 +16,12 @@ import java.util.Map;
 /**
  * 深海 NPC 属性数据加载器。依据：策划决策/架构/03-数据驱动vs硬编码.md
  *
- * <p>路径：{@code data/piranport/npc/deep_ocean/*.json}</p>
+ * <p>路径：{@code data/piranportr/npc/deep_ocean/*.json}</p>
  *
  * <p>每条 JSON 形如：</p>
  * <pre>
  * {
- *   "entity_type": "piranport:deep_ocean_destroyer",
+ *   "entity_type": "piranportr:deep_ocean_destroyer",
  *   "max_health": 30.0,
  *   "movement_speed": 0.35,
  *   "follow_range": 36.0,

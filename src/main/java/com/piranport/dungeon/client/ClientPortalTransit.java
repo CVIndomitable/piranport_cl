@@ -111,7 +111,7 @@ public final class ClientPortalTransit {
             guiGraphics.fill(left, y, left + barWidth, y + 4, 0x99202020);
             guiGraphics.fill(left, y, left + Math.round(barWidth * Mth.clamp(progress, 0.0F, 1.0F)), y + 4, 0xFFB66CFF);
             guiGraphics.drawCenteredString(mc.font,
-                    Component.translatable("dungeon.piranport.portal.transiting"), width / 2, y - 14, 0xFFE8D7FF);
+                    Component.translatable("dungeon.piranportr.portal.transiting"), width / 2, y - 14, 0xFFE8D7FF);
         }
     }
 

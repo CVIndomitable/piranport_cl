@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "piranportr:item/level_bomber_squadron_empty"
+  },
+  "overrides": [
+    {
+      "predicate": { "piranportr:fueled": 1 },
+      "model": "piranportr:item/b25_bomber_fueled"
+    }
+  ]
+}

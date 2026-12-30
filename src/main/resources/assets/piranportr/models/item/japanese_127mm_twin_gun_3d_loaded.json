@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/japanese_127mm_twin_gun_3d",
+  "textures": {
+    "muzzle_empty": "piranportr:item/japanese_127mm_twin_gun_muzzle_loaded"
+  }
+}

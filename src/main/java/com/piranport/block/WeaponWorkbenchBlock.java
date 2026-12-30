@@ -97,7 +97,7 @@ public class WeaponWorkbenchBlock extends BaseEntityBlock {
             if (be instanceof WeaponWorkbenchBlockEntity wb) {
                 if (!wb.tryOpen(player)) {
                     player.displayClientMessage(
-                            Component.translatable("message.piranport.workbench_in_use"), true);
+                            Component.translatable("message.piranportr.workbench_in_use"), true);
                     return InteractionResult.FAIL;
                 }
                 int gateMask = com.piranport.crafting.WeaponWorkbenchRecipeRegistry.gateMask(player);

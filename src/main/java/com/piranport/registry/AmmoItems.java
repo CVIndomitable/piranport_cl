@@ -16,13 +16,13 @@ public final class AmmoItems {
     // ===== HE Shells =====
     public static final DeferredItem<Item> SMALL_HE_SHELL =
             ITEMS.register("small_he_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.he_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.he_shell"));
     public static final DeferredItem<Item> MEDIUM_HE_SHELL =
             ITEMS.register("medium_he_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.he_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.he_shell"));
     public static final DeferredItem<Item> LARGE_HE_SHELL =
             ITEMS.register("large_he_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.he_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.he_shell"));
 
     // ===== MK23 Nuclear Shell — 副本/08-Boss通关奖励阿尔法兵装.md =====
     // 2026-09-09 定稿：原"阿尔法兵装"占位废止，实体化为 MK23 核炮弹。
@@ -30,45 +30,45 @@ public final class AmmoItems {
     // 装填/伤害模型与 HE 完全相同；水中到期规则同 HE。
     public static final DeferredItem<Item> MK23_NUCLEAR_SHELL =
             ITEMS.register("mk23_nuclear_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.mk23_nuclear"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.mk23_nuclear"));
 
     // ===== AP Shells =====
     public static final DeferredItem<Item> SMALL_AP_SHELL =
             ITEMS.register("small_ap_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.ap_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.ap_shell"));
     public static final DeferredItem<Item> MEDIUM_AP_SHELL =
             ITEMS.register("medium_ap_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.ap_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.ap_shell"));
     public static final DeferredItem<Item> LARGE_AP_SHELL =
             ITEMS.register("large_ap_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.ap_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.ap_shell"));
 
     // Phase 27：策划 §3.1 表 3.1 命名 AP 炮弹 (91 式 14-21in, 一式 16-21in, 超重弹 7-16in)
     public static final DeferredItem<Item> TYPE_91_AP_SHELL =
             ITEMS.register("type_91_ap_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.ap_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.ap_shell"));
     public static final DeferredItem<Item> TYPE_1_AP_SHELL =
             ITEMS.register("type_1_ap_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.ap_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.ap_shell"));
     public static final DeferredItem<Item> SUPER_HEAVY_AP_SHELL =
             ITEMS.register("super_heavy_ap_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.ap_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.ap_shell"));
 
     // ===== VT Shells (proximity fuze, small caliber only) =====
     public static final DeferredItem<Item> SMALL_VT_SHELL =
             ITEMS.register("small_vt_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.vt_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.vt_shell"));
 
     // ===== Type 3 (Sanshiki) Shells =====
     public static final DeferredItem<Item> SMALL_TYPE3_SHELL =
             ITEMS.register("small_type3_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.type3_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.type3_shell"));
     public static final DeferredItem<Item> MEDIUM_TYPE3_SHELL =
             ITEMS.register("medium_type3_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.type3_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.type3_shell"));
     public static final DeferredItem<Item> LARGE_TYPE3_SHELL =
             ITEMS.register("large_type3_shell",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.type3_shell"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.type3_shell"));
 
     // ===== Torpedo Ammo (legacy generic) =====
     public static final DeferredItem<TorpedoItem> TORPEDO_533MM =
@@ -170,19 +170,19 @@ public final class AmmoItems {
 
     public static final DeferredItem<Item> AERIAL_TORPEDO =
             ITEMS.register("aerial_torpedo",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.aerial_torpedo"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.aerial_torpedo"));
     // Unified aerial bomb (replaces small/medium distinction)
     public static final DeferredItem<Item> AERIAL_BOMB =
             ITEMS.register("aerial_bomb",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.aerial_bomb"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.aerial_bomb"));
     // 核航弹（副本/08）：只给景云改、B25、XA2J 三架水平轰炸机挂载，威力为同机普通航弹的 10 倍。
     public static final DeferredItem<Item> NUCLEAR_AERIAL_BOMB =
             ITEMS.register("nuclear_aerial_bomb",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.nuclear_aerial_bomb"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.nuclear_aerial_bomb"));
     // 深水炸弹
     public static final DeferredItem<Item> DEPTH_CHARGE =
             ITEMS.register("depth_charge",
-                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranport.ammo_type.depth_charge"));
+                    () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.depth_charge"));
 
     // 弹丸渲染用隐藏物品（不加入创造模式标签页）
     public static final DeferredItem<Item> PROJECTILE_BULLET =

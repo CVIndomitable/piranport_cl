@@ -204,7 +204,7 @@ public class WeaponWorkbenchBlockEntity extends BlockEntity implements MenuProvi
             Player onlineOwner = level != null ? level.getPlayerByUUID(owner) : null;
             if (onlineOwner != null && onlineOwner.isAlive()) {
                 onlineOwner.displayClientMessage(
-                        Component.translatable("message.piranport.workbench_craft_interrupted"), false);
+                        Component.translatable("message.piranportr.workbench_craft_interrupted"), false);
             }
         }
     }
@@ -342,7 +342,7 @@ public class WeaponWorkbenchBlockEntity extends BlockEntity implements MenuProvi
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.piranport.weapon_workbench");
+        return Component.translatable("container.piranportr.weapon_workbench");
     }
 
     @Override

@@ -13,7 +13,7 @@ import java.util.Optional;
  * 火炮注册表目录（依据：策划决策/数值/07-火炮注册表.md，62 门）。
  *
  * <p>保存口径、联装、稀有度和少量型号调整。基线面板、装填和负重由 {@link CannonStatFormula} 派生，
- * 物理参数按口径族沿用现有同族炮。运行时以 {@code data/piranport/artillery/cannons/<id>.json}
+ * 物理参数按口径族沿用现有同族炮。运行时以 {@code data/piranportr/artillery/cannons/<id>.json}
  * 为准；{@link #fallbackData} 只是资源未加载时的注册期回退，单测保证两者一致。
  *
  * <p>本表顺序即创造栏顺序（与 07 表一致）。不注册的定位见 07 文末；不写新配方。

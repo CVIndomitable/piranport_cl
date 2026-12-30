@@ -1,0 +1,14 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "piranportr:item/taihou_umbrella"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "blocking": 1
+      },
+      "model": "piranportr:item/taihou_umbrella_blocking"
+    }
+  ]
+}

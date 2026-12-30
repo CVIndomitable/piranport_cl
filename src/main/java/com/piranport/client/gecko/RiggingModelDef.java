@@ -10,9 +10,9 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <p><b>路径约定</b>（GeckoLib 4.9.3 的缓存键带完整后缀）：
  * <ul>
- *   <li>geo：{@code piranport:geo/rigging/missile/xxx.geo.json}</li>
- *   <li>贴图：{@code piranport:textures/rigging/missile/xxx.png}</li>
- *   <li>动画：{@code piranport:animations/rigging/missile/xxx.animation.json}</li>
+ *   <li>geo：{@code piranportr:geo/rigging/missile/xxx.geo.json}</li>
+ *   <li>贴图：{@code piranportr:textures/rigging/missile/xxx.png}</li>
+ *   <li>动画：{@code piranportr:animations/rigging/missile/xxx.animation.json}</li>
  * </ul>
  *
  * @param itemId      物品注册 ID，用来把挂点上的 ItemStack 映射到本模型

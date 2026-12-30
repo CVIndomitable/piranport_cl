@@ -81,34 +81,34 @@ public class DepthChargeLauncherItem extends Item {
                                 List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         ExperienceShellItem.appendEnhancementTooltip(stack, tooltipComponents);
         if (WeaponDurabilityBar.isBroken(stack)) {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.weapon.damaged")
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.weapon.damaged")
                     .withStyle(ChatFormatting.RED));
         }
 
         WeaponCategory cat = stack.get(ModDataComponents.WEAPON_CATEGORY.get());
         if (cat != null) {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.weapon_category." + cat.getSerializedName())
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.weapon_category." + cat.getSerializedName())
                     .withStyle(ChatFormatting.DARK_GREEN));
         }
         if (ClientHooks.isClient()) {
             if (ClientHooks.hasShiftDown()) {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.dc_launcher.count", chargeCount)
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.dc_launcher.count", chargeCount)
                         .withStyle(ChatFormatting.AQUA));
                 String patternKey = switch (spreadPattern) {
-                    case SINGLE -> "tooltip.piranport.dc_launcher.pattern.single";
-                    case FRONT_BACK -> "tooltip.piranport.dc_launcher.pattern.front_back";
-                    case TRIANGLE -> "tooltip.piranport.dc_launcher.pattern.triangle";
+                    case SINGLE -> "tooltip.piranportr.dc_launcher.pattern.single";
+                    case FRONT_BACK -> "tooltip.piranportr.dc_launcher.pattern.front_back";
+                    case TRIANGLE -> "tooltip.piranportr.dc_launcher.pattern.triangle";
                 };
                 tooltipComponents.add(Component.translatable(patternKey).withStyle(ChatFormatting.GRAY));
-                tooltipComponents.add(Component.translatable("tooltip.piranport.cooldown",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.cooldown",
                         String.format("%.1f", cooldownTicks / 20.0)).withStyle(ChatFormatting.YELLOW));
                 if (stack.isDamageableItem()) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.durability",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.durability",
                             stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage())
                             .withStyle(ChatFormatting.GREEN));
                 }
             } else {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
         }

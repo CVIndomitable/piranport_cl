@@ -133,12 +133,12 @@ public final class AircraftLaunchService {
      * 低级编队用 1 型，高级编队用 2 型。
      */
     private static String carrierAircraftItemId(AbstractDeepOceanEntity carrier, int aircraftIndex, int maxAircraft) {
-        final String f1 = "piranport:deep_sea_fighter_1";
-        final String f2 = "piranport:deep_sea_fighter_2";
-        final String b1 = "piranport:deep_sea_bomber_1";
-        final String b2 = "piranport:deep_sea_bomber_2";
-        final String t1 = "piranport:deep_sea_torpedo_bomber_1";
-        final String t2 = "piranport:deep_sea_torpedo_bomber_2";
+        final String f1 = "piranportr:deep_sea_fighter_1";
+        final String f2 = "piranportr:deep_sea_fighter_2";
+        final String b1 = "piranportr:deep_sea_bomber_1";
+        final String b2 = "piranportr:deep_sea_bomber_2";
+        final String t1 = "piranportr:deep_sea_torpedo_bomber_1";
+        final String t2 = "piranportr:deep_sea_torpedo_bomber_2";
 
         if (carrier instanceof DeepOceanLightCarrierEntity) {
             return aircraftIndex % 2 == 0 ? f1 : t1;

@@ -1,0 +1,14 @@
+{
+  "aircraft_class": "dive_bomber",
+  "attack_profile": "dive_bomb",
+  "payload_item": "piranportr:aerial_bomb",
+  "visual_id": "petrel_bomber",
+  "nation": "gb",
+  "fuel_capacity": 1200,
+  "ammo_capacity": 1,
+  "panel_damage": 10.0,
+  "panel_speed": 0.4,
+  "weight": 16,
+  "health": 22,
+  "attack_cooldown": 360
+}

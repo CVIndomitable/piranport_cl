@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/german_triple_203mm_gun_held",
+  "textures": {
+    "muzzle": "piranportr:item/german_triple_203mm_gun_turret_loaded"
+  }
+}

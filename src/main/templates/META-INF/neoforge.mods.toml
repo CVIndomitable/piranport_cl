@@ -58,13 +58,13 @@ Minecraft mod based on Warship Girls R (战舰少女R).
 
 # 客户端 mixin：第三人称隐藏变身玩家的手持舰装武器。
 [[mixins]]
-    config = "piranport.mixins.json"
+    config = "piranportr.mixins.json"
 
 [[mixins]]
-    config = "piranport.player.mixins.json"
+    config = "piranportr.player.mixins.json"
 
 [[mixins]]
-    config = "piranport.dungeon.mixins.json"
+    config = "piranportr.dungeon.mixins.json"
 
 [[mixins]]
-    config = "piranport.skill.mixins.json"
+    config = "piranportr.skill.mixins.json"

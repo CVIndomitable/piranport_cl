@@ -1,0 +1,18 @@
+{
+  "enemy_set_id": "main_7_5_d",
+  "formation": "loose_transport",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_high_battleship",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_high_air_defense_destroyer",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_destroyer",
+      "count": 1
+    }
+  ]
+}

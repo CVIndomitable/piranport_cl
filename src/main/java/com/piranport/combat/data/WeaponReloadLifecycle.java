@@ -150,7 +150,7 @@ public final class WeaponReloadLifecycle {
         if (!infinite && available < pending.count()) {
             stack.remove(ModDataComponents.PENDING_TORPEDO_RELOAD.get());
             player.displayClientMessage(
-                    net.minecraft.network.chat.Component.translatable("message.piranport.insufficient_same_ammo"), true);
+                    net.minecraft.network.chat.Component.translatable("message.piranportr.insufficient_same_ammo"), true);
             return;
         }
 

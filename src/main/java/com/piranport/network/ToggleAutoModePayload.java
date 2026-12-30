@@ -47,8 +47,8 @@ public record ToggleAutoModePayload() implements CustomPacketPayload {
 
             player.displayClientMessage(Component.translatable(
                     switch (next) {
-                        case OFF -> "message.piranport.auto_mode_off";
-                        case ON -> "message.piranport.auto_mode_on";
+                        case OFF -> "message.piranportr.auto_mode_off";
+                        case ON -> "message.piranportr.auto_mode_on";
                     }
             ), true);
         });

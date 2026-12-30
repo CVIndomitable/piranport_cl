@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "piranportr:item/triple_152mm_dp_gun_46"
+  }
+}

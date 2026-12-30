@@ -15,7 +15,7 @@ import java.util.UUID;
  */
 public class ClientSkinData {
 
-    /** 皮肤贴图上限，对应 assets/piranport/textures/skin/skin_1..skin_24.png。 */
+    /** 皮肤贴图上限，对应 assets/piranportr/textures/skin/skin_1..skin_24.png。 */
     public static final int MAX_SKIN_ID = 24;
 
     private static final Map<UUID, Integer> activeSkins = new HashMap<>();

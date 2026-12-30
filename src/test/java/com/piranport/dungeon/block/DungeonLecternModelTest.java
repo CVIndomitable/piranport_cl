@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DungeonLecternModelTest {
 
-    private static final String ASSETS = "/assets/piranport";
+    private static final String ASSETS = "/assets/piranportr";
 
     @Test
     void blockstateCoversEveryFacingAndKeyCombination() throws IOException {
@@ -50,8 +50,8 @@ class DungeonLecternModelTest {
                 JsonObject when = entry.getAsJsonObject("when");
                 if (!facing.equals(when.get("facing").getAsString())) continue;
                 String model = entry.getAsJsonObject("apply").get("model").getAsString();
-                if (model.equals("piranport:block/dungeon_lectern")) hasBase = true;
-                if (model.equals("piranport:block/dungeon_lectern_key")
+                if (model.equals("piranportr:block/dungeon_lectern")) hasBase = true;
+                if (model.equals("piranportr:block/dungeon_lectern_key")
                         && "true".equals(when.get("has_key").getAsString())) {
                     hasKey = true;
                 }
@@ -75,10 +75,10 @@ class DungeonLecternModelTest {
                     continue; // 纹理变量引用，由父模型提供
                 }
                 // 只校验本 mod 的贴图；原版贴图不在本资源包内
-                if (!ref.startsWith("piranport:block/")) {
+                if (!ref.startsWith("piranportr:block/")) {
                     continue;
                 }
-                String path = ASSETS + "/textures/" + ref.replace("piranport:", "") + ".png";
+                String path = ASSETS + "/textures/" + ref.replace("piranportr:", "") + ".png";
                 try (InputStream in = getClass().getResourceAsStream(path)) {
                     assertNotNull(in, model + " 引用了不存在的贴图：" + ref + "（期望 " + path + "）");
                 }
@@ -165,7 +165,7 @@ class DungeonLecternModelTest {
         // 用反射枚举 assets 下的模型资源，避免手写清单在新增模型时静默失效。
         // 已知带 alpha 的贴图（按本 mod 的资源实测）：dungeon_lectern_key。
         // 若日后新增带 alpha 的方块贴图，请把它加进这个集合——本测试的意义正是"逼人显式登记"。
-        List<String> alphaTextures = List.of("piranport:block/dungeon_lectern_key");
+        List<String> alphaTextures = List.of("piranportr:block/dungeon_lectern_key");
         for (String model : List.of("dungeon_lectern", "dungeon_lectern_key")) {
             JsonObject json = readJson(ASSETS + "/models/block/" + model + ".json");
             JsonObject textures = json.getAsJsonObject("textures");

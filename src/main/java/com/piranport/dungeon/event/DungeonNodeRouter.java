@@ -83,7 +83,7 @@ public final class DungeonNodeRouter {
         if (instance.legacyLayout() && node.type() == NodeData.NodeType.COST) {
             for (var cost : node.cost()) {
                 if (cost.resolvedItem() == null || countItem(player, cost.resolvedItem()) < cost.count()) {
-                    player.sendSystemMessage(Component.translatable("dungeon.piranport.insufficient_cost",
+                    player.sendSystemMessage(Component.translatable("dungeon.piranportr.insufficient_cost",
                             cost.count(), cost.resolvedItem() == null ? Component.literal(cost.item()) : cost.resolvedItem().getDescription()));
                     return EntryResult.INSUFFICIENT_COST;
                 }
@@ -113,7 +113,7 @@ public final class DungeonNodeRouter {
         }
         for (var cost : costs.entrySet()) {
             if (countItem(player, cost.getKey()) < cost.getValue()) {
-                player.sendSystemMessage(Component.translatable("dungeon.piranport.insufficient_cost",
+                player.sendSystemMessage(Component.translatable("dungeon.piranportr.insufficient_cost",
                         cost.getValue(), cost.getKey().getDescription()));
                 return;
             }
@@ -127,11 +127,11 @@ public final class DungeonNodeRouter {
         if (portal == null || !instance.getClearedNodes().contains(id)) {
             costs.forEach((item, amount) -> player.getInventory().add(new ItemStack(item, amount)));
             player.getInventory().setChanged();
-            player.sendSystemMessage(Component.translatable("dungeon.piranport.station.settlement_failed"));
+            player.sendSystemMessage(Component.translatable("dungeon.piranportr.station.settlement_failed"));
             return;
         }
         if (node.type() == NodeData.NodeType.RESOURCE) {
-            player.sendSystemMessage(Component.translatable("dungeon.piranport.resource_collected"));
+            player.sendSystemMessage(Component.translatable("dungeon.piranportr.resource_collected"));
         } else if (!node.costMessage().isEmpty()) player.sendSystemMessage(Component.literal(node.costMessage()));
     }
 

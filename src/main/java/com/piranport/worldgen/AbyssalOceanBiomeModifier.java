@@ -17,7 +17,7 @@ public record AbyssalOceanBiomeModifier(
 ) implements BiomeModifier {
     public static final net.minecraft.resources.ResourceKey<Biome> KEY = net.minecraft.resources.ResourceKey.create(
             net.minecraft.core.registries.Registries.BIOME,
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("piranport", "abyssal_ocean"));
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("piranportr", "abyssal_ocean"));
     private static final int ABYSSAL_FOG_COLOR = 0x1D1D31;
     private static final int ABYSSAL_WATER_COLOR = 0x201D54;
     private static final int ABYSSAL_WATER_FOG_COLOR = 0x151531;

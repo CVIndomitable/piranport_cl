@@ -22,8 +22,8 @@ import java.util.Map;
 /**
  * Loads immutable aircraft definitions from data/&lt;namespace&gt;/aircraft/*.json.
  *
- * <p>定义 ID = 物品注册名。文件 {@code data/piranport/aircraft/seafire.json}
- * 对应 {@code piranport:seafire}。加载使用 DFU Codec，不做任何旧格式兼容。
+ * <p>定义 ID = 物品注册名。文件 {@code data/piranportr/aircraft/seafire.json}
+ * 对应 {@code piranportr:seafire}。加载使用 DFU Codec，不做任何旧格式兼容。
  */
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
 public final class AircraftDefinitionReloadListener

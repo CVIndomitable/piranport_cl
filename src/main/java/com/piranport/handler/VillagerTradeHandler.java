@@ -124,14 +124,14 @@ public class VillagerTradeHandler {
                 1, EMERALD_USES, 2));
         addTrade(t.get(2), sellItem("minecraft:emerald", 16, "petrel_bomber", 1, EMERALD_USES, 2));
         addTrade(t.get(2), sellItem("minecraft:emerald", 16, "swordfish_torpedo", 1, EMERALD_USES, 2));
-        addTrade(t.get(2), sellItem("piranport:aluminum_ingot", 8, "minecraft:emerald", 1, RECYCLE_USES, 2));
+        addTrade(t.get(2), sellItem("piranportr:aluminum_ingot", 8, "minecraft:emerald", 1, RECYCLE_USES, 2));
         // 文档写作 fuel_bucket；当前只有燃料物品 fuel，按同一物品处理。
-        addTrade(t.get(2), sellItem("piranport:fuel", 4, "minecraft:emerald", 1, RECYCLE_USES, 2));
+        addTrade(t.get(2), sellItem("piranportr:fuel", 4, "minecraft:emerald", 1, RECYCLE_USES, 2));
 
         // 老手：改良蓝图（火炮/鱼雷管/飞机/三式弹）与六件导弹发射器的先进蓝图。
-        addTrade(t.get(3), sellRandomItem("piranport:hentai_trophy", 4, improvedWeaponBlueprints(),
+        addTrade(t.get(3), sellRandomItem("piranportr:hentai_trophy", 4, improvedWeaponBlueprints(),
                 1, TROPHY_USES, 3));
-        addTrade(t.get(3), sellRandomItem("piranport:hentai_trophy", 24,
+        addTrade(t.get(3), sellRandomItem("piranportr:hentai_trophy", 24,
                 pool("ship_rocket_launcher_blueprint", "seacat_launcher_blueprint",
                         "sea_dart_launcher_blueprint", "terrier_launcher_blueprint",
                         "mk14_harpoon_launcher_blueprint", "sy1_launcher_blueprint"),
@@ -139,17 +139,17 @@ public class VillagerTradeHandler {
 
         // 每件单独作为候选，避免在成交时随机替换玩家选中的商品。
         for (String id : SPECIAL_WEAPONS) {
-            addTrade(t.get(4), sellItem("piranport:hentai_trophy", SPECIAL_WEAPON_PRICE, id, 1, TROPHY_USES, 4));
+            addTrade(t.get(4), sellItem("piranportr:hentai_trophy", SPECIAL_WEAPON_PRICE, id, 1, TROPHY_USES, 4));
         }
 
         // 大师：无法合成的火炮 / 发射器 / 飞机，每次随机 1 件（与 Boss 掉落并行）。
-        addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 32,
+        addTrade(t.get(5), sellRandomItem("piranportr:hentai_trophy", 32,
                 pool("japanese_triple_460mm_gun", "soviet_triple_460mm_gun"),
                 1, TROPHY_USES, 5));
-        addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 48,
+        addTrade(t.get(5), sellRandomItem("piranportr:hentai_trophy", 48,
                 pool("us_twin_20inch_gun", "british_twin_20inch_gun"),
                 1, TROPHY_USES, 5));
-        addTrade(t.get(5), sellRandomItem("piranport:hentai_trophy", 48,
+        addTrade(t.get(5), sellRandomItem("piranportr:hentai_trophy", 48,
                 pool("japanese_triple_72cm_torpedo", "quad_type0_72cm_torpedo",
                         "clt_quad_torpedo_launcher_type0", "sextuple_61cm_torpedo_launcher_93m3",
                         "septuple_torpedo_launcher", "septuple_torpedo_launcher_93m3",
@@ -187,25 +187,25 @@ public class VillagerTradeHandler {
         addTrade(t.get(2), sellItem("minecraft:emerald", 16, "rocket_ammo", 8, EMERALD_USES, 2));
 
         // 老手：VT 与三式弹蓝图，只卖蓝图不卖成品。
-        addTrade(t.get(3), sellItem("piranport:hentai_trophy", 4, "small_vt_shell_blueprint",
+        addTrade(t.get(3), sellItem("piranportr:hentai_trophy", 4, "small_vt_shell_blueprint",
                 1, TROPHY_USES, 3));
-        addTrade(t.get(3), sellRandomItem("piranport:hentai_trophy", 4,
+        addTrade(t.get(3), sellRandomItem("piranportr:hentai_trophy", 4,
                 pool("small_type3_shell_blueprint", "medium_type3_shell_blueprint",
                         "large_type3_shell_blueprint"),
                 1, TROPHY_USES, 3));
 
         // 专家：精英损管、九三式三型、零式。
-        addTrade(t.get(4), sellItem("piranport:hentai_trophy", 18, "elite_damage_control",
+        addTrade(t.get(4), sellItem("piranportr:hentai_trophy", 18, "elite_damage_control",
                 1, TROPHY_USES, 4));
-        addTrade(t.get(4), sellItem("piranport:hentai_trophy", 8, "torpedo_610mm_type93_mk3",
+        addTrade(t.get(4), sellItem("piranportr:hentai_trophy", 8, "torpedo_610mm_type93_mk3",
                 8, TROPHY_USES, 4));
-        addTrade(t.get(4), sellItem("piranport:hentai_trophy", 8, "torpedo_720mm_type0",
+        addTrade(t.get(4), sellItem("piranportr:hentai_trophy", 8, "torpedo_720mm_type0",
                 8, TROPHY_USES, 4));
 
         // 大师：一式穿甲弹与超重弹。不出售 MK23、核航弹、机密货物和防空导弹成品。
-        addTrade(t.get(5), sellItem("piranport:hentai_trophy", 12, "type_1_ap_shell",
+        addTrade(t.get(5), sellItem("piranportr:hentai_trophy", 12, "type_1_ap_shell",
                 8, TROPHY_USES, 5));
-        addTrade(t.get(5), sellItem("piranport:hentai_trophy", 12, "super_heavy_ap_shell",
+        addTrade(t.get(5), sellItem("piranportr:hentai_trophy", 12, "super_heavy_ap_shell",
                 16, TROPHY_USES, 5));
     }
 

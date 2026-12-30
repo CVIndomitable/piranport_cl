@@ -248,7 +248,7 @@ public class BossIntroScript implements DungeonScript {
             player.connection.send(new ClientboundSetTitleTextPacket(
                     Component.literal(bossName).withStyle(ChatFormatting.RED, ChatFormatting.BOLD)));
             player.connection.send(new ClientboundSetSubtitleTextPacket(
-                    Component.translatable("dungeon.piranport.boss_intro.subtitle")
+                    Component.translatable("dungeon.piranportr.boss_intro.subtitle")
                             .withStyle(ChatFormatting.GOLD)));
         }
     }
@@ -416,7 +416,7 @@ public class BossIntroScript implements DungeonScript {
             finished = true;
             phase = Phase.COMPLETED;
             sendBossOverlay(level, false, false);
-            sendActionBar(level, Component.translatable("dungeon.piranport.boss_intro.cleared"));
+            sendActionBar(level, Component.translatable("dungeon.piranportr.boss_intro.cleared"));
             PiranPort.LOGGER.info("[BossIntro] Outro complete, instance={}", instanceId);
             changed = true;
         }
@@ -431,7 +431,7 @@ public class BossIntroScript implements DungeonScript {
         for (ServerPlayer player : getOnlinePlayers(level)) {
             player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 40, 10));
             player.connection.send(new ClientboundSetTitleTextPacket(
-                    Component.translatable("dungeon.piranport.boss_intro.victory_title")
+                    Component.translatable("dungeon.piranportr.boss_intro.victory_title")
                             .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)));
             player.connection.send(new ClientboundSetSubtitleTextPacket(
                     Component.literal(stageDisplayName)
@@ -489,7 +489,7 @@ public class BossIntroScript implements DungeonScript {
             PiranPort.LOGGER.info("[BossIntro] Boss defeated at {}, instance={}",
                     bossDeathPos, instanceId);
             if (entity.level() instanceof ServerLevel sl) {
-                sendActionBar(sl, Component.translatable("dungeon.piranport.boss_intro.boss_defeated"));
+                sendActionBar(sl, Component.translatable("dungeon.piranportr.boss_intro.boss_defeated"));
                 sl.sendParticles(ParticleTypes.FLAME, entity.getX(), entity.getY() + 1.0, entity.getZ(),
                         18, 1.2, 0.5, 1.2, 0.04);
                 sl.sendParticles(ParticleTypes.SMOKE, entity.getX(), entity.getY() + 1.0, entity.getZ(),
@@ -510,7 +510,7 @@ public class BossIntroScript implements DungeonScript {
             if (entity.level() instanceof ServerLevel sl) {
                 int remaining = totalEscorts - escortsKilled;
                 sendActionBar(sl, Component.translatable(
-                        "dungeon.piranport.boss_intro.escorts",
+                        "dungeon.piranportr.boss_intro.escorts",
                         escortsKilled, totalEscorts, remaining));
             }
             return true;

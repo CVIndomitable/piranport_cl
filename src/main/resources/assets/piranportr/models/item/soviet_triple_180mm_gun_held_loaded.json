@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/soviet_triple_180mm_gun_held",
+  "textures": {
+    "muzzle": "piranportr:item/soviet_triple_180mm_gun_turret_loaded"
+  }
+}

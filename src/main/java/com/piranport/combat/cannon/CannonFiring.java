@@ -30,7 +30,7 @@ public final class CannonFiring {
         int barrelCount = getBarrelCount(weapon, level);
 
         if (isCannonDamaged(weapon, level)) {
-            player.displayClientMessage(Component.translatable("message.piranport.cannon_damaged"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.cannon_damaged"), true);
             return true;
         }
 
@@ -39,14 +39,14 @@ public final class CannonFiring {
         if (!isLoadedCannonAmmoValid(loaded, weapon, barrelCount, level)) {
             ws.clearLoadedAmmo();
             // 空膛的读条由服务端 tick 启动。
-            player.displayClientMessage(Component.translatable("message.piranport.weapon_not_loaded"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.weapon_not_loaded"), true);
             return true;
         }
 
         ItemStack shellForRender = createAmmoStack(loaded.ammoItemId());
         if (shellForRender.isEmpty()) {
             ws.clearLoadedAmmo();
-            player.displayClientMessage(Component.translatable("message.piranport.weapon_not_loaded"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.weapon_not_loaded"), true);
             return true;
         }
 

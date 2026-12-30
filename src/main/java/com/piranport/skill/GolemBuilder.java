@@ -21,7 +21,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = "piranport")
+@EventBusSubscriber(modid = "piranportr")
 public final class GolemBuilder {
     private static final String BUILDER = "PiranPortGolemBuilder";
     private static final Map<Placement, UUID> PENDING = new HashMap<>();

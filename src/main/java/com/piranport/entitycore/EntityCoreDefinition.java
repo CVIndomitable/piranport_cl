@@ -16,7 +16,7 @@ public record EntityCoreDefinition(
         Supplier<? extends EntityType<? extends Entity>> entityType
 ) {
     public Component displayName() {
-        return Component.translatable("entity.piranport." + entityPath);
+        return Component.translatable("entity.piranportr." + entityPath);
     }
 
     public Entity create(Level level) {

@@ -256,7 +256,7 @@ public class ArtilleryItem extends Item {
 
         var cat = stack.get(ModDataComponents.WEAPON_CATEGORY.get());
         if (cat != null) {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.weapon_category." + cat.getSerializedName())
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.weapon_category." + cat.getSerializedName())
                     .withStyle(net.minecraft.ChatFormatting.DARK_GREEN));
         }
 
@@ -264,9 +264,9 @@ public class ArtilleryItem extends Item {
         ArtilleryCannonData shown = getData();
         if (shown.usesInchCaliber()) {
             var family = com.piranport.combat.cannon.CannonAmmoRules.familyForInches(shown.caliberInches());
-            tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.caliber_inches",
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.caliber_inches",
                     formatInches(shown.caliberInches()), shown.barrels(),
-                    Component.translatable("tooltip.piranport.cannon.family."
+                    Component.translatable("tooltip.piranportr.cannon.family."
                             + family.name().toLowerCase(java.util.Locale.ROOT)))
                     .withStyle(net.minecraft.ChatFormatting.AQUA));
             tooltipComponents.add(shown.tierOrDefault().tooltip());
@@ -279,12 +279,12 @@ public class ArtilleryItem extends Item {
 
         // 耐久状态
         if (stack.isDamageableItem() && stack.getDamageValue() >= stack.getMaxDamage() - 1) {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.damaged")
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.damaged")
                     .withStyle(net.minecraft.ChatFormatting.RED));
         } else if (stack.isDamageableItem()) {
             int cur = stack.getMaxDamage() - stack.getDamageValue();
             int max = stack.getMaxDamage();
-            tooltipComponents.add(Component.translatable("tooltip.piranport.durability",
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.durability",
                     String.valueOf(cur), String.valueOf(max))
                     .withStyle(net.minecraft.ChatFormatting.GRAY));
         }
@@ -294,21 +294,21 @@ public class ArtilleryItem extends Item {
         if (chamber.hasAmmo()) {
             String chamberName = BuiltInRegistries.ITEM.get(ResourceLocation.parse(chamber.ammoItemId()))
                     .getDescription().getString();
-            tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.loaded_ammo",
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.loaded_ammo",
                     chamber.count(), chamberName).withStyle(net.minecraft.ChatFormatting.GREEN));
         } else {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.no_ammo_loaded")
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.no_ammo_loaded")
                     .withStyle(net.minecraft.ChatFormatting.GRAY));
         }
         appendNextAmmoTooltip(stack, tooltipComponents);
 
         if (ClientHooks.isClient()) {
             if (ClientHooks.hasShiftDown()) {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.barrel_count", getBarrelCount())
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.barrel_count", getBarrelCount())
                         .withStyle(net.minecraft.ChatFormatting.AQUA));
-                tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.damage",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.damage",
                         String.format("%.1f", getDamage())).withStyle(net.minecraft.ChatFormatting.RED));
-                tooltipComponents.add(Component.translatable("tooltip.piranport.cooldown",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.cooldown",
                         String.format("%.2f", getReloadTicksExact() / 20.0)).withStyle(net.minecraft.ChatFormatting.YELLOW));
 
                 // 装填进度
@@ -319,7 +319,7 @@ public class ArtilleryItem extends Item {
                         float fraction = cd.getFraction(gameTime);
                         if (fraction > 0f) {
                             int pct = Math.round((1f - fraction) * 100);
-                            tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.reload_progress",
+                            tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.reload_progress",
                                     pct).withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
                         }
                     }
@@ -334,7 +334,7 @@ public class ArtilleryItem extends Item {
                             .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
                 }
             } else {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             }
         }
@@ -347,10 +347,10 @@ public class ArtilleryItem extends Item {
         if (player == null || CannonInventory.findWeaponSlot(player.getInventory(), stack) < 0) return;
         Item next = CannonReloading.previewNextReloadAmmo(player, stack);
         if (next == null) {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.next_ammo_none")
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.next_ammo_none")
                     .withStyle(net.minecraft.ChatFormatting.GRAY));
         } else {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.cannon.next_ammo",
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.cannon.next_ammo",
                     next.getDescription().getString()).withStyle(net.minecraft.ChatFormatting.YELLOW));
         }
     }

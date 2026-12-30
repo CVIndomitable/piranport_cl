@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public final class ShipGirlScreen extends AbstractContainerScreen<ShipGirlMenu> {
-    private static final String KEY = "menu.piranport.shipgirl.";
+    private static final String KEY = "menu.piranportr.shipgirl.";
     private final Button[] tabs = new Button[4];
     private Button change;
 
@@ -72,7 +72,7 @@ public final class ShipGirlScreen extends AbstractContainerScreen<ShipGirlMenu> 
                 line(g, 107, "load", menu.stat(6), menu.stat(9));
             }
             case ShipGirlMenu.APPEARANCE -> g.drawString(font,
-                    Component.translatable("item.piranport.skin_core_" + menu.stat(13)), 11, 75, 0xFFF2F5F6, false);
+                    Component.translatable("item.piranportr.skin_core_" + menu.stat(13)), 11, 75, 0xFFF2F5F6, false);
             case ShipGirlMenu.AFFECTION -> {
                 line(g, 76, "rapport", menu.stat(1), menu.stat(7) == 0 ? 100 : 200);
                 line(g, 91, menu.stat(7) == 0 ? "unmarried" : "sworn");

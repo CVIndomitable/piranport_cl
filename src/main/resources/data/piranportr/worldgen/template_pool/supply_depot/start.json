@@ -1,0 +1,24 @@
+{
+  "name": "piranportr:supply_depot/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:supply_depot_1",
+        "processors": "piranportr:supply_depot_processors",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:supply_depot_2",
+        "processors": "piranportr:supply_depot_processors",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

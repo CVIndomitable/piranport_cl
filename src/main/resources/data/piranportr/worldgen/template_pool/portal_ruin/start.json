@@ -1,0 +1,24 @@
+{
+  "name": "piranportr:portal_ruin/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:portal_ruin_1",
+        "processors": "piranportr:portal_ruin_processors",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:portal_ruin_2",
+        "processors": "piranportr:portal_ruin_processors",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

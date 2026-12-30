@@ -1,0 +1,13 @@
+{
+  "parent": "piranportr:guide/bauxite",
+  "display": {
+    "icon": {"id": "piranportr:aluminum_ingot"},
+    "title": {"translate": "advancements.piranportr.guide.aluminum.title"},
+    "description": {"translate": "advancements.piranportr.guide.aluminum.description", "with": [{"keybind": "key.ponder.ponder"}]},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "#c:ingots/aluminum"}]}}
+  }
+}

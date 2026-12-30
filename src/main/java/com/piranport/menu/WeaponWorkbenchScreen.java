@@ -36,12 +36,12 @@ public class WeaponWorkbenchScreen extends AbstractContainerScreen<WeaponWorkben
     private ItemStack[] tabIcons;
 
     private static final Component[] TAB_TOOLTIPS = {
-            Component.translatable("gui.piranport.workbench.tab.cannon"),
-            Component.translatable("gui.piranport.workbench.tab.torpedo"),
-            Component.translatable("gui.piranport.workbench.tab.missile"),
-            Component.translatable("gui.piranport.workbench.tab.depth_charge"),
-            Component.translatable("gui.piranport.workbench.tab.aircraft"),
-            Component.translatable("gui.piranport.workbench.tab.equipment")
+            Component.translatable("gui.piranportr.workbench.tab.cannon"),
+            Component.translatable("gui.piranportr.workbench.tab.torpedo"),
+            Component.translatable("gui.piranportr.workbench.tab.missile"),
+            Component.translatable("gui.piranportr.workbench.tab.depth_charge"),
+            Component.translatable("gui.piranportr.workbench.tab.aircraft"),
+            Component.translatable("gui.piranportr.workbench.tab.equipment")
     };
 
     public WeaponWorkbenchScreen(WeaponWorkbenchMenu menu, Inventory inv, Component title) {
@@ -126,12 +126,12 @@ public class WeaponWorkbenchScreen extends AbstractContainerScreen<WeaponWorkben
         renderRequirements(g, x, y);
 
         // 蓝图标签 + 槽位
-        g.drawString(font, Component.translatable("gui.piranport.workbench.blueprint"),
+        g.drawString(font, Component.translatable("gui.piranportr.workbench.blueprint"),
                 x + 152, y + 10, 0xFF404040, false);
         drawSlotBg(g, x + 171, y + 19);
 
         // 原料标签 + 槽位
-        g.drawString(font, Component.translatable("gui.piranport.workbench.materials"),
+        g.drawString(font, Component.translatable("gui.piranportr.workbench.materials"),
                 x + 148, y + 32, 0xFF404040, false);
         for (int row = 0; row < 3; row++) {
             drawSlotBg(g, x + 153, y + 41 + row * 18);
@@ -219,7 +219,7 @@ public class WeaponWorkbenchScreen extends AbstractContainerScreen<WeaponWorkben
         if (recipe == null) return;
 
         int headerY = y + 100;
-        g.drawString(font, Component.translatable("gui.piranport.workbench.requires"),
+        g.drawString(font, Component.translatable("gui.piranportr.workbench.requires"),
                 x + 8, headerY, 0xFF404040, false);
 
         // 每列最多 ROWS_PER_COL 行，超过换列，避免第三行侵入背包栏位
@@ -275,12 +275,12 @@ public class WeaponWorkbenchScreen extends AbstractContainerScreen<WeaponWorkben
         Component text;
         if (crafting) {
             bg = 0xFFCC8800;
-            text = Component.translatable("gui.piranport.workbench.crafting");
+            text = Component.translatable("gui.piranportr.workbench.crafting");
         } else {
             WeaponWorkbenchRecipe recipe = getCurrentRecipe();
             boolean canCraft = recipe != null && canCraftClient(recipe);
             bg = canCraft ? (hovering ? 0xFF55CC55 : 0xFF44AA44) : 0xFF888888;
-            text = Component.translatable("gui.piranport.workbench.craft");
+            text = Component.translatable("gui.piranportr.workbench.craft");
         }
 
         g.fill(bx, by, bx + CRAFT_W, by + CRAFT_H, 0xFF373737);

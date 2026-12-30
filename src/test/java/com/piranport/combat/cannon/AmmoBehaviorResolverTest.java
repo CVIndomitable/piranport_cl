@@ -32,6 +32,6 @@ class AmmoBehaviorResolverTest {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("piranport", path);
+        return ResourceLocation.fromNamespaceAndPath("piranportr", path);
     }
 }

@@ -15,7 +15,7 @@ public final class FollowerOfferScreen extends Screen {
     private boolean answered;
 
     public FollowerOfferScreen(FollowerOfferPayload offer) {
-        super(Component.translatable("dungeon.piranport.followers.title", offer.slots()));
+        super(Component.translatable("dungeon.piranportr.followers.title", offer.slots()));
         this.offer = offer;
     }
 
@@ -26,15 +26,15 @@ public final class FollowerOfferScreen extends Screen {
         for (int i = 0; i < offer.options().size(); i++) {
             var option = offer.options().get(i);
             int selection = i;
-            var label = Component.translatable("dungeon.piranport.followers." + option.hull().toLowerCase(Locale.ROOT))
-                    .append("  ").append(Component.translatable("item.piranport.skin_core_" + option.skin()));
+            var label = Component.translatable("dungeon.piranportr.followers." + option.hull().toLowerCase(Locale.ROOT))
+                    .append("  ").append(Component.translatable("item.piranportr.skin_core_" + option.skin()));
             var button = Button.builder(label, ignored -> answer(selection))
                     .bounds(x, y + i * 21, 160, 20).build();
             button.active = offer.slots() > 0 && minecraft.player != null && option.costs().stream().allMatch(cost ->
                     minecraft.player.getInventory().countItem(cost.getItem()) >= cost.getCount());
             addRenderableWidget(button);
         }
-        addRenderableWidget(Button.builder(Component.translatable("dungeon.piranport.followers.continue"),
+        addRenderableWidget(Button.builder(Component.translatable("dungeon.piranportr.followers.continue"),
                 ignored -> answer(-1)).bounds(width / 2 - 65, y + 110, 130, 20).build());
     }
 

@@ -1,7 +1,7 @@
 # 皮兰港 (Piran Port) Mod
 
 > 基于战舰少女R世界观的 Minecraft 综合性模组（同人项目，All Rights Reserved）
-> NeoForge 21.1.265 for Minecraft 1.21.1 | 版本 **v1.1.73-dev**
+> NeoForge 21.1.265 for Minecraft 1.21.1 | 版本 **v1.1.79-dev**
 > 由 Claude Code (AI) 协助开发
 
 ---
@@ -34,10 +34,12 @@
 
 ## 安装
 
+从 1.1.79-dev 起，主体 ID 和资源命名空间为 `piranportr`。请同时更换配套附属，客户端与服务端保持一致。旧存档不自动迁移，先完整备份，再用新世界测试。自定义数据包、资源包和命令中的旧 ID 也需更新。
+
 1. 安装 Minecraft 1.21.1 与 NeoForge 21.1.265。
-2. 将 `piranport-1.1.78-dev.jar` 放入 `mods/` 文件夹。
+2. 将 `piranportr-1.1.79-dev.jar` 放入 `mods/` 文件夹。
 3. 从 1.1.78-dev 起，本体内含 Ponder 1.0.82。专服和客户端都使用新版成品，无需另装 Ponder。客户端仍需兼容的 Flywheel（已验证 1.0.6），装有提供它的机械动力时无需重复安装。
-4. 按需选装 **港湾生活**（`piranport_daily`，含咖啡和六种景观树）、**资源树**（`piranport_resources`）、**港务工程**（`piranport_engineering`）或 **航空管制**（`piranport_air_control`）。工程和管制目前只提供模组入口。升级请备份并使用新世界，移除旧版港区日常、咖啡和资源树。
+4. 按需选装 **港湾生活**（`piranportr_daily`，含咖啡和六种景观树）、**资源树**（`piranportr_resources`）、**港务工程**（`piranportr_engineering`）或 **航空管制**（`piranportr_air_control`）。工程和管制目前只提供模组入口。升级请备份并使用新世界，移除旧版港区日常、咖啡和资源树。
 
 矾土矿与铝材料在设施栏，机密货物在遗迹栏。主体保留武器匠和后勤员，石磨与农夫由港湾生活提供。生活和资源树分别携带思索场景，树木验收套件按实际安装的包发放。
 
@@ -98,7 +100,7 @@
 | 反潜机 | 14 | 低飞投深弹（声呐标记水下目标） |
 | 侦察机 | 8 | 放飞切视角 WASD 操控，兼任空中声呐/雷达平台 |
 
-- 机型全部由 `data/piranport/aircraft/*.json` 数据驱动，攻击方式由 `attack_profile` 决定
+- 机型全部由 `data/piranportr/aircraft/*.json` 数据驱动，攻击方式由 `attack_profile` 决定
 - 燃油耗尽或超时自动返航母舰；深海航母自主机打完返航回收甲板槽位
 - 放飞时编组模式固定 FOCUS（全组集火锁定列表首目标）；无锁定时自动索敌敌对生物
 
@@ -158,7 +160,7 @@
 
 ## 深海NPC
 
-29 份数据驱动配置（`data/piranport/npc/deep_ocean/`）：
+29 份数据驱动配置（`data/piranportr/npc/deep_ocean/`）：
 
 - **基础舰种 12**：补给酱、驱逐、防空驱逐、轻巡、重巡、战巡、战列、轻母、航母、潜艇、雷巡、运输
 - **高级变体 10**：各舰种的 high_ 版本
@@ -177,7 +179,7 @@
 
 **单机房主或联机 OP 2 级及以上**还可使用以下功能：
 - 运行时调整全系统手感参数（火炮/弹药/鱼雷/导弹/飞机/深海/副本等），即时生效并持久化
-- 参数 CSV 导入/导出（服务器 `config/piranport/exports/`）
+- 参数 CSV 导入/导出（服务器 `config/piranportr/exports/`）
 - 调试会话开关、命中显示、日志快照（Shift + 右键可直接生成快照）
 
 **`/ppd` 调试命令**（OP）：
@@ -195,7 +197,7 @@
 
 ## 配置
 
-`config/piranport-common.toml` 仅保留两项：
+`config/piranportr-common.toml` 仅保留两项：
 
 | 配置项 | 默认 | 说明 |
 |--------|------|------|
@@ -208,7 +210,7 @@
 ## 构建
 
 ```bash
-./gradlew build        # → build/libs/piranport-1.1.78-dev.jar
+./gradlew build        # → build/libs/piranportr-1.1.79-dev.jar
 ./gradlew runClient    # 开发环境启动
 ./gradlew runData      # 数据生成
 ```

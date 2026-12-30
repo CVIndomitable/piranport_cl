@@ -38,15 +38,15 @@ public class EngineItem extends Item {
         if (tier != null) tooltip.add(tier.tooltip());
         WeaponCategory cat = stack.get(ModDataComponents.WEAPON_CATEGORY.get());
         if (cat != null) {
-            tooltip.add(Component.translatable("tooltip.piranport.weapon_category." + cat.getSerializedName())
+            tooltip.add(Component.translatable("tooltip.piranportr.weapon_category." + cat.getSerializedName())
                     .withStyle(ChatFormatting.DARK_GREEN));
         }
         if (ClientHooks.isClient()) {
             if (ClientHooks.hasShiftDown()) {
-                tooltip.add(Component.translatable("tooltip.piranport.engine.speed_bonus",
+                tooltip.add(Component.translatable("tooltip.piranportr.engine.speed_bonus",
                         String.format("%.0f", speedBonus * 100)).withStyle(ChatFormatting.GREEN));
             } else {
-                tooltip.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltip.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
         }

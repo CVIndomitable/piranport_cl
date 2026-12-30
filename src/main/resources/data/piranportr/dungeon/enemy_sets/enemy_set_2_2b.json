@@ -1,0 +1,21 @@
+{
+  "enemy_set_id": "enemy_set_2_2b",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_carrier",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_light_cruiser",
+      "count": 2
+    },
+    {
+      "entity": "piranportr:deep_ocean_destroyer",
+      "count": 2
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_carrier",
+    "count": 1
+  }
+}

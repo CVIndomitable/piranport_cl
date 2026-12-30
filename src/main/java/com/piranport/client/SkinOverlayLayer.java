@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 /**
  * Render layer that overlays a custom skin texture on the player model
  * when they have an active skin core equipped.
- * Skin textures are located at: assets/piranport/textures/skin/skin_{id}.png
+ * Skin textures are located at: assets/piranportr/textures/skin/skin_{id}.png
  * These should be standard 64x64 player skin format PNG files.
  */
 public class SkinOverlayLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {

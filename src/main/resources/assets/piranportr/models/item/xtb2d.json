@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "piranportr:item/xtb2d_empty"
+  },
+  "overrides": [
+    {
+      "predicate": { "piranportr:fueled": 1 },
+      "model": "piranportr:item/xtb2d_fueled"
+    }
+  ]
+}

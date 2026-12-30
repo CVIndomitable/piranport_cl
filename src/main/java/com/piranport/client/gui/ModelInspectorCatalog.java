@@ -45,14 +45,14 @@ final class ModelInspectorCatalog {
     private ModelInspectorCatalog() {}
 
     static final ItemCapability<BlockEntity, Void> DISH_PREVIEW = ItemCapability.createVoid(
-            ResourceLocation.fromNamespaceAndPath("piranport_daily", "dish_preview"), BlockEntity.class);
+            ResourceLocation.fromNamespaceAndPath("piranportr_daily", "dish_preview"), BlockEntity.class);
 
     static List<Entry> collect(ClientLanguage chinese) {
         List<Entry> entries = new ArrayList<>();
         Map<EntityType<?>, ItemStack> eggs = new HashMap<>();
         for (var registered : BuiltInRegistries.ITEM.entrySet()) {
             ResourceLocation id = registered.getKey().location();
-            boolean daily = id.getNamespace().equals("piranport_daily");
+            boolean daily = id.getNamespace().equals("piranportr_daily");
             if (!daily && !id.getNamespace().equals(PiranPort.MOD_ID)) continue;
             Item item = registered.getValue();
             ItemStack icon = item.getDefaultInstance();
@@ -61,12 +61,12 @@ final class ModelInspectorCatalog {
             } else if (item instanceof AircraftItem) {
                 AircraftDefinition definition = AircraftDefinitionService.find(id);
                 String group = definition == null ? group("unclassified") :
-                        "tooltip.piranport.aircraft_type." + definition.aircraftClass().getSerializedName();
+                        "tooltip.piranportr.aircraft_type." + definition.aircraftClass().getSerializedName();
                 entries.add(new Entry(Category.AIRCRAFT, group, id, name(chinese, item.getDescriptionId()),
                         icon, definition == null ? null : definition.visualId(), null, null, false, null, null));
             } else if (item instanceof ArtilleryItem cannon) {
                 String caliber = CannonAmmoRules.familyForData(cannon.getData()).name().toLowerCase(Locale.ROOT);
-                entries.add(hand(Category.CANNON, "tooltip.piranport.cannon.family." + caliber,
+                entries.add(hand(Category.CANNON, "tooltip.piranportr.cannon.family." + caliber,
                         chinese, id, icon, true));
             } else if (item instanceof AutoCIWSItem) {
                 entries.add(hand(Category.CANNON, group("ciws"), chinese, id, icon, true));
@@ -138,7 +138,7 @@ final class ModelInspectorCatalog {
             String path = hull.geoModel().getPath();
             String key = path.substring(path.lastIndexOf('/') + 1, path.length() - ".geo.json".length());
             entries.add(new Entry(Category.RIGGING, group("hulls"), hull.geoModel(),
-                    name(chinese, "gui.piranport.model_inspector.hull." + key), ItemStack.EMPTY,
+                    name(chinese, "gui.piranportr.model_inspector.hull." + key), ItemStack.EMPTY,
                     null, null, null, false, null, null));
         }
         entries.sort(Comparator.comparing(Entry::category).thenComparing(Entry::group).thenComparing(Entry::id));
@@ -148,7 +148,7 @@ final class ModelInspectorCatalog {
     private static Entry cropStage(ClientLanguage chinese, ItemStack icon, BlockState state, int age) {
         Block crop = state.getBlock();
         String cropName = crop.getDescriptionId();
-        Component label = Component.translatable("gui.piranport.model_inspector.crop_stage",
+        Component label = Component.translatable("gui.piranportr.model_inspector.crop_stage",
                 name(chinese, cropName), age + 1);
         return new Entry(Category.CROPS, cropName, BuiltInRegistries.BLOCK.getKey(crop), label,
                 icon, null, null, state, false, null, null);
@@ -172,7 +172,7 @@ final class ModelInspectorCatalog {
     }
 
     private static String group(String group) {
-        return "gui.piranport.model_inspector.group." + group;
+        return "gui.piranportr.model_inspector.group." + group;
     }
 
     private static final List<RiggingHullModelDef> HULLS = List.of(
@@ -197,7 +197,7 @@ final class ModelInspectorCatalog {
         }
 
         String label() {
-            return "gui.piranport.model_inspector.category." + key;
+            return "gui.piranportr.model_inspector.category." + key;
         }
     }
 

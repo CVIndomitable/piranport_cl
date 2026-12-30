@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "piranportr:block/ammo_workbench" },
+    "facing=south": { "model": "piranportr:block/ammo_workbench", "y": 180 },
+    "facing=east":  { "model": "piranportr:block/ammo_workbench", "y": 90 },
+    "facing=west":  { "model": "piranportr:block/ammo_workbench", "y": 270 }
+  }
+}

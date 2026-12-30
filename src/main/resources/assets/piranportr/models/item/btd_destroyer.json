@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "piranportr:item/btd_destroyer_empty"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "piranportr:fueled": 1
+      },
+      "model": "piranportr:item/btd_destroyer_fueled"
+    }
+  ]
+}

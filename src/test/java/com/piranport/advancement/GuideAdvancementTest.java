@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /** 只校验随包资源，不初始化模组注册表或客户端。 */
 class GuideAdvancementTest {
     private static final Path RESOURCES = Path.of("src/main/resources");
-    private static final Path DATA = RESOURCES.resolve("data/piranport");
+    private static final Path DATA = RESOURCES.resolve("data/piranportr");
     private static final Path GUIDE = DATA.resolve("advancement/guide");
 
     private static JsonObject read(Path file) throws IOException {
@@ -41,15 +41,15 @@ class GuideAdvancementTest {
         for (String id : List.of("root", "transform", "fire", "enter_dungeon")) {
             assertManual(step(id));
         }
-        assertEquals("piranport:guide/root", step("bauxite").get("parent").getAsString());
-        assertEquals("piranport:guide/bauxite", step("aluminum").get("parent").getAsString());
+        assertEquals("piranportr:guide/root", step("bauxite").get("parent").getAsString());
+        assertEquals("piranportr:guide/bauxite", step("aluminum").get("parent").getAsString());
         assertEquals("key.ponder.ponder", root.getAsJsonObject("display").getAsJsonObject("description")
                 .getAsJsonArray("with").get(0).getAsJsonObject().get("keybind").getAsString());
     }
 
     @Test
     void onlyMainlineStagesFollowTheRegisteredChapterOrder() throws IOException {
-        String parent = "piranport:guide/enter_dungeon";
+        String parent = "piranportr:guide/enter_dungeon";
         Set<String> expected = new HashSet<>();
         for (int chapter = 1; chapter <= 7; chapter++) {
             var stages = read(DATA.resolve("dungeon/chapters/chapter_" + chapter + ".json")).getAsJsonArray("stages");
@@ -60,7 +60,7 @@ class GuideAdvancementTest {
                 assertManual(node);
                 assertEquals(parent, node.get("parent").getAsString(), id);
                 assertEquals(i == stages.size() - 1, node.getAsJsonObject("display").get("show_toast").getAsBoolean(), id);
-                parent = "piranport:guide/stage/" + id;
+                parent = "piranportr:guide/stage/" + id;
             }
         }
         try (var paths = Files.list(GUIDE.resolve("stage"))) {
@@ -71,10 +71,10 @@ class GuideAdvancementTest {
 
     @Test
     void guideStepsArePreviewableLocalizedAndDoNotGrantLoot() throws IOException {
-        var zh = read(RESOURCES.resolve("assets/piranport/lang/zh_cn.json"));
-        var en = read(RESOURCES.resolve("assets/piranport/lang/en_us.json"));
+        var zh = read(RESOURCES.resolve("assets/piranportr/lang/zh_cn.json"));
+        var en = read(RESOURCES.resolve("assets/piranportr/lang/en_us.json"));
         for (var lang : List.of(zh, en)) {
-            String welcome = lang.get("message.piranport.guide.welcome").getAsString();
+            String welcome = lang.get("message.piranportr.guide.welcome").getAsString();
             assertTrue(welcome.contains("%1$s") && welcome.contains("%2$s"));
         }
         try (var paths = Files.walk(GUIDE)) {

@@ -79,7 +79,7 @@ public class MissileFireStrategy {
 
         // Survival mode: use LOADED_AMMO component
         if (!loaded.hasAmmo()) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return;
         }
 
@@ -111,7 +111,7 @@ public class MissileFireStrategy {
         ItemStack launcherStack = weaponSlot == 40 ? inv.offhand.get(0) : inv.items.get(weaponSlot);
         LoadedAmmo loaded = launcherStack.getOrDefault(ModDataComponents.LOADED_AMMO.get(), LoadedAmmo.EMPTY);
         if (!loaded.hasAmmo() && !infinite) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return;
         }
         String ammoId = loaded.hasAmmo()
@@ -155,7 +155,7 @@ public class MissileFireStrategy {
                     cooldowns.withSlotCooldown(player.getUUID(), weaponSlot, penaltyTicks, level.getGameTime()));
             launcherStack.set(ModDataComponents.WEAPON_COOLDOWN.get(),
                     WeaponCooldown.of(player.getUUID(), level.getGameTime(), penaltyTicks));
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
         }
 
 

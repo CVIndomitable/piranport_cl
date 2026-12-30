@@ -55,7 +55,7 @@ class DungeonPortalRendererTest {
 
     @Test
     void allWeatherAndReturnFramesHaveAnOpenSilhouetteAndMeetTheBeam() throws IOException {
-        try (var stream = getClass().getResourceAsStream("/assets/piranport/textures/entity/dungeon_exit.png")) {
+        try (var stream = getClass().getResourceAsStream("/assets/piranportr/textures/entity/dungeon_exit.png")) {
             assertNotNull(stream);
             var sheet = ImageIO.read(stream);
             assertEquals(16 * 32, sheet.getWidth());

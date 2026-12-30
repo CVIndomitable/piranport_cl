@@ -42,7 +42,7 @@ public class RadarItem extends Item {
             this.serializedName = serializedName;
         }
 
-        /** 用于翻译键拼接：tooltip.piranport.radar.target.<serializedName> */
+        /** 用于翻译键拼接：tooltip.piranportr.radar.target.<serializedName> */
         public String getSerializedName() {
             return serializedName;
         }
@@ -87,18 +87,18 @@ public class RadarItem extends Item {
                                 List<Component> tooltip, TooltipFlag flag) {
         WeaponCategory cat = stack.get(ModDataComponents.WEAPON_CATEGORY.get());
         if (cat != null) {
-            tooltip.add(Component.translatable("tooltip.piranport.weapon_category." + cat.getSerializedName())
+            tooltip.add(Component.translatable("tooltip.piranportr.weapon_category." + cat.getSerializedName())
                     .withStyle(ChatFormatting.DARK_GREEN));
         }
         if (ClientHooks.isClient()) {
             if (ClientHooks.hasShiftDown()) {
-                tooltip.add(Component.translatable("tooltip.piranport.radar.range", getRange())
+                tooltip.add(Component.translatable("tooltip.piranportr.radar.range", getRange())
                         .withStyle(ChatFormatting.AQUA));
-                tooltip.add(Component.translatable("tooltip.piranport.radar.target."
+                tooltip.add(Component.translatable("tooltip.piranportr.radar.target."
                                 + getTarget().getSerializedName())
                         .withStyle(ChatFormatting.GOLD));
             } else {
-                tooltip.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltip.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
         }

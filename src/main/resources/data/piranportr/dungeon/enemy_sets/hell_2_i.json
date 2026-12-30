@@ -1,0 +1,21 @@
+{
+  "enemy_set_id": "hell_2_i",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_battleship",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_armored_carrier",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_submarine",
+      "count": 2
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_battleship",
+    "count": 1
+  }
+}

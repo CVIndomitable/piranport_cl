@@ -18,8 +18,8 @@ final class ShellEffectsOverlay extends PonderElementBase implements PonderOverl
 
     private final ItemStack vt = new ItemStack(ModItems.SMALL_VT_SHELL.get());
     private final ItemStack type3 = new ItemStack(ModItems.SMALL_TYPE3_SHELL.get());
-    private static final Component VT_LABEL = Component.translatable("piranport.ponder.shell_effects.vt");
-    private static final Component TYPE_3_LABEL = Component.translatable("piranport.ponder.shell_effects.type_3");
+    private static final Component VT_LABEL = Component.translatable("piranportr.ponder.shell_effects.vt");
+    private static final Component TYPE_3_LABEL = Component.translatable("piranportr.ponder.shell_effects.type_3");
     private Shot shot;
     private int start;
 

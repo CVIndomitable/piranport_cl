@@ -1,0 +1,13 @@
+{
+  "parent": "piranportr:guide/weapon_workbench",
+  "display": {
+    "icon": {"id": "piranportr:single_small_gun"},
+    "title": {"translate": "advancements.piranportr.guide.cannon.title"},
+    "description": {"translate": "advancements.piranportr.guide.cannon.description"},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"components": {"piranportr:weapon_category": "cannon"}}]}}
+  }
+}

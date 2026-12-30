@@ -130,7 +130,7 @@ public class BlueprintChestBlockEntity extends BlockEntity implements MenuProvid
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.piranport.blueprint_chest");
+        return Component.translatable("container.piranportr.blueprint_chest");
     }
 
     @Override

@@ -55,7 +55,7 @@ public class EugenShieldItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.piranport.eugen_shield.block")
+        tooltip.add(Component.translatable("tooltip.piranportr.eugen_shield.block")
                 .withStyle(ChatFormatting.BLUE));
     }
 

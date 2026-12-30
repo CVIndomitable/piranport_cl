@@ -107,7 +107,7 @@ public class DeepOceanSupplyEntity extends AbstractDeepOceanEntity {
             giveOrDrop(player, new ItemStack(ModItems.RAW_ALUMINUM.get(), 4));
             giveOrDrop(player, new ItemStack(ModItems.FUEL.get(), 2));
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 20 * 90, 0));
-            player.sendSystemMessage(Component.translatable("message.piranport.deep_ocean_supply_intel_trade"));
+            player.sendSystemMessage(Component.translatable("message.piranportr.deep_ocean_supply_intel_trade"));
             playTradeFeedback();
             return InteractionResult.SUCCESS;
         }
@@ -118,7 +118,7 @@ public class DeepOceanSupplyEntity extends AbstractDeepOceanEntity {
             }
             heal(8.0f);
             giveOrDrop(player, new ItemStack(ModItems.REPAIR_KIT.get(), 1));
-            player.sendSystemMessage(Component.translatable("message.piranport.deep_ocean_supply_fuel_trade"));
+            player.sendSystemMessage(Component.translatable("message.piranportr.deep_ocean_supply_fuel_trade"));
             playTradeFeedback();
             return InteractionResult.SUCCESS;
         }
@@ -130,7 +130,7 @@ public class DeepOceanSupplyEntity extends AbstractDeepOceanEntity {
             giveOrDrop(player, new ItemStack(ModItems.FUEL.get(), 4));
             giveOrDrop(player, new ItemStack(ModItems.REPAIR_KIT.get(), 1));
             player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 20 * 80, 0));
-            player.sendSystemMessage(Component.translatable("message.piranport.deep_ocean_supply_flag_trade"));
+            player.sendSystemMessage(Component.translatable("message.piranportr.deep_ocean_supply_flag_trade"));
             playTradeFeedback();
             return InteractionResult.SUCCESS;
         }
@@ -143,12 +143,12 @@ public class DeepOceanSupplyEntity extends AbstractDeepOceanEntity {
             giveOrDrop(player, new ItemStack(net.minecraft.world.item.Items.BOOK, 1));
             giveOrDrop(player, new ItemStack(ModItems.FUEL.get(), 2));
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 20 * 60, 0));
-            player.sendSystemMessage(Component.translatable("message.piranport.deep_ocean_supply_drill_trade"));
+            player.sendSystemMessage(Component.translatable("message.piranportr.deep_ocean_supply_drill_trade"));
             playTradeFeedback();
             return InteractionResult.SUCCESS;
         }
 
-        player.sendSystemMessage(Component.translatable("message.piranport.deep_ocean_supply_hint"));
+        player.sendSystemMessage(Component.translatable("message.piranportr.deep_ocean_supply_hint"));
         level().playSound(null, blockPosition(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL,
                 0.45f, 0.75f);
         return InteractionResult.SUCCESS;

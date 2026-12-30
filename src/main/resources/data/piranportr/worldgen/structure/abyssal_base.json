@@ -1,0 +1,18 @@
+{
+  "type": "piranportr:abyssal_base",
+  "biomes": "#piranportr:has_abyssal_base",
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "beard_box",
+  "start_pool": "piranportr:abyssal_base/start",
+  "templates_with_runway": ["piranportr:abyssal_base_1", "piranportr:abyssal_base_2"],
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": 59
+    },
+    "max_inclusive": {
+      "absolute": 67
+    }
+  }
+}

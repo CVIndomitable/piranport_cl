@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "piranportr:block/reload_facility" },
+    "facing=south": { "model": "piranportr:block/reload_facility", "y": 180 },
+    "facing=east":  { "model": "piranportr:block/reload_facility", "y": 90 },
+    "facing=west":  { "model": "piranportr:block/reload_facility", "y": 270 }
+  }
+}

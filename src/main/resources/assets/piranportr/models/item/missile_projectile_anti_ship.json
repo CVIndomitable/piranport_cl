@@ -1,0 +1,7 @@
+{
+  "parent": "piranportr:custom/missile_anti_ship",
+  "textures": {
+    "0": "piranportr:item/missile_body_whitegrey",
+    "particle": "piranportr:item/missile_body_whitegrey"
+  }
+}

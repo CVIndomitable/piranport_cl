@@ -46,11 +46,11 @@ public class MissileEntity extends ThrowableItemProjectile {
 
     public enum MissileType {
         /** 反舰导弹 — 中程制导武器，追踪水面目标，直伤+穿甲 */
-        ANTI_SHIP("tooltip.piranport.missile.type.anti_ship", ChatFormatting.RED),
+        ANTI_SHIP("tooltip.piranportr.missile.type.anti_ship", ChatFormatting.RED),
         /** 防空导弹 — 高速截击，只追踪空中目标(isValidTarget 限制)，爆炸伤害 */
-        ANTI_AIR("tooltip.piranport.missile.type.anti_air", ChatFormatting.AQUA),
+        ANTI_AIR("tooltip.piranportr.missile.type.anti_air", ChatFormatting.AQUA),
         /** 火箭弹 — 无制导直射，短距爆发，爆炸伤害 */
-        ROCKET("tooltip.piranport.missile.type.rocket", ChatFormatting.GOLD);
+        ROCKET("tooltip.piranportr.missile.type.rocket", ChatFormatting.GOLD);
 
         public final String translationKey;
         public final ChatFormatting color;
@@ -415,7 +415,7 @@ public class MissileEntity extends ThrowableItemProjectile {
         Entity owner = getOwner();
         if (!(owner instanceof Player player)) return;
         Component weaponName = getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranport.weapon_hit" : "message.piranport.weapon_kill";
+        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
         com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 
@@ -423,7 +423,7 @@ public class MissileEntity extends ThrowableItemProjectile {
         Entity owner = getOwner();
         if (!(owner instanceof Player player)) return;
         Component weaponName = getDefaultItem().getDescription();
-        com.piranport.combat.HitNotifier.send(player, Component.translatable("message.piranport.weapon_miss", weaponName));
+        com.piranport.combat.HitNotifier.send(player, Component.translatable("message.piranportr.weapon_miss", weaponName));
     }
 
     @Override

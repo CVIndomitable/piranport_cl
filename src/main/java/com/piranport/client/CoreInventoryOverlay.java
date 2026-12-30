@@ -185,12 +185,12 @@ final class CoreInventoryOverlay extends TutorialOverlay {
         var type = ((ShipCoreItem) core.getItem()).getShipType();
         var lines = new ArrayList<Component>();
         lines.add(core.getHoverName());
-        lines.add(Component.translatable("tooltip.piranport.core_armor_slots", type.effectiveBaseArmor(), type.enhancementSlots));
+        lines.add(Component.translatable("tooltip.piranportr.core_armor_slots", type.effectiveBaseArmor(), type.enhancementSlots));
         for (var stored : TransformationManager.getCoreStoredContents(core)) {
             if (!stored.isEmpty()) lines.add(Component.literal("  • ").append(stored.getHoverName()).withStyle(ChatFormatting.YELLOW));
         }
         var fuel = core.get(ModDataComponents.SHIP_CORE_FUEL.get());
-        lines.add(Component.translatable("tooltip.piranport.fuel_tank", fuel.currentFuel(), fuel.maxFuel())
+        lines.add(Component.translatable("tooltip.piranportr.fuel_tank", fuel.currentFuel(), fuel.maxFuel())
                 .withStyle(lesson == Lesson.FUEL || lesson == Lesson.VOYAGE ? ChatFormatting.YELLOW : ChatFormatting.WHITE));
         g.renderTooltip(Minecraft.getInstance().font, lines.stream().map(Component::getVisualOrderText).toList(),
                 (w, h, x, y, width, height) -> new Vector2i(164 - width, CORE.y - height - 8), CORE.x, CORE.y);

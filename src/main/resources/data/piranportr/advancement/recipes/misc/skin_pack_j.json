@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_flag_j": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {"items": [{"items": "piranportr:flag_j"}]}
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {"recipe": "piranportr:skin_pack_j"}
+    }
+  },
+  "requirements": [["has_flag_j", "has_the_recipe"]],
+  "rewards": {"recipes": ["piranportr:skin_pack_j"]}
+}

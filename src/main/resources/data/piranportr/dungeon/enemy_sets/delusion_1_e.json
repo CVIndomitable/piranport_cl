@@ -1,0 +1,17 @@
+{
+  "enemy_set_id": "delusion_1_e",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_battle_cruiser",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_light_cruiser",
+      "count": 2
+    },
+    {
+      "entity": "piranportr:deep_ocean_destroyer",
+      "count": 2
+    }
+  ]
+}

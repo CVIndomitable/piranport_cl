@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/japanese_single_140mm_gun_held",
+  "textures": {
+    "muzzle": "piranportr:item/japanese_single_140mm_gun_shield_loaded"
+  }
+}

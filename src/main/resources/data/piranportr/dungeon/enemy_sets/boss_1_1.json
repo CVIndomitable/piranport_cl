@@ -1,0 +1,14 @@
+{
+  "enemy_set_id": "boss_1_1",
+  "formation": "double_line",
+  "spawn_list": [
+    {
+      "entity": "piranportr:low_tier_destroyer",
+      "count": 3
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_light_cruiser",
+    "count": 1
+  }
+}

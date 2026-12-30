@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/japanese_twin_356mm_gun_held",
+  "textures": {
+    "muzzle": "piranportr:item/japanese_twin_356mm_gun_turret_loaded"
+  }
+}

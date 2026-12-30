@@ -120,7 +120,7 @@ public class TorpedoLauncherItem extends Item {
                                 List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         ExperienceShellItem.appendEnhancementTooltip(stack, tooltipComponents);
         if (WeaponDurabilityBar.isBroken(stack)) {
-            tooltipComponents.add(Component.translatable("tooltip.piranport.weapon.damaged")
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.weapon.damaged")
                     .withStyle(net.minecraft.ChatFormatting.RED));
         }
 
@@ -130,13 +130,13 @@ public class TorpedoLauncherItem extends Item {
         if (loadedAmmo.hasAmmo()) {
             String ammoName = BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(loadedAmmo.ammoItemId()))
                     .getDescription().getString();
-            tooltipComponents.add(Component.translatable("tooltip.piranport.launcher.loaded_ammo",
+            tooltipComponents.add(Component.translatable("tooltip.piranportr.launcher.loaded_ammo",
                     loadedAmmo.count(), ammoName)
                     .withStyle(net.minecraft.ChatFormatting.GREEN));
         }
 
         // 数值/08：说明必须写明口径和联装（不藏在 Shift 后）
-        tooltipComponents.add(Component.translatable("tooltip.piranport.launcher.spec", caliber, tubeCount)
+        tooltipComponents.add(Component.translatable("tooltip.piranportr.launcher.spec", caliber, tubeCount)
                 .withStyle(net.minecraft.ChatFormatting.GRAY));
 
         if (ClientHooks.isClient()) {
@@ -145,19 +145,19 @@ public class TorpedoLauncherItem extends Item {
                 WeaponCategory cat = stack.get(ModDataComponents.WEAPON_CATEGORY.get());
                 if (cat != null) {
                     tooltipComponents.add(Component.translatable(
-                                    "tooltip.piranport.weapon_category." + cat.getSerializedName())
+                                    "tooltip.piranportr.weapon_category." + cat.getSerializedName())
                             .withStyle(net.minecraft.ChatFormatting.DARK_GREEN));
                 }
                 tooltipComponents.add(tier.tooltip());
-                tooltipComponents.add(Component.translatable("tooltip.piranport.cooldown",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.cooldown",
                         String.format("%.2f", getCooldownTicks() / 20.0)).withStyle(net.minecraft.ChatFormatting.YELLOW));
                 if (stack.isDamageableItem()) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.durability",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.durability",
                             stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage())
                             .withStyle(net.minecraft.ChatFormatting.GREEN));
                 }
             } else {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             }
         }

@@ -31,12 +31,12 @@ import java.util.Optional;
  *
  * <h2>按钥匙物品拆成多条配方</h2>
  * <p>每条配方只认<u>一种</u>钥匙物品，由 {@code key} 字段声明（例如
- * {@code piranport:dungeon_key_1_1}）。这样 JEI「+」/原版配方书自动摆放时，
+ * {@code piranportr:dungeon_key_1_1}）。这样 JEI「+」/原版配方书自动摆放时，
  * 左上 Ingredient 只有这一种物品，不会从背包里抓错关卡；{@link #getResultItem}
  * 展示的也就是这把钥匙本身。</p>
  *
  * <p>通用活动钥匙（金猫猫 / ulan / 妄想 / 地狱）没有固定物品，仍走
- * {@code chapter: 0} + {@code activity: true} 的旧摆法：左上 {@code piranport:dungeon_key}，
+ * {@code chapter: 0} + {@code activity: true} 的旧摆法：左上 {@code piranportr:dungeon_key}，
  * 正中末影之眼，其余七格紫水晶碎片。主线关卡钥匙则用铜锭 + 铝锭。</p>
  *
  * <p>材料口径（策划决策/副本/17）：主线钥匙 = 左上钥匙 + 正中铜锭 + 其余七格铝锭；
@@ -96,7 +96,7 @@ public class KeyResetRecipe extends CustomRecipe {
         return keyId;
     }
 
-    /** 这条配方复制的钥匙物品。通用活动钥匙返回 piranport:dungeon_key。 */
+    /** 这条配方复制的钥匙物品。通用活动钥匙返回 piranportr:dungeon_key。 */
     private Item sourceItem() {
         if (keyId != null) {
             return BuiltInRegistries.ITEM.get(keyId);

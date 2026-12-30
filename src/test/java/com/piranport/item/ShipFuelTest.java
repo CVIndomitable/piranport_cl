@@ -78,7 +78,7 @@ class ShipFuelTest {
         var previous = registry.getTags().collect(java.util.stream.Collectors.toMap(
                 pair -> pair.getFirst(), pair -> pair.getSecond().stream().toList()));
         var tag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.FLUID,
-                net.minecraft.resources.ResourceLocation.parse("piranport:ship_fuels"));
+                net.minecraft.resources.ResourceLocation.parse("piranportr:ship_fuels"));
         try {
             registry.bindTags(java.util.Map.of(tag, List.of(Fluids.WATER.builtInRegistryHolder())));
             var recipe = new FuelPackingRecipe(CraftingBookCategory.MISC);

@@ -30,7 +30,7 @@ public class GungnirItem extends Item {
     public static ItemAttributeModifiers createAttributes() {
         return ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,
-                        new AttributeModifier(ResourceLocation.fromNamespaceAndPath("piranport", "gungnir_damage"),
+                        new AttributeModifier(ResourceLocation.fromNamespaceAndPath("piranportr", "gungnir_damage"),
                                 6.0, AttributeModifier.Operation.ADD_VALUE),
                         EquipmentSlotGroup.MAINHAND)
                 .build();

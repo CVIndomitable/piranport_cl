@@ -28,7 +28,7 @@ class AircraftCombatServiceTest {
     @Test
     void reconWithoutProfileFallsBackToNoneStrategy() {
         AircraftDefinition recon = new AircraftDefinition(
-                ResourceLocation.parse("piranport:test_recon"),
+                ResourceLocation.parse("piranportr:test_recon"),
                 AircraftClass.RECON, null, null, "recon",
                 100, 0, 0.0f, 1.0f, 1, 20, 5, null);
 
@@ -93,9 +93,9 @@ class AircraftCombatServiceTest {
             case NONE -> AircraftClass.FIGHTER;
         };
         ResourceLocation payload = switch (type) {
-            case TORPEDO_BOMBER -> ResourceLocation.parse("piranport:aerial_torpedo");
-            case DIVE_BOMBER, LEVEL_BOMBER -> ResourceLocation.parse("piranport:aerial_bomb");
-            case ASW -> ResourceLocation.parse("piranport:depth_charge");
+            case TORPEDO_BOMBER -> ResourceLocation.parse("piranportr:aerial_torpedo");
+            case DIVE_BOMBER, LEVEL_BOMBER -> ResourceLocation.parse("piranportr:aerial_bomb");
+            case ASW -> ResourceLocation.parse("piranportr:depth_charge");
             default -> null;
         };
         String visual = switch (type) {
@@ -107,7 +107,7 @@ class AircraftCombatServiceTest {
             case ASW -> "asw";
             case RECON -> "recon"; // 当前 profile 不会派生 RECON，仅为穷尽机种
         };
-        return new AircraftDefinition(ResourceLocation.parse("piranport:test_" + profile.id()),
+        return new AircraftDefinition(ResourceLocation.parse("piranportr:test_" + profile.id()),
                 type, profile, payload, visual, 100, 8, 4.0f, 1.0f, 1, 20, 5, null);
     }
 }

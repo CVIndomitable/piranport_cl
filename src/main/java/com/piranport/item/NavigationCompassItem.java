@@ -64,23 +64,23 @@ public class NavigationCompassItem extends CompassItem {
 
     private static final ResourceKey<Structure> ABYSSAL_BASE_KEY =
             ResourceKey.create(Registries.STRUCTURE,
-                    ResourceLocation.fromNamespaceAndPath("piranport", "abyssal_base"));
+                    ResourceLocation.fromNamespaceAndPath("piranportr", "abyssal_base"));
 
     /**
      * 文档点名的十种深海舰船。用注册 ID 而不是 EntityType 静态字段，
      * 避免物品类在实体注册完成前被加载时触发 DeferredHolder#get()。
      */
     private static final Set<String> TRACKED_SHIP_IDS = Set.of(
-            "piranport:deep_ocean_supply",
-            "piranport:deep_ocean_destroyer",
-            "piranport:deep_ocean_light_cruiser",
-            "piranport:deep_ocean_heavy_cruiser",
-            "piranport:deep_ocean_battle_cruiser",
-            "piranport:deep_ocean_battleship",
-            "piranport:deep_ocean_light_carrier",
-            "piranport:deep_ocean_carrier",
-            "piranport:deep_ocean_submarine",
-            "piranport:deep_ocean_nu", "piranport:deep_ocean_bismarck", "piranport:deep_ocean_savoy", "piranport:deep_ocean_pachina");
+            "piranportr:deep_ocean_supply",
+            "piranportr:deep_ocean_destroyer",
+            "piranportr:deep_ocean_light_cruiser",
+            "piranportr:deep_ocean_heavy_cruiser",
+            "piranportr:deep_ocean_battle_cruiser",
+            "piranportr:deep_ocean_battleship",
+            "piranportr:deep_ocean_light_carrier",
+            "piranportr:deep_ocean_carrier",
+            "piranportr:deep_ocean_submarine",
+            "piranportr:deep_ocean_nu", "piranportr:deep_ocean_bismarck", "piranportr:deep_ocean_savoy", "piranportr:deep_ocean_pachina");
 
     public NavigationCompassItem(Properties properties) {
         super(properties);

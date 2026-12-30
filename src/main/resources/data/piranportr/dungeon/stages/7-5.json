@@ -1,0 +1,117 @@
+{
+  "stage_id": "7-5",
+  "chapter": "chapter_7",
+  "display_name": "7-5 百慕大防波堤",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "terrain_type": "T4",
+      "display_x": 30,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_7_5_a",
+      "waves": 1,
+      "branch_default": "D",
+      "branches": [
+        {
+          "to": "B",
+          "when": {}
+        }
+      ]
+    },
+    "B": {
+      "type": "detour",
+      "terrain_type": "T5",
+      "display_x": 95,
+      "display_y": 130,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_7_5_b",
+      "waves": 1
+    },
+    "C": {
+      "type": "resource",
+      "terrain_type": "T6",
+      "display_x": 160,
+      "display_y": 270,
+      "on_clear": "air",
+      "rewards": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 32
+        },
+        {
+          "item": "piranportr:fuel",
+          "count": 8
+        }
+      ]
+    },
+    "D": {
+      "type": "battle",
+      "terrain_type": "T5",
+      "display_x": 225,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_7_5_d",
+      "waves": 1
+    },
+    "E": {
+      "type": "boss",
+      "terrain_type": "T5",
+      "display_x": 290,
+      "display_y": 200,
+      "enemies": "main_7_5_e",
+      "waves": 1
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "D"
+    },
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "E"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_7-5_D",
+      "node_id": "D",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
+    }
+  ],
+  "chapter_mechanism": "anti_missile",
+  "difficulty_scale": 1.6
+}

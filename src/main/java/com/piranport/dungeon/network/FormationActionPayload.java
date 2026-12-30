@@ -17,7 +17,7 @@ import java.util.UUID;
 public record FormationActionPayload(BlockPos pos, String action, String node, List<UUID> followers)
         implements CustomPacketPayload {
     public static final Type<FormationActionPayload> TYPE = new Type<>(
-            ResourceLocation.fromNamespaceAndPath("piranport", "formation_action"));
+            ResourceLocation.fromNamespaceAndPath("piranportr", "formation_action"));
     public static final StreamCodec<RegistryFriendlyByteBuf, FormationActionPayload> CODEC = StreamCodec.composite(
             BlockPos.STREAM_CODEC, FormationActionPayload::pos,
             ByteBufCodecs.stringUtf8(24), FormationActionPayload::action,

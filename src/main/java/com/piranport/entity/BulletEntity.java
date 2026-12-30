@@ -127,7 +127,7 @@ public class BulletEntity extends ThrowableItemProjectile {
         Entity owner = getOwner();
         if (!(owner instanceof Player player)) return;
         Component weaponName = sourceAircraftName != null ? sourceAircraftName : getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranport.weapon_hit" : "message.piranport.weapon_kill";
+        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
         com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 
@@ -147,7 +147,7 @@ public class BulletEntity extends ThrowableItemProjectile {
         if (!(owner instanceof Player player)) return;
         Component weaponName = sourceAircraftName != null ? sourceAircraftName : getDefaultItem().getDescription();
         com.piranport.combat.HitNotifier.send(player,
-                Component.translatable("message.piranport.weapon_miss", weaponName));
+                Component.translatable("message.piranportr.weapon_miss", weaponName));
     }
 
     @Override

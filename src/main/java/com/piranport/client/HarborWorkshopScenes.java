@@ -24,24 +24,24 @@ final class HarborWorkshopScenes {
     static void add(PortScenes.SceneList scenes, String[] entrances) {
         String[] skinItems = java.util.stream.Stream.concat(
                 java.util.stream.Stream.of("j", "e", "u", "g", "f", "i", "c")
-                        .flatMap(n -> java.util.stream.Stream.of("piranport:flag_" + n, "piranport:skin_pack_" + n)),
+                        .flatMap(n -> java.util.stream.Stream.of("piranportr:flag_" + n, "piranportr:skin_pack_" + n)),
                 java.util.stream.IntStream.rangeClosed(1, ClientSkinData.MAX_SKIN_ID)
-                        .mapToObj(i -> "piranport:skin_core_" + i)).toArray(String[]::new);
-        scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::fleetSupply, "piranport:fleet_station");
-        scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::fleetOutfitting, "piranport:fleet_station");
+                        .mapToObj(i -> "piranportr:skin_core_" + i)).toArray(String[]::new);
+        scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::fleetSupply, "piranportr:fleet_station");
+        scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::fleetOutfitting, "piranportr:fleet_station");
         scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::harborAluminum,
-                "piranport:bauxite_ore", "piranport:raw_aluminum", "piranport:aluminum_ingot",
-                "piranport:aluminum_block");
+                "piranportr:bauxite_ore", "piranportr:raw_aluminum", "piranportr:aluminum_ingot",
+                "piranportr:aluminum_block");
         scenes.add(PortChapter.DUNGEON, "deck5", HarborWorkshopScenes::firstStageKey,
                 entrances);
         scenes.add(PortChapter.DUNGEON, "deck5", HarborWorkshopScenes::navigationRoute,
-                "piranport:navigation_compass", "piranport:aluminum_ingot");
+                "piranportr:navigation_compass", "piranportr:aluminum_ingot");
         scenes.add(PortChapter.DUNGEON, "deck5", HarborWorkshopScenes::townScrollReturn,
-                "piranport:town_scroll", "piranport:dungeon_lectern");
+                "piranportr:town_scroll", "piranportr:dungeon_lectern");
         scenes.add(PortChapter.CORE, "deck5", HarborWorkshopScenes::skinPackChoice,
                 skinItems);
         scenes.add(PortChapter.SUPPLY, "deck5", HarborWorkshopScenes::blueprintCopies,
-                "piranport:blueprint_chest", "piranport:improved_engine_blueprint", "piranport:advanced_engine_blueprint");
+                "piranportr:blueprint_chest", "piranportr:improved_engine_blueprint", "piranportr:advanced_engine_blueprint");
     }
 
     private static void fleetSupply(SceneBuilder scene, SceneBuildingUtil util) {
@@ -52,7 +52,7 @@ final class HarborWorkshopScenes {
         recipe(scene, CRAFT, "fleet_station", 1, iron, iron, iron,
                 "minecraft:bucket", "minecraft:chest", "minecraft:bucket", iron, "minecraft:redstone", iron);
         deck.explain(2, 1, "Craft the station with five iron ingots, two empty buckets, a chest and redstone dust.");
-        deck.change(2, 1, block("piranport:fleet_station"));
+        deck.change(2, 1, block("piranportr:fleet_station"));
         deck.use(1, null);
         deck.explain(2, 1, "Right-click the station in the Overworld. In Fleet, select your followers within 32 blocks of the station.");
         fleetPanel(scene, "fleet", "shipgirl_core", "shipgirl_core");
@@ -70,7 +70,7 @@ final class HarborWorkshopScenes {
     private static void fleetOutfitting(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("fleet_outfitting", "Fleet Supply Station: gear and cargo");
         Deck deck = Deck.open(scene, util);
-        deck.place(2, 1, block("piranport:fleet_station"));
+        deck.place(2, 1, block("piranportr:fleet_station"));
         deck.use(1, null);
         fleetPanel(scene, "gear", "single_small_gun");
         deck.explain(2, 1, "Select just one shipgirl. Switch to Gear and click the equipment you want from storage.");
@@ -86,7 +86,7 @@ final class HarborWorkshopScenes {
 
     private static void fleetPanel(SceneBuilder scene, String action, String... items) {
         ItemStack[] icons = java.util.Arrays.stream(items).map(PonderActions::stack).toArray(ItemStack[]::new);
-        var label = Component.translatable("warehouse.piranport." + action);
+        var label = Component.translatable("warehouse.piranportr." + action);
         PonderActions.show(scene, 100, (g, tick) -> {
             int left = 66 - (icons.length - 1) * 12 - 8;
             for (int i = 0; i < icons.length; i++) {
@@ -101,16 +101,16 @@ final class HarborWorkshopScenes {
     private static void harborAluminum(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("harbor_aluminum", "From bauxite to aluminum");
         Deck deck = Deck.open(scene, util);
-        deck.place(2, 1, block("piranport:bauxite_ore"));
+        deck.place(2, 1, block("piranportr:bauxite_ore"));
         deck.breakBlock(2, 1);
-        deck.result(1, "piranport:raw_aluminum");
+        deck.result(1, "piranportr:raw_aluminum");
         deck.explain(2, 1, "Mine bauxite and pick up the raw aluminum.");
         deck.change(2, 1, block("minecraft:blast_furnace").setValue(LIT, true));
         recipe(scene, SINGLE, "aluminum_ingot", 1, "raw_aluminum");
         deck.explain(2, 1, "Smelt raw aluminum in a blast furnace or furnace.");
         deck.change(2, 1, block("minecraft:crafting_table"));
         recipe(scene, CRAFT, "aluminum_block", 1, java.util.Collections.nCopies(9, "aluminum_ingot").toArray(String[]::new));
-        deck.result(1, "piranport:aluminum_block");
+        deck.result(1, "piranportr:aluminum_block");
         deck.explain(2, 1, "Pack nine ingots into a block. Craft it back into nine ingots when needed.");
         scene.markAsFinished();
     }
@@ -122,10 +122,10 @@ final class HarborWorkshopScenes {
         keyGrid(scene, "minecraft:copper_ingot");
         deck.explain(2, 1, "For the 1-1 key, place copper at the top left and center. Fill the other seven slots with aluminum.");
         keyGrid(scene, "dungeon_key_1_1");
-        deck.result(1, "piranport:dungeon_key_1_1");
+        deck.result(1, "piranportr:dungeon_key_1_1");
         deck.explain(2, 1, "To copy a main story key, replace the top left ingot with the original. Take the copy and keep the original.");
-        deck.change(2, 1, block("piranport:dungeon_lectern").setValue(HORIZONTAL_FACING, Direction.SOUTH));
-        deck.use(1, "piranport:dungeon_key_1_1");
+        deck.change(2, 1, block("piranportr:dungeon_lectern").setValue(HORIZONTAL_FACING, Direction.SOUTH));
+        deck.use(1, "piranportr:dungeon_key_1_1");
         deck.change(2, 1, readyLectern());
         deck.explain(2, 1, "The original keeps its progress. The copy starts a new run of the same stage.");
         scene.markAsFinished();
@@ -155,7 +155,7 @@ final class HarborWorkshopScenes {
         recipe(scene, CRAFT, "town_scroll", 3, "minecraft:paper", "minecraft:paper", "minecraft:paper", "minecraft:amethyst_shard");
         deck.explain(2, 1, "Craft three scrolls from three sheets of paper and one amethyst shard.");
         deck.change(2, 1, block("minecraft:water"));
-        deck.use(1, "piranport:town_scroll");
+        deck.use(1, "piranportr:town_scroll");
         confirmReturn(scene, false);
         deck.explain(2, 1, "Use a scroll in the dungeon. Cancel to stay and keep the scroll.");
         confirmReturn(scene, true);
@@ -173,11 +173,11 @@ final class HarborWorkshopScenes {
         recipe(scene, CRAFT, "skin_pack_j", 1, "flag_j", "minecraft:paper");
         deck.explain(2, 1, "Combine a national flag with paper to make its skin pack. Here we use Flag J.");
         deck.change(2, 1, block("minecraft:stonecutter"));
-        deck.use(1, "piranport:skin_pack_j");
+        deck.use(1, "piranportr:skin_pack_j");
         skinChoices(scene);
         deck.explain(2, 1, "Put the pack into a stonecutter and select a skin.");
-        deck.result(1, "piranport:skin_core_4");
-        deck.use(1, "piranport:skin_core_4");
+        deck.result(1, "piranportr:skin_core_4");
+        deck.use(1, "piranportr:skin_core_4");
         deck.explain(2, 1, "Take one core per pack. Sneak and right-click with the core to wear the skin.");
         scene.markAsFinished();
     }
@@ -185,7 +185,7 @@ final class HarborWorkshopScenes {
     private static void blueprintCopies(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("blueprint_copies", "Filing and copying blueprints");
         Deck deck = Deck.open(scene, util);
-        deck.place(2, 1, block("piranport:blueprint_chest"));
+        deck.place(2, 1, block("piranportr:blueprint_chest"));
         deck.use(1, null);
         copyPanel(scene, 0);
         deck.explain(2, 1, "Open the chest. The top row holds nine different originals, one per type.");
@@ -193,7 +193,7 @@ final class HarborWorkshopScenes {
         deck.explain(2, 1, "Place paper in the separate slot below.");
         copyPanel(scene, 2);
         scene.idle(48);
-        deck.result(1, "piranport:improved_engine_blueprint");
+        deck.result(1, "piranportr:improved_engine_blueprint");
         deck.explain(2, 1, "Switch to copies. Taking a copy spends one sheet of paper and leaves the original in the chest.");
         scene.markAsFinished();
     }
@@ -204,7 +204,7 @@ final class HarborWorkshopScenes {
     }
 
     private static BlockState readyLectern() {
-        return block("piranport:dungeon_lectern").setValue(HORIZONTAL_FACING, Direction.SOUTH)
+        return block("piranportr:dungeon_lectern").setValue(HORIZONTAL_FACING, Direction.SOUTH)
                 .setValue(DungeonLecternBlock.HAS_KEY, true).setValue(DungeonLecternBlock.PATTERN, LecternPattern.GREEN);
     }
 
@@ -239,7 +239,7 @@ final class HarborWorkshopScenes {
                 boolean selected = accept == (i == 0) && tick >= 30;
                 g.fill(x, 32, x + 54, 52, selected ? 0xffffffff : 0xff303030);
                 g.fill(x + 1, 33, x + 53, 51, selected ? 0xff367663 : 0xff686868);
-                var key = i == 0 ? "gui.piranport.town_scroll.confirm" : "gui.piranport.town_scroll.cancel";
+                var key = i == 0 ? "gui.piranportr.town_scroll.confirm" : "gui.piranportr.town_scroll.cancel";
                 g.drawCenteredString(Minecraft.getInstance().font, Component.translatable(key), x + 27, 38, 0xffffffff);
             }
             if (tick < 45) PonderActions.drag(g, ItemStack.EMPTY, 55, 8, accept ? 31 : 91, 34, tick / 32f);
@@ -265,7 +265,7 @@ final class HarborWorkshopScenes {
         var original = stack("improved_engine_blueprint");
         var paper = stack("minecraft:paper");
         PonderActions.show(scene, 110, (g, tick) -> {
-            var key = step == 2 ? "gui.piranport.blueprint_chest.tab_copy" : "gui.piranport.blueprint_chest.tab_view";
+            var key = step == 2 ? "gui.piranportr.blueprint_chest.tab_copy" : "gui.piranportr.blueprint_chest.tab_view";
             g.drawCenteredString(Minecraft.getInstance().font, Component.translatable(key), 66, 5, 0xffffffff);
             g.pose().pushPose();
             g.pose().scale(.75f, .75f, 1);

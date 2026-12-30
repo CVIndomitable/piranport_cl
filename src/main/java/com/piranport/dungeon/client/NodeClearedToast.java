@@ -50,7 +50,7 @@ public class NodeClearedToast implements Toast {
         Font font = toastComponent.getMinecraft().font;
 
         List<FormattedCharSequence> title = font.split(
-                Component.translatable("dungeon.piranport.node_cleared.toast.title"), TEXT_WIDTH);
+                Component.translatable("dungeon.piranportr.node_cleared.toast.title"), TEXT_WIDTH);
         if (title.size() == 1) {
             guiGraphics.drawString(font, title.get(0), 30, 7, TITLE_COLOR, false);
         } else {
@@ -87,7 +87,7 @@ public class NodeClearedToast implements Toast {
         Component subtitle = Component.literal(base);
         if (this.firstClear) {
             subtitle = subtitle.copy().append(" · ").append(
-                    Component.translatable("dungeon.piranport.node_cleared.toast.first_clear"));
+                    Component.translatable("dungeon.piranportr.node_cleared.toast.first_clear"));
         }
         return subtitle;
     }

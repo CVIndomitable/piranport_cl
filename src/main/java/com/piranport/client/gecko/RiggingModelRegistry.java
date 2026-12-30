@@ -38,13 +38,13 @@ public final class RiggingModelRegistry {
     private RiggingModelRegistry() {}
 
     private static RiggingModelDef missile(String id, float yawOffset, float scale) {
-        ResourceLocation itemId = ResourceLocation.fromNamespaceAndPath("piranport", id);
+        ResourceLocation itemId = ResourceLocation.fromNamespaceAndPath("piranportr", id);
         String base = "rigging/" + MISSILE_DIR + "/" + id;
         return new RiggingModelDef(
                 itemId,
-                ResourceLocation.fromNamespaceAndPath("piranport", "geo/" + base + ".geo.json"),
-                ResourceLocation.fromNamespaceAndPath("piranport", "textures/" + base + ".png"),
-                ResourceLocation.fromNamespaceAndPath("piranport", "animations/" + base + ".animation.json"),
+                ResourceLocation.fromNamespaceAndPath("piranportr", "geo/" + base + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath("piranportr", "textures/" + base + ".png"),
+                ResourceLocation.fromNamespaceAndPath("piranportr", "animations/" + base + ".animation.json"),
                 yawOffset,
                 scale,
                 RiggingModelDef.DEFAULT_IDLE_ANIMATION,

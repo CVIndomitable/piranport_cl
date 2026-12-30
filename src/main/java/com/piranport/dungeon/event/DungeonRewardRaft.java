@@ -128,7 +128,7 @@ public final class DungeonRewardRaft {
         if (!rewards.start(id, raft.getUUID(), player.getUUID(), stage.stageId(), extra, choices)) return;
         raft.discard();
         deliver(player);
-        player.sendSystemMessage(Component.translatable("dungeon.piranport.raft.claimed"));
+        player.sendSystemMessage(Component.translatable("dungeon.piranportr.raft.claimed"));
     }
 
     @SubscribeEvent

@@ -18,7 +18,7 @@ import java.util.UUID;
 
 /** 只用于客户端试衣，不加入世界，也不向真实玩家或皮肤同步表写入数据。 */
 final class RiggingPreviewPlayer extends RemotePlayer {
-    private static final UUID PREVIEW_ID = UUID.nameUUIDFromBytes("piranport:rigging".getBytes(StandardCharsets.UTF_8));
+    private static final UUID PREVIEW_ID = UUID.nameUUIDFromBytes("piranportr:rigging".getBytes(StandardCharsets.UTF_8));
     private final PlayerTeam previewTeam = new PlayerTeam(new Scoreboard(), "preview");
 
     private final PlayerSkin previewSkin;

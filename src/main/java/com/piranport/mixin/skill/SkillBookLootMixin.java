@@ -25,7 +25,7 @@ abstract class SkillBookLootMixin {
             // 原版钓鱼先抽中宝藏子表，宝藏生成后才掷替换概率。
             return com.piranport.skill.TreasureRoll.once(output, () -> piranport$roll(context, 0.05F), ItemStack::isEmpty);
         }
-        if (ResourceLocation.fromNamespaceAndPath("piranport", "chests/abyssal_base_rare").equals(id)) {
+        if (ResourceLocation.fromNamespaceAndPath("piranportr", "chests/abyssal_base_rare").equals(id)) {
             ItemStack skill = piranport$roll(context, 0.15F);
             if (!skill.isEmpty()) output.accept(skill);
         }

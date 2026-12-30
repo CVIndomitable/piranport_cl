@@ -54,7 +54,7 @@ public class WeaponWorkbenchRecipeCategory implements IRecipeCategory<WeaponWork
     public WeaponWorkbenchRecipeCategory(IGuiHelper guiHelper) {
         this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK,
                 new ItemStack(ModBlocks.WEAPON_WORKBENCH.get()));
-        this.title = Component.translatable("jei.piranport.weapon_workbench");
+        this.title = Component.translatable("jei.piranportr.weapon_workbench");
     }
 
     @Override
@@ -101,7 +101,7 @@ public class WeaponWorkbenchRecipeCategory implements IRecipeCategory<WeaponWork
         // 通关门槛：需要时再占一行，避免把「无门槛」写出来
         if (recipe.unlockStage() != null) {
             Component unlock = Component.translatable(
-                    "jei.piranport.weapon_workbench.unlock", recipe.unlockStage());
+                    "jei.piranportr.weapon_workbench.unlock", recipe.unlockStage());
             gfx.drawString(mc.font, unlock, INPUT_X, TEXT_Y + 10, 0xFF404040, false);
         }
 

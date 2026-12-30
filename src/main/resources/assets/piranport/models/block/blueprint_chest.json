@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "top": "piranport:block/blueprint_chest_top",
-    "front": "piranport:block/blueprint_chest_front",
-    "side": "piranport:block/blueprint_chest_side"
-  }
-}

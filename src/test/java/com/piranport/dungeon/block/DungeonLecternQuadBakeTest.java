@@ -51,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DungeonLecternQuadBakeTest {
 
-    private static final String ASSETS = "/assets/piranport";
+    private static final String ASSETS = "/assets/piranportr";
 
     private static final JsonDeserializationContext CONTEXT = new JsonDeserializationContext() {
         private final BlockElement.Deserializer elements = new BlockElement.Deserializer();

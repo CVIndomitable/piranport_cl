@@ -28,33 +28,33 @@ class AircraftDefinitionTest {
     @Test
     void definitionIdIsItemIdAndResolvesDirectly() {
         AircraftDefinition definition = new AircraftDefinition(
-                ResourceLocation.parse("piranport:swordfish_torpedo"),
+                ResourceLocation.parse("piranportr:swordfish_torpedo"),
                 AircraftClass.TORPEDO_BOMBER,
                 AircraftDefinition.AttackProfile.TORPEDO,
-                ResourceLocation.parse("piranport:aerial_torpedo"),
+                ResourceLocation.parse("piranportr:aerial_torpedo"),
                 "torpedo_bomber", 1200, 1, 18.0F, 0.5F, 18, 15, 40, null);
 
         AircraftDefinitionService.register(definition);
         assertSame(definition, AircraftDefinitionService.find(
-                ResourceLocation.parse("piranport:swordfish_torpedo")));
-        assertEquals("piranport:aerial_torpedo", definition.payloadItem().toString());
+                ResourceLocation.parse("piranportr:swordfish_torpedo")));
+        assertEquals("piranportr:aerial_torpedo", definition.payloadItem().toString());
         assertTrue(definition.requiresPayload());
     }
 
     @Test
     void invalidClassProfileCombinationIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new AircraftDefinition(
-                ResourceLocation.parse("piranport:invalid"),
+                ResourceLocation.parse("piranportr:invalid"),
                 AircraftClass.RECON,
                 AircraftDefinition.AttackProfile.LEVEL_BOMB,
-                ResourceLocation.parse("piranport:aerial_bomb"),
+                ResourceLocation.parse("piranportr:aerial_bomb"),
                 "recon", 100, 1, 1.0F, 1.0F, 1, 10, 1, null));
     }
 
     @Test
     void reconWithoutAttackProfileIsAccepted() {
         AircraftDefinition definition = new AircraftDefinition(
-                ResourceLocation.parse("piranport:recon"),
+                ResourceLocation.parse("piranportr:recon"),
                 AircraftClass.RECON,
                 null,
                 null,
@@ -69,7 +69,7 @@ class AircraftDefinitionTest {
     @Test
     void reconWithAttackProfileIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new AircraftDefinition(
-                ResourceLocation.parse("piranport:invalid_recon"),
+                ResourceLocation.parse("piranportr:invalid_recon"),
                 AircraftClass.RECON,
                 AircraftDefinition.AttackProfile.NONE,
                 null,
@@ -79,7 +79,7 @@ class AircraftDefinitionTest {
     @Test
     void nonReconWithoutAttackProfileIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new AircraftDefinition(
-                ResourceLocation.parse("piranport:invalid_fighter"),
+                ResourceLocation.parse("piranportr:invalid_fighter"),
                 AircraftClass.FIGHTER,
                 null,
                 null,
@@ -89,7 +89,7 @@ class AircraftDefinitionTest {
     @Test
     void unknownVisualIdIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> new AircraftDefinition(
-                ResourceLocation.parse("piranport:invalid_visual"),
+                ResourceLocation.parse("piranportr:invalid_visual"),
                 AircraftClass.FIGHTER,
                 AircraftDefinition.AttackProfile.GUN,
                 null, "not_a_visual", 100, 1, 1.0F, 1.0F, 1, 10, 1, null));
@@ -98,7 +98,7 @@ class AircraftDefinitionTest {
     @Test
     void reconRejectsSelfDefense() {
         assertThrows(IllegalArgumentException.class, () -> new AircraftDefinition(
-                ResourceLocation.parse("piranport:invalid_recon_gun"),
+                ResourceLocation.parse("piranportr:invalid_recon_gun"),
                 AircraftClass.RECON, null, null, "recon",
                 100, 0, 0.0F, 1.0F, 1, 10, 1,
                 new SelfDefense(Set.of(SelfDefenseZone.UPPER), 10.0, 10, 1.0F)));
@@ -107,18 +107,18 @@ class AircraftDefinitionTest {
     @Test
     void jsonCodecBuildsDefinitionWithResourceId() {
         String json = "{\"aircraft_class\":\"torpedo_bomber\",\"attack_profile\":\"torpedo\","
-                + "\"payload_item\":\"piranport:aerial_torpedo\",\"visual_id\":\"torpedo_bomber\","
+                + "\"payload_item\":\"piranportr:aerial_torpedo\",\"visual_id\":\"torpedo_bomber\","
                 + "\"fuel_capacity\":1200,\"ammo_capacity\":1,\"panel_damage\":18.0,"
                 + "\"panel_speed\":0.5,\"weight\":18,\"health\":15,\"attack_cooldown\":40}";
         JsonElement element = JsonParser.parseString(json);
         AircraftDefinition definition = AircraftDefinition.JsonDefinition.CODEC
                 .parse(JsonOps.INSTANCE, element)
                 .getOrThrow(message -> new IllegalArgumentException(message))
-                .withId(ResourceLocation.parse("piranport:swordfish_torpedo"));
+                .withId(ResourceLocation.parse("piranportr:swordfish_torpedo"));
 
         assertEquals(AircraftClass.TORPEDO_BOMBER, definition.aircraftClass());
         assertEquals(AircraftDefinition.AttackProfile.TORPEDO, definition.attackProfile());
-        assertEquals(ResourceLocation.parse("piranport:aerial_torpedo"), definition.payloadItem());
+        assertEquals(ResourceLocation.parse("piranportr:aerial_torpedo"), definition.payloadItem());
         assertEquals("torpedo_bomber", definition.visualId());
         assertEquals(18.0F, definition.panelDamage());
         assertEquals(15, definition.health());
@@ -135,7 +135,7 @@ class AircraftDefinitionTest {
         AircraftDefinition definition = AircraftDefinition.JsonDefinition.CODEC
                 .parse(JsonOps.INSTANCE, element)
                 .getOrThrow(message -> new IllegalArgumentException(message))
-                .withId(ResourceLocation.parse("piranport:c1_recon"));
+                .withId(ResourceLocation.parse("piranportr:c1_recon"));
 
         assertNull(definition.attackProfile());
         assertTrue(definition.isRecon());
@@ -152,14 +152,14 @@ class AircraftDefinitionTest {
         AircraftDefinition defaults = AircraftDefinition.JsonDefinition.CODEC
                 .parse(JsonOps.INSTANCE, JsonParser.parseString(String.format(template, "")))
                 .getOrThrow(message -> new IllegalArgumentException(message))
-                .withId(ResourceLocation.parse("piranport:nation_default"));
+                .withId(ResourceLocation.parse("piranportr:nation_default"));
         assertEquals(AircraftDefinition.Nation.UNKNOWN, defaults.nation());
 
         AircraftDefinition declared = AircraftDefinition.JsonDefinition.CODEC
                 .parse(JsonOps.INSTANCE,
                         JsonParser.parseString(String.format(template, ",\"nation\":\"gb\"")))
                 .getOrThrow(message -> new IllegalArgumentException(message))
-                .withId(ResourceLocation.parse("piranport:nation_declared"));
+                .withId(ResourceLocation.parse("piranportr:nation_declared"));
         assertEquals(AircraftDefinition.Nation.GB, declared.nation());
     }
 
@@ -189,12 +189,12 @@ class AircraftDefinitionTest {
                 "deep_sea_torpedo_bomber_1", "deep_sea_torpedo_bomber_2");
         Set<ResourceLocation> seen = new HashSet<>();
         for (String id : ids) {
-            String resource = "data/piranport/aircraft/" + id + ".json";
+            String resource = "data/piranportr/aircraft/" + id + ".json";
             try (InputStream stream = getClass().getClassLoader().getResourceAsStream(resource)) {
                 assertNotNull(stream, "missing aircraft definition resource: " + resource);
                 JsonElement json = JsonParser.parseReader(
                         new InputStreamReader(stream, StandardCharsets.UTF_8));
-                ResourceLocation definitionId = ResourceLocation.parse("piranport:" + id);
+                ResourceLocation definitionId = ResourceLocation.parse("piranportr:" + id);
                 AircraftDefinition definition = AircraftDefinition.JsonDefinition.CODEC
                         .parse(JsonOps.INSTANCE, json)
                         .getOrThrow(message -> new IllegalArgumentException(

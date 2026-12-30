@@ -136,7 +136,7 @@ public class LootShipEntity extends Entity {
             }
             serverPlayer.openMenu(new SimpleMenuProvider(
                     (id, inv, p) -> new com.piranport.dungeon.event.ExplorationChest.TakeOnly(id, inv, inventory),
-                    Component.translatable("entity.piranport.loot_ship")
+                    Component.translatable("entity.piranportr.loot_ship")
             ));
         }
         return InteractionResult.CONSUME;
@@ -154,7 +154,7 @@ public class LootShipEntity extends Entity {
             default -> "dungeon/normal_ship";
         };
 
-        ResourceLocation lootId = ResourceLocation.fromNamespaceAndPath("piranport", lootPath);
+        ResourceLocation lootId = ResourceLocation.fromNamespaceAndPath("piranportr", lootPath);
         ServerLevel serverLevel = (ServerLevel) level();
         ResourceKey<LootTable> lootKey = ResourceKey.create(
                 net.minecraft.core.registries.Registries.LOOT_TABLE, lootId);

@@ -15,7 +15,7 @@ import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import java.util.UUID;
 import net.minecraft.nbt.CompoundTag;
 
-@EventBusSubscriber(modid = "piranport")
+@EventBusSubscriber(modid = "piranportr")
 public final class GolemProtection {
     private static final String PREFIX = "PiranPortAttackedPlayer_";
 

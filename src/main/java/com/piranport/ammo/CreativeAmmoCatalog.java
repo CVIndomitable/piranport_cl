@@ -125,11 +125,11 @@ public final class CreativeAmmoCatalog {
         }
 
         List<Category> result = new ArrayList<>();
-        addIfNotEmpty(result, "gui.piranport.creative_ammo_cache.category.shells", shells);
-        addIfNotEmpty(result, "gui.piranport.creative_ammo_cache.category.torpedoes", torpedoes);
-        addIfNotEmpty(result, "gui.piranport.creative_ammo_cache.category.missiles", missiles);
-        addIfNotEmpty(result, "gui.piranport.creative_ammo_cache.category.aviation", aviation);
-        addIfNotEmpty(result, "gui.piranport.creative_ammo_cache.category.fuel", fuel);
+        addIfNotEmpty(result, "gui.piranportr.creative_ammo_cache.category.shells", shells);
+        addIfNotEmpty(result, "gui.piranportr.creative_ammo_cache.category.torpedoes", torpedoes);
+        addIfNotEmpty(result, "gui.piranportr.creative_ammo_cache.category.missiles", missiles);
+        addIfNotEmpty(result, "gui.piranportr.creative_ammo_cache.category.aviation", aviation);
+        addIfNotEmpty(result, "gui.piranportr.creative_ammo_cache.category.fuel", fuel);
         return List.copyOf(result);
     }
 

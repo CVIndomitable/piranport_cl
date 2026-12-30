@@ -31,7 +31,7 @@ import java.util.List;
  * <p>运输船只靠实体标签找回，不在实例存档里存 UUID：区块卸载或重启后仍能按标签接上。
  * 旧档缺航线时由 {@link #tickWaves} 按目标点重新规划。</p>
  */
-@net.neoforged.fml.common.EventBusSubscriber(modid = "piranport")
+@net.neoforged.fml.common.EventBusSubscriber(modid = "piranportr")
 public final class EscortRuntime {
     private static final String WAITING = "piranport_waiting";
     private static final String DEFENSE = "piranport_buoy";
@@ -100,7 +100,7 @@ public final class EscortRuntime {
     public static void spawnTransport(ServerLevel level, DungeonInstance instance, NodeData node) {
         NodeData.EscortSpec spec = node.escort();
         if (spec == null && !node.defense()) return;
-        Entity transport = NodeBattleField.createEntity(level, spec == null ? "piranport:deep_ocean_transport" : spec.entityId());
+        Entity transport = NodeBattleField.createEntity(level, spec == null ? "piranportr:deep_ocean_transport" : spec.entityId());
         if (transport == null) return;
 
         BlockPos center = instance.legacyLayout() ? instance.getEnemySpawnPos(node.nodeId())
@@ -109,7 +109,7 @@ public final class EscortRuntime {
             center = instance.getNodeSpawnPos(node.nodeId());
             transport.addTag(DEFENSE);
             transport.setNoGravity(true);
-            transport.setCustomName(net.minecraft.network.chat.Component.translatable("dungeon.piranport.buoy"));
+            transport.setCustomName(net.minecraft.network.chat.Component.translatable("dungeon.piranportr.buoy"));
             transport.setCustomNameVisible(true);
         }
         transport.setPos(center.getX() + 0.5, DungeonConstants.SPAWN_Y, center.getZ() + 0.5);

@@ -184,34 +184,34 @@ public class TorpedoItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context,
                                 List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.add(Component.translatable("tooltip.piranport.ammo_type.torpedo")
+        tooltipComponents.add(Component.translatable("tooltip.piranportr.ammo_type.torpedo")
                 .withStyle(ChatFormatting.DARK_GREEN));
         if (ClientHooks.isClient()) {
             if (ClientHooks.hasShiftDown()) {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.torpedo.damage",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.torpedo.damage",
                         String.format(java.util.Locale.ROOT, "%.1f", getDamage())).withStyle(ChatFormatting.RED));
-                tooltipComponents.add(Component.translatable("tooltip.piranport.torpedo.range",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.torpedo.range",
                         getRange()).withStyle(ChatFormatting.AQUA));
-                tooltipComponents.add(Component.translatable("tooltip.piranport.torpedo.speed",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.torpedo.speed",
                         String.format(java.util.Locale.ROOT, "%.2f", getSpeed())).withStyle(ChatFormatting.GREEN));
                 if (magnetic) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.torpedo.magnetic")
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.torpedo.magnetic")
                             .withStyle(ChatFormatting.LIGHT_PURPLE));
                 }
                 if (wireGuided) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.torpedo.wire_guided")
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.torpedo.wire_guided")
                             .withStyle(ChatFormatting.YELLOW));
                 }
                 if (acoustic) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.torpedo.acoustic")
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.torpedo.acoustic")
                             .withStyle(ChatFormatting.GOLD));
                 }
                 if (oxygen) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.torpedo.oxygen")
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.torpedo.oxygen")
                             .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
                 }
             } else {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
         }

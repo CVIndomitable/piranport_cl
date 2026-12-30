@@ -3,7 +3,7 @@
 ## Project Identity
 
 - **Mod Name**: 皮兰港 / Piran Port
-- **Mod ID**: `piranport`
+- **Mod ID**: `piranportr`
 - **Package**: `com.piranport`
 - **License**: All Rights Reserved (同人项目)
 - **Language**: Java 21
@@ -41,7 +41,7 @@
 - 类名: `PascalCase` — `CookingPotBlock`
 - 注册 ID: `snake_case` — `cooking_pot`
 - 常量: `UPPER_SNAKE_CASE`
-- 翻译 key: `block.piranport.cooking_pot`
+- 翻译 key: `block.piranportr.cooking_pot`
 
 ### 代码规范
 - 所有注册走 `DeferredRegister`
@@ -59,16 +59,16 @@
 ```bash
 ./gradlew runClient    # 运行客户端
 ./gradlew runData      # DataGen
-./gradlew build        # 构建 → build/libs/piranport-1.1.61-dev.jar
+./gradlew build        # 构建 → build/libs/piranportr-1.1.79-dev.jar
 ```
 
 ### gradle.properties
 
 ```properties
-mod_id=piranport
+mod_id=piranportr
 mod_name=Piran Port
 mod_license=All Rights Reserved
-mod_version=1.1.61-dev
+mod_version=1.1.79-dev
 mod_group_id=com.piranport
 mod_authors=PiranPort Dev Team
 mod_description=Minecraft mod based on Warship Girls R

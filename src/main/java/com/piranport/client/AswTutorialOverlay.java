@@ -33,14 +33,14 @@ final class AswTutorialOverlay extends TutorialOverlay {
     private final ItemStack empty = launcher.copy();
     private final ItemStack charge = PonderActions.stack("depth_charge");
     private final ItemStack plane = armedSwordfish();
-    private static final PlayerSkin SKIN = new PlayerSkin(ResourceLocation.fromNamespaceAndPath("piranport",
+    private static final PlayerSkin SKIN = new PlayerSkin(ResourceLocation.fromNamespaceAndPath("piranportr",
             "textures/entity/follower/normal/skin_8.png"), null, null, null, PlayerSkin.Model.SLIM, false);
     private RiggingPreviewPlayer ready, spent;
     private DeepOceanSubmarineEntity submarine;
 
     private AswTutorialOverlay() {
         super("asw_defense_detect_and_attack", 80, 75, 85, 75, 80);
-        launcher.set(ModDataComponents.LOADED_AMMO.get(), new LoadedAmmo(1, "piranport:depth_charge"));
+        launcher.set(ModDataComponents.LOADED_AMMO.get(), new LoadedAmmo(1, "piranportr:depth_charge"));
     }
 
     private static ItemStack armedSwordfish() {

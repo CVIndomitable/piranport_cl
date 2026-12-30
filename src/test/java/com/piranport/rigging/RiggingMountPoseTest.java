@@ -128,7 +128,7 @@ class RiggingMountPoseTest {
 
     private static JsonObject hullBone(String hull, String name) throws IOException {
         try (var stream = RiggingMountPoseTest.class.getResourceAsStream(
-                "/assets/piranport/geo/rigging/hull/" + hull + ".geo.json")) {
+                "/assets/piranportr/geo/rigging/hull/" + hull + ".geo.json")) {
             assertNotNull(stream);
             var geometry = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8))
                     .getAsJsonObject().getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject();

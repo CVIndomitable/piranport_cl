@@ -1,7 +1,7 @@
 # CLAUDE.md — 皮兰港 (Piran Port) Minecraft Mod
 
 基于战舰少女R世界观的 Minecraft 综合模组（同人项目，All Rights Reserved）：玩家扮演舰娘，装备舰载武器，与深海敌人战斗。
-Mod ID `piranport`，包名 `com.piranport`；Java 21 / NeoForge 21.1.265 / MC 1.21.1 / ModDevGradle。
+Mod ID `piranportr`，包名 `com.piranport`；Java 21 / NeoForge 21.1.265 / MC 1.21.1 / ModDevGradle。
 
 ## 分支与文档
 - dev = 当前唯一主体开发线；main 和其他版本线暂停。主体与附属统一策划、独立程序仓库。
@@ -18,7 +18,7 @@ Mod ID `piranport`，包名 `com.piranport`；Java 21 / NeoForge 21.1.265 / MC 1
 - 其他文档（技术手册、总策划案、教程、代码注释、README 等）与之冲突时，一律以 `策划决策/` 为准
 
 ## 代码规范
-- 命名：类 `PascalCase`、注册 ID `snake_case`、常量 `UPPER_SNAKE_CASE`、翻译 key `block.piranport.cooking_pot`
+- 命名：类 `PascalCase`、注册 ID `snake_case`、常量 `UPPER_SNAKE_CASE`、翻译 key `block.piranportr.cooking_pot`
 - 注册一律走 `DeferredRegister`；物品数据用 `DataComponents`，不用旧版 NBT
 - Client-only 代码放 `@EventBusSubscriber(value = Dist.CLIENT)`
 - 同时维护 `zh_cn.json` 和 `en_us.json`
@@ -67,5 +67,5 @@ Mod ID `piranport`，包名 `com.piranport`；Java 21 / NeoForge 21.1.265 / MC 1
 ```bash
 ./gradlew runClient    # 运行客户端
 ./gradlew runData      # DataGen
-./gradlew build        # → build/libs/piranport-<mod_version>.jar
+./gradlew build        # → build/libs/piranportr-<mod_version>.jar
 ```

@@ -135,7 +135,7 @@ public final class FollowerSummonPool {
         var selected = new ArrayList<>(offer.selected());
         selected.add(offer.candidates().get(selection).skin());
         if (!canAfford(player, selected)) {
-            player.displayClientMessage(Component.translatable("dungeon.piranport.followers.unaffordable"), true);
+            player.displayClientMessage(Component.translatable("dungeon.piranportr.followers.unaffordable"), true);
             selected.removeLast();
         }
         show(player, new Offer(UUID.randomUUID(), offer.candidates(), offer.slots(),
@@ -179,7 +179,7 @@ public final class FollowerSummonPool {
                 player.position().add(player.getRandom().nextBoolean() ? 2 : -2, 0, 1), false);
         if (landing == null) return false;
         int[] equipment = candidate.hull().equipment.stream()
-                .map(name -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("piranport", name)))
+                .map(name -> BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("piranportr", name)))
                 .mapToInt(BuiltInRegistries.ITEM::getId).toArray();
         girl.setSkinVariant(candidate.skin());
         girl.configureTemporary(player.getUUID(), stage.difficultyScale(), equipment);

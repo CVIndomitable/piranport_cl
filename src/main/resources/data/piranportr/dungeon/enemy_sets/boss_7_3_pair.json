@@ -1,0 +1,14 @@
+{
+  "enemy_set_id": "boss_7_3_pair",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_savoy",
+      "additional_flagship": true,
+      "count": 1
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_bismarck",
+    "count": 1
+  }
+}

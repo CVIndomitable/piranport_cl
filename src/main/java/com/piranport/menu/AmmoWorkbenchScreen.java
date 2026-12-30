@@ -155,7 +155,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         renderDropdownButton(g, x + 106, y + 7, 96, 14,
                 currentCalibers.isEmpty() ? "---" : currentCalibers.get(selectedCaliberIndex));
 
-        g.drawString(font, Component.translatable("gui.piranport.ammo_workbench.quantity"),
+        g.drawString(font, Component.translatable("gui.piranportr.ammo_workbench.quantity"),
                 x + 6, y + 31, 0xFF404040, false);
 
         if (currentRecipe != null) {
@@ -235,11 +235,11 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
     }
 
     private void renderMaterialBars(GuiGraphics g, int x, int y) {
-        g.drawString(font, Component.translatable("gui.piranport.ammo_workbench.materials"),
+        g.drawString(font, Component.translatable("gui.piranportr.ammo_workbench.materials"),
                 x + 6, y + 74, 0xFF404040, false);
 
         if (currentRecipe == null) {
-            g.drawString(font, Component.translatable("gui.piranport.ammo_workbench.select_type"),
+            g.drawString(font, Component.translatable("gui.piranportr.ammo_workbench.select_type"),
                     x + 6, y + 88, 0xFF808080, false);
             return;
         }
@@ -298,8 +298,8 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         g.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, bgColor);
 
         Component label = crafting
-                ? Component.translatable("gui.piranport.ammo_workbench.crafting")
-                : Component.translatable("gui.piranport.ammo_workbench.craft");
+                ? Component.translatable("gui.piranportr.ammo_workbench.crafting")
+                : Component.translatable("gui.piranportr.ammo_workbench.craft");
         int textColor = canCraft ? 0xFFFFFFFF : 0xFFCCCCCC;
         int labelW = font.width(label);
         g.drawString(font, label, bx + (bw - labelW) / 2, by + 3, textColor, false);
@@ -316,7 +316,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         g.fill(bx, by, bx + bw, by + bh, 0xFF373737);
         g.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, bgColor);
 
-        Component label = Component.translatable("gui.piranport.ammo_workbench.cancel");
+        Component label = Component.translatable("gui.piranportr.ammo_workbench.cancel");
         int labelW = font.width(label);
         g.drawString(font, label, bx + (bw - labelW) / 2, by + 3, 0xFFFFFFFF, false);
     }

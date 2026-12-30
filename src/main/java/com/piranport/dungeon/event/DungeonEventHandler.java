@@ -114,7 +114,7 @@ public class DungeonEventHandler {
     }
 
     /**
-     * 副本维度由数据包（{@code data/piranport/dimension/dungeon.json}）定义，随服务器启动一次性构造/加载，
+     * 副本维度由数据包（{@code data/piranportr/dimension/dungeon.json}）定义，随服务器启动一次性构造/加载，
      * 不是每个实例各建一个维度。这里打一行确认维度可用，避免把「实例建造」误当成「构造维度」。
      */
     @SubscribeEvent
@@ -203,12 +203,12 @@ public class DungeonEventHandler {
                 teleportToLectern(player, target);
                 player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
                         totemSlot < 0
-                                ? "dungeon.piranport.revive_no_totem"
-                                : "dungeon.piranport.revive_unavailable"));
+                                ? "dungeon.piranportr.revive_no_totem"
+                                : "dungeon.piranportr.revive_unavailable"));
             }
         } else {
             player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
-                    "dungeon.piranport.revive_unavailable"));
+                    "dungeon.piranportr.revive_unavailable"));
         }
     }
 

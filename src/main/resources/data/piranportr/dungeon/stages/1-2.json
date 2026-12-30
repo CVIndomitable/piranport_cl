@@ -1,0 +1,113 @@
+{
+  "stage_id": "1-2",
+  "chapter": "chapter_1",
+  "display_name": "1-2 远洋护航",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "terrain_type": "T1",
+      "display_x": 30,
+      "display_y": 200,
+      "escort": {
+        "entity": "piranportr:deep_ocean_transport",
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_1_2_a",
+      "waves": 2,
+      "branch_default": "B",
+      "branches": [
+        {
+          "to": "R",
+          "when": {
+            "hull": "medium"
+          }
+        }
+      ]
+    },
+    "B": {
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_1_2_b",
+      "waves": 1
+    },
+    "R": {
+      "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 160,
+      "display_y": 270,
+      "rewards": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 8
+        },
+        {
+          "item": "minecraft:coal",
+          "count": 8
+        }
+      ]
+    },
+    "C": {
+      "type": "battle",
+      "terrain_type": "T1",
+      "display_x": 225,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_1_2_c",
+      "waves": 1
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "R"
+    },
+    {
+      "from": "B",
+      "to": "C"
+    },
+    {
+      "from": "R",
+      "to": "C"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [],
+  "victory_conditions": [
+    "kill_all"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_1-2_B",
+      "node_id": "B",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
+    },
+    {
+      "id": "cp_1-2_R",
+      "node_id": "R",
+      "pos_x": -136,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
+    }
+  ],
+  "difficulty_scale": 0.85
+}

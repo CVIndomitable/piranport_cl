@@ -69,7 +69,7 @@ abstract class TutorialOverlay extends PonderElementBase implements PonderOverla
         }
         PonderActions.icon(g, left, 29, icon);
         g.drawWordWrap(font, icon.getHoverName(), left + 21, 33, 87, 0xffffd78a);
-        g.drawWordWrap(font, Component.translatable("piranport.ponder." + id + ".text_" + (step + 1)),
+        g.drawWordWrap(font, Component.translatable("piranportr.ponder." + id + ".text_" + (step + 1)),
                 left, 59, 105, 0xfff0f6fc);
         if (action != null) {
             int y = pressed ? 131 : 129;

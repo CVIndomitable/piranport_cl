@@ -93,7 +93,7 @@ public final class AircraftVisualIds {
     public static String normalize(String visualId) {
         if (visualId == null || visualId.isBlank()) return "";
         String value = visualId.trim().toLowerCase(Locale.ROOT);
-        if (value.startsWith("piranport:")) value = value.substring("piranport:".length());
+        if (value.startsWith("piranportr:")) value = value.substring("piranportr:".length());
         return value;
     }
 

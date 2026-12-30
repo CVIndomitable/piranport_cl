@@ -69,7 +69,7 @@ final class AircraftFlight {
                 craft.startReturning("fuel_empty");
                 if (owner instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                     serverPlayer.displayClientMessage(Component.translatable(
-                            "message.piranport.aircraft_no_fuel", craft.getDisplayName()), true);
+                            "message.piranportr.aircraft_no_fuel", craft.getDisplayName()), true);
                 }
                 return;
             }

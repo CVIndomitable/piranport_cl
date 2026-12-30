@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/us_single_5inch_gun_held",
+  "textures": {
+    "muzzle": "piranportr:item/us_single_5inch_gun_steel_loaded"
+  }
+}

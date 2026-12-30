@@ -36,14 +36,14 @@ public final class InstanceMaintenance {
                     if (idleDays(instance, now) < days) continue;
                     UUID id = instance.getInstanceId();
                     String command = "/piranport_instances " + days + " confirm " + id + " " + instance.lastVisit();
-                    var line = Component.translatable("admin.piranport.preview", instance.getStageId(), id.toString(),
+                    var line = Component.translatable("admin.piranportr.preview", instance.getStageId(), id.toString(),
                             idleDays(instance, now), DungeonRaftRewards.get(source.getServer().overworld()).unclaimed(id))
                             .withStyle(style -> style.withClickEvent(new net.minecraft.network.chat.ClickEvent(
                                     net.minecraft.network.chat.ClickEvent.Action.SUGGEST_COMMAND, command)));
                     source.sendSuccess(() -> line, false);
                     count++;
                 }
-                source.sendSuccess(() -> Component.translatable("admin.piranport.warning"), false);
+                source.sendSuccess(() -> Component.translatable("admin.piranportr.warning"), false);
                 return count;
             }).then(Commands.literal("confirm").then(Commands.argument("id", UuidArgument.uuid())
                     .then(Commands.argument("visit", com.mojang.brigadier.arguments.LongArgumentType.longArg(1))
@@ -52,7 +52,7 @@ public final class InstanceMaintenance {
                                 UUID id = UuidArgument.getUuid(ctx, "id");
                                 boolean ok = purge(source, id, days,
                                         com.mojang.brigadier.arguments.LongArgumentType.getLong(ctx, "visit"));
-                                var message = Component.translatable("admin.piranport." + (ok ? "removed" : "changed"), id.toString());
+                                var message = Component.translatable("admin.piranportr." + (ok ? "removed" : "changed"), id.toString());
                                 if (ok) source.sendSuccess(() -> message, false);
                                 else source.sendFailure(message);
                                 return ok ? 1 : 0;

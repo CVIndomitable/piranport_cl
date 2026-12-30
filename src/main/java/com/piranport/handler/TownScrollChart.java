@@ -133,10 +133,10 @@ public final class TownScrollChart {
             };
             Component type = switch (source) {
                 case SURFACE -> target.getType().getDescription();
-                case AIR -> Component.translatable("tooltip.piranport.aircraft_type."
+                case AIR -> Component.translatable("tooltip.piranportr.aircraft_type."
                         + ((AircraftEntity) target).getAircraftClass().getSerializedName());
-                case SONAR -> Component.translatable("item.piranport.town_scroll.sonar");
-                case ASW -> Component.translatable("item.piranport.town_scroll.asw");
+                case SONAR -> Component.translatable("item.piranportr.town_scroll.sonar");
+                case ASW -> Component.translatable("item.piranportr.town_scroll.asw");
             };
             Component label = type.copy().append(" · " + names());
             return new MapDecoration(icon, coordinate(target.getX() - center.getX()),

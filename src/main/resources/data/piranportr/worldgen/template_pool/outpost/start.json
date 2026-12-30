@@ -1,0 +1,24 @@
+{
+  "name": "piranportr:outpost/start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:outpost_1",
+        "processors": "piranportr:outpost_processors",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "piranportr:outpost_2",
+        "processors": "piranportr:outpost_processors",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

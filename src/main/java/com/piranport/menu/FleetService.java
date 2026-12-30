@@ -85,8 +85,8 @@ final class FleetService {
                 if (ammunition(stack)) rounds += stack.getCount();
             }
             icon.set(DataComponents.CUSTOM_NAME, Component.literal(selected.contains(entry.getKey()) ? "✓ " : "")
-                    .append(name).append(" · ").append(Component.translatable("warehouse.piranport.source"+t.source))
-                    .append(Component.translatable("warehouse.piranport.status", state.getInt("Level"),
+                    .append(name).append(" · ").append(Component.translatable("warehouse.piranportr.source"+t.source))
+                    .append(Component.translatable("warehouse.piranportr.status", state.getInt("Level"),
                             (int)Math.ceil(state.getFloat("Health")), state.getInt("Fuel"), rounds)));
             icons.put(icon, entry.getKey());
             list.add(icon);
@@ -310,6 +310,6 @@ final class FleetService {
     }
 
     private void message(String key) {
-        player.displayClientMessage(Component.translatable("warehouse.piranport."+key), true);
+        player.displayClientMessage(Component.translatable("warehouse.piranportr."+key), true);
     }
 }

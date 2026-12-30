@@ -1,0 +1,13 @@
+{
+  "parent": "piranportr:guide/aluminum",
+  "display": {
+    "icon": {"id": "piranportr:weapon_workbench"},
+    "title": {"translate": "advancements.piranportr.guide.weapon_workbench.title"},
+    "description": {"translate": "advancements.piranportr.guide.weapon_workbench.description"},
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "done": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "piranportr:weapon_workbench"}]}}
+  }
+}

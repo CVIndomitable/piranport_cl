@@ -131,7 +131,7 @@ public final class AircraftItems {
 
     // --- 深海编队 ---
     // 敌方航母使用的舰载机，数值见 ../docs/策划决策/数值配置/04-飞机数值表.md「深海编队数值表」。
-    // 注册名与 data/piranport/aircraft/<id>.json 一一对应，定义 ID 由文件路径生成。
+    // 注册名与 data/piranportr/aircraft/<id>.json 一一对应，定义 ID 由文件路径生成。
 
     /** 深海战斗机 1 型 — 1/咬, HP16, 12.8m/s */
     public static final DeferredItem<AircraftItem> DEEP_SEA_FIGHTER_1 = aircraft("deep_sea_fighter_1");

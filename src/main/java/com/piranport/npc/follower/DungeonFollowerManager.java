@@ -80,7 +80,7 @@ public final class DungeonFollowerManager {
                 || instance.getState() == DungeonInstance.State.CLEANUP
                 || instance.getState() == DungeonInstance.State.SUSPENDED) {
             if (damaged && owner != null) {
-                owner.sendSystemMessage(Component.translatable("message.piranport.follower_heavy_damage"));
+                owner.sendSystemMessage(Component.translatable("message.piranportr.follower_heavy_damage"));
             }
             retreatToAnchor(girl, level);
         }

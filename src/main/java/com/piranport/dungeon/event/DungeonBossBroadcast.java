@@ -80,15 +80,15 @@ public final class DungeonBossBroadcast {
     public static void announceBossNode(MinecraftServer server, DungeonInstance instance, NodeData node) {
         var stage = DungeonRegistry.INSTANCE.stageFor(instance);
         String stageName = stage == null ? instance.getStageId() : stage.displayName();
-        Component title = Component.translatable("dungeon.piranport.boss_alert.title");
-        Component subtitle = Component.translatable("dungeon.piranport.boss_alert.subtitle",
+        Component title = Component.translatable("dungeon.piranportr.boss_alert.title");
+        Component subtitle = Component.translatable("dungeon.piranportr.boss_alert.subtitle",
                 stageName, node.nodeId());
         DungeonInstanceManager mgr = DungeonInstanceManager.get(server.overworld());
         for (ServerPlayer player : mgr.getPresentPlayers(instance, server)) {
             player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
             player.connection.send(new ClientboundSetTitleTextPacket(title));
             player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
-            player.sendSystemMessage(Component.translatable("dungeon.piranport.boss_alert.chat",
+            player.sendSystemMessage(Component.translatable("dungeon.piranportr.boss_alert.chat",
                     stageName, node.nodeId()));
             player.playNotifySound(SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 1.0f, 1.0f);
         }

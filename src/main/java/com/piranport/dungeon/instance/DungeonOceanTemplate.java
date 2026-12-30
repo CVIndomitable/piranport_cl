@@ -19,7 +19,7 @@ import java.util.zip.GZIPInputStream;
 
 /** 一个节点的完整方块快照。PPO1 按区块 Z、X、区段 Y 索引，相同的 16³ 区段只存一份。 */
 final class DungeonOceanTemplate {
-    private static final String RESOURCE = "/data/piranport/dungeon_templates/ocean.bin.gz";
+    private static final String RESOURCE = "/data/piranportr/dungeon_templates/ocean.bin.gz";
     private static final int SIDE = DungeonConstants.NODE_AREA_SIZE / 16;
     private static final int MIN_SECTION = -4;
     private static final int SECTIONS = 24;

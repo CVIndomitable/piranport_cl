@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "create:pressing",
+  "ingredients": [
+    {
+      "item": "piranportr:aluminum_ingot"
+    }
+  ],
+  "results": [
+    {
+      "id": "piranportr:aluminum_sheet",
+      "count": 1
+    }
+  ]
+}

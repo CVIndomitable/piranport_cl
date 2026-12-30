@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/us_mk16dp_twin_6inch_gun_mounted",
+  "textures": {
+    "muzzle": "piranportr:item/us_mk16dp_twin_6inch_gun_turret_loaded"
+  }
+}

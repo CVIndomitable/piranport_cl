@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "piranport:item/japanese_single_152mm_gun"
-  }
-}

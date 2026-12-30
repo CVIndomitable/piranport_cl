@@ -67,7 +67,7 @@ public class ReloadHelper {
         if (!(launcherStack.getItem() instanceof TorpedoLauncherItem launcher)) return;
 
         if (launcherStack.has(ModDataComponents.PENDING_TORPEDO_RELOAD.get())) {
-            player.displayClientMessage(Component.translatable("message.piranport.already_reloading"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.already_reloading"), true);
             return;
         }
         boolean enhanced = TransformationManager.hasTorpedoReloadEquipped(player, coreStack);
@@ -80,9 +80,9 @@ public class ReloadHelper {
         if (current.hasAmmo() && current.count() >= tubeCount) {
             WeaponCooldown wc = launcherStack.getOrDefault(ModDataComponents.WEAPON_COOLDOWN.get(), WeaponCooldown.EMPTY);
             if (wc.isOnCooldown(player.level().getGameTime())) {
-                player.displayClientMessage(Component.translatable("message.piranport.already_reloading"), true);
+                player.displayClientMessage(Component.translatable("message.piranportr.already_reloading"), true);
             } else {
-                player.displayClientMessage(Component.translatable("message.piranport.already_loaded"), true);
+                player.displayClientMessage(Component.translatable("message.piranportr.already_loaded"), true);
             }
             return;
         }
@@ -125,7 +125,7 @@ public class ReloadHelper {
             infinite = torpedoType != null;
         }
         if (torpedoType == null) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return;
         }
         if (!infinite) infinite = CreativeAmmoCache.isInfinite(player, torpedoType);
@@ -155,12 +155,12 @@ public class ReloadHelper {
         // 管内残留旧弹种时禁止混装：残留弹的 LoadedAmmo 是按旧 ammoId 记的，
         // 直接覆盖成新弹种会让库存里的旧鱼雷"静默变成"新鱼雷（既不消耗也不退还）。
         if (current.hasAmmo() && !ammoId.equals(current.ammoItemId())) {
-            player.displayClientMessage(Component.translatable("message.piranport.must_be_empty_to_reload"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.must_be_empty_to_reload"), true);
             return;
         }
 
         if (!hasTorpedoAmmoSource(infinite, available, needed)) {
-            player.displayClientMessage(Component.translatable("message.piranport.insufficient_same_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.insufficient_same_ammo"), true);
             return;
         }
 
@@ -183,7 +183,7 @@ public class ReloadHelper {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5f, 1.4f);
         if (enhanced) {
-            player.displayClientMessage(Component.translatable("message.piranport.reload_start"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.reload_start"), true);
         }
     }
 
@@ -194,19 +194,19 @@ public class ReloadHelper {
         if (player.level().isClientSide() || !player.isAlive()) return;
         var cooldown = launcherStack.getOrDefault(ModDataComponents.WEAPON_COOLDOWN.get(), WeaponCooldown.EMPTY);
         if (cooldown.isOnCooldown(player.level().getGameTime())) {
-            player.displayClientMessage(Component.translatable("message.piranport.already_reloading"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.already_reloading"), true);
             return;
         }
         LoadedAmmo loaded = launcherStack.getOrDefault(ModDataComponents.LOADED_AMMO.get(), LoadedAmmo.EMPTY);
         if (loaded.hasAmmo()) {
-            player.displayClientMessage(Component.translatable("message.piranport.already_loaded"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.already_loaded"), true);
             return;
         }
         Item ammo = launcher.getAmmoItem();
         boolean infinite = CreativeAmmoCache.isInfinite(player, ammo);
         int ammoSlot = findAmmoSlot(inv, ammo, weaponSlot, coreSlot);
         if (!hasAmmoSource(infinite, ammoSlot < 0 ? 0 : 1, 1)) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return;
         }
         if (ammoSlot >= 0 && !infinite) {
@@ -217,7 +217,7 @@ public class ReloadHelper {
         launcherStack.set(ModDataComponents.LOADED_AMMO.get(), new LoadedAmmo(1, ammoId));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5f, 1.4f);
-        player.displayClientMessage(Component.translatable("message.piranport.reload_start"), true);
+        player.displayClientMessage(Component.translatable("message.piranportr.reload_start"), true);
     }
 
     /** R 键给深弹发射器装入完整一轮。 */
@@ -227,12 +227,12 @@ public class ReloadHelper {
         if (player.level().isClientSide() || !player.isAlive()) return;
         var cooldown = launcherStack.getOrDefault(ModDataComponents.WEAPON_COOLDOWN.get(), WeaponCooldown.EMPTY);
         if (cooldown.isOnCooldown(player.level().getGameTime())) {
-            player.displayClientMessage(Component.translatable("message.piranport.already_reloading"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.already_reloading"), true);
             return;
         }
         LoadedAmmo loaded = launcherStack.getOrDefault(ModDataComponents.LOADED_AMMO.get(), LoadedAmmo.EMPTY);
         if (loaded.hasAmmo()) {
-            player.displayClientMessage(Component.translatable("message.piranport.already_loaded"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.already_loaded"), true);
             return;
         }
         Item ammo = com.piranport.registry.ModItems.DEPTH_CHARGE.get();
@@ -240,7 +240,7 @@ public class ReloadHelper {
         boolean infinite = CreativeAmmoCache.isInfinite(player, ammo);
         int available = countAmmo(inv, ammo, weaponSlot, coreSlot);
         if (!hasAmmoSource(infinite, available, needed)) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return;
         }
         if (!infinite) {
@@ -250,7 +250,7 @@ public class ReloadHelper {
                 BuiltInRegistries.ITEM.getKey(ammo).toString()));
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5f, 1.4f);
-        player.displayClientMessage(Component.translatable("message.piranport.reload_start"), true);
+        player.displayClientMessage(Component.translatable("message.piranportr.reload_start"), true);
     }
 
     private static int findAmmoSlot(Inventory inv, Item ammo, int weaponSlot, int coreSlot) {

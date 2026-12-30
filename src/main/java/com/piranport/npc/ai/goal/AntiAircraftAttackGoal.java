@@ -187,7 +187,7 @@ public class AntiAircraftAttackGoal extends Goal {
         }
 
         MissileEntity missile = new MissileEntity(mob.level(), type, damage, 0.0f, 0.0f,
-                "piranport:missile_projectile_anti_air");
+                "piranportr:missile_projectile_anti_air");
         missile.setOwner(mob);
         missile.setPos(eye.x, eye.y, eye.z);
         // ANTI_AIR 的 isValidTarget 对 AircraftEntity 直接返回 true；手动目标会跳过自动搜索。

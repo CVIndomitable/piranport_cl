@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
  * {@code TorpedoAttackGoal}。</p>
  *
  * <p>主炮装填/伤害/鱼雷伤害/索敌距离刻意不覆写，统一由基类读取
- * {@code data/piranport/npc/deep_ocean/torpedo_cruiser.json}。</p>
+ * {@code data/piranportr/npc/deep_ocean/torpedo_cruiser.json}。</p>
  */
 public class DeepOceanTorpedoCruiserEntity extends AbstractDeepOceanEntity {
 

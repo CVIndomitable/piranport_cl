@@ -11,9 +11,9 @@ class AircraftVisualRegistryTest {
         AircraftVisualRegistry.AircraftVisual f4f = AircraftVisualRegistry.resolve("f4f");
 
         assertEquals(AircraftVisualRegistry.ModelKind.B25, b25.modelKind());
-        assertEquals("piranport:textures/entity/b25.png", b25.texture().toString());
+        assertEquals("piranportr:textures/entity/b25.png", b25.texture().toString());
         assertEquals(AircraftVisualRegistry.ModelKind.F4F, f4f.modelKind());
-        assertEquals("piranport:textures/entity/f4f.png", f4f.texture().toString());
+        assertEquals("piranportr:textures/entity/f4f.png", f4f.texture().toString());
     }
 
     @Test
@@ -23,7 +23,7 @@ class AircraftVisualRegistryTest {
         assertEquals(AircraftVisualRegistry.ModelKind.F4F,
                 AircraftVisualRegistry.resolve("fighter").modelKind());
         assertEquals(AircraftVisualRegistry.ModelKind.B25,
-                AircraftVisualRegistry.resolve("piranport:b25").modelKind());
+                AircraftVisualRegistry.resolve("piranportr:b25").modelKind());
     }
 
     @Test
@@ -42,10 +42,10 @@ class AircraftVisualRegistryTest {
     @Test
     void carrierAirframesResolveTheirOwnLayerAndTexture() {
         for (String id : com.piranport.aviation.AircraftVisualIds.CARRIER_AIRFRAMES) {
-            var visual = AircraftVisualRegistry.resolve("piranport:" + id);
+            var visual = AircraftVisualRegistry.resolve("piranportr:" + id);
             assertEquals(id, visual.id());
             assertEquals(id, visual.modelKind().name().toLowerCase(java.util.Locale.ROOT));
-            assertEquals("piranport:textures/entity/" + id + ".png", visual.texture().toString());
+            assertEquals("piranportr:textures/entity/" + id + ".png", visual.texture().toString());
             com.piranport.client.model.CarrierAirframeModel.definition(id).bakeRoot().getChild("body");
         }
     }
@@ -56,7 +56,7 @@ class AircraftVisualRegistryTest {
 
         assertEquals(AircraftVisualRegistry.ModelKind.F4F, fallback.modelKind());
         assertEquals("f4f", fallback.id());
-        assertEquals("piranport:textures/entity/f4f.png", fallback.texture().toString());
+        assertEquals("piranportr:textures/entity/f4f.png", fallback.texture().toString());
         assertEquals(AircraftVisualRegistry.ModelKind.F4F,
                 AircraftVisualRegistry.resolve((String) null).modelKind());
     }

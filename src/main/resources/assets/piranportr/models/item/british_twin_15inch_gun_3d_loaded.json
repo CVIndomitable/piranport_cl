@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/british_twin_15inch_gun_3d",
+  "textures": {
+    "muzzle_empty": "piranportr:item/british_twin_15inch_gun_muzzle_loaded"
+  }
+}

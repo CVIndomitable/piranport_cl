@@ -26,9 +26,9 @@ public class DeployMedalItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.piranport.deploy_medal.chapter", chapterNumber)
+        tooltip.add(Component.translatable("tooltip.piranportr.deploy_medal.chapter", chapterNumber)
                 .withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.translatable("tooltip.piranport.deploy_medal.use")
+        tooltip.add(Component.translatable("tooltip.piranportr.deploy_medal.use")
                 .withStyle(ChatFormatting.GRAY));
     }
 }

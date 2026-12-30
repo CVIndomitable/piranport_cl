@@ -41,7 +41,7 @@ public final class DepthChargeFireStrategy {
         ItemStack launcherStack = weaponSlot == 40 ? inv.offhand.get(0) : inv.items.get(weaponSlot);
         // 耐久打满后发射器停在损坏状态而不销毁；损坏后不能继续发射。
         if (WeaponDurabilityBar.isBroken(launcherStack)) {
-            player.displayClientMessage(Component.translatable("message.piranport.weapon_damaged"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.weapon_damaged"), true);
             return;
         }
         int chargeCount = launcher.getChargeCount();
@@ -56,7 +56,7 @@ public final class DepthChargeFireStrategy {
         // 弹药库勾选深弹时视为无限，不要求发射器预先装填。
         boolean infinite = CreativeAmmoCache.isInfinite(player, ModItems.DEPTH_CHARGE.get());
         if (!infinite && (!loaded.hasAmmo() || loaded.count() < chargeCount)) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return;
         }
         if (loaded.hasAmmo()) launcherStack.remove(ModDataComponents.LOADED_AMMO.get());

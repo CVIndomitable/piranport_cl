@@ -1,0 +1,155 @@
+{
+  "stage_id": "delusion_1",
+  "chapter": "chapter_event_delusion",
+  "display_name": "delusion_1 制空权夺取",
+  "nodes": {
+    "A": {
+      "type": "battle",
+      "terrain_type": "T1",
+      "display_x": 30,
+      "display_y": 200,
+      "victory": "kill_all",
+      "enemies": "main_delusion_1_a",
+      "waves": 1,
+      "branch_default": "B",
+      "branches": [
+        {
+          "to": "C",
+          "when": {}
+        }
+      ]
+    },
+    "B": {
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 95,
+      "display_y": 130,
+      "victory": "capture_flag",
+      "capture_radius": 16,
+      "enemies": "main_delusion_1_b",
+      "waves": 1
+    },
+    "C": {
+      "type": "detour",
+      "terrain_type": "T3",
+      "display_x": 160,
+      "display_y": 270,
+      "detour": {
+        "target_offset": [
+          184,
+          0,
+          0
+        ]
+      },
+      "enemies": "main_delusion_1_c",
+      "waves": 1
+    },
+    "D": {
+      "type": "resource",
+      "terrain_type": "T1",
+      "display_x": 225,
+      "display_y": 130,
+      "rewards": [
+        {
+          "item": "minecraft:iron_ingot",
+          "count": 16
+        },
+        {
+          "item": "piranportr:fuel",
+          "count": 2
+        }
+      ],
+      "branch_default": "E",
+      "branches": [
+        {
+          "to": "F",
+          "when": {
+            "role": "防空"
+          }
+        }
+      ]
+    },
+    "E": {
+      "type": "battle",
+      "terrain_type": "T2",
+      "display_x": 290,
+      "display_y": 270,
+      "victory": "kill_all",
+      "enemies": "main_delusion_1_e",
+      "waves": 1
+    },
+    "F": {
+      "type": "battle",
+      "terrain_type": "T1",
+      "display_x": 355,
+      "display_y": 130,
+      "victory": "kill_all",
+      "enemies": "main_delusion_1_f",
+      "waves": 1
+    },
+    "G": {
+      "type": "boss",
+      "terrain_type": "T1",
+      "display_x": 420,
+      "display_y": 200,
+      "enemies": "main_delusion_1_g",
+      "waves": 1
+    }
+  },
+  "edges": [
+    {
+      "from": "A",
+      "to": "B"
+    },
+    {
+      "from": "A",
+      "to": "C"
+    },
+    {
+      "from": "B",
+      "to": "D"
+    },
+    {
+      "from": "C",
+      "to": "D"
+    },
+    {
+      "from": "D",
+      "to": "E"
+    },
+    {
+      "from": "D",
+      "to": "F"
+    },
+    {
+      "from": "E",
+      "to": "F"
+    },
+    {
+      "from": "F",
+      "to": "G"
+    }
+  ],
+  "start_node": "A",
+  "boss_nodes": [
+    "G"
+  ],
+  "victory_conditions": [
+    "kill_boss"
+  ],
+  "victory_objectives": {
+    "require_all_nodes_cleared": false
+  },
+  "checkpoints": [
+    {
+      "id": "cp_delusion_1_F",
+      "node_id": "F",
+      "pos_x": 12,
+      "pos_y": 64,
+      "pos_z": -12,
+      "facing": "east",
+      "unlock_condition": "boss_defeated"
+    }
+  ],
+  "difficulty_scale": 1.42
+}

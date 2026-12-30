@@ -193,7 +193,7 @@ public class CannonHandler implements WeaponHandler {
         if (now - lastTagDriftLogTick < TAG_DRIFT_LOG_INTERVAL_TICKS) return;
         lastTagDriftLogTick = now;
         PiranPort.LOGGER.warn("[女仆火炮] 弹药定义与标签 {} 不一致：物品注册 id {}（当前表现为女仆无法使用该弹）。"
-                + "请同步 data/piranport/tags/item/ 下的标签 JSON 与 AmmoDefinitionService。",
+                + "请同步 data/piranportr/tags/item/ 下的标签 JSON 与 AmmoDefinitionService。",
                 tag.location(), BuiltInRegistries.ITEM.getKey(probe.getItem()));
     }
 }

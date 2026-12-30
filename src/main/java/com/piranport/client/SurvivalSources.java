@@ -118,11 +118,11 @@ public final class SurvivalSources {
 
     public static List<String> keys(ItemStack stack) {
         var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return id.getNamespace().equals("piranport") ? SOURCES.getOrDefault(id.getPath(), List.of()) : List.of();
+        return id.getNamespace().equals("piranportr") ? SOURCES.getOrDefault(id.getPath(), List.of()) : List.of();
     }
 
     public static Component text(String key) {
-        String translation = "tooltip.piranport.source." + key;
+        String translation = "tooltip.piranportr.source." + key;
         return "special_weapon".equals(key)
                 ? Component.translatable(translation, VillagerTradeHandler.SPECIAL_WEAPON_PRICE)
                 : Component.translatable(translation);
@@ -130,7 +130,7 @@ public final class SurvivalSources {
 
     public static void forEach(BiConsumer<ItemStack, Component[]> consumer) {
         SOURCES.forEach((id, keys) -> {
-            var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("piranport", id));
+            var item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("piranportr", id));
             consumer.accept(new ItemStack(item), keys.stream().map(SurvivalSources::text).toArray(Component[]::new));
         });
     }

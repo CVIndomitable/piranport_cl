@@ -62,7 +62,7 @@ public record SwitchAmmoPayload(String ammoItemId) implements CustomPacketPayloa
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                     ModSounds.AMMO_SWITCH.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
             player.displayClientMessage(
-                    Component.translatable("message.piranport.ammo_switched",
+                    Component.translatable("message.piranportr.ammo_switched",
                             ammoItem.getDescription()), true);
         });
     }

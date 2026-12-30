@@ -20,7 +20,7 @@ import java.util.Arrays;
 
 /** 用同一视角对照核心与快捷栏；每个关键帧完整描述一套搭配，支持拖回重看。 */
 final class RiggingAppearanceOverlay extends PonderElementBase implements PonderOverlayElement {
-    private static final String PREFIX = "piranport.ponder.rigging_appearance.";
+    private static final String PREFIX = "piranportr.ponder.rigging_appearance.";
     private static final int DURATION = 104;
     private static final String SMALL = "small_ship_core", LARGE = "large_ship_core";
     private static final String LIGHT = "single_small_gun", HEAVY = "british_triple_16inch_gun";
@@ -28,8 +28,8 @@ final class RiggingAppearanceOverlay extends PonderElementBase implements Ponder
 
     private record Look(String key, ItemStack core, ItemStack... items) {
         Look(String key, String core, String... ids) {
-            this(key, PortScenes.item("piranport:" + core), Arrays.stream(ids)
-                    .map(id -> PortScenes.item("piranport:" + id)).toArray(ItemStack[]::new));
+            this(key, PortScenes.item("piranportr:" + core), Arrays.stream(ids)
+                    .map(id -> PortScenes.item("piranportr:" + id)).toArray(ItemStack[]::new));
         }
 
         ItemStack slot(int i) {

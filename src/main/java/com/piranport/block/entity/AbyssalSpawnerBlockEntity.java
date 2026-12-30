@@ -29,7 +29,7 @@ import java.util.UUID;
  * <p>
  * NBT fields (set in structure template via data command block):
  * <ul>
- *   <li>{@code entityType} — registry id, e.g. "piranport:deep_ocean_destroyer"</li>
+ *   <li>{@code entityType} — registry id, e.g. "piranportr:deep_ocean_destroyer"</li>
  *   <li>{@code count} — number to spawn (1-4)</li>
  *   <li>{@code clusterUUID} — shared fleet group id (string, auto-generated if absent)</li>
  *   <li>{@code patrolRadius} — patrol wander radius</li>
@@ -40,7 +40,7 @@ import java.util.UUID;
  */
 public class AbyssalSpawnerBlockEntity extends BlockEntity {
 
-    private String entityTypeId = "piranport:deep_ocean_destroyer";
+    private String entityTypeId = "piranportr:deep_ocean_destroyer";
     private int count = 1;
     private UUID clusterUUID = null;
     private float patrolRadius = 16.0f;

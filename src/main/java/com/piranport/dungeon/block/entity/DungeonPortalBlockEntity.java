@@ -160,20 +160,20 @@ public class DungeonPortalBlockEntity extends BlockEntity {
         if (instanceId != null) return;
         if (frame == null) {
             player.displayClientMessage(
-                    Component.translatable("block.piranport.dungeon_portal.incomplete_structure"), true);
+                    Component.translatable("block.piranportr.dungeon_portal.incomplete_structure"), true);
             return;
         }
         BlockPos lecternPos = findKeyedLectern();
         if (lecternPos == null) {
             // 门框立起来了但没挂持钥匙的讲台——这是最容易被当成 bug 的状态，必须提示。
             player.displayClientMessage(
-                    Component.translatable("block.piranport.dungeon_portal.waiting_for_activation"), true);
+                    Component.translatable("block.piranportr.dungeon_portal.waiting_for_activation"), true);
             return;
         }
         // 副本/17 §三：入口传送门已作废，书台本身就是入口。门不再调用 DungeonEntryService.enter，
         // 只把玩家引到书台（方块注册保留，旧存档里的门不会变成未知方块）。
         player.displayClientMessage(
-                Component.translatable("block.piranport.dungeon_lectern.use_lectern"), true);
+                Component.translatable("block.piranportr.dungeon_lectern.use_lectern"), true);
     }
 
     /** 玩家离开开口后清掉去重标记，使其可以再次进门。 */

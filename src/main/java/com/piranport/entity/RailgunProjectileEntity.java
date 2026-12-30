@@ -70,8 +70,8 @@ public class RailgunProjectileEntity extends ThrowableItemProjectile {
     private void notifyOwner(Entity target) {
         Entity owner = getOwner();
         if (!(owner instanceof Player player)) return;
-        Component weaponName = Component.translatable("item.piranport.mysterious_weapon");
-        String key = target.isAlive() ? "message.piranport.weapon_hit" : "message.piranport.weapon_kill";
+        Component weaponName = Component.translatable("item.piranportr.mysterious_weapon");
+        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
         com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 

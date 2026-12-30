@@ -115,7 +115,7 @@ final class PlayerFuelTick {
             // 燃料耗尽同样是正常解除：召回并返还飞机物品。
             PlayerAircraftHelper.recallAircraftToInventory(player);
             player.displayClientMessage(
-                    Component.translatable("message.piranport.fuel_depleted"), true);
+                    Component.translatable("message.piranportr.fuel_depleted"), true);
             return;
         }
 

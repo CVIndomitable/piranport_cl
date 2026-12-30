@@ -1,0 +1,21 @@
+{
+  "enemy_set_id": "delusion_4_b",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_high_battleship",
+      "count": 2
+    },
+    {
+      "entity": "piranportr:deep_ocean_carrier",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_light_cruiser",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_destroyer",
+      "count": 1
+    }
+  ]
+}

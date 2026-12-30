@@ -188,7 +188,7 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     private static List<Row> buildRows(DungeonPortalEntity entity, NodeData source, NodeData targetNode,
                                        BranchDoors.Door door) {
         String target = entity.getTargetNodeId();
-        if (targetNode == null) return List.of(new Row(Component.translatable("dungeon.piranport.node_type.portal"), COLOR_TITLE));
+        if (targetNode == null) return List.of(new Row(Component.translatable("dungeon.piranportr.node_type.portal"), COLOR_TITLE));
         BranchDoors.State state = door == null ? null : door.state();
 
         List<Row> rows = new ArrayList<>();
@@ -197,27 +197,27 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
                 state == null || state == BranchDoors.State.LIT ? COLOR_TITLE : COLOR_DIM));
 
         if (state == BranchDoors.State.PASSED) {
-            rows.add(new Row(Component.translatable("dungeon.piranport.branch.passed"), COLOR_DIM));
+            rows.add(new Row(Component.translatable("dungeon.piranportr.branch.passed"), COLOR_DIM));
             return rows;
         }
         if (cleared) {
-            rows.add(new Row(Component.translatable("dungeon.piranport.branch.cleared"), COLOR_DIM));
+            rows.add(new Row(Component.translatable("dungeon.piranportr.branch.cleared"), COLOR_DIM));
             return rows;
         }
 
         if (targetNode.effect()!=NodeData.Effect.NONE) {
             rows.add(new Row(DungeonNodeMapRenderer.effectName(targetNode), COLOR_OBJECTIVE));
         } else if ("7-5".equals(entity.getStageId()) && "B".equals(target)) {
-            rows.add(new Row(Component.translatable("dungeon.piranport.branch.air_route"), COLOR_OBJECTIVE));
+            rows.add(new Row(Component.translatable("dungeon.piranportr.branch.air_route"), COLOR_OBJECTIVE));
         }
         // 站房只提示柜台目标，不在进房时结算。
         if (targetNode.type() == NodeData.NodeType.RESOURCE) {
-            rows.add(new Row(Component.translatable("dungeon.piranport.branch.supply"), COLOR_OBJECTIVE));
+            rows.add(new Row(Component.translatable("dungeon.piranportr.branch.supply"), COLOR_OBJECTIVE));
         } else if (targetNode.type() == NodeData.NodeType.COST) {
             for (NodeData.CostEntry cost : targetNode.cost()) {
                 var item = cost.resolvedItem();
                 Component name = item == null ? Component.literal(cost.item()) : item.getDescription();
-                rows.add(new Row(Component.translatable("dungeon.piranport.branch.toll", name, cost.count()),
+                rows.add(new Row(Component.translatable("dungeon.piranportr.branch.toll", name, cost.count()),
                         COLOR_OBJECTIVE));
             }
         } else if (!entity.getObjectiveKey().isBlank()) {
@@ -239,11 +239,11 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
 
     private static String nodeTypeKey(NodeData.NodeType type) {
         return switch (type) {
-            case BATTLE -> "dungeon.piranport.node_type.battle";
-            case BOSS -> "dungeon.piranport.node_type.boss";
-            case RESOURCE -> "dungeon.piranport.node_type.resource";
-            case COST -> "dungeon.piranport.node_type.cost";
-            case DETOUR -> "dungeon.piranport.node_type.detour";
+            case BATTLE -> "dungeon.piranportr.node_type.battle";
+            case BOSS -> "dungeon.piranportr.node_type.boss";
+            case RESOURCE -> "dungeon.piranportr.node_type.resource";
+            case COST -> "dungeon.piranportr.node_type.cost";
+            case DETOUR -> "dungeon.piranportr.node_type.detour";
         };
     }
 

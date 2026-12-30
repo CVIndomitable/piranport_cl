@@ -204,13 +204,13 @@ public class DungeonLecternBlock extends BaseEntityBlock {
             lecternBE.refreshStatus();
             if (!LecternPattern.canWithdraw(lecternBE.getStatus())) {
                 serverPlayer.displayClientMessage(
-                        Component.translatable("block.piranport.dungeon_lectern.key_locked"), true);
+                        Component.translatable("block.piranportr.dungeon_lectern.key_locked"), true);
                 return;
             }
             lecternBE.extractKey(serverPlayer);
         } else {
             serverPlayer.displayClientMessage(
-                    Component.translatable("block.piranport.dungeon_lectern.no_key_to_take"), true);
+                    Component.translatable("block.piranportr.dungeon_lectern.no_key_to_take"), true);
         }
     }
 
@@ -218,14 +218,14 @@ public class DungeonLecternBlock extends BaseEntityBlock {
     private static void openLectern(ServerPlayer player, BlockPos pos, DungeonLecternBlockEntity lecternBE) {
         lecternBE.refreshStatus();
         if (lecternBE.getQueueAhead() > 0) {
-            player.displayClientMessage(Component.translatable("block.piranport.dungeon_lectern.label.queued",
+            player.displayClientMessage(Component.translatable("block.piranportr.dungeon_lectern.label.queued",
                     lecternBE.getQueueAhead()), true);
             return;
         }
         String blocked = switch (lecternBE.getStatus()) {
-            case EMPTY -> "block.piranport.dungeon_lectern.no_key";
-            case BUILDING -> "block.piranport.dungeon_lectern.building";
-            case INVALID -> "block.piranport.dungeon_lectern.invalid_key";
+            case EMPTY -> "block.piranportr.dungeon_lectern.no_key";
+            case BUILDING -> "block.piranportr.dungeon_lectern.building";
+            case INVALID -> "block.piranportr.dungeon_lectern.invalid_key";
             case READY -> null;
         };
         if (blocked != null) {

@@ -297,10 +297,10 @@ class BlueprintChestMenuTest {
                 if (group.blueprint()) {
                     assertFalse(bench.startCrafting(), id);
                     var slot = WeaponWorkbenchBlockEntity.BLUEPRINT_SLOT;
-                    var wrong = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("piranport:b25_bomber_blueprint")).orElseThrow();
+                    var wrong = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("piranportr:b25_bomber_blueprint")).orElseThrow();
                     bench.getItemHandler().setStackInSlot(slot, new ItemStack(wrong));
                     assertFalse(bench.startCrafting(), id);
-                    var matching = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("piranport:" + id + "_blueprint")).orElseThrow();
+                    var matching = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("piranportr:" + id + "_blueprint")).orElseThrow();
                     bench.getItemHandler().setStackInSlot(slot, new ItemStack(matching));
                 }
                 assertTrue(bench.startCrafting(), id);
@@ -378,10 +378,10 @@ class BlueprintChestMenuTest {
             assertFalse(bench.startCrafting(), id);
             String other = advanced ? "improved_sonar" : "advanced_sonar";
             slots.setStackInSlot(WeaponWorkbenchBlockEntity.BLUEPRINT_SLOT, BuiltInRegistries.ITEM
-                    .getOptional(ResourceLocation.parse("piranport:" + other + "_blueprint")).orElseThrow().getDefaultInstance());
+                    .getOptional(ResourceLocation.parse("piranportr:" + other + "_blueprint")).orElseThrow().getDefaultInstance());
             assertFalse(bench.startCrafting(), id);
             slots.setStackInSlot(WeaponWorkbenchBlockEntity.BLUEPRINT_SLOT, BuiltInRegistries.ITEM
-                    .getOptional(ResourceLocation.parse("piranport:" + id + "_blueprint")).orElseThrow().getDefaultInstance());
+                    .getOptional(ResourceLocation.parse("piranportr:" + id + "_blueprint")).orElseThrow().getDefaultInstance());
             slots.setStackInSlot(WeaponWorkbenchBlockEntity.MATERIAL_START, new ItemStack(Items.IRON_INGOT, 7));
             assertFalse(bench.startCrafting(), id);
             slots.setStackInSlot(WeaponWorkbenchBlockEntity.MATERIAL_START, inputs.getFirst());

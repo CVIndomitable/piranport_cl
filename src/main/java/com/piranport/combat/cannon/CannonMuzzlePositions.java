@@ -40,7 +40,7 @@ public final class CannonMuzzlePositions {
         }
         var mount = RiggingGeometry.sideMount(socket);
         var itemId = BuiltInRegistries.ITEM.getKey(weapon.getItem());
-        String model = itemId.getNamespace().equals("piranport") ? itemId.getPath() : "";
+        String model = itemId.getNamespace().equals("piranportr") ? itemId.getPath() : "";
         Vec3 feet = player.position();
         Vec3 eye = player.getEyePosition();
         float yaw = player.yBodyRot;

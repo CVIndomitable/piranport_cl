@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/swedish_triple_152mm_gun_held",
+  "textures": {
+    "muzzle": "piranportr:item/swedish_triple_152mm_gun_turret_loaded"
+  }
+}

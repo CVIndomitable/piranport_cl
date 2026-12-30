@@ -65,7 +65,7 @@ class AmmoDefinitionReloadListenerTest {
                 "large_type3_shell", "mk23_nuclear_shell");
         Gson gson = new Gson();
         for (String id : ids) {
-            String resource = "data/piranport/ammo/" + id + ".json";
+            String resource = "data/piranportr/ammo/" + id + ".json";
             try (InputStream stream = getClass().getClassLoader().getResourceAsStream(resource)) {
                 assertNotNull(stream, "missing ammo definition resource: " + resource);
                 var json = gson.fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8),
@@ -81,6 +81,6 @@ class AmmoDefinitionReloadListenerTest {
     }
 
     private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath("piranport", path);
+        return ResourceLocation.fromNamespaceAndPath("piranportr", path);
     }
 }

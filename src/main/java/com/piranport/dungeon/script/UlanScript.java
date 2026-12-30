@@ -93,8 +93,8 @@ public class UlanScript implements DungeonScript {
         if (spawned) return;
         spawned = true;
         String entityId = UlanActivityRules.VARIANT_AVIATION.equals(variant)
-                ? "piranport:deep_ocean_battleship"
-                : "piranport:deep_ocean_supply";
+                ? "piranportr:deep_ocean_battleship"
+                : "piranportr:deep_ocean_supply";
         Entity entity = NodeBattleField.createEntity(level, entityId);
         if (entity == null) {
             PiranPort.LOGGER.warn("[Ulan] 无法生成 {}，直接完成关卡", entityId);

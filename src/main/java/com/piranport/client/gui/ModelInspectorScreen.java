@@ -74,7 +74,7 @@ public final class ModelInspectorScreen extends Screen {
     private int previewBottom;
 
     public ModelInspectorScreen() {
-        super(Component.translatable("gui.piranport.debug_terminal.models"));
+        super(Component.translatable("gui.piranportr.debug_terminal.models"));
     }
 
     @Override
@@ -392,7 +392,7 @@ public final class ModelInspectorScreen extends Screen {
     }
 
     private static Component label(String key) {
-        return Component.translatable("gui.piranport.model_inspector." + key);
+        return Component.translatable("gui.piranportr.model_inspector." + key);
     }
 
     private final class InspectorList extends ObjectSelectionList<Row> {

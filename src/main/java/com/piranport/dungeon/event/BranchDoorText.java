@@ -21,31 +21,31 @@ public final class BranchDoorText {
         List<Line> lines = new ArrayList<>();
         if (rule.hull() != null) {
             lines.add(new Line(BranchEvaluator.HULL, Component.translatable(
-                    "dungeon.piranport.branch.hull." + rule.hull().toLowerCase(Locale.ROOT))));
+                    "dungeon.piranportr.branch.hull." + rule.hull().toLowerCase(Locale.ROOT))));
         }
         if (rule.escorts() != null) {
             String expr = rule.escorts().trim();
             Component text = expr.startsWith(">=")
-                    ? Component.translatable("dungeon.piranport.branch.cond.escorts_min", expr.substring(2).trim())
-                    : Component.translatable("dungeon.piranport.branch.cond.escorts_expr", expr);
+                    ? Component.translatable("dungeon.piranportr.branch.cond.escorts_min", expr.substring(2).trim())
+                    : Component.translatable("dungeon.piranportr.branch.cond.escorts_expr", expr);
             lines.add(new Line(BranchEvaluator.ESCORTS, text));
         }
         if (rule.openUntilCleared() != null) {
             lines.add(new Line(BranchEvaluator.ROLE, Component.translatable(
-                    "dungeon.piranport.branch.cond.open_until", rule.openUntilCleared())));
+                    "dungeon.piranportr.branch.cond.open_until", rule.openUntilCleared())));
         } else if (rule.role() != null) {
             lines.add(new Line(BranchEvaluator.ROLE,
-                    Component.translatable("dungeon.piranport.branch.cond.role", rule.role())));
+                    Component.translatable("dungeon.piranportr.branch.cond.role", rule.role())));
         }
         if (rule.carry() != null) {
             lines.add(new Line(BranchEvaluator.CARRY,
-                    Component.translatable("dungeon.piranport.branch.cond.carry", itemName(rule.carry()))));
+                    Component.translatable("dungeon.piranportr.branch.cond.carry", itemName(rule.carry()))));
         }
         return lines;
     }
 
     public static Component join(List<Component> parts) {
-        Component separator = Component.translatable("dungeon.piranport.branch.cond.join");
+        Component separator = Component.translatable("dungeon.piranportr.branch.cond.join");
         Component out = Component.empty();
         for (int i = 0; i < parts.size(); i++) {
             if (i > 0) out = out.copy().append(separator);

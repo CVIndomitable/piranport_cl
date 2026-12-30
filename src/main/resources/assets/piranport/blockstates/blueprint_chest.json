@@ -1,8 +1,0 @@
-{
-  "variants": {
-    "facing=north": { "model": "piranport:block/blueprint_chest" },
-    "facing=south": { "model": "piranport:block/blueprint_chest", "y": 180 },
-    "facing=east":  { "model": "piranport:block/blueprint_chest", "y": 90 },
-    "facing=west":  { "model": "piranport:block/blueprint_chest", "y": 270 }
-  }
-}

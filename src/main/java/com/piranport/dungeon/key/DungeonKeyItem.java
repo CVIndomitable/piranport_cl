@@ -100,7 +100,7 @@ public class DungeonKeyItem extends Item {
         DungeonProgress progress = stack.getOrDefault(
                 ModDataComponents.DUNGEON_PROGRESS.get(), DungeonProgress.EMPTY);
         if (!progress.clearedNodes().isEmpty()) {
-            tooltip.add(Component.translatable("item.piranport.dungeon_key.progress",
+            tooltip.add(Component.translatable("item.piranportr.dungeon_key.progress",
                     progress.clearedNodes().size()).withStyle(ChatFormatting.AQUA));
         }
     }

@@ -1,0 +1,13 @@
+{
+  "processors": [
+    {
+      "processor_type": "piranportr:loot_chest_processor",
+      "loot_table": "piranportr:chests/abyssal_base"
+    },
+    {
+      "processor_type": "piranportr:ruin_degradation",
+      "integrity": 0.70,
+      "preserve_footprint": true
+    }
+  ]
+}

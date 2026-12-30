@@ -38,6 +38,6 @@ public final class FollowerFormation {
     }
 
     public static void report(ServerPlayer player, String reason) {
-        player.displayClientMessage(Component.translatable("dungeon.piranport.formation." + reason), true);
+        player.displayClientMessage(Component.translatable("dungeon.piranportr.formation." + reason), true);
     }
 }

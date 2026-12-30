@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "piranportr:item/tenga_empty"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "piranportr:fueled": 1
+      },
+      "model": "piranportr:item/tenga_fueled"
+    }
+  ]
+}

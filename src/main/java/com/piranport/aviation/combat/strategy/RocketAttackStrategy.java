@@ -109,7 +109,7 @@ public final class RocketAttackStrategy implements AttackStrategy {
                         MissileEntity.MissileType.ROCKET,
                         rocketDamage, 0f,
                         ModEquipmentConfig.ROCKET_FIGHTER_EXPLOSION_POWER.get().floatValue(),
-                        "piranport:rocket_ammo");
+                        "piranportr:rocket_ammo");
                 rocket.moveTo(position.x,
                         position.y + ModEquipmentConfig.ROCKET_FIGHTER_SPAWN_Y_OFFSET.get(),
                         position.z, rocket.getYRot(), rocket.getXRot());

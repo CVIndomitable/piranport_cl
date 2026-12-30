@@ -29,7 +29,7 @@ public record SkinRevertPayload() implements CustomPacketPayload {
                 if (currentSkin > 0) {
                     SkinManager.revertSkin(sp);
                     sp.displayClientMessage(
-                            Component.translatable("message.piranport.skin_removed"), true);
+                            Component.translatable("message.piranportr.skin_removed"), true);
                 }
             }
         });

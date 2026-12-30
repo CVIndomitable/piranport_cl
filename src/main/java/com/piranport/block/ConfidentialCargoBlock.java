@@ -36,7 +36,7 @@ public class ConfidentialCargoBlock extends Block {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context,
                                 List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Component.translatable("block.piranport.confidential_cargo.tooltip"));
+        tooltip.add(Component.translatable("block.piranportr.confidential_cargo.tooltip"));
     }
 
     @Override

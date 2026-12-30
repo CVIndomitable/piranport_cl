@@ -1,0 +1,12 @@
+{
+  "processors": [
+    {
+      "processor_type": "piranportr:loot_chest_processor",
+      "loot_table": "piranportr:chests/portal_ruin"
+    },
+    {
+      "processor_type": "piranportr:ruin_degradation",
+      "integrity": 0.85
+    }
+  ]
+}

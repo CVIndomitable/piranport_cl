@@ -158,7 +158,7 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
         if (filled > 0) gfx.fill(left, top, left + filled, top + 10, 0xFF33CC4D);
         gfx.renderOutline(left, top, width, 10, 0xFF101018);
         gfx.drawCenteredString(font,
-                Component.translatable("hud.piranport.dungeon.capture", Math.round(captureProgress)),
+                Component.translatable("hud.piranportr.dungeon.capture", Math.round(captureProgress)),
                 screenWidth / 2, top + 12, 0xFFFFD0D0);
     }
 
@@ -184,7 +184,7 @@ public class DungeonHudLayer implements LayeredDraw.Layer {
         // Current node (top center, below stage name)
         if (!currentNodeName.isEmpty()) {
             gfx.drawCenteredString(font,
-                    Component.translatable("hud.piranport.dungeon.node", currentNodeName),
+                    Component.translatable("hud.piranportr.dungeon.node", currentNodeName),
                     screenWidth / 2, 17, 0xFFAAFFAA);
         }
 

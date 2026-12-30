@@ -514,7 +514,7 @@ public final class NodeBattleField {
             boolean weakened = spec.isFlagship ? suppression >= 3 : ++escortIndex <= Math.min(2, suppression);
             String id = spec.entityId;
             boolean halve = weakened && spec.isFlagship;
-            if (weakened && !spec.isFlagship && id.startsWith("piranport:deep_ocean_high_")) {
+            if (weakened && !spec.isFlagship && id.startsWith("piranportr:deep_ocean_high_")) {
                 String basic = id.replace("deep_ocean_high_", "deep_ocean_");
                 if (BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(basic))) id = basic;
                 else halve = true;
@@ -525,7 +525,7 @@ public final class NodeBattleField {
             applyDungeonDifficulty(entity, instance, node);
             if (spec.lostTransport()) {
                 entity.addTag(LOST_TRANSPORT_TAG);
-                entity.setCustomName(net.minecraft.network.chat.Component.translatable("entity.piranport.lost_transport"));
+                entity.setCustomName(net.minecraft.network.chat.Component.translatable("entity.piranportr.lost_transport"));
                 entity.setCustomNameVisible(true);
             }
 
@@ -593,7 +593,7 @@ public final class NodeBattleField {
 
     /** 《经济/01》迷路的运输舰：复用补给舰战斗数据，靠该标签识别并改掉落。 */
     public static final String LOST_TRANSPORT_TAG = "piranport_lost_transport";
-    private static final String LOST_TRANSPORT_ENTITY = "piranport:deep_ocean_supply";
+    private static final String LOST_TRANSPORT_ENTITY = "piranportr:deep_ocean_supply";
 
     /**
      * 《副本/00》缩放：difficulty_scale（节点级优先、关卡级兜底）同时作用于血量与伤害；
@@ -668,35 +668,35 @@ public final class NodeBattleField {
      */
     private static int entityWeight(String entityId) {
         return switch (entityId) {
-            case "piranport:deep_ocean_flagship" -> 100;
+            case "piranportr:deep_ocean_flagship" -> 100;
             // 特殊 Boss 航母：Boss 应领队
-            case "piranport:deep_ocean_shinano" -> 98;
-            case "piranport:deep_ocean_taihou" -> 97;
-            case "piranport:deep_ocean_zuikaku" -> 96;
-            case "piranport:deep_ocean_high_battleship" -> 94;
-            case "piranport:deep_ocean_battleship" -> 92;
-            case "piranport:deep_ocean_armored_carrier" -> 88;
-            case "piranport:deep_ocean_high_carrier" -> 87;
-            case "piranport:deep_ocean_carrier" -> 86;
-            case "piranport:deep_ocean_high_battle_cruiser" -> 84;
-            case "piranport:deep_ocean_battle_cruiser" -> 83;
-            case "piranport:deep_ocean_high_light_carrier" -> 76;
-            case "piranport:deep_ocean_light_carrier" -> 74;
-            case "piranport:deep_ocean_high_heavy_cruiser" -> 68;
-            case "piranport:deep_ocean_heavy_cruiser" -> 66;
-            case "piranport:deep_ocean_high_air_defense_destroyer" -> 57;
-            case "piranport:deep_ocean_guided_destroyer",
-                 "piranport:deep_ocean_air_destroyer",
-                 "piranport:deep_ocean_air_defense_destroyer" -> 55;
-            case "piranport:deep_ocean_high_torpedo_cruiser",
-                 "piranport:deep_ocean_high_light_cruiser" -> 52;
-            case "piranport:deep_ocean_torpedo_cruiser",
-                 "piranport:deep_ocean_light_cruiser" -> 50;
-            case "piranport:deep_ocean_high_destroyer" -> 42;
-            case "piranport:deep_ocean_destroyer" -> 40;
-            case "piranport:deep_ocean_supply" -> 30;
-            case "piranport:deep_ocean_high_submarine" -> 22;
-            case "piranport:deep_ocean_submarine" -> 20;
+            case "piranportr:deep_ocean_shinano" -> 98;
+            case "piranportr:deep_ocean_taihou" -> 97;
+            case "piranportr:deep_ocean_zuikaku" -> 96;
+            case "piranportr:deep_ocean_high_battleship" -> 94;
+            case "piranportr:deep_ocean_battleship" -> 92;
+            case "piranportr:deep_ocean_armored_carrier" -> 88;
+            case "piranportr:deep_ocean_high_carrier" -> 87;
+            case "piranportr:deep_ocean_carrier" -> 86;
+            case "piranportr:deep_ocean_high_battle_cruiser" -> 84;
+            case "piranportr:deep_ocean_battle_cruiser" -> 83;
+            case "piranportr:deep_ocean_high_light_carrier" -> 76;
+            case "piranportr:deep_ocean_light_carrier" -> 74;
+            case "piranportr:deep_ocean_high_heavy_cruiser" -> 68;
+            case "piranportr:deep_ocean_heavy_cruiser" -> 66;
+            case "piranportr:deep_ocean_high_air_defense_destroyer" -> 57;
+            case "piranportr:deep_ocean_guided_destroyer",
+                 "piranportr:deep_ocean_air_destroyer",
+                 "piranportr:deep_ocean_air_defense_destroyer" -> 55;
+            case "piranportr:deep_ocean_high_torpedo_cruiser",
+                 "piranportr:deep_ocean_high_light_cruiser" -> 52;
+            case "piranportr:deep_ocean_torpedo_cruiser",
+                 "piranportr:deep_ocean_light_cruiser" -> 50;
+            case "piranportr:deep_ocean_high_destroyer" -> 42;
+            case "piranportr:deep_ocean_destroyer" -> 40;
+            case "piranportr:deep_ocean_supply" -> 30;
+            case "piranportr:deep_ocean_high_submarine" -> 22;
+            case "piranportr:deep_ocean_submarine" -> 20;
             default -> 10;
         };
     }

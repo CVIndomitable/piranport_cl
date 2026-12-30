@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
  * 火炮炮弹渲染器：把炮弹按飞行速度方向对齐，用 3D 锥形模型绘制。
  *
  * <p>旧版直接渲染掉落物精灵（2D 平面贴图）并按速度旋转，极速飞行时会抖成一条线。
- * 现在按装填的炮弹口径换成 {piranport:custom/shell_*} 三档 3D 锥形模型（弹尖朝 +Z），
+ * 现在按装填的炮弹口径换成 {piranportr:custom/shell_*} 三档 3D 锥形模型（弹尖朝 +Z），
  * 与这里"先绕 YP 转 yaw、再绕 XP 转 -pitch"的定向逻辑天然吻合：
  * 模型的局部 +Z 轴正好被映射到速度方向，弹尖自动超前。
  *

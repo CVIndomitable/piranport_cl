@@ -37,13 +37,13 @@ public class MaidStatsCommand {
             String name = maid.hasCustomName() ? maid.getCustomName().getString() : "女仆";
 
             context.getSource().sendSuccess(() ->
-                    Component.translatable("command.piranport.maidstats.header", name), false);
+                    Component.translatable("command.piranportr.maidstats.header", name), false);
             context.getSource().sendSuccess(() ->
-                    Component.translatable("command.piranport.maidstats.kills", stats.kills), false);
+                    Component.translatable("command.piranportr.maidstats.kills", stats.kills), false);
             context.getSource().sendSuccess(() ->
-                    Component.translatable("command.piranport.maidstats.damage", stats.totalDamage), false);
+                    Component.translatable("command.piranportr.maidstats.damage", stats.totalDamage), false);
             context.getSource().sendSuccess(() ->
-                    Component.translatable("command.piranport.maidstats.shots", stats.shotsFired), false);
+                    Component.translatable("command.piranportr.maidstats.shots", stats.shotsFired), false);
 
             return 1;
         } catch (Exception e) {
@@ -65,7 +65,7 @@ public class MaidStatsCommand {
             String name = maid.hasCustomName() ? maid.getCustomName().getString() : "女仆";
 
             context.getSource().sendSuccess(() ->
-                    Component.translatable("command.piranport.maidstats.reset", name), true);
+                    Component.translatable("command.piranportr.maidstats.reset", name), true);
 
             return 1;
         } catch (Exception e) {

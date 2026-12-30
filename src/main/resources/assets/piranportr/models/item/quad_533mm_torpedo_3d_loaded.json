@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/quad_533mm_torpedo_3d",
+  "textures": {
+    "warhead": "piranportr:item/quad_533mm_torpedo_warhead"
+  }
+}

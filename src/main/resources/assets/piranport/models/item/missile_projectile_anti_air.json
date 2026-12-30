@@ -1,7 +1,0 @@
-{
-  "parent": "piranport:custom/missile_anti_air",
-  "textures": {
-    "0": "piranport:item/missile_body_whitegrey",
-    "particle": "piranport:item/missile_body_whitegrey"
-  }
-}

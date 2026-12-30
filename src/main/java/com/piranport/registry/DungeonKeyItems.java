@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * 主线关卡钥匙注册表（每关一把，共 30 把）。
  *
- * <p>关卡表必须与 {@code data/piranport/dungeon/chapters/chapter_*.json} 的 {@code stages}
+ * <p>关卡表必须与 {@code data/piranportr/dungeon/chapters/chapter_*.json} 的 {@code stages}
  * 完全一致；物品 ID 由关卡 ID 派生（{@code 1-1} → {@code dungeon_key_1_1}）。
  * 关卡固定在物品类型上，插上书台就进这一关，不再通过组件选关。</p>
  *

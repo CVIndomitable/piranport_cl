@@ -42,7 +42,7 @@ public class AmmoWorkbenchRecipeCategory implements IRecipeCategory<AmmoWorkbenc
     public AmmoWorkbenchRecipeCategory(IGuiHelper guiHelper) {
         this.icon = guiHelper.createDrawableIngredient(VanillaTypes.ITEM_STACK,
                 new ItemStack(ModBlocks.AMMO_WORKBENCH.get()));
-        this.title = Component.translatable("jei.piranport.ammo_workbench");
+        this.title = Component.translatable("jei.piranportr.ammo_workbench");
     }
 
     @Override

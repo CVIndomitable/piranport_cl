@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/british_twin_8inch_gun_mounted",
+  "textures": {
+    "muzzle": "piranportr:item/british_twin_8inch_gun_turret_loaded"
+  }
+}

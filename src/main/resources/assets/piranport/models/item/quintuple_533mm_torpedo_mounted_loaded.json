@@ -1,6 +1,0 @@
-{
-  "parent": "piranport:item/quintuple_533mm_torpedo_mounted",
-  "textures": {
-    "end": "piranport:item/port_cube_loaded"
-  }
-}

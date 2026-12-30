@@ -31,7 +31,7 @@ public class ClientTorpedoGuidance {
         torpedoEntityId = entityId;
         if (mc.player != null) {
             mc.player.displayClientMessage(
-                    Component.translatable("message.piranport.torpedo_guidance_enter"), true);
+                    Component.translatable("message.piranportr.torpedo_guidance_enter"), true);
         }
     }
 
@@ -42,7 +42,7 @@ public class ClientTorpedoGuidance {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             mc.player.displayClientMessage(
-                    Component.translatable("message.piranport.torpedo_guidance_exit"), true);
+                    Component.translatable("message.piranportr.torpedo_guidance_exit"), true);
         }
     }
 

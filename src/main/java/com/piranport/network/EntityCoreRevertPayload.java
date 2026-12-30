@@ -29,7 +29,7 @@ public record EntityCoreRevertPayload() implements CustomPacketPayload {
                 if (currentCore > 0) {
                     EntityCoreState.revertEntityCore(sp);
                     sp.displayClientMessage(
-                            Component.translatable("message.piranport.entity_core_removed"), true);
+                            Component.translatable("message.piranportr.entity_core_removed"), true);
                 }
             }
         });

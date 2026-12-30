@@ -1,0 +1,9 @@
+{
+  "enemy_set_id": "delusion_3_f",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_submarine",
+      "count": 4
+    }
+  ]
+}

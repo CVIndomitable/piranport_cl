@@ -25,7 +25,7 @@ public class DungeonResultScreen extends Screen {
 
     public DungeonResultScreen(String stageName, long timeMillis,
                                boolean isFirstClear, List<String> rewardNames, int kills) {
-        super(Component.translatable("gui.piranport.dungeon_result.title"));
+        super(Component.translatable("gui.piranportr.dungeon_result.title"));
         this.stageName = stageName;
         this.timeMillis = timeMillis;
         this.isFirstClear = isFirstClear;
@@ -37,7 +37,7 @@ public class DungeonResultScreen extends Screen {
     public DungeonResultScreen(String stageName, long timeMillis,
                                boolean isFirstClear, List<String> rewardNames,
                                int kills, String ending) {
-        super(Component.translatable("gui.piranport.dungeon_result.title"));
+        super(Component.translatable("gui.piranportr.dungeon_result.title"));
         this.stageName = stageName;
         this.timeMillis = timeMillis;
         this.isFirstClear = isFirstClear;
@@ -51,7 +51,7 @@ public class DungeonResultScreen extends Screen {
     protected void init() {
         super.init();
         addRenderableWidget(Button.builder(
-                Component.translatable("gui.piranport.dungeon_result.close"),
+                Component.translatable("gui.piranportr.dungeon_result.close"),
                 btn -> onClose()
         ).bounds(width / 2 - 40, height / 2 + 60, 80, 20).build());
     }
@@ -71,12 +71,12 @@ public class DungeonResultScreen extends Screen {
         // 所有文字放在最终 GUI pass（super.render 之后）：部分客户端会在控件层之前
         // 插入模糊/后处理，先画的文字会被一起虚化。与 TownScroll 屏幕保持一致。
         gfx.drawCenteredString(font,
-                Component.translatable("gui.piranport.dungeon_result.clear"),
+                Component.translatable("gui.piranportr.dungeon_result.clear"),
                 cx, cy - 60, 0xFFFFD700);
         gfx.drawCenteredString(font, Component.literal(stageName), cx, cy - 45, 0xFFFFFFFF);
 
         gfx.drawCenteredString(font,
-                Component.translatable("gui.piranport.dungeon_result.kills", kills),
+                Component.translatable("gui.piranportr.dungeon_result.kills", kills),
                 cx, cy - 25, 0xFFFFAA88);
         gfx.drawCenteredString(font, Component.literal(ending), cx, cy + 3, 0xFFD0D0FF);
 

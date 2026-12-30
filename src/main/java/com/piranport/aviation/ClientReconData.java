@@ -75,7 +75,7 @@ public class ClientReconData {
         }
         if (mc.player != null) {
             mc.player.displayClientMessage(
-                    Component.translatable("message.piranport.recon_enter"), true);
+                    Component.translatable("message.piranportr.recon_enter"), true);
         }
     }
 
@@ -84,7 +84,7 @@ public class ClientReconData {
         if (mc.player != null) {
             mc.setCameraEntity(mc.player);
             mc.player.displayClientMessage(
-                    Component.translatable("message.piranport.recon_exit"), true);
+                    Component.translatable("message.piranportr.recon_exit"), true);
         }
         restoreChunkCacheRadius();
         clearRecon();

@@ -28,8 +28,8 @@ class VillagerTradeRulesTest {
         int trophyTrades = 0;
         for (String call : tradeCalls(Files.readString(SRC))) {
             // 交易表现在统一走 sellItem / sellRandomItem，战利品只能出现在第一个参数（支付侧）。
-            boolean trophyCost = call.startsWith("sellItem(\"piranport:hentai_trophy\"")
-                    || call.startsWith("sellRandomItem(\"piranport:hentai_trophy\"");
+            boolean trophyCost = call.startsWith("sellItem(\"piranportr:hentai_trophy\"")
+                    || call.startsWith("sellRandomItem(\"piranportr:hentai_trophy\"");
             if (!trophyCost) {
                 assertFalse(call.contains("hentai_trophy"), "战利品不得作为交易产出: " + call);
                 continue;

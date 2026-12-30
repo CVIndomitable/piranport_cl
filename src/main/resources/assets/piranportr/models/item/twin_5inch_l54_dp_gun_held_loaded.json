@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/twin_5inch_l54_dp_gun_held",
+  "textures": {
+    "muzzle": "piranportr:item/twin_5inch_l54_dp_gun_armor_loaded"
+  }
+}

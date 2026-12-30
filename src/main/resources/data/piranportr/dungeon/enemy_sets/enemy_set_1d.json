@@ -1,0 +1,13 @@
+{
+  "enemy_set_id": "enemy_set_1d",
+  "spawn_list": [
+    {
+      "entity": "piranportr:low_tier_destroyer",
+      "count": 3
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:low_tier_destroyer",
+    "count": 1
+  }
+}

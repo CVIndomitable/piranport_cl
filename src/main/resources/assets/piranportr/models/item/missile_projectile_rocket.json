@@ -1,0 +1,7 @@
+{
+  "parent": "piranportr:custom/missile_rocket",
+  "textures": {
+    "0": "piranportr:item/missile_body_grey",
+    "particle": "piranportr:item/missile_body_grey"
+  }
+}

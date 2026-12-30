@@ -179,7 +179,7 @@ class CannonStatFormulaTest {
     void cannonJsonMatchesCatalogFallback() throws Exception {
         Gson gson = new Gson();
         for (CannonCatalog.Entry e : CannonCatalog.ENTRIES) {
-            String res = "data/piranport/artillery/cannons/" + e.id() + ".json";
+            String res = "data/piranportr/artillery/cannons/" + e.id() + ".json";
             ArtilleryCannonData json;
             try (InputStream in = getClass().getClassLoader().getResourceAsStream(res)) {
                 assertNotNull(in, "缺少 " + res);
@@ -196,12 +196,12 @@ class CannonStatFormulaTest {
             double expectedReload = e.reloadTime() > 0 ? e.reloadTime()
                     : CannonStatFormula.reloadTicks(e.caliberInches(), e.barrels(), e.tier());
             assertEquals(expectedReload, json.reloadTime(), 1e-3, e.id());
-            String assetRoot = "assets/piranport/models/item/" + e.id();
+            String assetRoot = "assets/piranportr/models/item/" + e.id();
             assertNotNull(getClass().getClassLoader().getResource(assetRoot + ".json"), "缺少模型 " + e.id());
 
             // 改型共用原型素材时，3D 模型按原型 id 检查；图标面片仍按自身 id 检查。
             String modelId = SHARED_3D_MODEL.getOrDefault(e.id(), e.id());
-            String modelRoot = "assets/piranport/models/item/" + modelId;
+            String modelRoot = "assets/piranportr/models/item/" + modelId;
             assertNotNull(getClass().getClassLoader().getResource(modelRoot + ".json"),
                     "缺少 3D 模型 " + modelId);
             // 日本12.7cm连装炮改用 BEWLR + 3D 手持模型（f993c99f），装填态模型名为

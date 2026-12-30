@@ -1,0 +1,17 @@
+{
+  "enemy_set_id": "enemy_set_6_2b",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_submarine",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_submarine",
+      "count": 2
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_submarine",
+    "count": 1
+  }
+}

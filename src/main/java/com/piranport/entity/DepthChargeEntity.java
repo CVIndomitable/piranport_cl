@@ -207,7 +207,7 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
         Entity owner = getOwner();
         if (!(owner instanceof Player player)) return;
         Component weaponName = getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranport.weapon_hit" : "message.piranport.weapon_kill";
+        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
         com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 

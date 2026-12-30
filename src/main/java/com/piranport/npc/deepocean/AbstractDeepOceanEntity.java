@@ -168,7 +168,7 @@ public abstract class AbstractDeepOceanEntity extends Monster {
      * 把 JSON 的 follow_range 写入本舰索敌属性。
      *
      * <p>依据《深海/01》2026-10-19：索敌距离以
-     * {@code data/piranport/npc/deep_ocean/*.json} 的 {@code follow_range} 为准，
+     * {@code data/piranportr/npc/deep_ocean/*.json} 的 {@code follow_range} 为准，
      * 子类 {@code createAttributes()} 的硬编码值只在 JSON 缺失时兜底。</p>
      *
      * <p>使用 {@code setBaseValue} 覆盖基础值，不新增 AttributeModifier，

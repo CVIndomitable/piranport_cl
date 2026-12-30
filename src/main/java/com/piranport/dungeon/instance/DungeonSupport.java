@@ -47,14 +47,14 @@ final class DungeonSupport {
         var title = Component.empty();
         for (var effect : effects) {
             if (!title.getSiblings().isEmpty()) title.append(" / ");
-            title.append(Component.translatable("dungeon.piranport.support." + effect.name().toLowerCase(Locale.ROOT)));
+            title.append(Component.translatable("dungeon.piranportr.support." + effect.name().toLowerCase(Locale.ROOT)));
             LivingEntity target = targets.get(level.random.nextInt(targets.size()));
             Vec3 origin = Vec3.atCenterOf(instance.getNodeSpawnPos(boss.nodeId()));
             Vec3 start = target.position().add(new Vec3(origin.x - target.getX(), 0, origin.z - target.getZ()).normalize().scale(48));
             Entity unit;
             switch (effect) {
                 case AIR -> {
-                    var plane = AircraftLaunchService.createAutonomous(level, start.add(0, 22, 0), "piranport:b25_bomber", target, null);
+                    var plane = AircraftLaunchService.createAutonomous(level, start.add(0, 22, 0), "piranportr:b25_bomber", target, null);
                     if (plane == null) continue;
                     plane.setDungeonSupportDamage(damage);
                     unit = plane;

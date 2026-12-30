@@ -55,7 +55,7 @@ public class TorpedoFireStrategy {
         ItemStack launcherStack = weaponSlot == 40 ? inv.offhand.get(0) : inv.items.get(weaponSlot);
         // 耐久打满后发射器停在损坏状态而不销毁；损坏后不能继续发射。
         if (WeaponDurabilityBar.isBroken(launcherStack)) {
-            player.displayClientMessage(Component.translatable("message.piranport.weapon_damaged"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.weapon_damaged"), true);
             return;
         }
         int tubeCount = launcher.getTubeCount();
@@ -64,7 +64,7 @@ public class TorpedoFireStrategy {
         // 装填读条中不得开火：R 只启动读条，到期由服务端结算；
         // 结算前膛内仍是空的，这里先给提示，避免玩家以为还能继续射击。
         if (launcherStack.get(ModDataComponents.PENDING_TORPEDO_RELOAD.get()) != null) {
-            player.displayClientMessage(Component.translatable("message.piranport.already_reloading"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.already_reloading"), true);
             return;
         }
 
@@ -72,7 +72,7 @@ public class TorpedoFireStrategy {
         // 创造模式也不能用「扫描背包 + 免消耗」绕过装填状态。
         LoadedAmmo loaded = launcherStack.getOrDefault(ModDataComponents.LOADED_AMMO.get(), LoadedAmmo.EMPTY);
         if (!hasFullSalvo(loaded, tubeCount)) {
-            player.displayClientMessage(Component.translatable("message.piranport.no_ammo"), true);
+            player.displayClientMessage(Component.translatable("message.piranportr.no_ammo"), true);
             return;
         }
 

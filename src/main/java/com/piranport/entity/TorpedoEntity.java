@@ -581,7 +581,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
                     if (owner instanceof ServerPlayer sp) {
                         TorpedoGuidanceManager.endGuidance(sp);
                         sp.displayClientMessage(
-                                Component.translatable("message.piranport.torpedo_wire_lost"), true);
+                                Component.translatable("message.piranportr.torpedo_wire_lost"), true);
                     }
                 }
             }
@@ -976,7 +976,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         Entity owner = getOwner();
         if (!(owner instanceof Player player)) return;
         Component weaponName = sourceAircraftName != null ? sourceAircraftName : getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranport.weapon_hit" : "message.piranport.weapon_kill";
+        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
         com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 

@@ -142,11 +142,11 @@ public final class DungeonNodeMapRenderer {
 
     private static Component typeLabel(NodeData node) {
         String key = switch (node.type()) {
-            case BATTLE -> "dungeon.piranport.node_type.battle";
-            case BOSS -> "dungeon.piranport.node_type.boss";
-            case RESOURCE -> "dungeon.piranport.node_type.resource";
-            case COST -> "dungeon.piranport.node_type.cost";
-            case DETOUR -> "dungeon.piranport.node_type.detour";
+            case BATTLE -> "dungeon.piranportr.node_type.battle";
+            case BOSS -> "dungeon.piranportr.node_type.boss";
+            case RESOURCE -> "dungeon.piranportr.node_type.resource";
+            case COST -> "dungeon.piranportr.node_type.cost";
+            case DETOUR -> "dungeon.piranportr.node_type.detour";
         };
         return Component.translatable(key);
     }
@@ -155,7 +155,7 @@ public final class DungeonNodeMapRenderer {
      * 命中半径比绘制半径略大，便于点击小节点。
      */
     static net.minecraft.network.chat.Component effectName(NodeData node) {
-        return net.minecraft.network.chat.Component.translatable("dungeon.piranport.support."
+        return net.minecraft.network.chat.Component.translatable("dungeon.piranportr.support."
                 + node.effect().name().toLowerCase(java.util.Locale.ROOT));
     }
 

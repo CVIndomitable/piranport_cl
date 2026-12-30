@@ -27,14 +27,14 @@ import java.util.Map;
 public final class DungeonNodeOverrides {
     /** 任何节点都可以额外加入的常规深海舰。 */
     public static final List<String> STANDARD_TYPES = List.of(
-            "piranport:deep_ocean_destroyer",
-            "piranport:deep_ocean_light_cruiser",
-            "piranport:deep_ocean_heavy_cruiser",
-            "piranport:deep_ocean_battle_cruiser",
-            "piranport:deep_ocean_battleship",
-            "piranport:deep_ocean_light_carrier",
-            "piranport:deep_ocean_carrier",
-            "piranport:deep_ocean_submarine");
+            "piranportr:deep_ocean_destroyer",
+            "piranportr:deep_ocean_light_cruiser",
+            "piranportr:deep_ocean_heavy_cruiser",
+            "piranportr:deep_ocean_battle_cruiser",
+            "piranportr:deep_ocean_battleship",
+            "piranportr:deep_ocean_light_carrier",
+            "piranportr:deep_ocean_carrier",
+            "piranportr:deep_ocean_submarine");
 
     /** 单舰种数量上限。8 种全拉满也只有 64 条，避免调试时一个节点刷爆服务端。 */
     public static final int SPAWN_MAX = 8;

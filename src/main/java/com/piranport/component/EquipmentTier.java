@@ -30,8 +30,8 @@ public enum EquipmentTier {
 
     /** tooltip 行：「稀有度：标准型」。 */
     public Component tooltip() {
-        return Component.translatable("tooltip.piranport.equipment_tier",
-                Component.translatable("tooltip.piranport.equipment_tier." + id)).withStyle(color);
+        return Component.translatable("tooltip.piranportr.equipment_tier",
+                Component.translatable("tooltip.piranportr.equipment_tier." + id)).withStyle(color);
     }
 
     public static EquipmentTier byId(String id) {

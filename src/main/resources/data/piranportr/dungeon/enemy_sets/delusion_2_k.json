@@ -1,0 +1,21 @@
+{
+  "enemy_set_id": "delusion_2_k",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_armored_carrier",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_light_cruiser",
+      "count": 1
+    },
+    {
+      "entity": "piranportr:deep_ocean_destroyer",
+      "count": 1
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_yamato",
+    "count": 1
+  }
+}

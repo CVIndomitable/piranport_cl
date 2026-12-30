@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/soviet_triple_460mm_gun_mounted",
+  "textures": {
+    "end": "piranportr:item/port_cube_loaded"
+  }
+}

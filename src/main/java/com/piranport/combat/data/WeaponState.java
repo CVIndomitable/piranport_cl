@@ -74,7 +74,7 @@ public class WeaponState {
     /**
      * 设置手动装填的弹药（手动补给模式）。
      * @param count 装填数量（通常为管数）
-     * @param ammoItemId 弹药物品注册 ID（如 "piranport:medium_ap_shell"）
+     * @param ammoItemId 弹药物品注册 ID（如 "piranportr:medium_ap_shell"）
      */
     public void setLoadedAmmo(int count, String ammoItemId) {
         weapon.set(ModDataComponents.LOADED_AMMO.get(), new LoadedAmmo(count, ammoItemId));

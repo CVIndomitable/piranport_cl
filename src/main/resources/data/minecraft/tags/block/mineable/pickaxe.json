@@ -1,12 +1,12 @@
 {
   "replace": false,
   "values": [
-    "piranport:bauxite_ore",
-    "piranport:aluminum_block",
-    "piranport:fleet_station",
-    "piranport:reload_facility",
-    "piranport:ammo_workbench",
-    "piranport:weapon_workbench",
-    "piranport:dungeon_lectern"
+    "piranportr:bauxite_ore",
+    "piranportr:aluminum_block",
+    "piranportr:fleet_station",
+    "piranportr:reload_facility",
+    "piranportr:ammo_workbench",
+    "piranportr:weapon_workbench",
+    "piranportr:dungeon_lectern"
   ]
 }

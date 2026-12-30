@@ -16,7 +16,7 @@ class AircraftStatsServiceTest {
     @Test
     void resolvesDefinitionValues() {
         AircraftDefinition definition = new AircraftDefinition(
-                ResourceLocation.parse("piranport:test_stats"), AircraftClass.FIGHTER,
+                ResourceLocation.parse("piranportr:test_stats"), AircraftClass.FIGHTER,
                 AircraftDefinition.AttackProfile.GUN, null, "fighter",
                 900, 7, 11.5F, 1.25F, 19, 20, 5, null);
 
@@ -34,7 +34,7 @@ class AircraftStatsServiceTest {
     @Test
     void sameDefinitionUsesOneImmutableSnapshot() {
         AircraftDefinition definition = new AircraftDefinition(
-                ResourceLocation.parse("piranport:test_recon"), AircraftClass.RECON,
+                ResourceLocation.parse("piranportr:test_recon"), AircraftClass.RECON,
                 null, null, "recon",
                 400, 0, 2.0F, 1.0F, 4, 10, 1, null);
         ResolvedAircraftStats first = AircraftStatsService.resolve(definition);
@@ -46,8 +46,8 @@ class AircraftStatsServiceTest {
     @Test
     void invalidSnapshotValuesAreRejected() {
         assertThrows(IllegalArgumentException.class, () ->
-                new ResolvedAircraftStats(ResourceLocation.parse("piranport:bad"), 1, 1, 0, 1, 1, 0, 0));
+                new ResolvedAircraftStats(ResourceLocation.parse("piranportr:bad"), 1, 1, 0, 1, 1, 0, 0));
         assertThrows(IllegalArgumentException.class, () ->
-                new ResolvedAircraftStats(ResourceLocation.parse("piranport:bad"), 1, 0, 1, 1, 1, 0, 0));
+                new ResolvedAircraftStats(ResourceLocation.parse("piranportr:bad"), 1, 0, 1, 1, 1, 0, 0));
     }
 }

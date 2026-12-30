@@ -175,7 +175,7 @@ public final class DungeonProgressionRouter {
         LAST_BUILD_MESSAGE.put(player.getUUID(), now);
         double progress = com.piranport.dungeon.instance.TerrainGenerationPipeline.buildFraction(level, instance, node);
         player.displayClientMessage(
-                Component.translatable("dungeon.piranport.advance_building", targetId)
+                Component.translatable("dungeon.piranportr.advance_building", targetId)
                         .append(" " + com.piranport.dungeon.instance.TerrainGenerationPipeline.progressBar(progress)
                                 + " " + (int) (progress * 100) + "%"), true);
     }
@@ -186,7 +186,7 @@ public final class DungeonProgressionRouter {
         if (last != null && now >= last && now - last < BUILD_MESSAGE_INTERVAL) return;
         LAST_BLOCKED_MESSAGE.put(player.getUUID(), now);
         player.displayClientMessage(
-                Component.translatable("dungeon.piranport.advance_blocked", targetId), true);
+                Component.translatable("dungeon.piranportr.advance_blocked", targetId), true);
     }
 
     static void forgetPlayer(UUID id) {

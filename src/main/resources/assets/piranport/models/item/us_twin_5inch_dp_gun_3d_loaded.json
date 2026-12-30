@@ -1,6 +1,0 @@
-{
-  "parent": "piranport:item/us_twin_5inch_dp_gun_3d",
-  "textures": {
-    "muzzle_empty": "piranport:item/us_twin_5inch_dp_gun_muzzle_loaded"
-  }
-}

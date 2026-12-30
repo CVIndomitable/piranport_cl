@@ -17,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DeepOceanTorpedoReloadTableTest {
 
-    private static final Path DIR = Path.of("src/main/resources/data/piranport/npc/deep_ocean");
+    private static final Path DIR = Path.of("src/main/resources/data/piranportr/npc/deep_ocean");
 
     private static int cooldownOf(String file) throws IOException {
         JsonObject obj = JsonParser.parseString(Files.readString(DIR.resolve(file))).getAsJsonObject();

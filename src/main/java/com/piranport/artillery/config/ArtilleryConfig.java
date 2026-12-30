@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.Optional;
 import java.util.HashSet;
 
-/** 加载 data/piranport/artillery/cannons/ 下的火炮 JSON 配置 */
+/** 加载 data/piranportr/artillery/cannons/ 下的火炮 JSON 配置 */
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
 public class ArtilleryConfig extends SimplePreparableReloadListener<Map<String, ArtilleryCannonData>> {
     private static final Gson GSON = new GsonBuilder().create();

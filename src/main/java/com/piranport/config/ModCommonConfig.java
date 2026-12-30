@@ -108,7 +108,7 @@ public class ModCommonConfig {
     public static final ModConfigSpec.BooleanValue WAREHOUSE_WITHDRAW = BUILDER.define("warehouse.defaults.allowWithdraw", true);
     public static final ModConfigSpec.ConfigValue<java.util.List<? extends String>> WAREHOUSE_RULES =
             BUILDER.comment("维度ID,存入,取出；使用 default 继承默认值")
-                    .defineListAllowEmpty("warehouse.rules", java.util.List.of("piranport:dungeon,true,false"),
+                    .defineListAllowEmpty("warehouse.rules", java.util.List.of("piranportr:dungeon,true,false"),
                             value -> value instanceof String s && s.matches("[a-z0-9_.-]+:[a-z0-9_./-]+,(true|false|default),(true|false|default)"));
 
     public static final ModConfigSpec SPEC = BUILDER.build();

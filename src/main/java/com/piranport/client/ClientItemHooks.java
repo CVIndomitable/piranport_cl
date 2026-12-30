@@ -352,7 +352,7 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
         int tubes = launcher.getTubeCount();
         // hasAmmo() 排除 count>0 但 ammoItemId 为空的脏数据（旧存档/组件编辑）
         boolean canFire = loaded.hasAmmo() && loaded.count() >= tubes;
-        tooltip.add(Component.translatable(canFire ? "tooltip.piranport.torpedo.can_fire" : "tooltip.piranport.torpedo.cannot_fire")
+        tooltip.add(Component.translatable(canFire ? "tooltip.piranportr.torpedo.can_fire" : "tooltip.piranportr.torpedo.cannot_fire")
                 .withStyle(canFire ? ChatFormatting.GREEN : ChatFormatting.RED));
     }
 
@@ -409,16 +409,16 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
 
         if (onCooldown) {
             if (isCannon || isTorpedoLauncher) {
-                tooltip.add(Component.translatable("tooltip.piranport.weapon_reloading")
+                tooltip.add(Component.translatable("tooltip.piranportr.weapon_reloading")
                         .withStyle(ChatFormatting.YELLOW));
             } else if (needsLoadedAmmo) {
                 LoadedAmmo reloading = stack.getOrDefault(ModDataComponents.LOADED_AMMO.get(), LoadedAmmo.EMPTY);
                 tooltip.add(Component.translatable(reloading.hasAmmo()
-                                ? "tooltip.piranport.weapon_reloading"
-                                : "tooltip.piranport.weapon_not_loaded")
+                                ? "tooltip.piranportr.weapon_reloading"
+                                : "tooltip.piranportr.weapon_not_loaded")
                         .withStyle(reloading.hasAmmo() ? ChatFormatting.YELLOW : ChatFormatting.RED));
             } else {
-                tooltip.add(Component.translatable("tooltip.piranport.weapon_reloading")
+                tooltip.add(Component.translatable("tooltip.piranportr.weapon_reloading")
                         .withStyle(ChatFormatting.YELLOW));
             }
         } else if (needsLoadedAmmo) {
@@ -435,8 +435,8 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
             }
             boolean hasAmmo = loaded.hasAmmo();
             tooltip.add(Component.translatable(hasAmmo
-                            ? "tooltip.piranport.weapon_ready"
-                            : "tooltip.piranport.weapon_not_loaded")
+                            ? "tooltip.piranportr.weapon_ready"
+                            : "tooltip.piranportr.weapon_not_loaded")
                     .withStyle(hasAmmo ? ChatFormatting.GREEN : ChatFormatting.RED));
         } else if (isAutoReloadMissile) {
             MissileLauncherItem mlCheck = (MissileLauncherItem) stack.getItem();
@@ -453,11 +453,11 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
                 if (!oh.isEmpty() && oh.is(ammoItem)) hasAmmoInInventory = true;
             }
             tooltip.add(Component.translatable(hasAmmoInInventory
-                            ? "tooltip.piranport.weapon_ready"
-                            : "tooltip.piranport.weapon_not_loaded")
+                            ? "tooltip.piranportr.weapon_ready"
+                            : "tooltip.piranportr.weapon_not_loaded")
                     .withStyle(hasAmmoInInventory ? ChatFormatting.GREEN : ChatFormatting.RED));
         } else {
-            tooltip.add(Component.translatable("tooltip.piranport.weapon_ready")
+            tooltip.add(Component.translatable("tooltip.piranportr.weapon_ready")
                     .withStyle(ChatFormatting.GREEN));
         }
     }

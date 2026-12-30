@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/german_twin_380mm_gun_mounted",
+  "textures": {
+    "muzzle": "piranportr:item/german_twin_380mm_gun_turret_loaded"
+  }
+}

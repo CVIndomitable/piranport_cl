@@ -33,19 +33,19 @@ public class ArmorPlateItem extends Item {
                                 List<Component> tooltip, TooltipFlag flag) {
         WeaponCategory cat = stack.get(ModDataComponents.WEAPON_CATEGORY.get());
         if (cat != null) {
-            tooltip.add(Component.translatable("tooltip.piranport.weapon_category." + cat.getSerializedName())
+            tooltip.add(Component.translatable("tooltip.piranportr.weapon_category." + cat.getSerializedName())
                     .withStyle(ChatFormatting.DARK_GREEN));
         }
         if (ClientHooks.isClient()) {
             if (ClientHooks.hasShiftDown()) {
-                tooltip.add(Component.translatable("tooltip.piranport.armor_bonus", armorBonus)
+                tooltip.add(Component.translatable("tooltip.piranportr.armor_bonus", armorBonus)
                         .withStyle(ChatFormatting.BLUE));
                 if (protectionLevel > 0) {
-                    tooltip.add(Component.translatable("tooltip.piranport.protection_level", protectionLevel)
+                    tooltip.add(Component.translatable("tooltip.piranportr.protection_level", protectionLevel)
                             .withStyle(ChatFormatting.AQUA));
                 }
             } else {
-                tooltip.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltip.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(ChatFormatting.DARK_GRAY));
             }
         }

@@ -1,6 +1,0 @@
-{
-  "parent": "piranport:item/torpedo_launcher_61cm_type9_held",
-  "textures": {
-    "end": "piranport:item/port_cube_loaded"
-  }
-}

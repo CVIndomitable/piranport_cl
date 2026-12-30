@@ -60,15 +60,15 @@ public final class BlueprintRewardClaims extends SavedData {
                 count++;
             }
         }
-        if (count == 0) player.sendSystemMessage(Component.translatable("dungeon.piranport.blueprint.none"));
+        if (count == 0) player.sendSystemMessage(Component.translatable("dungeon.piranportr.blueprint.none"));
         return count;
     }
 
     private static void show(ServerPlayer player, UUID id, String stage) {
-        MutableComponent message = Component.translatable("dungeon.piranport.blueprint.choose", stage);
+        MutableComponent message = Component.translatable("dungeon.piranportr.blueprint.choose", stage);
         for (var category : MainlineRewardService.blueprintChoices(stage).keySet()) {
             String name = category.name().toLowerCase(Locale.ROOT);
-            message.append(" ").append(Component.translatable("dungeon.piranport.blueprint.category." + name)
+            message.append(" ").append(Component.translatable("dungeon.piranportr.blueprint.category." + name)
                     .withStyle(style -> style.withColor(ChatFormatting.AQUA).withUnderlined(true)
                             .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
                                     "/" + COMMAND + " " + id + " " + name))));
@@ -84,7 +84,7 @@ public final class BlueprintRewardClaims extends SavedData {
                 if (!entry.getKey().name().equalsIgnoreCase(category)) continue;
                 List<Item> pool = entry.getValue();
                 ItemStack stack = new ItemStack(pool.get(player.getRandom().nextInt(pool.size())));
-                player.sendSystemMessage(Component.translatable("dungeon.piranport.blueprint.received",
+                player.sendSystemMessage(Component.translatable("dungeon.piranportr.blueprint.received",
                         stack.getHoverName()));
                 data.pending.remove(id);
                 data.setDirty();
@@ -92,7 +92,7 @@ public final class BlueprintRewardClaims extends SavedData {
                 return 1;
             }
         }
-        player.sendSystemMessage(Component.translatable("dungeon.piranport.blueprint.unavailable"));
+        player.sendSystemMessage(Component.translatable("dungeon.piranportr.blueprint.unavailable"));
         return 0;
     }
 

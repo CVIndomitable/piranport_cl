@@ -23,13 +23,13 @@ class DeepOceanEntityDataTest {
     @Test
     void followRangeIsReadFromJson() {
         JsonObject obj = new JsonObject();
-        obj.addProperty("entity_type", "piranport:deep_ocean_destroyer");
+        obj.addProperty("entity_type", "piranportr:deep_ocean_destroyer");
         obj.addProperty("follow_range", 48.0);
         obj.addProperty("torpedo_range", 18.0);
 
         DeepOceanEntityData data = DeepOceanEntityData.fromJson(obj);
 
-        assertEquals("piranport:deep_ocean_destroyer", data.entityType());
+        assertEquals("piranportr:deep_ocean_destroyer", data.entityType());
         assertEquals(48.0, data.followRange().doubleValue());
         assertEquals(18.0, data.torpedoRange().doubleValue());
     }

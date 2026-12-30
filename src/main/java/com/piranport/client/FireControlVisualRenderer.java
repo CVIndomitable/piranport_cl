@@ -502,8 +502,8 @@ public final class FireControlVisualRenderer {
         // - noSolution：弹道本身无解（太高/太远/提前量点超出物理射程），标记钉在目标当前位置。
         // 都用红色文字说明原因，避免玩家把白色圈误读成「瞄这里就能中」。
         String hintKey = noSolution
-                ? "hud.piranport.fire_control.no_ballistic_solution"
-                : outOfRange ? "hud.piranport.fire_control.out_of_range" : null;
+                ? "hud.piranportr.fire_control.no_ballistic_solution"
+                : outOfRange ? "hud.piranportr.fire_control.out_of_range" : null;
         if (hintKey != null) {
             Component text = Component.translatable(hintKey);
             graphics.drawString(mc.font, text,

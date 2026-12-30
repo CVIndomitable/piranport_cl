@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 /** 副本护航运输船统一使用自由轮外观。 */
 public class EscortTransportRenderer extends EntityRenderer<EscortTransportEntity> {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            "piranport", "textures/entity/liberty_ship.png");
+            "piranportr", "textures/entity/liberty_ship.png");
     private final ModelPart ship = LibertyShipModel.createLayer().bakeRoot();
 
     public EscortTransportRenderer(EntityRendererProvider.Context context) {

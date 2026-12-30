@@ -136,7 +136,7 @@ public class ScopeHudLayer {
         // 显示本次实际取点类型，避免未命中回退最大射程时看起来仍像锁定了敌舰。
         String targetText = Component.translatable(ClientScopeHandler.getTargetKindTranslationKey()).getString();
         if (ClientScopeHandler.hasSolved() && ClientScopeHandler.isLastOutOfRange()) {
-            targetText += "  " + Component.translatable("message.piranport.out_of_range").getString();
+            targetText += "  " + Component.translatable("message.piranportr.out_of_range").getString();
         }
         int targetColor = !ClientScopeHandler.hasValidTarget() || ClientScopeHandler.isLastOutOfRange()
                 ? 0xFF5555 : 0xFFFFFF;
@@ -154,7 +154,7 @@ public class ScopeHudLayer {
             graphics.drawString(mc.font, debugText, cx - mc.font.width(debugText) / 2, cy + 114, 0xFFFFFF, true);
             var target = ClientScopeHandler.getAimedPosition();
             if (target != null) {
-                String positionText = Component.translatable("hud.piranport.scope.target.position",
+                String positionText = Component.translatable("hud.piranportr.scope.target.position",
                         String.format(java.util.Locale.ROOT, "%.2f / %.2f / %.2f", target.x, target.y, target.z)).getString();
                 graphics.drawString(mc.font, positionText, cx - mc.font.width(positionText) / 2, cy + 126, 0xFFFFFF, true);
             }

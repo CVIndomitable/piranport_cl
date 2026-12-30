@@ -1,6 +1,0 @@
-{
-  "parent": "piranport:item/french_quad_380mm_gun_mounted",
-  "textures": {
-    "end": "piranport:item/port_cube_loaded"
-  }
-}

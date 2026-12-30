@@ -89,7 +89,7 @@ public class AmmoWorkbenchBlock extends BaseEntityBlock {
                 // 否则第二人关闭菜单的 removed() 会打断原主的合成
                 if (!wb.tryOpen(player)) {
                     player.displayClientMessage(
-                            Component.translatable("message.piranport.workbench_in_use"), true);
+                            Component.translatable("message.piranportr.workbench_in_use"), true);
                     return InteractionResult.FAIL;
                 }
                 ((ServerPlayer) player).openMenu(wb, buf -> buf.writeBlockPos(pos));

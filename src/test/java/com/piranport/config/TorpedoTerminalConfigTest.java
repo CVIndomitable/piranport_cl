@@ -78,24 +78,24 @@ class TorpedoTerminalConfigTest {
     void movementTuningHasReadableTerminalLabelsAndDescriptions() throws Exception {
         for (String locale : new String[] { "zh_cn", "en_us" }) {
             String language = java.nio.file.Files.readString(java.nio.file.Path.of(
-                    "src/main/resources/assets/piranport/lang/" + locale + ".json"));
+                    "src/main/resources/assets/piranportr/lang/" + locale + ".json"));
             for (String property : new String[] {
                     "air_fall_horizontal_decay", "air_fall_vertical_accel",
                     "air_fall_terminal_speed", "wire_vertical_deadzone"
             }) {
-                assertTrue(language.contains("gui.piranport.debug_terminal.property." + property),
+                assertTrue(language.contains("gui.piranportr.debug_terminal.property." + property),
                         locale + " missing label " + property);
-                assertTrue(language.contains("gui.piranport.debug_terminal.description.global.torpedo." + property),
+                assertTrue(language.contains("gui.piranportr.debug_terminal.description.global.torpedo." + property),
                         locale + " missing description " + property);
             }
             // 新参数走属性级兜底描述（global.torpedo_bomber_combat.* 没有逐键描述）。
-            assertTrue(language.contains("gui.piranport.debug_terminal.property.entry_angle"),
+            assertTrue(language.contains("gui.piranportr.debug_terminal.property.entry_angle"),
                     locale + " missing label entry_angle");
-            assertTrue(language.contains("gui.piranport.debug_terminal.description.property.entry_angle"),
+            assertTrue(language.contains("gui.piranportr.debug_terminal.description.property.entry_angle"),
                     locale + " missing description entry_angle");
-            assertFalse(language.contains("gui.piranport.debug_terminal.property.air_drop_horizontal_decay"),
+            assertFalse(language.contains("gui.piranportr.debug_terminal.property.air_drop_horizontal_decay"),
                     locale + " still has removed label air_drop_horizontal_decay");
-            assertFalse(language.contains("gui.piranport.debug_terminal.property.torpedo_vertical_speed"),
+            assertFalse(language.contains("gui.piranportr.debug_terminal.property.torpedo_vertical_speed"),
                     locale + " still has removed label torpedo_vertical_speed");
         }
     }

@@ -65,16 +65,16 @@ class RiggingLoadoutCodecTest {
             mapped.unfreeze();
         }
         testAircraftA = Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath("piranport_test", "aircraft_a"),
+                ResourceLocation.fromNamespaceAndPath("piranportr_test", "aircraft_a"),
                 new AircraftItem(new Item.Properties()));
         testAircraftB = Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath("piranport_test", "aircraft_b"),
+                ResourceLocation.fromNamespaceAndPath("piranportr_test", "aircraft_b"),
                 new AircraftItem(new Item.Properties()));
         testCannon = Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath("piranport_test", "cannon"),
+                ResourceLocation.fromNamespaceAndPath("piranportr_test", "cannon"),
                 new ArtilleryItem(new Item.Properties()));
         testAntiShipLauncher = Registry.register(BuiltInRegistries.ITEM,
-                ResourceLocation.fromNamespaceAndPath("piranport_test", "anti_ship_launcher"),
+                ResourceLocation.fromNamespaceAndPath("piranportr_test", "anti_ship_launcher"),
                 new MissileLauncherItem(new Item.Properties(), MissileEntity.MissileType.ANTI_SHIP,
                         1, 1, 1, 1, 1, () -> Items.ARROW));
         // 纯 JUnit 环境没有 NeoForge 的注册表同步阶段，item 注册表默认 doesSync=false，
@@ -287,9 +287,9 @@ class RiggingLoadoutCodecTest {
 
     @Test
     void backPlatformFiltersBeforeLimitingAndSyncsInSlotOrder() {
-        Item sonar = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.parse("piranport_test:sonar"),
+        Item sonar = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.parse("piranportr_test:sonar"),
                 new com.piranport.item.SonarItem(new Item.Properties(), 1));
-        Item radar = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.parse("piranport_test:radar"),
+        Item radar = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.parse("piranportr_test:radar"),
                 new com.piranport.item.FireControlRadarItem(new Item.Properties(), 1, 1));
         Inventory inventory = new Inventory(null);
         inventory.items.set(0, new ItemStack(radar));

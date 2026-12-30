@@ -16,8 +16,8 @@ import net.minecraft.network.chat.Component;
  * <h2>消息国际化</h2>
  * <p>消息文本通过 {@link Component#translatable} 从语言文件加载:
  * <ul>
- *   <li>{@code message.piranport.transformed} — 变身消息</li>
- *   <li>{@code message.piranport.untransformed} — 解除变身消息</li>
+ *   <li>{@code message.piranportr.transformed} — 变身消息</li>
+ *   <li>{@code message.piranportr.untransformed} — 解除变身消息</li>
  * </ul>
  *
  * @since 1.1.0
@@ -36,8 +36,8 @@ public final class TransformationMessageListener {
 
     private static void onTransformation(TransformationEvent event) {
         Component message = event.activated()
-                ? Component.translatable("message.piranport.transformed")
-                : Component.translatable("message.piranport.untransformed");
+                ? Component.translatable("message.piranportr.transformed")
+                : Component.translatable("message.piranportr.untransformed");
 
         event.player().displayClientMessage(message, true);
     }

@@ -51,8 +51,8 @@ public class AircraftResupply {
                 // Action bar notification
                 Component aircraftName = buildReturnStack(craft).getHoverName();
                 String msgKey = craft.isForcedReturn()
-                        ? "message.piranport.aircraft_lost"
-                        : "message.piranport.aircraft_returned";
+                        ? "message.piranportr.aircraft_lost"
+                        : "message.piranportr.aircraft_returned";
                 owner.displayClientMessage(Component.translatable(msgKey, aircraftName), true);
                 int slot = craft.getWeaponSlotIndex();
                 boolean landingCandidate = arrived && !craft.isAutonomous()

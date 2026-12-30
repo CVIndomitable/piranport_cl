@@ -80,7 +80,7 @@ final class CannonAiming {
             optimalPitch = BallisticSolver.truncatedAngle(velocity, drag, mcGravity, configuredRange,
                     BallisticSolver.UNRESTRICTED_MIN_ANGLE, maxElevation);
             player.displayClientMessage(
-                    Component.translatable("hud.piranport.fire_control.out_of_range"), true);
+                    Component.translatable("hud.piranportr.fire_control.out_of_range"), true);
         } else if (scopeAimed && maxHorizontalRange > 0 && horizontalDist > maxHorizontalRange) {
             // 单炮最大水平射程（策划决策/武器/17）：只在开镜瞄准路径生效（闭镜沿用同一解算），
             // DirectAim（女仆直瞄/近程直射）与 MaxRange（最大射程指令）不读此字段。
@@ -95,7 +95,7 @@ final class CannonAiming {
                     BallisticSolver.UNRESTRICTED_MIN_ANGLE, maxElevation);
             optimalPitch = result.angle();
             player.displayClientMessage(
-                    Component.translatable("hud.piranport.fire_control.out_of_range"), true);
+                    Component.translatable("hud.piranportr.fire_control.out_of_range"), true);
         } else {
             BallisticSolver.Result result = BallisticSolver.solve(
                     velocity, drag, mcGravity,
@@ -104,7 +104,7 @@ final class CannonAiming {
             optimalPitch = result.angle();
             if (result.outOfRange()) {
                 player.displayClientMessage(
-                        Component.translatable("message.piranport.out_of_range"), true);
+                        Component.translatable("message.piranportr.out_of_range"), true);
             }
         }
 

@@ -22,7 +22,7 @@ import java.util.List;
 
 public final class SkillEnchantments {
     public static final TagKey<Enchantment> SKILLS = TagKey.create(Registries.ENCHANTMENT,
-            ResourceLocation.fromNamespaceAndPath("piranport", "skills"));
+            ResourceLocation.fromNamespaceAndPath("piranportr", "skills"));
 
     private SkillEnchantments() {}
 
@@ -39,7 +39,7 @@ public final class SkillEnchantments {
     }
 
     public static boolean has(Entity entity, String skill) {
-        return ResourceLocation.fromNamespaceAndPath("piranport", "skill_" + skill).equals(activeSkill(entity));
+        return ResourceLocation.fromNamespaceAndPath("piranportr", "skill_" + skill).equals(activeSkill(entity));
     }
 
     static ResourceLocation activeSkill(Entity entity) {

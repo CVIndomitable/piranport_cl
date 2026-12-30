@@ -16,7 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-@EventBusSubscriber(modid = "piranport", value = Dist.CLIENT)
+@EventBusSubscriber(modid = "piranportr", value = Dist.CLIENT)
 public final class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu> {
     private final Button[] actions = new Button[13];
     private EditBox search;
@@ -35,7 +35,7 @@ public final class WarehouseScreen extends AbstractContainerScreen<WarehouseMenu
     }
 
     private static Component text(String key, Object... args) {
-        return Component.translatable("warehouse.piranport."+key, args);
+        return Component.translatable("warehouse.piranportr."+key, args);
     }
 
     private void button(int id, int x, int y, int width, String label) {

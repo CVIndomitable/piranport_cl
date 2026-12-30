@@ -22,10 +22,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** 书台遗迹开箱选钥匙（副本/17 §二）：没进过副本 → 1-1，进过 → 金猫猫。 */
 class RuinKeyRuleTest {
 
-    private static final Pattern STAGE_ID = Pattern.compile("\"piranport:dungeon_stage_id\"\\s*:\\s*\"([^\"]+)\"");
+    private static final Pattern STAGE_ID = Pattern.compile("\"piranportr:dungeon_stage_id\"\\s*:\\s*\"([^\"]+)\"");
     /** 主线关卡钥匙的物品 ID（dungeon_key_1_1 ～ dungeon_key_7_5）。 */
     private static final Pattern MAINLINE_KEY =
-            Pattern.compile("\"piranport:dungeon_key_\\d+_\\d+\"");
+            Pattern.compile("\"piranportr:dungeon_key_\\d+_\\d+\"");
 
     @Test
     void newcomerGetsFirstStage() {
@@ -43,18 +43,18 @@ class RuinKeyRuleTest {
      */
     @Test
     void lootTableMatchesRule() throws Exception {
-        JsonObject table = read("/data/piranport/loot_table/chests/portal_ruin.json");
+        JsonObject table = read("/data/piranportr/loot_table/chests/portal_ruin.json");
         JsonArray pools = table.getAsJsonArray("pools");
         int keyPools = 0;
         for (JsonElement p : pools) {
             JsonObject pool = p.getAsJsonObject();
             if (!pool.has("conditions")) continue;
             JsonObject cond = pool.getAsJsonArray("conditions").get(0).getAsJsonObject();
-            assertEquals("piranport:entered_dungeon", cond.get("condition").getAsString());
+            assertEquals("piranportr:entered_dungeon", cond.get("condition").getAsString());
             boolean entered = cond.get("entered").getAsBoolean();
             JsonObject entry = pool.getAsJsonArray("entries").get(0).getAsJsonObject();
             String stage = entry.getAsJsonArray("functions").get(0).getAsJsonObject()
-                    .getAsJsonObject("components").get("piranport:dungeon_stage_id").getAsString();
+                    .getAsJsonObject("components").get("piranportr:dungeon_stage_id").getAsString();
             assertEquals(RuinKeyRule.stageFor(entered), stage);
             keyPools++;
         }
@@ -75,7 +75,7 @@ class RuinKeyRuleTest {
                 "abyssal_base_rare", Set.of("delusion_1", "hell_1"));
         for (Map.Entry<String, Set<String>> e : allowedStages.entrySet()) {
             String name = e.getKey();
-            try (InputStream in = getClass().getResourceAsStream("/data/piranport/loot_table/chests/" + name + ".json")) {
+            try (InputStream in = getClass().getResourceAsStream("/data/piranportr/loot_table/chests/" + name + ".json")) {
                 assertNotNull(in, name);
                 String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
                 assertFalse(MAINLINE_KEY.matcher(text).find(), name + " 不应再掉主线关卡钥匙");

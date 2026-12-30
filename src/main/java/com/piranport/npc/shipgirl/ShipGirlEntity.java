@@ -56,9 +56,9 @@ public class ShipGirlEntity extends PathfinderMob {
             KITCHEN_GODDESS_VARIANT
     };
     enum OrderMode {
-        PATROL("message.piranport.ship_girl_order_mode_patrol"),
-        FOLLOW("message.piranport.ship_girl_order_mode_follow"),
-        HOLD_POSITION("message.piranport.ship_girl_order_mode_hold");
+        PATROL("message.piranportr.ship_girl_order_mode_patrol"),
+        FOLLOW("message.piranportr.ship_girl_order_mode_follow"),
+        HOLD_POSITION("message.piranportr.ship_girl_order_mode_hold");
 
         private final String translationKey;
 
@@ -256,7 +256,7 @@ public class ShipGirlEntity extends PathfinderMob {
         orderPlayerUuid = followerOwner;
         orderMode = OrderMode.FOLLOW;
         restoreAppearance();
-        setCustomName(Component.translatable("shipgirl.piranport." + character.id()));
+        setCustomName(Component.translatable("shipgirl.piranportr." + character.id()));
         loadGrowthCargo();
         syncGrowthAttributes();
         setHealth(Math.clamp(data.getFloat("Health"), 1, getMaxHealth()));
@@ -501,7 +501,7 @@ public class ShipGirlEntity extends PathfinderMob {
         boolean wasLow = lowGrowthFuel();
         growth.putInt("Fuel", Math.max(0, fuel - cost));
         if (!wasLow && lowGrowthFuel() && getOrderPlayer() instanceof ServerPlayer owner) {
-            owner.displayClientMessage(Component.translatable("message.piranport.shipgirl_low_fuel", getDisplayName()), true);
+            owner.displayClientMessage(Component.translatable("message.piranportr.shipgirl_low_fuel", getDisplayName()), true);
         }
     }
 
@@ -827,7 +827,7 @@ public class ShipGirlEntity extends PathfinderMob {
         }
 
         player.sendSystemMessage(Component.translatable(
-                "message.piranport.ship_girl_order_set", orderModeName()));
+                "message.piranportr.ship_girl_order_set", orderModeName()));
     }
 
     // --- Don't retaliate against players ---

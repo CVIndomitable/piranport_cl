@@ -13,7 +13,7 @@ import java.util.Optional;
 /**
  * 飞机的静态定义。定义只描述一架机型的能力与基础数值，不保存某一架飞机的燃油、装填或目标。
  *
- * <p>定义 ID 就是飞机物品的注册名（例如 {@code piranport:seafire}），不再有
+ * <p>定义 ID 就是飞机物品的注册名（例如 {@code piranportr:seafire}），不再有
  * “物品名 / canonical 名 / 旧机种名”三套身份。数据文件路径为
  * {@code data/<namespace>/aircraft/<path>.json}，加载时据此生成 ID。
  *
@@ -169,7 +169,7 @@ public record AircraftDefinition(
      * 投弹航线，按机种放行会让核航弹扩散到策划没有批准的机型上。
      */
     public boolean canCarryNuclearBomb() {
-        if (!"piranport".equals(id.getNamespace())) return false;
+        if (!"piranportr".equals(id.getNamespace())) return false;
         return switch (id.getPath()) {
             case "seiun_kai_bomber", "b25_bomber", "xa2j_bomber" -> true;
             default -> false;
@@ -217,7 +217,7 @@ public record AircraftDefinition(
 
     private static boolean isPayload(@Nullable ResourceLocation payloadItem, String expectedPath) {
         return payloadItem != null
-                && "piranport".equals(payloadItem.getNamespace())
+                && "piranportr".equals(payloadItem.getNamespace())
                 && expectedPath.equals(payloadItem.getPath());
     }
 

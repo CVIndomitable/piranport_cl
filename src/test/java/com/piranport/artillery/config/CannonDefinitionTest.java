@@ -18,7 +18,7 @@ class CannonDefinitionTest {
     @Test
     void validDefinitionRequiresOneMuzzlePerBarrel() {
         CannonDefinition definition = new CannonDefinition(
-                ResourceLocation.fromNamespaceAndPath("piranport", "test_cannon"),
+                ResourceLocation.fromNamespaceAndPath("piranportr", "test_cannon"),
                 data(2, List.of(new MuzzlePos(0, 0, 0), new MuzzlePos(0, 0, 0))));
 
         assertTrue(definition.isValid());
@@ -28,7 +28,7 @@ class CannonDefinitionTest {
     @Test
     void invalidMuzzleLayoutIsRejected() {
         CannonDefinition definition = new CannonDefinition(
-                ResourceLocation.fromNamespaceAndPath("piranport", "broken_cannon"),
+                ResourceLocation.fromNamespaceAndPath("piranportr", "broken_cannon"),
                 data(2, List.of(new MuzzlePos(0, 0, 0))));
 
         assertFalse(definition.isValid());

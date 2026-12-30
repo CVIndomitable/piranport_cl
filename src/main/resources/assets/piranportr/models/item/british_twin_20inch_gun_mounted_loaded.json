@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/british_twin_20inch_gun_mounted",
+  "textures": {
+    "end": "piranportr:item/port_cube_loaded"
+  }
+}

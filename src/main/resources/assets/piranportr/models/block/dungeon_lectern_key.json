@@ -1,0 +1,21 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "piranportr:block/dungeon_lectern_metal",
+    "stone": "piranportr:block/dungeon_lectern_stone",
+    "metal": "piranportr:block/dungeon_lectern_metal",
+    "chart": "piranportr:block/dungeon_lectern_chart",
+    "key": "piranportr:block/dungeon_lectern_key"
+  },
+  "elements": [
+    {
+      "comment": "钥匙贴在正面钥匙孔上方，稍微离开书台表面，避免与石面和钥匙孔叠面。",
+      "from": [7.015, 5.6, 0.9],
+      "to": [8.985, 10.2, 0.95],
+      "faces": {
+        "north": { "uv": [5, 1, 11, 15], "texture": "#key" }
+      }
+    }
+  ]
+}

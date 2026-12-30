@@ -1,0 +1,21 @@
+{
+  "enemy_set_id": "boss_4_4",
+  "spawn_list": [
+    {
+      "entity": "piranportr:deep_ocean_heavy_cruiser",
+      "count": 2
+    },
+    {
+      "entity": "piranportr:deep_ocean_light_cruiser",
+      "count": 2
+    },
+    {
+      "entity": "piranportr:deep_ocean_destroyer",
+      "count": 3
+    }
+  ],
+  "flagship": {
+    "entity": "piranportr:deep_ocean_yamato",
+    "count": 1
+  }
+}

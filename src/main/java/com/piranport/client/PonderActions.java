@@ -61,7 +61,7 @@ final class PonderActions extends PonderElementBase implements PonderOverlayElem
 
     static ItemStack stack(String id) {
         if (id.isEmpty()) return ItemStack.EMPTY;
-        var stack = PortScenes.item(id.contains(":") ? id : "piranport:" + id);
+        var stack = PortScenes.item(id.contains(":") ? id : "piranportr:" + id);
         if (id.equals("minecraft:potion")) {
             stack.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.WATER));
         }

@@ -7,9 +7,9 @@ import net.minecraft.resources.ResourceLocation;
  *
  * <p>四个部件的资源路径约定统一为：
  * <ul>
- *   <li>geo：{@code piranport:geo/rigging/hull/<name>.geo.json}</li>
- *   <li>贴图：{@code piranport:textures/rigging/hull/<texture>.png}</li>
- *   <li>动画：{@code piranport:animations/rigging/hull/<name>.animation.json}</li>
+ *   <li>geo：{@code piranportr:geo/rigging/hull/<name>.geo.json}</li>
+ *   <li>贴图：{@code piranportr:textures/rigging/hull/<texture>.png}</li>
+ *   <li>动画：{@code piranportr:animations/rigging/hull/<name>.animation.json}</li>
  * </ul>
  *
  * <p>航母舰体（{@code carrier_hull}）复用通用舰体的贴图，只换几何：右臂被去掉，
@@ -46,9 +46,9 @@ public final class RiggingHullModelRegistry {
         String base = "rigging/" + HULL_DIR + "/" + name;
         String textureBase = "rigging/" + HULL_DIR + "/" + texture;
         return new RiggingHullModelDef(
-                ResourceLocation.fromNamespaceAndPath("piranport", "geo/" + base + ".geo.json"),
-                ResourceLocation.fromNamespaceAndPath("piranport", "textures/" + textureBase + ".png"),
-                ResourceLocation.fromNamespaceAndPath("piranport",
+                ResourceLocation.fromNamespaceAndPath("piranportr", "geo/" + base + ".geo.json"),
+                ResourceLocation.fromNamespaceAndPath("piranportr", "textures/" + textureBase + ".png"),
+                ResourceLocation.fromNamespaceAndPath("piranportr",
                         "animations/" + base + ".animation.json"),
                 DEFAULT_YAW_OFFSET,
                 DEFAULT_SCALE,

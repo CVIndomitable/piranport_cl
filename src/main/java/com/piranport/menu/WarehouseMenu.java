@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.*;
 
-@EventBusSubscriber(modid = "piranport")
+@EventBusSubscriber(modid = "piranportr")
 public final class WarehouseMenu extends AbstractContainerMenu {
     public static final int SIZE = 45;
     public static final int EQUIPMENT_LIMIT = 500, CORE_LIMIT = 120;
@@ -37,7 +37,7 @@ public final class WarehouseMenu extends AbstractContainerMenu {
 
     public static void open(ServerPlayer player, BlockPos pos) {
         player.openMenu(new SimpleMenuProvider((id, inv, user) -> new WarehouseMenu(id, inv, pos),
-                Component.translatable(pos == null ? "warehouse.piranport.name" : "block.piranport.fleet_station")),
+                Component.translatable(pos == null ? "warehouse.piranportr.name" : "block.piranportr.fleet_station")),
                 buf -> buf.writeBoolean(pos != null));
     }
 
@@ -240,7 +240,7 @@ public final class WarehouseMenu extends AbstractContainerMenu {
                     stored += deposit(stack, true);
                     left += stack.getCount();
                 }
-                owner.displayClientMessage(Component.translatable("warehouse.piranport.stored", stored, left), true);
+                owner.displayClientMessage(Component.translatable("warehouse.piranportr.stored", stored, left), true);
             }
             case 7, 8, 9, 10, 11 -> {
                 if (service == null || stat(0) != 2) return false;

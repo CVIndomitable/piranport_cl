@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/british_triple_16inch_gun_held",
+  "textures": {
+    "muzzle": "piranportr:item/british_triple_16inch_gun_turret_loaded"
+  }
+}

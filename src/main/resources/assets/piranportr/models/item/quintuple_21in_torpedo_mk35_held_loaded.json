@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/quintuple_21in_torpedo_mk35_held",
+  "textures": {
+    "end": "piranportr:item/port_cube_loaded"
+  }
+}

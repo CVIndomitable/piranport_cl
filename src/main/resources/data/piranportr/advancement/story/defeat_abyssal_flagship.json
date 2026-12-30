@@ -1,0 +1,37 @@
+{
+  "parent": "piranportr:root",
+  "display": {
+    "icon": {
+      "count": 1,
+      "id": "piranportr:deploy_medal_ch7"
+    },
+    "title": {
+      "translate": "advancements.piranportr.defeat_abyssal_flagship.title"
+    },
+    "description": {
+      "translate": "advancements.piranportr.defeat_abyssal_flagship.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "done": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:bedrock"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ],
+  "rewards": {
+    "experience": 120
+  },
+  "sends_telemetry_event": false
+}

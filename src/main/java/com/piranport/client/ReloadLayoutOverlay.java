@@ -19,9 +19,9 @@ final class ReloadLayoutOverlay extends PonderElementBase implements PonderOverl
 
     private static final int WIDTH = 144;
     private static final int HEIGHT = 62;
-    private static final Component TITLE = Component.translatable("container.piranport.reload_facility");
-    private static final String MATERIAL_ID = "piranport:torpedo_610mm";
-    private final ItemStack input = PortScenes.item("piranport:quad_torpedo_launcher");
+    private static final Component TITLE = Component.translatable("container.piranportr.reload_facility");
+    private static final String MATERIAL_ID = "piranportr:torpedo_610mm";
+    private final ItemStack input = PortScenes.item("piranportr:quad_torpedo_launcher");
     private final ItemStack material = PortScenes.item(MATERIAL_ID).copyWithCount(2);
     private final ItemStack output = input.copy();
     private Step step;

@@ -20,7 +20,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.List;
 
-@EventBusSubscriber(modid = "piranport")
+@EventBusSubscriber(modid = "piranportr")
 public final class ExplorationChest {
     private ExplorationChest() {}
 

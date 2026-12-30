@@ -280,13 +280,13 @@ public class ShipCoreItem extends Item implements Equipable {
                     && activeCore.getItem() == stack.getItem()
                     && ItemStack.isSameItemSameComponents(activeCore, stack);
             if (!isActive) {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.core_inactive")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.core_inactive")
                         .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             }
             int weaponLoad = com.piranport.combat.TransformationManager.getInventoryWeaponLoad(inv);
             int armorLoad = com.piranport.combat.TransformationManager.getCoreArmorLoad(stack);
             tooltipComponents.add(Component.translatable(
-                    "container.piranport.load", weaponLoad + armorLoad, shipType.effectiveMaxLoad()));
+                    "container.piranportr.load", weaponLoad + armorLoad, shipType.effectiveMaxLoad()));
             // Show stored armor plates
             int capacity = shipType.enhancementSlots;
             ItemContainerContents armorContents = stack.getOrDefault(
@@ -297,10 +297,10 @@ public class ShipCoreItem extends Item implements Equipable {
             int totalArmor = shipType.effectiveBaseArmor() + armorBonus;
             if (armorBonus > 0) {
                 tooltipComponents.add(Component.translatable(
-                        "tooltip.piranport.core_armor_with_bonus", totalArmor, armorBonus, capacity));
+                        "tooltip.piranportr.core_armor_with_bonus", totalArmor, armorBonus, capacity));
             } else {
                 tooltipComponents.add(Component.translatable(
-                        "tooltip.piranport.core_armor_slots", totalArmor, capacity));
+                        "tooltip.piranportr.core_armor_slots", totalArmor, capacity));
             }
             for (ItemStack s : storedArmor) {
                 if (!s.isEmpty()) {
@@ -312,37 +312,37 @@ public class ShipCoreItem extends Item implements Equipable {
         FuelData fuel = stack.getOrDefault(ModDataComponents.SHIP_CORE_FUEL.get(),
                 new FuelData(0, shipType.effectiveFuelCapacity()));
         tooltipComponents.add(Component.translatable(
-                "tooltip.piranport.fuel_tank", fuel.currentFuel(), fuel.maxFuel()));
+                "tooltip.piranportr.fuel_tank", fuel.currentFuel(), fuel.maxFuel()));
         // Shift: core stats
         if (ClientHooks.isClient()) {
             if (ClientHooks.hasShiftDown()) {
                 if (shipType.effectiveHealthBonus() != 0) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.core.health_bonus",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.core.health_bonus",
                             (shipType.effectiveHealthBonus() > 0 ? "+" : "") + shipType.effectiveHealthBonus())
                             .withStyle(net.minecraft.ChatFormatting.RED));
                 }
-                tooltipComponents.add(Component.translatable("tooltip.piranport.core.max_load", shipType.effectiveMaxLoad())
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.core.max_load", shipType.effectiveMaxLoad())
                         .withStyle(net.minecraft.ChatFormatting.GOLD));
                 int armorBonus = com.piranport.combat.TransformationManager.getCoreArmorBonus(stack);
                 int totalArmor = shipType.effectiveBaseArmor() + armorBonus;
                 if (armorBonus > 0) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.core.armor_with_bonus",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.core.armor_with_bonus",
                             totalArmor, armorBonus)
                             .withStyle(net.minecraft.ChatFormatting.BLUE));
                 } else {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.core.armor", totalArmor)
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.core.armor", totalArmor)
                             .withStyle(net.minecraft.ChatFormatting.BLUE));
                 }
                 if (shipType.effectiveArmorToughness() > 0) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.core.toughness", shipType.effectiveArmorToughness())
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.core.toughness", shipType.effectiveArmorToughness())
                             .withStyle(net.minecraft.ChatFormatting.AQUA));
                 }
-                tooltipComponents.add(Component.translatable("tooltip.piranport.core.empty_speed",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.core.empty_speed",
                         String.format("%.2f", shipType.effectiveEmptySpeed())).withStyle(net.minecraft.ChatFormatting.GREEN));
-                tooltipComponents.add(Component.translatable("tooltip.piranport.core.full_speed",
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.core.full_speed",
                         String.format("%.2f", shipType.effectiveFullLoadSpeed())).withStyle(net.minecraft.ChatFormatting.YELLOW));
                 if (currentEngineSpeedBonus > 0) {
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.engine.speed_bonus",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.engine.speed_bonus",
                             String.format("%.0f", currentEngineSpeedBonus * 100)).withStyle(net.minecraft.ChatFormatting.GREEN));
                 }
                 if (hasCurrentLoad) {
@@ -358,17 +358,17 @@ public class ShipCoreItem extends Item implements Equipable {
                             + com.piranport.terminal.TerminalParameters.getDouble(
                                     "core." + shipType.name() + ".speed_bonus",
                                     0.0);
-                    tooltipComponents.add(Component.translatable("tooltip.piranport.core.current_speed",
+                    tooltipComponents.add(Component.translatable("tooltip.piranportr.core.current_speed",
                                     String.format("%.2f", currentSpeed))
                             .withStyle(net.minecraft.ChatFormatting.AQUA));
                 }
             } else {
-                tooltipComponents.add(Component.translatable("tooltip.piranport.shift_for_details")
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.shift_for_details")
                         .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             }
 
             // 显示槽位提示
-            String hintKey = "tooltip.piranport.ship_core.slot_hint.offhand";
+            String hintKey = "tooltip.piranportr.ship_core.slot_hint.offhand";
             tooltipComponents.add(Component.translatable(hintKey)
                     .withStyle(net.minecraft.ChatFormatting.GRAY));
         }
@@ -395,7 +395,7 @@ public class ShipCoreItem extends Item implements Equipable {
             int recalled = ShipCoreCombat.recallAllAircraft(sl, player);
             if (recalled > 0) {
                 player.displayClientMessage(
-                        Component.translatable("message.piranport.aircraft_recalled", recalled), true);
+                        Component.translatable("message.piranportr.aircraft_recalled", recalled), true);
                 return InteractionResultHolder.consume(stack);
             }
         }

@@ -1,6 +1,0 @@
-{
-  "parent": "piranport:item/us_triple_6inch_gun_mounted",
-  "textures": {
-    "muzzle": "piranport:item/us_triple_6inch_gun_turret_loaded"
-  }
-}

@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("mc-bootstrap")
 class KeyResetRecipeTest {
 
-    private static final String NS = "piranport";
+    private static final String NS = "piranportr";
 
     /** 与 DungeonKeyItems.MAINLINE_STAGES 保持一致的测试镜像；下面会断言两者相等。 */
     private static final List<String> ALL_STAGES = List.of(
@@ -180,7 +180,7 @@ class KeyResetRecipeTest {
      */
     @Test
     void bundledCopyRecipeJsonFilesDecode() throws Exception {
-        Path dir = Path.of("src/main/resources/data/piranport/recipe");
+        Path dir = Path.of("src/main/resources/data/piranportr/recipe");
 
         for (String stage : ALL_STAGES) {
             String file = "dungeon_key_copy_" + stage.replace('-', '_') + ".json";

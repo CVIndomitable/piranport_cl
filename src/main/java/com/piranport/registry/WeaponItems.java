@@ -68,7 +68,7 @@ public final class WeaponItems {
      *
      * <p>2026-10-25 起并入 07 表，改用 {@link #catalogGun} 注册；面板 5、装填 27.24 tick、
      * 负重 8 由 06 公式派生，运行时数值以
-     * {@code data/piranport/artillery/cannons/single_small_gun.json} 为准。
+     * {@code data/piranportr/artillery/cannons/single_small_gun.json} 为准。
      */
     public static final DeferredItem<Item> SINGLE_SMALL_GUN =
             ITEMS.register("single_small_gun", () -> catalogGun("single_small_gun"));

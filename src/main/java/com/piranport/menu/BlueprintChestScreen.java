@@ -24,12 +24,12 @@ public class BlueprintChestScreen extends AbstractContainerScreen<BlueprintChest
         int y = topPos;
 
         addRenderableWidget(Button.builder(
-                Component.translatable("gui.piranport.blueprint_chest.tab_view"),
+                Component.translatable("gui.piranportr.blueprint_chest.tab_view"),
                 b -> getMenu().setCurrentTab(0))
                 .bounds(x + 7, y + 4, 50, 12)
                 .build());
         addRenderableWidget(Button.builder(
-                Component.translatable("gui.piranport.blueprint_chest.tab_copy"),
+                Component.translatable("gui.piranportr.blueprint_chest.tab_copy"),
                 b -> getMenu().setCurrentTab(1))
                 .bounds(x + 60, y + 4, 50, 12)
                 .build());
@@ -49,16 +49,16 @@ public class BlueprintChestScreen extends AbstractContainerScreen<BlueprintChest
         g.fill(activeX - 1, y + 3, activeX + 51, y + 17, 0xFF202020);
 
         if (tab == 0) {
-            g.drawString(font, Component.translatable("gui.piranport.blueprint_chest.cache"),
+            g.drawString(font, Component.translatable("gui.piranportr.blueprint_chest.cache"),
                     x + 8, y + 22, 0xFF404040, false);
             for (int col = 0; col < 9; col++) {
                 drawSlotBg(g, x + 7 + col * 18, y + 33);
             }
-            g.drawString(font, Component.translatable("gui.piranport.blueprint_chest.paper"),
+            g.drawString(font, Component.translatable("gui.piranportr.blueprint_chest.paper"),
                     x + 70, y + 56, 0xFF404040, false);
             drawSlotBg(g, x + 79, y + 66);
         } else {
-            g.drawString(font, Component.translatable("gui.piranport.blueprint_chest.copy"),
+            g.drawString(font, Component.translatable("gui.piranportr.blueprint_chest.copy"),
                     x + 8, y + 22, 0xFF404040, false);
             for (int col = 0; col < 9; col++) {
                 drawSlotBg(g, x + 7 + col * 18, y + 33);

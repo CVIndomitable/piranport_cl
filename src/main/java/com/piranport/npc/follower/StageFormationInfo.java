@@ -50,7 +50,7 @@ public record StageFormationInfo(boolean surface, boolean submarine, boolean air
             if (set.flagship() != null) enemies.add(set.flagship());
             for (var enemy : enemies) {
                 String entity = enemy.entity();
-                String type = entity.replace("piranport:deep_ocean_", "").replace("high_", "");
+                String type = entity.replace("piranportr:deep_ocean_", "").replace("high_", "");
                 if ("low_tier_destroyer".equals(type)) type = "destroyer";
                 if (type.matches("destroyer|missile_destroyer|air_defense_destroyer|light_cruiser|heavy_cruiser|battleship|carrier|light_carrier|submarine|flagship")) {
                     types.add(type);

@@ -40,8 +40,8 @@ class BranchEvaluatorTest {
 
     @Test
     void allConditionsInARuleAreAnded() {
-        BranchRule r = new BranchRule("medium", null, null, "piranport:hentai_trophy", null, "B");
-        assertEquals(0, BranchEvaluator.unmetMask(r, ctx("medium", "piranport:hentai_trophy", 0)));
+        BranchRule r = new BranchRule("medium", null, null, "piranportr:hentai_trophy", null, "B");
+        assertEquals(0, BranchEvaluator.unmetMask(r, ctx("medium", "piranportr:hentai_trophy", 0)));
         assertEquals(BranchEvaluator.CARRY,
                 BranchEvaluator.unmetMask(r, ctx("medium", "minecraft:stone", 0)));
     }

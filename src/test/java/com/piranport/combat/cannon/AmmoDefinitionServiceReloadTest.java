@@ -16,7 +16,7 @@ class AmmoDefinitionServiceReloadTest {
 
     @Test
     void builtInBaselineDoesNotInheritReplacedDefinitions() {
-        ResourceLocation customId = ResourceLocation.fromNamespaceAndPath("piranport", "custom_shell");
+        ResourceLocation customId = ResourceLocation.fromNamespaceAndPath("piranportr", "custom_shell");
         AmmoDefinition custom = new AmmoDefinition(customId, AmmoBehavior.HE);
         LinkedHashMap<ResourceLocation, AmmoDefinition> replacement = new LinkedHashMap<>();
         replacement.put(customId, custom);

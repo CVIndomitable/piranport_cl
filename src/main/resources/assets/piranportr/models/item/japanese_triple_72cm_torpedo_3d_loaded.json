@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/japanese_triple_72cm_torpedo_3d",
+  "textures": {
+    "cap": "piranportr:item/japanese_triple_72cm_torpedo_cap_loaded"
+  }
+}

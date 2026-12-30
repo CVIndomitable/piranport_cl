@@ -40,11 +40,11 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-@EventBusSubscriber(modid = "piranport")
+@EventBusSubscriber(modid = "piranportr")
 public final class SkillCombatEvents {
     private static final TagKey<EntityType<?>> RAID_TARGETS = TagKey.create(Registries.ENTITY_TYPE,
-            ResourceLocation.fromNamespaceAndPath("piranport", "long_range_raid_targets"));
-    private static final ResourceLocation ARMOR = ResourceLocation.fromNamespaceAndPath("piranport", "skill_unwavering");
+            ResourceLocation.fromNamespaceAndPath("piranportr", "long_range_raid_targets"));
+    private static final ResourceLocation ARMOR = ResourceLocation.fromNamespaceAndPath("piranportr", "skill_unwavering");
     private static final String COOLDOWN_PREFIX = SkillCooldowns.PREFIX;
     private static final java.util.Set<DamageSource> REDIRECTING = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
@@ -241,7 +241,7 @@ public final class SkillCombatEvents {
         if (dungeon && (instance == null || entity instanceof ShipGirlEntity girl
                 && !instance.getInstanceId().equals(girl.getFollowerInstance()))) return false;
         if (SkillEnchantments.has(owner, skill)) return true;
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranport", "skill_" + skill);
+        ResourceLocation id = ResourceLocation.fromNamespaceAndPath("piranportr", "skill_" + skill);
         for (ShipGirlEntity girl : FORMATIONS.computeIfAbsent(owner.serverLevel(), SkillCombatEvents::indexFollowers)
                 .getOrDefault(owner.getUUID(), Map.of()).getOrDefault(id, List.of())) {
             // 索引只筛候选，收回、大破、换节点和离队必须立即停止共享。

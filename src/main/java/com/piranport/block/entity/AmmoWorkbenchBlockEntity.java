@@ -461,7 +461,7 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("container.piranport.ammo_workbench");
+        return Component.translatable("container.piranportr.ammo_workbench");
     }
 
     @Nullable

@@ -29,9 +29,9 @@ class UsSingle5InchGunModelTest {
 
     @Test
     void loadedModelsOnlySwapTheMuzzleTexture() throws Exception {
-        assertEquals("piranport:item/us_single_5inch_gun_mounted",
+        assertEquals("piranportr:item/us_single_5inch_gun_mounted",
                 load("us_single_5inch_gun_mounted_loaded").get("parent").getAsString());
-        assertEquals("piranport:item/us_single_5inch_gun_held",
+        assertEquals("piranportr:item/us_single_5inch_gun_held",
                 load("us_single_5inch_gun_held_loaded").get("parent").getAsString());
     }
 
@@ -48,7 +48,7 @@ class UsSingle5InchGunModelTest {
     }
 
     private static JsonObject load(String name) throws Exception {
-        String path = "/assets/piranport/models/item/" + name + ".json";
+        String path = "/assets/piranportr/models/item/" + name + ".json";
         try (var stream = UsSingle5InchGunModelTest.class.getResourceAsStream(path)) {
             assertNotNull(stream, "缺少模型 " + path);
             return JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();

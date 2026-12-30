@@ -1,0 +1,6 @@
+{
+  "parent": "piranportr:item/fourteen_barrel_gun_mounted",
+  "textures": {
+    "end": "piranportr:item/port_cube_loaded"
+  }
+}

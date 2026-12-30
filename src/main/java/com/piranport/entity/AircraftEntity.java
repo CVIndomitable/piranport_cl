@@ -515,7 +515,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
 
     private void abandonOnNightLanding(ServerPlayer owner) {
         if (getFlightState() == FlightState.RECON_ACTIVE) cleanupReconState(owner);
-        owner.displayClientMessage(Component.translatable("message.piranport.weather_no_landing"), true);
+        owner.displayClientMessage(Component.translatable("message.piranportr.weather_no_landing"), true);
         setState(FlightState.REMOVED);
         discard();
     }
@@ -544,7 +544,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
                 held.shrink(1);
                 currentFuel = fuelCapacity;
                 player.displayClientMessage(
-                        Component.translatable("message.piranport.aircraft_refueled", getDisplayName()),
+                        Component.translatable("message.piranportr.aircraft_refueled", getDisplayName()),
                         true);
                 return InteractionResult.sidedSuccess(false);
             }
@@ -571,7 +571,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
                 }
                 hasFired = false;
                 player.displayClientMessage(
-                        Component.translatable("message.piranport.aircraft_resupplied", getDisplayName()),
+                        Component.translatable("message.piranportr.aircraft_resupplied", getDisplayName()),
                         true);
                 return InteractionResult.sidedSuccess(false);
             }
@@ -634,11 +634,11 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
                 Component aircraftName = AircraftResupply.buildReturnStack(this).getHoverName();
                 if (attacker != null) {
                     owner.displayClientMessage(Component.translatable(
-                            "message.piranport.aircraft_shot_down_by",
+                            "message.piranportr.aircraft_shot_down_by",
                             aircraftName, attacker.getDisplayName()), true);
                 } else {
                     owner.displayClientMessage(Component.translatable(
-                            "message.piranport.aircraft_shot_down", aircraftName), true);
+                            "message.piranportr.aircraft_shot_down", aircraftName), true);
                 }
             }
             com.piranport.debug.PiranPortDebug.event(
@@ -953,7 +953,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
 
     @Override
     protected Component getTypeName() {
-        return Component.translatable("entity.piranport.aircraft."
+        return Component.translatable("entity.piranportr.aircraft."
                 + getAircraftClass().getSerializedName());
     }
 

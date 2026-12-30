@@ -16,7 +16,7 @@ class WeaponWorkbenchRecipeRegistryTest {
             "src/main/java/com/piranport/block/entity/WeaponWorkbenchBlockEntity.java");
     private static final Path MENU = Path.of("src/main/java/com/piranport/menu/WeaponWorkbenchMenu.java");
     private static final Path SCREEN = Path.of("src/main/java/com/piranport/menu/WeaponWorkbenchScreen.java");
-    private static final Path ASSETS = Path.of("src/main/resources/assets/piranport");
+    private static final Path ASSETS = Path.of("src/main/resources/assets/piranportr");
 
     @Test
     void legacyMediumGunIsNotCraftableAndOldBlueprintsGateNothing() throws Exception {
@@ -61,7 +61,7 @@ class WeaponWorkbenchRecipeRegistryTest {
 
         // 页签提示数组必须与共享常量等长，否则渲染到最后一个页签时会越界。
         long tooltips = Files.readString(SCREEN).lines()
-                .filter(line -> line.contains("gui.piranport.workbench.tab."))
+                .filter(line -> line.contains("gui.piranportr.workbench.tab."))
                 .count();
         assertEquals(6, tooltips, "Screen 的页签提示数量应与 TAB_COUNT 一致");
     }

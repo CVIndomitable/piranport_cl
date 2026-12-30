@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "waterlogged=false": { "model": "piranportr:block/dungeon_portal" },
+    "waterlogged=true":  { "model": "piranportr:block/dungeon_portal" }
+  }
+}

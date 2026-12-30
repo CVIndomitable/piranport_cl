@@ -77,10 +77,7 @@ final class PortScenes implements PonderPlugin {
 
     private static void forEachScene(SceneList scenes) {
         scenes.add(PortChapter.ORDNANCE, "deck5", PortScenes::air_defense_automatic_defense, "piranportr:us_twin_oerlikon_20mm", "piranportr:seacat_launcher", "piranportr:seacat_missile");
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_open_wheel, "piranportr:small_he_shell", "piranportr:single_small_gun", "piranportr:small_ap_shell", "piranportr:small_vt_shell", "piranportr:small_type3_shell");
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::shell_effects, "piranportr:small_he_shell", "piranportr:single_small_gun", "piranportr:small_ap_shell",
-                "piranportr:small_vt_shell", "piranportr:small_type3_shell", "piranportr:medium_type3_shell", "piranportr:large_type3_shell");
-        scenes.add(PortChapter.GUNS, "deck5", PortScenes::ammo_wheel_wheel_limits, "piranportr:small_he_shell", "piranportr:single_small_gun", "piranportr:small_ap_shell", "piranportr:small_vt_shell", "piranportr:small_type3_shell");
+        ShellLessons.register(scenes);
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_categories, "piranportr:ammo_workbench");
         scenes.add(PortChapter.SUPPLY, "deck5", PortScenes::ammo_workbench_ammo_automation, "piranportr:ammo_workbench");
         scenes.add(PortChapter.DEFENSE, "deck5", AswTutorialOverlay::story, "piranportr:depth_charge_launcher", "piranportr:standard_sonar", "piranportr:swordfish_asw", "piranportr:depth_charge");
@@ -192,7 +189,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void ammo_wheel_open_wheel(SceneBuilder scene, SceneBuildingUtil util) {
+    static void ammo_wheel_open_wheel(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("ammo_wheel_open_wheel", "Hold Tab to Open the Wheel");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
@@ -202,7 +199,7 @@ final class PortScenes implements PonderPlugin {
         scene.overlay().showText(80).text("While transformed, hold a cannon and press and hold Tab to summon the ammo wheel — it lists every shell in your inventory that fits this gun's caliber.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
         wheel.show(scene, AmmoWheelOverlay.Step.BROWSE);
-        scene.overlay().showText(90).text("Four damage shell types only: HE for splash, AP for armor, VT for proximity-fuzed air targets, Type-3 for AA barrage.").pointAt(new Vec3(2.5, 3.6, 2.5)).attachKeyFrame();
+        scene.overlay().showText(90).text("Use AP for armored targets, HE for groups, and VT or Type 3 against aircraft. Choices depend on the gun and your inventory.").pointAt(new Vec3(2.5, 3.6, 2.5)).attachKeyFrame();
         scene.idle(100);
         wheel.show(scene, AmmoWheelOverlay.Step.CONFIRM);
         scene.overlay().showText(80).text("Point to a shell and release Tab to confirm. Reloading guns of the same type restart; shells already loaded are not replaced.").pointAt(new Vec3(2.5, 1.5, 2.5)).attachKeyFrame();
@@ -211,7 +208,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void shell_effects(SceneBuilder scene, SceneBuildingUtil util) {
+    static void shell_effects(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("shell_effects", "VT and Type 3: Sky Effects");
         scene.configureBasePlate(0, 0, 5);
         var effects = new ShellEffectsOverlay();
@@ -225,7 +222,7 @@ final class PortScenes implements PonderPlugin {
         scene.markAsFinished();
     }
 
-    private static void ammo_wheel_wheel_limits(SceneBuilder scene, SceneBuildingUtil util) {
+    static void ammo_wheel_wheel_limits(SceneBuilder scene, SceneBuildingUtil util) {
         scene.title("ammo_wheel_wheel_limits", "Limitations");
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();

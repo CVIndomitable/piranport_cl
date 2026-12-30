@@ -3,6 +3,7 @@ package com.piranport.rigging;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -55,6 +56,16 @@ public record RiggingLoadout(
     /** 是否为「没有挂点快照」，而不是「有快照但没装武器」。 */
     public boolean isEmpty() {
         return selectedSlot < 0;
+    }
+
+    /** 丢弃或移走挂载武器时选中格可能没变，提前刷新，跳过来自核心的强化件。 */
+    public boolean hasRemovedWeapon(Inventory inventory) {
+        for (var mount : mounts) {
+            int slot = mount.sourceSlot();
+            if (slot >= 0 && slot < RiggingLoadoutResolver.HOTBAR_SIZE
+                    && !inventory.items.get(slot).is(mount.stack().getItem())) return true;
+        }
+        return false;
     }
 
     /** 返航状态覆盖错峰抵达的空档，本地降落动画覆盖末架实体回收之后的滑行和复位。 */

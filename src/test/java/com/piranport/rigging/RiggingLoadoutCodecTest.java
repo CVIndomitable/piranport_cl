@@ -119,14 +119,44 @@ class RiggingLoadoutCodecTest {
         TerminalParameters.applyClient(off, off, List.of(), 2, "");
         assertEquals(general.fingerprint(), RiggingLoadoutResolver.assign(inventory, 0, false, false,
                 List.of(), false, false, true).fingerprint());
-        assertEquals(RiggingLoadout.HULL_CARRIER, RiggingLoadoutResolver.assign(new Inventory(null), 0, true).hullProfile());
+        assertEquals(RiggingLoadout.HULL_DEFAULT, RiggingLoadoutResolver.assign(new Inventory(null), 0, true).hullProfile());
     }
 
     @Test
-    void airborneAircraftKeepsEmptyDeckUntilLastAircraftGone() {
+    void droppingAircraftAndLastCannonRestoresBothSidesEvenDuringFlight() {
+        Inventory inventory = new Inventory(null);
+        inventory.items.set(1, new ItemStack(testCannon));
+        inventory.items.set(3, new ItemStack(testAircraftA));
+        inventory.items.set(5, new ItemStack(Items.IRON_PICKAXE));
+        var mixed = RiggingLoadoutResolver.assign(inventory, 0);
+        assertTrue(mixed.hasAircraft());
+        assertFalse(mixed.hasRemovedWeapon(inventory));
+        inventory.items.set(3, ItemStack.EMPTY);
+        assertTrue(mixed.hasRemovedWeapon(inventory));
+        var guns = RiggingLoadoutResolver.assign(inventory, 0, true);
+        assertTrue(guns.hasAircraft());
+        inventory.items.set(1, ItemStack.EMPTY);
+        assertTrue(guns.hasRemovedWeapon(inventory));
+        for (boolean flying : List.of(false, true)) {
+            var empty = RiggingLoadoutResolver.assign(inventory, 0, flying);
+            assertFalse(empty.isEmpty());
+            assertFalse(empty.hasAircraft());
+            assertTrue(empty.mounts().isEmpty());
+            assertEquals(RiggingLoadout.HULL_DEFAULT, empty.hullProfile());
+            assertEquals(4, RiggingLoadoutResolver.sideSockets(empty.hasAircraft()).size());
+            assertNotEquals(mixed.fingerprint(), empty.fingerprint());
+        }
+        enableSpecialRigging();
+        assertEquals(RiggingLoadout.HULL_DEFAULT, RiggingLoadoutResolver.assign(inventory, 0, true).hullProfile());
+        assertEquals(RiggingLoadout.HULL_DEFAULT, RiggingLoadoutResolver.assign(inventory, 0, true, false,
+                List.of(), false, false, true).hullProfile());
+    }
+
+    @Test
+    void returningAircraftTemporarilyRestoresEmptyDeck() {
         enableSpecialRigging();
         var inventory = new net.minecraft.world.entity.player.Inventory(null);
-        RiggingLoadout airborne = RiggingLoadoutResolver.assign(inventory, 0, true);
+        RiggingLoadout airborne = RiggingLoadoutResolver.assign(inventory, 0, true, true);
         assertTrue(airborne.hasAircraft());
         assertTrue(airborne.mounts().isEmpty());
         assertFalse(airborne.isEmpty(), "空甲板不是未变身哨兵，渲染层不能将其跳过");

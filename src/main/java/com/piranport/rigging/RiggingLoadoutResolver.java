@@ -131,19 +131,22 @@ public final class RiggingLoadoutResolver {
         int selectedSlot = inventory.selected;
 
         List<Candidate> candidates = new ArrayList<>();
-        boolean hasAircraft = airborne;
+        boolean parkedAircraft = false;
         for (int slot = 0; slot < HOTBAR_SIZE; slot++) {
             ItemStack stack = inventory.items.get(slot);
             RiggingCategory category = RiggingCategory.resolve(stack);
             if (category == null) continue;
             candidates.add(new Candidate(slot, category, stack));
             if (category == RiggingCategory.AIRCRAFT) {
-                hasAircraft = true;
+                parkedAircraft = true;
             }
         }
 
+        // 清空快捷栏武器后恢复双侧炮架。仅在接机期间或仍有其他武器时为在飞飞机留甲板。
+        boolean hasAircraft = parkedAircraft || returning || (airborne && !candidates.isEmpty());
+
         // 1061 的外观按快捷栏顺序固定，不能让选中格重排左右舷。
-        if (special && mediumCore) {
+        if (special && mediumCore && !candidates.isEmpty()) {
             List<RiggingMount> visible = new ArrayList<>(2);
             for (Candidate candidate : candidates) {
                 if (candidate.category() != RiggingCategory.CANNON) continue;

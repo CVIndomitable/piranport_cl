@@ -41,10 +41,12 @@ public final class RiggingLoadoutHandler {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.tickCount % SYNC_INTERVAL != 0
-                && (!player.hasData(ModAttachmentTypes.RIGGING_LOADOUT)
-                || player.getData(ModAttachmentTypes.RIGGING_LOADOUT.get()).selectedSlot()
-                == player.getInventory().selected)) return;
+        if (player.tickCount % SYNC_INTERVAL != 0) {
+            if (!player.hasData(ModAttachmentTypes.RIGGING_LOADOUT)) return;
+            var previous = player.getData(ModAttachmentTypes.RIGGING_LOADOUT.get());
+            if (previous.selectedSlot() == player.getInventory().selected
+                    && !previous.hasRemovedWeapon(player.getInventory())) return;
+        }
         refresh(player);
     }
 

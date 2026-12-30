@@ -2,6 +2,7 @@ package com.piranport.client;
 
 import com.piranport.artillery.ArtilleryItem;
 import com.piranport.component.WeaponCategory;
+import com.piranport.handler.VillagerTradeHandler;
 import com.piranport.item.*;
 import com.piranport.registry.ModDataComponents;
 import com.piranport.testsupport.ModRegistryFixture;
@@ -9,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
+import net.neoforged.neoforge.common.ItemAbilities;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -58,6 +60,38 @@ class WeaponLessonsTest {
         for (var path : Set.of("terrier_launcher", "mk14_harpoon_launcher", "medium_ap_shell", "advanced_sonar")) {
             assertFalse(representatives.contains(ResourceLocation.parse("piranportr:" + path)), path);
         }
+    }
+
+    @Test
+    void specialWeaponsUseTheirOwnMechanicsAndOneRepresentativePerTopic() {
+        var topics = new HashMap<String, WeaponTopic>();
+        var representatives = new EnumMap<WeaponTopic, Integer>(WeaponTopic.class);
+        PortScenes.forEachScene((chapter, deck, board, id, first) -> {
+            if (chapter != PortChapter.SPECIAL) return;
+            var item = BuiltInRegistries.ITEM.get(id);
+            var topic = WeaponLessons.classify(id, item);
+            assertEquals(PortChapter.SPECIAL, topic.chapter);
+            assertNull(topic.companion, "手持演示不需要配方物品 " + id);
+            assertNull(topics.put(id.getPath(), topic), id.toString());
+            if (first) representatives.merge(topic, 1, Integer::sum);
+            if (topic == WeaponTopic.MELEE || topic == WeaponTopic.AXE) {
+                assertEquals(topic == WeaponTopic.MELEE,
+                        item.getDefaultInstance().canPerformAction(ItemAbilities.SWORD_SWEEP), id.toString());
+            }
+        });
+        for (String item : VillagerTradeHandler.SPECIAL_WEAPONS) {
+            assertTrue(topics.containsKey(item), "缺少武器匠特殊武器思索 " + item);
+            assertEquals(1, representatives.get(topics.get(item)), item);
+        }
+        assertSame(WeaponTopic.MELEE, topics.get("richelieu_command_sword"));
+        assertSame(WeaponTopic.MELEE, topics.get("shoukaku_scythe"));
+        assertSame(WeaponTopic.AXE, topics.get("hatsuyuki_main_gun"));
+        assertSame(WeaponTopic.SHIELD, topics.get("eugen_shield"));
+        assertSame(WeaponTopic.UMBRELLA, topics.get("taihou_umbrella"));
+        assertSame(WeaponTopic.SPEAR, topics.get("gungnir"));
+        assertSame(WeaponTopic.RAIL, topics.get("mysterious_weapon"));
+        assertSame(WeaponTopic.HARP, topics.get("unicorn_harp"));
+        assertSame(WeaponTopic.HEADBAND, topics.get("kirin_headband"));
     }
 
     @Test

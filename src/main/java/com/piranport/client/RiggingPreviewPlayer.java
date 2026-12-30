@@ -45,6 +45,11 @@ final class RiggingPreviewPlayer extends RemotePlayer {
         return previewTeam;
     }
 
+    // 复用远端玩家的举盾姿势和物品模型判定，不调用物品 use 或触发交互事件。
+    void previewBlocking(boolean raised) {
+        setLivingEntityFlag(LIVING_ENTITY_FLAG_IS_USING, raised);
+    }
+
     void dress(ItemStack core, ItemStack[] hotbar) {
         ItemStack equipped = core.copy();
         TransformationManager.setTransformed(equipped, true);

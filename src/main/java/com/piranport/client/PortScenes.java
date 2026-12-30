@@ -2,6 +2,7 @@ package com.piranport.client;
 
 import com.piranport.dungeon.block.DungeonLecternBlock;
 import com.piranport.dungeon.block.LecternPattern;
+import com.piranport.npc.shipgirl.ShipGirlEntity;
 import net.createmod.catnip.math.Pointing;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
@@ -14,6 +15,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -135,28 +137,34 @@ final class PortScenes implements PonderPlugin {
         return stack;
     }
 
-    private static void spawn(SceneBuilder scene, String id, Vec3 pos, float yaw) {
+    // 甲板视图绕 Y 轴旋转 145°，与背包展示的正面角度不同。
+    private static final float DECK_FACING = 145;
+    // 沿画面水平轴排列，给右侧说明卡和下方操作面板留出空间。
+    private static final Vec3 DECK_LEFT = new Vec3(4, 1, .85);
+    private static final Vec3 DECK_RIGHT = new Vec3(2, 1, 2.25);
+    private static final Vec3 BELOW_ACTORS = new Vec3(1.9, 1, 2.3);
+
+    private static void spawn(SceneBuilder scene, String id, Vec3 pos, int skinVariant) {
         scene.world().createEntity(level -> {
             var entity = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(id)).create(level);
-            if (entity != null) entity.moveTo(pos.x, pos.y, pos.z, yaw, 0);
-            return entity;
-        });
-    }
-
-    private static void spawnEngagement(SceneBuilder scene, String enemyId, Vec3 playerPos, Vec3 enemyPos) {
-        spawnShipGirl(scene, playerPos, 4);
-        spawn(scene, enemyId, enemyPos, 270.0f);
-    }
-
-    private static void spawnShipGirl(SceneBuilder scene, Vec3 pos, int skinVariant) {
-        scene.world().createEntity(level -> {
-            var entity = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("piranportr:ship_girl")).create(level);
-            if (entity instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl) {
-                girl.moveTo(pos.x, pos.y, pos.z, 90.0f, 0);
-                girl.setSkinVariant(skinVariant);
+            if (entity instanceof LivingEntity actor) {
+                actor.moveTo(pos.x, pos.y, pos.z, DECK_FACING, -15);
+                TutorialActors.face(actor, DECK_FACING);
+                if (actor instanceof ShipGirlEntity girl) {
+                    girl.setSkinVariant(skinVariant);
+                }
             }
             return entity;
         });
+    }
+
+    private static void spawnEngagement(SceneBuilder scene, String enemyId) {
+        spawnShipGirl(scene, DECK_RIGHT, 4);
+        spawn(scene, enemyId, DECK_LEFT, 0);
+    }
+
+    private static void spawnShipGirl(SceneBuilder scene, Vec3 pos, int skinVariant) {
+        spawn(scene, "piranportr:ship_girl", pos, skinVariant);
     }
 
     static void air_defense_automatic_defense(SceneBuilder scene, SceneBuildingUtil util) {
@@ -169,7 +177,7 @@ final class PortScenes implements PonderPlugin {
         scene.world().createItemEntity(new Vec3(3.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:seacat_launcher"));
         scene.overlay().showText(110).text("Install CIWS in a core enhancement slot. An anti-air missile launcher provides another layer; check its ammunition before sailing.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(120);
-        spawnEngagement(scene, "piranportr:deep_ocean_light_carrier", new Vec3(.7, 1.0, 2.5), new Vec3(4.4, 1.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_light_carrier");
         scene.overlay().showText(110).text("Auto mode controls CIWS, anti-air missiles and automatic fighter launch. Toggle it with H by default and check its HUD indicator.").pointAt(new Vec3(4.4, 2.5, 2.5)).attachKeyFrame();
         scene.idle(120);
         scene.overlay().showText(110).text("Automatic defenses need a suitable target and usable equipment. CIWS pauses briefly after large guns fire or aircraft launch or land.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
@@ -310,12 +318,12 @@ final class PortScenes implements PonderPlugin {
         scene.idle(20);
         scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:single_small_gun"));
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:small_he_shell"));
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.5, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.overlay().showText(100).text("While transformed, carry a cannon and compatible shells. Select the shell type in the ammo wheel; this example uses HE.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(110);
         scene.overlay().showText(100).text("Point at the target and use fire-control select (middle mouse by default). The prediction helps aim but does not guarantee a hit.").pointAt(new Vec3(4.5, 3.0, 2.5)).attachKeyFrame();
         scene.idle(110);
-        scene.overlay().showControls(new Vec3(1.5, 2.0, 2.5), Pointing.DOWN, 80).leftClick().withItem(item("piranportr:single_small_gun"));
+        scene.overlay().showControls(BELOW_ACTORS, Pointing.UP, 80).leftClick().withItem(item("piranportr:single_small_gun"));
         scene.overlay().showText(100).text("Hold right-click for the scope and left-click to fire. Observe the impact and correct your aim.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(110);
         scene.effects().indicateSuccess(new BlockPos(4, 1, 2));
@@ -329,9 +337,9 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:fire_extinguisher"));
-        scene.overlay().showControls(new Vec3(1.5, 2.5, 2.5), Pointing.UP, 80)
+        scene.overlay().showControls(BELOW_ACTORS, Pointing.UP, 80)
                 .rightClick().withItem(item("piranportr:fire_extinguisher"));
         PonderActions.show(scene, 120, (g, tick) -> {
             for (int i = 0; i < 9; i++) {
@@ -360,9 +368,9 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:quick_repair"));
-        scene.overlay().showControls(new Vec3(1.5, 2.5, 2.5), Pointing.UP, 80)
+        scene.overlay().showControls(BELOW_ACTORS, Pointing.UP, 80)
                 .rightClick().withItem(item("piranportr:quick_repair"));
         PonderActions.show(scene, 120, (g, tick) -> {
             g.drawString(net.minecraft.client.Minecraft.getInstance().font, "HULL", 14, 15, 0xffe8f3fa, true);
@@ -387,9 +395,9 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:flare_launcher"));
-        scene.overlay().showControls(new Vec3(1.5, 2.5, 2.5), Pointing.UP, 80)
+        scene.overlay().showControls(BELOW_ACTORS, Pointing.UP, 80)
                 .rightClick().withItem(item("piranportr:flare_launcher"));
         PonderActions.show(scene, 120, (g, tick) -> {
             float rise = Math.min(1, tick / 30f);
@@ -414,7 +422,7 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.world().createItemEntity(new Vec3(2.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:smoke_candle"));
         scene.overlay().showText(120).text("When threatened, hold the smoke candle and right-click to create cover for withdrawal or repositioning.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(130);
@@ -430,12 +438,14 @@ final class PortScenes implements PonderPlugin {
         scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:standard_surface_radar"));
         scene.overlay().showText(110).text("Install radar or sonar in a core enhancement slot. It detects passively while transformed, using a slot and adding weight.").pointAt(new Vec3(2.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(120);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        // 本幕还会加入潜艇，三人错位站开，给中间留出潜艇的位置。
+        spawnShipGirl(scene, new Vec3(1.65, 1, 2.3), 4);
+        spawn(scene, "piranportr:deep_ocean_destroyer", new Vec3(4.65, 1, .85), 0);
         scene.world().createItemEntity(new Vec3(1.5, 3.0, 1.5), Vec3.ZERO, item("piranportr:standard_aa_radar"));
         scene.overlay().showText(110).text("Surface radar detects surface targets; air radar detects airborne targets. Detection range varies by model.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(120);
         scene.world().createItemEntity(new Vec3(2.5, 3.0, 1.5), Vec3.ZERO, item("piranportr:standard_sonar"));
-        spawn(scene, "piranportr:deep_ocean_submarine", new Vec3(4.1, 2.0, 1.5), 270.0f);
+        spawn(scene, "piranportr:deep_ocean_submarine", new Vec3(2.45, 1, .65), 0);
         scene.effects().indicateSuccess(new BlockPos(3, 1, 2));
         scene.overlay().showText(110).text("Core sonar also marks nearby non-player creatures, including friendly and land creatures. Identify a contact before attacking.").pointAt(new Vec3(2.5, 2.5, 1.5)).attachKeyFrame();
         scene.idle(120);
@@ -447,7 +457,7 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:single_small_gun"));
         scene.overlay().showText(110).text("A detection highlight is not a fire-control lock. Aim at the target and use fire-control select (middle mouse by default) to lock it.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(120);
@@ -520,7 +530,8 @@ final class PortScenes implements PonderPlugin {
         lectern(scene, 1, LecternPattern.GREEN);
         scene.overlay().showText(100).text("Use the green lectern to continue. Copy the key for a fresh instance.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(110);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnShipGirl(scene, new Vec3(2.35, 1, 1.5), 4);
+        spawn(scene, "piranportr:deep_ocean_destroyer", new Vec3(4.4, 1, .85), 0);
         scene.overlay().showText(100).text("Complete the current node's objective, then follow its exit to the next node. The Deep Ocean destroyer represents an enemy.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(110);
         scene.world().setBlocks(util.select().fromTo(3, 1, 3, 3, 1, 3), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:beacon")).defaultBlockState(), false);
@@ -538,12 +549,12 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.world().createItemEntity(new Vec3(2, 1, 2), Vec3.ZERO, item("piranportr:single_small_gun"));
-        scene.overlay().showControls(new Vec3(1.5, 2.0, 2.5), Pointing.UP, 80).rightClick().withItem(item("piranportr:single_small_gun"));
+        scene.overlay().showControls(BELOW_ACTORS, Pointing.UP, 80).rightClick().withItem(item("piranportr:single_small_gun"));
         scene.overlay().showText(80).text("Hold right-click with a cannon in hand to enter scope mode. The crosshair shows distance and elevation info.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.overlay().showControls(new Vec3(1.5, 2.0, 2.5), Pointing.UP, 80).leftClick().withItem(item("piranportr:single_small_gun"));
+        scene.overlay().showControls(BELOW_ACTORS, Pointing.UP, 80).leftClick().withItem(item("piranportr:single_small_gun"));
         scene.overlay().showText(80).text("While holding right-click to aim, left-click to fire; release right-click to leave the scope. The landing circle shrinks as the shell flies.").pointAt(new Vec3(2.5, 3.0, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.world().createItemEntity(new Vec3(2.5, 3.5, 2.5), Vec3.ZERO, item("piranportr:small_he_shell"));
@@ -557,7 +568,7 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.world().createItemEntity(new Vec3(2, 1, 2), Vec3.ZERO, item("piranportr:single_small_gun"));
         scene.overlay().showText(80).text("Press G to toggle the landing circle on or off. It is enabled by default; you can adjust the color and initial radius in settings.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
@@ -635,11 +646,11 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnShipGirl(scene, new Vec3(3.5, 2.0, 2.5), 4);
+        spawnShipGirl(scene, new Vec3(3.5, 1, 1.5), 4);
         scene.world().createItemEntity(new Vec3(2, 1, 2), Vec3.ZERO, item("piranportr:skin_core_4"));
         scene.overlay().showText(80).text("A Skin Core carries one transformation skin — Taihou, Unicorn and the others each have their own core, named right in the tooltip.").pointAt(new Vec3(2.5, 2.2, 2.5)).attachKeyFrame();
         scene.idle(90);
-        scene.overlay().showControls(new Vec3(2.5, 2.0, 2.5), Pointing.UP, 80).rightClick().withItem(item("piranportr:skin_core_4"));
+        scene.overlay().showControls(BELOW_ACTORS, Pointing.UP, 80).rightClick().withItem(item("piranportr:skin_core_4"));
         scene.overlay().showText(80).text("Hold a skin core and sneak-right-click to apply its appearance and consume the core. Plain right-click does not apply it.").pointAt(new Vec3(2.5, 2.6, 2.5)).attachKeyFrame();
         scene.idle(90);
         scene.effects().indicateSuccess(new BlockPos(2, 1, 2));
@@ -653,8 +664,8 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnShipGirl(scene, new Vec3(.8, 2.0, 2.5), 4);
-        spawnShipGirl(scene, new Vec3(4.2, 2.0, 2.5), 18);
+        spawnShipGirl(scene, DECK_RIGHT, 4);
+        spawnShipGirl(scene, DECK_LEFT, 18);
         scene.world().createItemEntity(new Vec3(1.5, 3.0, 2.5), Vec3.ZERO, item("piranportr:skin_core_4"));
         scene.world().createItemEntity(new Vec3(3.5, 3.0, 2.5), Vec3.ZERO, item("piranportr:skin_core_18"));
         scene.overlay().showText(80).text("Skins are cosmetic only — speed, armor and slots all come from the ship core, never the skin.").pointAt(new Vec3(2.5, 3.2, 2.5)).attachKeyFrame();
@@ -706,7 +717,7 @@ final class PortScenes implements PonderPlugin {
         scene.configureBasePlate(0, 0, 5);
         scene.showBasePlate();
         scene.idle(20);
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(.8, 2.0, 2.5), new Vec3(4.3, 2.0, 2.5));
+        spawnEngagement(scene, "piranportr:deep_ocean_destroyer");
         scene.world().setBlocks(util.select().fromTo(1, 2, 1, 3, 3, 3), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranportr:smoke_screen")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(1, 2, 1, 3, 3, 3), Direction.DOWN);
         scene.overlay().showText(80).text("Entities inside the smoke gain 2 seconds of Invisibility — players inside and outside cannot see each other. Great for emergency escapes.").pointAt(new Vec3(2.5, 2.8, 2.5)).attachKeyFrame();
@@ -754,7 +765,8 @@ final class PortScenes implements PonderPlugin {
         scene.world().setBlocks(util.select().fromTo(0, 1, 0, 8, 1, 8), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("minecraft:water")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(0, 1, 0, 8, 1, 8), Direction.DOWN);
         scene.overlay().showText(60).text("The Deep Ocean destroyer is moving across the surface as the torpedo target.").pointAt(new Vec3(6.5, 2.5, 4.5)).attachKeyFrame();
-        spawnEngagement(scene, "piranportr:deep_ocean_destroyer", new Vec3(1.5, 2.0, 7.0), new Vec3(6.5, 2.0, 4.5));
+        spawnShipGirl(scene, new Vec3(4.2, 2, 4.5), 4);
+        spawn(scene, "piranportr:deep_ocean_destroyer", new Vec3(6.5, 2, 3.2), 0);
         ItemStack swordfish = readyAircraft("swordfish_torpedo");
         ItemStack aerialTorpedo = item("piranportr:aerial_torpedo");
         PonderActions.show(scene, 500, (g, tick) -> {
@@ -807,7 +819,7 @@ final class PortScenes implements PonderPlugin {
         scene.showBasePlate();
         scene.idle(20);
         scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:hentai_trophy"));
-        spawn(scene, "minecraft:villager", new Vec3(3.5, 2.0, 2.5), 90.0f);
+        spawn(scene, "minecraft:villager", new Vec3(3.5, 1, 1.5), 0);
         scene.overlay().showText(110).text("From chapter two onward, some enemy waves may include a lost transport ship. Defeat it to obtain a trophy.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(120);
         scene.world().setBlocks(util.select().fromTo(1, 1, 1, 1, 1, 1), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranportr:weapon_workbench")).defaultBlockState(), false);
@@ -816,7 +828,7 @@ final class PortScenes implements PonderPlugin {
         scene.world().showSection(util.select().fromTo(2, 1, 1, 2, 1, 1), Direction.DOWN);
         scene.overlay().showText(110).text("The weapon and ammo workbenches attract a weaponsmith and a quartermaster.").pointAt(new Vec3(2.5, 2.0, 1.5)).attachKeyFrame();
         scene.idle(120);
-        scene.overlay().showControls(new Vec3(3.5, 2.0, 2.5), Pointing.DOWN, 80).rightClick();
+        scene.overlay().showControls(BELOW_ACTORS, Pointing.UP, 80).rightClick();
         scene.overlay().showText(110).text("Trade with the appropriate villager and raise their profession level. Higher-level offers can exchange trophies for blueprints or certain equipment.").pointAt(new Vec3(3.5, 2.5, 2.5)).attachKeyFrame();
         scene.idle(120);
         scene.effects().indicateSuccess(new BlockPos(3, 1, 2));

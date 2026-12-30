@@ -5,14 +5,10 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 /** A shipgirl demonstrates the distinct paths and limits of the four torpedo types. */
 final class TorpedoGuidanceOverlay extends TutorialOverlay {
@@ -63,15 +59,9 @@ final class TorpedoGuidanceOverlay extends TutorialOverlay {
         sea(g, time);
         int targetX = TARGET_X + (step == 0 ? Math.round(8 * Mth.sin(t * .055f)) : 0);
         target.setPos(targetX / 16.0, 0, TARGET_Y / 16.0);
-        target.tickCount = (int) time;
-        target.yBodyRotO = target.yBodyRot = target.yHeadRotO = target.yHeadRot = 220;
-        target.setYRot(220);
-        float roll = 4 * Mth.sin(t * .07f);
-        sailor.tickCount = (int) time;
-        sailor.yBodyRotO = sailor.yBodyRot = sailor.yHeadRotO = sailor.yHeadRot = 116 + roll;
-        sailor.setYRot(116 + roll);
-        actor(g, sailor, 25, 57, 23, time);
-        actor(g, target, targetX, 112 + 2 * Mth.sin(time * .08f), 18, time);
+        float roll = 4 * Mth.sin(time * .07f);
+        TutorialActors.draw(g, sailor, 25, 57, 23, 162 + roll, time);
+        TutorialActors.draw(g, target, targetX, 112 + 2 * Mth.sin(time * .08f), 18, 196, time);
 
         int launchX = 47;
         float progress = smooth(t, 16, 74);
@@ -135,14 +125,6 @@ final class TorpedoGuidanceOverlay extends TutorialOverlay {
             int y = WATER + (i * 29) % 15;
             g.fill(x, y, x + 5 + i % 7, y + 1, 0x809de9f8);
         }
-    }
-
-    private static void actor(GuiGraphics g, LivingEntity actor, float x, float y, int scale, float time) {
-        actor.tickCount = (int) time;
-        g.flush();
-        InventoryScreen.renderEntityInInventory(g, x, y, scale,
-                new Vector3f(0, actor.getBbHeight() / 2, 0),
-                new Quaternionf().rotationZ(Mth.PI).rotateX(.1f), null, actor);
     }
 
     private static void drawTargetMarker(GuiGraphics g, int x, int y, float time) {

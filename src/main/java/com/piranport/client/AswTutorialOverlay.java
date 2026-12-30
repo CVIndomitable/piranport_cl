@@ -12,16 +12,12 @@ import net.createmod.ponder.api.scene.SceneBuilder;
 import net.createmod.ponder.api.scene.SceneBuildingUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
 import java.util.List;
 
@@ -84,9 +80,9 @@ final class AswTutorialOverlay extends TutorialOverlay {
         float swing = step == 2 ? Mth.sin(Mth.PI * Mth.clamp((t - 15) / 18, 0, 1)) : 0;
         var girl = fired ? spent : ready;
         girl.attackAnim = girl.oAttackAnim = .6f * swing;
-        actor(g, girl, px - 3 * swing, 41 + Mth.sin(time * .13f) - 2 * swing, 24, 118 + swing * 25, time);
+        TutorialActors.draw(g, girl, px - 3 * swing, 41 + Mth.sin(time * .13f) - 2 * swing, 24, 162 + swing * 11, time);
         submarine.hurtTime = hit >= 0 && hit < 13 ? 8 : 0;
-        actor(g, submarine, sx, 111 + 2 * Mth.sin(time * .09f), 18, 218, time);
+        TutorialActors.draw(g, submarine, sx, 111 + 2 * Mth.sin(time * .09f), 18, 196, time);
         g.pose().pushPose();
         g.pose().translate(0, 0, 110);
         g.fill(px - 18, WATER, px + 16, WATER + 2, 0xffe7fdff);
@@ -148,16 +144,6 @@ final class AswTutorialOverlay extends TutorialOverlay {
 
     private static int flightY(float u) {
         return Math.round(Mth.lerp(u, 39, WATER) - 99 * u * (1 - u));
-    }
-
-    static void actor(GuiGraphics g, LivingEntity actor, float x, float y, int scale, float yaw, float time) {
-        actor.tickCount = (int) time;
-        actor.yBodyRotO = actor.yBodyRot = actor.yHeadRotO = actor.yHeadRot = yaw;
-        actor.yRotO = yaw;
-        actor.setYRot(yaw);
-        g.flush();
-        InventoryScreen.renderEntityInInventory(g, x, y, scale, new Vector3f(0, actor.getBbHeight() / 2, 0),
-                new Quaternionf().rotationZ(Mth.PI).rotateX(.10f), null, actor);
     }
 
     static void sea(GuiGraphics g, float time) {

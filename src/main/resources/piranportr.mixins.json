@@ -7,6 +7,8 @@
     "ItemInHandLayerMixin",
     "HarpPlayerModelMixin",
     "HarpFirstPersonMixin",
+    "SkillBookTooltipMixin",
+    "SkillBookPonderMixin",
     "SubmarineSelfVisibilityMixin"
   ],
   "injectors": {

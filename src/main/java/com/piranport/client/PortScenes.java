@@ -105,6 +105,7 @@ final class PortScenes implements PonderPlugin {
         scenes.add(PortChapter.DUNGEON, "lectern_center", PortScenes::dungeon_lectern_entry_lectern_details, entrances);
         scenes.add(PortChapter.DUNGEON, "lectern_left", PortScenes::dungeon_nodes_progression, entrances);
         HarborWorkshopScenes.add(scenes, entrances);
+        scenes.add(PortChapter.SUPPLY, "deck5", DebugTerminalLesson::story, "piranportr:debug_terminal");
         String[] enhancements = {"piranportr:small_armor_plate", "piranportr:standard_engine",
                 "piranportr:standard_sonar", "piranportr:torpedo_reload"};
         scenes.add(PortChapter.CORE, "deck5", CoreInventoryOverlay::install, enhancements);

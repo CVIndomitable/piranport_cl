@@ -25,6 +25,21 @@ public record AmmoRecipe(
         return new ItemStack(resultItem.get(), outputCount * quantity);
     }
 
+    /** 按完整批次计算，预览、点选和服务端扣料共用同一上限。 */
+    public int maxBatchesForOutput(ItemStack existing) {
+        if (outputCount <= 0) return 0;
+        ItemStack batch = getResultStack(1);
+        if (!existing.isEmpty() && !ItemStack.isSameItemSameComponents(existing, batch)) return 0;
+        int capacity = Math.min(64, batch.getMaxStackSize());
+        return Math.max(0, capacity - existing.getCount()) / outputCount;
+    }
+
+    public static Component outputLimitMessage(int limit) {
+        return limit == 0
+                ? Component.translatable("gui.piranportr.ammo_workbench.output_blocked")
+                : Component.translatable("gui.piranportr.ammo_workbench.output_limit", limit);
+    }
+
     public int totalMaterialValue() {
         return totalMaterialValue;
     }

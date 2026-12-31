@@ -108,7 +108,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
     private int getQuantity() {
         try {
             int q = Integer.parseInt(quantityField.getValue());
-            return Math.min(64, Math.max(1, q));
+            return Math.max(1, q);
         } catch (NumberFormatException e) {
             return 1;
         }
@@ -133,11 +133,8 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         return menu.hasBlueprint(currentRecipe);
     }
 
-    private boolean canOutputAcceptResult(ItemStack result) {
-        ItemStack existing = menu.getSlot(0).getItem();
-        if (existing.isEmpty()) return true;
-        if (!ItemStack.isSameItem(existing, result)) return false;
-        return existing.getCount() + result.getCount() <= existing.getMaxStackSize();
+    private int outputLimit() {
+        return currentRecipe == null ? 0 : currentRecipe.maxBatchesForOutput(menu.getSlot(0).getItem());
     }
 
     @Override
@@ -160,12 +157,14 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
 
         if (currentRecipe != null) {
             int qty = getQuantity();
-            ItemStack preview = currentRecipe.getResultStack(qty);
+            int limit = outputLimit();
+            boolean overLimit = qty > limit && !menu.isCrafting();
+            ItemStack preview = currentRecipe.getResultStack(overLimit ? 1 : qty);
             g.renderItem(preview, x + 110, y + 32);
-            g.renderItemDecorations(font, preview, x + 110, y + 32);
-            Component name = currentRecipe.getResultName();
-            int nameW = font.width(name);
-            g.drawString(font, name, x + (imageWidth - nameW) / 2, y + 55, 0xFF404040, false);
+            if (!overLimit) g.renderItemDecorations(font, preview, x + 110, y + 32);
+            Component label = overLimit ? AmmoRecipe.outputLimitMessage(limit) : currentRecipe.getResultName();
+            g.drawString(font, label, x + (imageWidth - font.width(label)) / 2, y + 55,
+                    overLimit ? 0xFFAA0000 : 0xFF404040, false);
             String countText = "×" + (currentRecipe.outputCount() * qty);
             g.drawString(font, countText, x + 128, y + 37, 0xFF606060, false);
         }
@@ -286,10 +285,8 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         boolean crafting = menu.isCrafting();
         Map<Item, Integer> available = scanMaterialSlots();
         int qty = getQuantity();
-        ItemStack result = currentRecipe != null ? currentRecipe.getResultStack(qty) : ItemStack.EMPTY;
         boolean canCraft = !crafting && currentRecipe != null
-                && allMaterialsSufficient(available, qty)
-                && canOutputAcceptResult(result);
+                && qty <= outputLimit() && allMaterialsSufficient(available, qty);
 
         boolean hovered = mouseX >= bx && mouseX < bx + bw && mouseY >= by && mouseY < by + bh;
 
@@ -466,8 +463,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
             if (!menu.isCrafting() && currentRecipe != null) {
                 int qty = getQuantity();
                 Map<Item, Integer> available = scanMaterialSlots();
-                ItemStack result = currentRecipe.getResultStack(qty);
-                if (allMaterialsSufficient(available, qty) && canOutputAcceptResult(result)) {
+                if (qty <= outputLimit() && allMaterialsSufficient(available, qty)) {
                     PacketDistributor.sendToServer(
                             new AmmoWorkbenchCraftPayload(menu.getBlockPos(),
                                     currentRecipe.id(), qty));

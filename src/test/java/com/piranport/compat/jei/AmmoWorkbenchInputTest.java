@@ -48,6 +48,8 @@ class AmmoWorkbenchInputTest {
         for (var requirement : recipe.materials()) {
             inventory.setStackInSlot(slot++, new ItemStack(requirement.item().get(), requirement.count()));
         }
+        // 先取走旧存档的异种产物，确保下一个断言验证的是缺蓝图。
+        assertTrue(inventory.extractItem(0, 1, false).is(Items.IRON_INGOT));
         assertNull(workbench.takeRecipeMaterials(recipe, 1));
         var print = new ItemStack(recipe.requiredBlueprint().get());
         int blueprintSlot = AmmoWorkbenchBlockEntity.BLUEPRINT_SLOT;

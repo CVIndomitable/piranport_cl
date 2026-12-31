@@ -26,7 +26,6 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
             new Type<>(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "ammo_workbench_craft"));
 
     private static final int MAX_RECIPE_ID_LEN = 64;
-    private static final int MAX_QUANTITY = 64;
     // 频率限制：每玩家每 10 tick 一次请求（约 0.5 秒）
     private static final long MIN_TICKS_BETWEEN_REQUESTS = 10L;
     private static final Map<UUID, Long> LAST_REQUEST_TICK = new ConcurrentHashMap<>();
@@ -68,14 +67,13 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
             AmmoRecipe recipe = AmmoRecipeRegistry.findById(payload.recipeId);
             if (recipe == null) return;
 
-            int qty = Math.min(MAX_QUANTITY, Math.max(1, payload.quantity));
-
-            // Check output slot can hold result (same-item stackable or empty)
-            ItemStack pendingResult = recipe.getResultStack(qty);
+            int qty = payload.quantity;
+            if (qty <= 0) return;
             ItemStack existing = be.getItemHandler().getStackInSlot(AmmoWorkbenchBlockEntity.OUTPUT_SLOT);
-            if (!existing.isEmpty()) {
-                if (!ItemStack.isSameItem(existing, pendingResult)) return;
-                if (existing.getCount() + pendingResult.getCount() > existing.getMaxStackSize()) return;
+            int limit = recipe.maxBatchesForOutput(existing);
+            if (qty > limit) {
+                player.displayClientMessage(AmmoRecipe.outputLimitMessage(limit), true);
+                return;
             }
 
             NonNullList<ItemStack> taken = be.takeRecipeMaterials(recipe, qty);

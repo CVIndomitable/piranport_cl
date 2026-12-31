@@ -561,6 +561,8 @@
   "gui.piranportr.ammo_workbench.craft": "合成",
   "gui.piranportr.ammo_workbench.crafting": "合成中...",
   "gui.piranportr.ammo_workbench.materials": "所需材料",
+  "gui.piranportr.ammo_workbench.output_blocked": "输出格空间不足，请先取走产物",
+  "gui.piranportr.ammo_workbench.output_limit": "输出格最多还能放下 %s 批",
   "gui.piranportr.ammo_workbench.quantity": "数量:",
   "gui.piranportr.ammo_workbench.select_type": "请选择弹药类型",
   "gui.piranportr.apply_modification": "应用改装",

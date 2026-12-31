@@ -42,7 +42,7 @@ public record AmmoWorkbenchCancelPayload(BlockPos pos) implements CustomPacketPa
             if (!menu.stillValid(player)) return;
 
             if (!(player.level().getBlockEntity(pos) instanceof AmmoWorkbenchBlockEntity be)) return;
-            if (!be.isCrafting()) return;
+            if (!be.isOwnedBy(player) || !be.isCrafting()) return;
 
             // Cancel crafting and refund materials
             be.cancelCrafting();

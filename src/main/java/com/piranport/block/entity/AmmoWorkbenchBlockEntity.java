@@ -68,7 +68,7 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
     private ItemStack pendingOutput = ItemStack.EMPTY;
     /**
      * 合成归属者 UUID，同时充当工作台的「占用者」（二人互斥锁）：
-     * - 打开菜单时由 tryOpen 写入；菜单关闭 / idle 超时 / 合成取消时清空。
+     * - 打开菜单时由 tryOpen 写入；关闭菜单或超时回收时清空，单独取消订单仍保留占用。
      * - 它的生命周期比单次合成更长：合成完成但产物还没被取走时依然保留，
      *   用来阻止旁人抢走产物（见 OutputSlot.mayPickup）并让关闭菜单只由归属者触发取消。
      */
@@ -112,6 +112,7 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
     }
 
     public NonNullList<ItemStack> takeRecipeMaterials(AmmoRecipe recipe, int quantity) {
+        if (quantity <= 0 || quantity > recipe.maxBatchesForOutput(itemHandler.getStackInSlot(OUTPUT_SLOT))) return null;
         if (!hasBlueprint(recipe, itemHandler.getStackInSlot(BLUEPRINT_SLOT))) return null;
         int[] counts = new int[MATERIAL_COUNT];
         for (AmmoRecipe.MaterialRequirement material : recipe.materials()) {
@@ -251,25 +252,19 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
     }
 
     private void cancelInvalidJob() {
-        refundPendingMaterials();
-        craftingProgress = 0;
-        craftingTotalTime = 0;
-        craftingRecipeId = "";
-        craftingQuantity = 0;
-        craftingOwner = null;
-        ownerActiveTick = 0;
-        setChanged();
+        cancelCrafting();
+        if (craftingOwner != null && (level == null || !hasOpenOwnerMenu(level, worldPosition))) {
+            releaseOccupant(false);
+        }
     }
 
-    /** Refund pending materials to the owner (or drop to world) and clear crafting state. */
+    /** 取消只结束本次订单。菜单仍打开时，原玩家应能重做，其他玩家不能同时进台。 */
     public void cancelCrafting() {
         refundPendingMaterials();
         craftingProgress = 0;
         craftingTotalTime = 0;
         craftingRecipeId = "";
         craftingQuantity = 0;
-        craftingOwner = null;
-        ownerActiveTick = 0;
         setChanged();
     }
 
@@ -355,7 +350,8 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
 
         if (be.craftingProgress >= be.craftingTotalTime) {
             AmmoRecipe recipe = AmmoRecipeRegistry.findById(be.craftingRecipeId);
-            if (recipe == null) {
+            // 旧存档中已经开工的超量订单必须退料，避免生成无法保存的物品栈。
+            if (recipe == null || be.craftingQuantity > recipe.maxBatchesForOutput(ItemStack.EMPTY)) {
                 be.cancelInvalidJob();
                 return;
             }
@@ -386,7 +382,7 @@ public class AmmoWorkbenchBlockEntity extends BlockEntity implements MenuProvide
             be.itemHandler.setStackInSlot(OUTPUT_SLOT, result);
             return true;
         }
-        if (ItemStack.isSameItem(current, result)
+        if (ItemStack.isSameItemSameComponents(current, result)
                 && current.getCount() + result.getCount() <= current.getMaxStackSize()) {
             current.grow(result.getCount());
             be.itemHandler.setStackInSlot(OUTPUT_SLOT, current);

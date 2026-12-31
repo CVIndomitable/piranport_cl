@@ -42,6 +42,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -585,6 +586,15 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     }
 
     // ===== 受伤 / 击落 =====
+
+    @Override
+    public boolean ignoreExplosion(Explosion explosion) {
+        // 深海航弹没有玩家归属。按投弹机 UUID 排除本机，同时跳过爆炸伤害和击退。
+        if (explosion.getDirectSourceEntity() instanceof AerialBombEntity bomb && bomb.wasDroppedBy(this)) {
+            return true;
+        }
+        return super.ignoreExplosion(explosion);
+    }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {

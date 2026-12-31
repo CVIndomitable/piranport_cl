@@ -154,6 +154,10 @@ public class AerialBombEntity extends ThrowableItemProjectile {
         this.sourceAircraftUuid = aircraft.getUUID();
     }
 
+    boolean wasDroppedBy(AircraftEntity aircraft) {
+        return aircraft.getUUID().equals(sourceAircraftUuid);
+    }
+
     private void notifyOwner(Entity target) {
         Entity owner = getOwner();
         if (!(owner instanceof Player player)) return;

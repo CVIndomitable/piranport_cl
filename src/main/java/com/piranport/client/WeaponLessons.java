@@ -2,6 +2,7 @@ package com.piranport.client;
 
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
+import com.piranport.PiranPort;
 import com.piranport.artillery.ArtilleryItem;
 import com.piranport.aviation.AircraftDefinition;
 import com.piranport.entity.MissileEntity.MissileType;
@@ -11,10 +12,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SwordItem;
+import net.neoforged.fml.ModList;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashSet;
@@ -90,10 +94,19 @@ final class WeaponLessons {
         };
     }
 
+    private static InputStream openAircraftDefinition(String path) throws IOException {
+        // 独立注册表测试运行在普通类路径上，游戏内从 NeoForge 挂载的模组文件读取。
+        if (!WeaponLessons.class.getModule().isNamed()) {
+            return WeaponLessons.class.getClassLoader().getResourceAsStream(path);
+        }
+        var file = ModList.get().getModFileById(PiranPort.MOD_ID).getFile();
+        return Files.newInputStream(file.findResource(path));
+    }
+
     // 思索在进入世界前注册，此时服务端飞机定义尚未同步。直接复用模组内置定义和校验。
     static WeaponTopic aircraft(ResourceLocation id) {
-        String path = "/data/piranportr/aircraft/" + id.getPath() + ".json";
-        try (var stream = WeaponLessons.class.getResourceAsStream(path)) {
+        String path = "data/" + PiranPort.MOD_ID + "/aircraft/" + id.getPath() + ".json";
+        try (var stream = openAircraftDefinition(path)) {
             if (stream == null) throw new IllegalStateException("缺少飞机定义 " + id);
             var json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
             var definition = AircraftDefinition.JsonDefinition.CODEC.parse(JsonOps.INSTANCE, json).getOrThrow().withId(id);

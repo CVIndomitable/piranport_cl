@@ -8,7 +8,6 @@ import com.piranport.entity.DepthChargeEntity;
 import com.piranport.item.DepthChargeLauncherItem;
 import com.piranport.registry.ModItems;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -28,8 +27,7 @@ public class DepthChargeHandler implements WeaponHandler {
 
     @Override
     public boolean hasAmmo(EntityMaid maid, ItemStack stack) {
-        Player owner = AmmoConsumer.ownerPlayer(maid);
-        return AmmoConsumer.hasItem(owner, ModItems.DEPTH_CHARGE.get(), 1);
+        return AmmoConsumer.forMaid(maid).available(ModItems.DEPTH_CHARGE.get(), 1) > 0;
     }
 
     @Override
@@ -47,9 +45,9 @@ public class DepthChargeHandler implements WeaponHandler {
         float pitch = ballisticPitchDegrees(origin, predictedPoint, 1.6,
                 (float) (double) ModProjectilesConfig.DEPTH_CHARGE_GRAVITY.get());
 
-        Player owner = AmmoConsumer.ownerPlayer(maid);
         int requested = Math.max(1, launcher.getChargeCount());
-        int loaded = AmmoConsumer.consumeItem(owner, ModItems.DEPTH_CHARGE.get(), requested);
+        AmmoConsumer supply = AmmoConsumer.forMaid(maid);
+        int loaded = supply.available(ModItems.DEPTH_CHARGE.get(), requested);
         if (loaded <= 0) return false;
 
         Level level = maid.level();
@@ -70,7 +68,10 @@ public class DepthChargeHandler implements WeaponHandler {
                 offsetPitch += i == 0 ? -2f : 2f;
             }
             dc.shootFromRotation(maid, offsetPitch, offsetYaw, 0f, 1.6f, 1.0f);
-            if (level.addFreshEntity(dc)) emitted++;
+            if (level.addFreshEntity(dc)) {
+                supply.consumeOne(ModItems.DEPTH_CHARGE.get());
+                emitted++;
+            }
         }
         return emitted > 0;
     }

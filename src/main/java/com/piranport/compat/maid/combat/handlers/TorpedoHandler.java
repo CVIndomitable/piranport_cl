@@ -8,16 +8,15 @@ import com.piranport.entity.TorpedoEntity;
 import com.piranport.item.TorpedoItem;
 import com.piranport.item.TorpedoLauncherItem;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.function.Predicate;
+import java.util.Collections;
+import java.util.List;
 
 public class TorpedoHandler implements WeaponHandler {
-    private static final float DEFAULT_SPEED = 0.3f;
 
     @Override
     public boolean handles(Item item) {
@@ -32,82 +31,52 @@ public class TorpedoHandler implements WeaponHandler {
     @Override
     public boolean hasAmmo(EntityMaid maid, ItemStack stack) {
         if (!(stack.getItem() instanceof TorpedoLauncherItem launcher)) return false;
-        Player owner = AmmoConsumer.ownerPlayer(maid);
-        if (CreativeAmmoCache.hasInfiniteTorpedo(owner, launcher.getCaliber())) return true;
-        return AmmoConsumer.has(owner, caliberMatcher(launcher.getCaliber()), 1);
+        return !plan(maid, AmmoConsumer.forMaid(maid), launcher.getCaliber(), 1).isEmpty();
+    }
+
+    private static List<Item> plan(EntityMaid maid, AmmoConsumer supply, int caliber, int tubes) {
+        TorpedoItem infinite = CreativeAmmoCache.findInfiniteTorpedo(
+                maid.getOwner() instanceof net.minecraft.world.entity.player.Player p ? p : null, caliber);
+        if (infinite != null) return Collections.nCopies(tubes, infinite);
+        return supply.matching(item -> item instanceof TorpedoItem t && t.getCaliber() == caliber, tubes);
     }
 
     @Override
     public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
         if (!(stack.getItem() instanceof TorpedoLauncherItem launcher)) return false;
-        Player owner = AmmoConsumer.ownerPlayer(maid);
         int tubes = Math.max(1, launcher.getTubeCount());
         int caliber = launcher.getCaliber();
-        TorpedoItem reference = findFirstTorpedo(owner, caliber);
-        if (reference == null) reference = CreativeAmmoCache.findInfiniteTorpedo(owner, caliber);
-
-        // 弹道判定必须先于扣弹药：本 handler 把瞄准向量抹掉 Y 分量（鱼雷只走水平面），
-        // 当目标与女仆处于同一 x/z 柱时 aim 退化为零向量，此处会 return。
-        // 若放到消耗之后再判，这一次发射的鱼雷已被扣掉却一发未出（无退款分支），
-        // 且 fire 提前返回仍会走满整段冷却 —— 玩家持续站桩就持续白扣。
+        AmmoConsumer supply = AmmoConsumer.forMaid(maid);
+        List<Item> rounds = plan(maid, supply, caliber, tubes);
+        int loaded = rounds.size();
+        if (loaded == 0) return false;
         Vec3 origin = maid.position().add(0, 0.2, 0);
-        float speed = reference != null ? reference.getSpeed() : DEFAULT_SPEED;
-        Vec3 predicted = com.piranport.compat.maid.combat.MaidAimPrediction.predict(target, origin, speed);
-        Vec3 aim = predicted.subtract(origin);
-        aim = new Vec3(aim.x, 0, aim.z);
-        if (aim.lengthSqr() < 1.0E-6) return false;
-        aim = aim.normalize();
-        float baseYaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
-
-        // 弹药库勾选的同口径鱼雷视为无限：整轮齐射都打出去，不扣实体鱼雷。
-        boolean infinite = CreativeAmmoCache.hasInfiniteTorpedo(owner, caliber);
-        int loaded;
-        if (infinite) {
-            loaded = tubes;
-        } else {
-            loaded = AmmoConsumer.consume(owner, caliberMatcher(caliber), tubes);
-            if (loaded <= 0) return false;
-        }
-
         Level level = maid.level();
-        float damage = reference != null ? reference.getDamage() : 27f;
-        int lifetime = reference != null ? reference.getLifetimeTicks() : 360;
-
         float[] offsets = spreadOffsets(loaded);
         int emitted = 0;
         for (int i = 0; i < loaded; i++) {
+            TorpedoItem round = (TorpedoItem) rounds.get(i);
+            float speed = round.getSpeed();
+            Vec3 aim = com.piranport.compat.maid.combat.MaidAimPrediction.predict(target, origin, speed).subtract(origin);
+            if (aim.horizontalDistanceSqr() < 1.0E-6) continue;
+            float baseYaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
             float yaw = baseYaw + offsets[i];
             TorpedoEntity torp = new TorpedoEntity(level, maid, caliber);
-            torp.setDamage(damage);
+            torp.setDamage(round.getDamage());
             torp.setSpeed(speed);
-            torp.setLifetime(lifetime);
+            torp.setLifetime(round.getLifetimeTicks());
             // 离开发射者碰撞箱后再生成，避免鱼雷第一 tick 反撞女仆。
             Vec3 direction = new Vec3(-Math.sin(Math.toRadians(yaw)), 0,
                     Math.cos(Math.toRadians(yaw)));
             Vec3 spawn = origin.add(direction.scale(0.6));
             torp.setPos(spawn.x, spawn.y, spawn.z);
             torp.shootFromRotation(maid, 0f, yaw, 0f, speed, 0.5f);
-            if (level.addFreshEntity(torp)) emitted++;
-        }
-        return emitted > 0;
-    }
-
-    private static Predicate<ItemStack> caliberMatcher(int caliber) {
-        return s -> !s.isEmpty()
-                && s.getItem() instanceof TorpedoItem ti
-                && ti.getCaliber() == caliber;
-    }
-
-    private static TorpedoItem findFirstTorpedo(Player player, int caliber) {
-        if (player == null) return null;
-        var inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (!s.isEmpty() && s.getItem() instanceof TorpedoItem ti && ti.getCaliber() == caliber) {
-                return ti;
+            if (level.addFreshEntity(torp)) {
+                supply.consumeOne(round);
+                emitted++;
             }
         }
-        return null;
+        return emitted > 0;
     }
 
     private static float[] spreadOffsets(int tubes) {

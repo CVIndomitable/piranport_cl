@@ -18,7 +18,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -52,14 +51,12 @@ public class CannonHandler implements WeaponHandler {
     @Override
     public boolean hasAmmo(EntityMaid maid, ItemStack stack) {
         if (!(stack.getItem() instanceof ArtilleryItem ai)) return false;
-        Player owner = AmmoConsumer.ownerPlayer(maid);
-        if (owner == null) return false;
         // 必须凑满一个完整弹夹才放行：fire() 里 loaded 按 Math.min 逐管装填，
         // 弹药不足整夹会照样扣弹但弹数少于 barrels，混装/残缺状态下会一直打残缺齐射。
         // 这里按候选表合计数量判定，兼容「两种弹各半夹、合计刚好够」的合法情形。
         var effectiveData = ai.getEffectiveData(maid.level());
         int barrels = Math.max(1, effectiveData.barrels());
-        return AmmoConsumer.countAnyOf(owner, shellsFor(maid.level(), stack)) >= barrels;
+        return !AmmoConsumer.forMaid(maid).planSalvo(shellsFor(maid.level(), stack), barrels).isEmpty();
     }
 
     @Override
@@ -88,27 +85,10 @@ public class CannonHandler implements WeaponHandler {
         aim = aim.normalize();
         // 射线方向除以长度后 y 必落在 [-1,1]；此处显式夹紧只为防浮点误差让 asin 返回 NaN
 
-        Player owner = AmmoConsumer.ownerPlayer(maid);
-        if (owner == null) return false;
         List<Item> candidates = shellsFor(maid.level(), stack);
 
-        // 先按「副手优先、否则候选表顺序」取偏好弹种，再逐类取弹。
-        // 每发都必须记住自己消耗的是哪个弹种：弹种决定 isHE / 近炸引信 / 三式霰弹 / 过穿口径，
-        // 此前统一按 preferred 构造导致「只要拿到弹药就恒按 HE 结算」。
-        List<Item> shotShells = new ArrayList<>(barrels);
-        Item preferred = AmmoConsumer.getPreferredAmmo(owner, candidates);
-        if (preferred != null) {
-            Item preferredShell = preferred;
-            int n = Math.min(barrels, AmmoConsumer.countItem(owner, preferredShell));
-            for (int i = 0; i < n; i++) shotShells.add(preferred);
-        }
-        for (Item shell : candidates) {
-            if (shotShells.size() >= barrels) break;
-            int already = (int) shotShells.stream().filter(item -> item == shell).count();
-            int n = Math.min(barrels - shotShells.size(),
-                    AmmoConsumer.countItem(owner, shell) - already);
-            for (int i = 0; i < n; i++) shotShells.add(shell);
-        }
+        AmmoConsumer supply = AmmoConsumer.forMaid(maid);
+        List<Item> shotShells = supply.planSalvo(candidates, barrels);
         if (shotShells.size() != barrels) return false;
         int sourceCaliber = effectiveData.caliber();
         List<CannonFireService.Shot> shots = new ArrayList<>(barrels);
@@ -141,7 +121,7 @@ public class CannonHandler implements WeaponHandler {
         var result = CannonFireService.emit(shots);
         for (int index = 0; index < result.shots(); index++) {
             Item shell = shotShells.get(index);
-            AmmoConsumer.consumeItem(owner, shell, 1);
+            supply.consumeOne(shell);
         }
         if (result.shots() > 0 && stack.isDamageableItem()) stack.setDamageValue(stack.getDamageValue() + 1);
         if (result.shots() > 0) CannonSounds.playCannonFireSound(level, maid, stack);

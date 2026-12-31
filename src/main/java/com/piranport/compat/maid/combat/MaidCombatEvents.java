@@ -16,7 +16,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -85,23 +84,16 @@ public final class MaidCombatEvents {
     public static void onMaidDeath(LivingDeathEvent event) {
         if (event.isCanceled() || event.getEntity().level().isClientSide()) return;
         if (!(event.getEntity() instanceof EntityMaid maid)) return;
-        if (!(maid.getOwner() instanceof net.minecraft.server.level.ServerPlayer owner)) return;
-
-        Inventory inv = owner.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            if (!inv.getItem(i).is(ModItems.ELITE_DAMAGE_CONTROL.get())) continue;
-            inv.getItem(i).shrink(1);
-            event.setCanceled(true);
-            maid.setHealth(1.0f);
-            maid.clearFire();
-            maid.removeEffect(MobEffects.POISON);
-            maid.removeEffect(MobEffects.WITHER);
-            maid.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 600, 1));
-            maid.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 600, 0));
-            maid.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 1));
-            maid.level().broadcastEntityEvent(maid, (byte) 35);
-            return;
-        }
+        if (!AmmoConsumer.forMaid(maid).consumePhysical(ModItems.ELITE_DAMAGE_CONTROL.get())) return;
+        event.setCanceled(true);
+        maid.setHealth(1.0f);
+        maid.clearFire();
+        maid.removeEffect(MobEffects.POISON);
+        maid.removeEffect(MobEffects.WITHER);
+        maid.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 600, 1));
+        maid.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 600, 0));
+        maid.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 1));
+        maid.level().broadcastEntityEvent(maid, (byte) 35);
     }
 
     @SubscribeEvent

@@ -8,14 +8,12 @@ import com.piranport.compat.maid.combat.WeaponHandler;
 import com.piranport.item.AircraftItem;
 import com.piranport.registry.ModItems;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class AircraftHandler implements WeaponHandler {
-    private static final int FUEL_PER_LAUNCH = 1;
 
     @Override
     public boolean handles(Item item) {
@@ -29,26 +27,21 @@ public class AircraftHandler implements WeaponHandler {
 
     @Override
     public boolean hasAmmo(EntityMaid maid, ItemStack stack) {
-        Player owner = AmmoConsumer.ownerPlayer(maid);
-        return AmmoConsumer.hasItem(owner, ModItems.FUEL.get(), FUEL_PER_LAUNCH);
+        return AmmoConsumer.forMaid(maid).available(ModItems.FUEL.get(), 1) > 0;
     }
 
     @Override
     public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
-        Player owner = AmmoConsumer.ownerPlayer(maid);
-        if (!AmmoConsumer.hasItem(owner, ModItems.FUEL.get(), FUEL_PER_LAUNCH)) return false;
+        AmmoConsumer supply = AmmoConsumer.forMaid(maid);
+        if (supply.available(ModItems.FUEL.get(), 1) == 0) return false;
 
         Level level = maid.level();
         Vec3 spawn = maid.position().add(0, 2.0, 0);
         try {
             var plane = AircraftLaunchService.createAutonomous(level, spawn, stack, target, null);
-            if (plane == null || AmmoConsumer.consumeItem(owner, ModItems.FUEL.get(), FUEL_PER_LAUNCH)
-                    < FUEL_PER_LAUNCH) return false;
-            if (level.addFreshEntity(plane)) return true;
-
-            // Restore the fuel if the level refuses the entity after the preflight checks.
-            ItemStack fuel = new ItemStack(ModItems.FUEL.get(), FUEL_PER_LAUNCH);
-            if (!owner.getInventory().add(fuel)) owner.drop(fuel, false);
+            if (plane == null || !level.addFreshEntity(plane)) return false;
+            supply.consumeOne(ModItems.FUEL.get());
+            return true;
         } catch (Throwable t) {
             PiranPort.LOGGER.warn("[Compat/Maid] Aircraft autonomous launch failed: {}", t.toString());
         }

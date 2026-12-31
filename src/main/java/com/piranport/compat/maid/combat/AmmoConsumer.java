@@ -2,109 +2,104 @@ package com.piranport.compat.maid.combat;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.piranport.ammo.CreativeAmmoCache;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.function.Predicate;
 
+/** 每次射击重新获取可用背包，避免缓存离线主人或已经卸下的扩展背包。 */
 public final class AmmoConsumer {
-    private AmmoConsumer() {}
+    private final List<IItemHandler> sources;
+    private final Predicate<Item> infinite;
+    private final ItemStack offhand;
 
-    public static Player ownerPlayer(EntityMaid maid) {
-        return maid.getOwner() instanceof Player p ? p : null;
+    public static AmmoConsumer forMaid(EntityMaid maid) {
+        Player owner = maid.getOwner() instanceof Player p ? p : null;
+        return new AmmoConsumer(maid.getAvailableBackpackInv(),
+                owner == null ? null : new InvWrapper(owner.getInventory()),
+                item -> CreativeAmmoCache.isInfinite(owner, item),
+                owner == null ? ItemStack.EMPTY : owner.getOffhandItem());
     }
 
-    public static int count(Player player, Predicate<ItemStack> pred) {
-        if (player == null) return 0;
+    AmmoConsumer(IItemHandler backpack, IItemHandler owner, Predicate<Item> infinite, ItemStack offhand) {
+        this.sources = owner == null ? List.of(backpack) : List.of(backpack, owner);
+        this.infinite = infinite;
+        this.offhand = offhand;
+    }
+
+    public int available(Item item, int limit) {
+        if (infinite.test(item)) return limit;
+        int count = 0;
+        for (var source : sources) {
+            count += count(source, item, limit - count);
+            if (count == limit) break;
+        }
+        return count;
+    }
+
+    private static int count(IItemHandler source, Item item, int limit) {
         int total = 0;
-        Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (pred.test(s)) total += s.getCount();
+        for (int i = 0; i < source.getSlots() && total < limit; i++) {
+            ItemStack stack = source.getStackInSlot(i);
+            if (stack.is(item)) total += Math.min(limit - total, stack.getCount());
         }
         return total;
     }
 
-    public static boolean has(Player player, Predicate<ItemStack> pred, int amount) {
-        if (player == null) return false;
-        return count(player, pred) >= amount;
+    public boolean consumeOne(Item item) {
+        return infinite.test(item) || consumePhysical(item);
     }
 
-    public static int consume(Player player, Predicate<ItemStack> pred, int amount) {
-        if (player == null || amount <= 0) return 0;
-        int remaining = amount;
-        Inventory inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize() && remaining > 0; i++) {
-            ItemStack s = inv.getItem(i);
-            if (!pred.test(s)) continue;
-            int take = Math.min(remaining, s.getCount());
-            s.shrink(take);
-            remaining -= take;
-        }
-        inv.setChanged();
-        return amount - remaining;
-    }
-
-    public static boolean hasItem(Player player, Item item, int amount) {
-        if (CreativeAmmoCache.isInfinite(player, item)) return true;
-        return has(player, s -> !s.isEmpty() && s.is(item), amount);
-    }
-
-    public static int consumeItem(Player player, Item item, int amount) {
-        // 弹药库勾选的物品不扣真实堆叠。
-        if (CreativeAmmoCache.isInfinite(player, item)) return amount;
-        return consume(player, s -> !s.isEmpty() && s.is(item), amount);
-    }
-
-    /** 单个物品的可用数量，弹药库勾选时返回无限。 */
-    public static int countItem(Player player, Item item) {
-        if (player == null) return 0;
-        if (CreativeAmmoCache.isInfinite(player, item)) return CreativeAmmoCache.INFINITE;
-        return count(player, s -> !s.isEmpty() && s.is(item));
-    }
-
-    /**
-     * 统计背包中所有候选弹药的数量之和。
-     * 用于「是否装得满一个弹夹」的前置判定：逐个候选单一判断会漏掉
-     * 「两种弹各半夹、合计刚好够齐射」的情形。
-     */
-    public static int countAnyOf(Player player, List<Item> items) {
-        if (player == null) return 0;
-        int total = 0;
-        for (Item item : items) {
-            if (CreativeAmmoCache.isInfinite(player, item)) return CreativeAmmoCache.INFINITE;
-            total += count(player, s -> !s.isEmpty() && s.is(item));
-        }
-        return total;
-    }
-
-    /**
-     * Get player's preferred ammo type from a list of candidates.
-     * Priority: offhand item > first available item in list.
-     * Returns null if player has none of the candidate ammo types.
-     */
-    public static Item getPreferredAmmo(Player player, List<Item> candidates) {
-        if (player == null || candidates.isEmpty()) return null;
-
-        // 优先检查副手 — 若玩家手持弹药则使用该类型
-        ItemStack offhand = player.getOffhandItem();
-        if (!offhand.isEmpty()) {
-            Item offhandItem = offhand.getItem();
-            if (candidates.contains(offhandItem) && hasItem(player, offhandItem, 1)) {
-                return offhandItem;
+    /** 损管只消耗实物，不享受弹药库加成。 */
+    public boolean consumePhysical(Item item) {
+        for (var source : sources) {
+            for (int i = 0; i < source.getSlots(); i++) {
+                if (source.getStackInSlot(i).is(item) && !source.extractItem(i, 1, false).isEmpty()) return true;
             }
         }
+        return false;
+    }
 
-        // 否则，从候选中返回第一种可用弹药
-        for (Item candidate : candidates) {
-            if (hasItem(player, candidate, 1)) {
-                return candidate;
+    /** 只规划不扣弹。无限弹优先，同级尊重副手选弹，未指定的实弹先用女仆库存。 */
+    public List<Item> planSalvo(List<Item> candidates, int barrels) {
+        var ordered = new LinkedHashSet<Item>();
+        if (!offhand.isEmpty() && candidates.contains(offhand.getItem())) ordered.add(offhand.getItem());
+        ordered.addAll(candidates);
+        for (Item item : ordered) {
+            if (infinite.test(item)) return Collections.nCopies(barrels, item);
+        }
+        var shots = new ArrayList<Item>(barrels);
+        if (!offhand.isEmpty() && ordered.remove(offhand.getItem())) {
+            Item preferred = offhand.getItem();
+            shots.addAll(Collections.nCopies(available(preferred, barrels), preferred));
+        }
+        for (var source : sources) {
+            for (Item item : ordered) {
+                if (shots.size() == barrels) return shots;
+                shots.addAll(Collections.nCopies(count(source, item, barrels - shots.size()), item));
             }
         }
+        return shots.size() == barrels ? shots : List.of();
+    }
 
-        return null;
+    /** 鱼雷同口径可能有不同型号，保留每一管实际取用的型号。 */
+    public List<Item> matching(Predicate<Item> matches, int limit) {
+        var items = new ArrayList<Item>();
+        for (var source : sources) {
+            for (int i = 0; i < source.getSlots() && items.size() < limit; i++) {
+                ItemStack stack = source.getStackInSlot(i);
+                if (!stack.isEmpty() && matches.test(stack.getItem())) {
+                    items.addAll(Collections.nCopies(Math.min(limit - items.size(), stack.getCount()), stack.getItem()));
+                }
+            }
+        }
+        return items;
     }
 }

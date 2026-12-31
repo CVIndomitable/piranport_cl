@@ -8,7 +8,6 @@ import com.piranport.entity.MissileEntity;
 import com.piranport.item.MissileLauncherItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -44,8 +43,7 @@ public class MissileHandler implements WeaponHandler {
         if (!(stack.getItem() instanceof MissileLauncherItem launcher)) return false;
         Item ammo = launcher.getAmmoItem();
         if (ammo == null) return true;
-        Player owner = AmmoConsumer.ownerPlayer(maid);
-        return AmmoConsumer.hasItem(owner, ammo, 1);
+        return AmmoConsumer.forMaid(maid).available(ammo, 1) > 0;
     }
 
     @Override
@@ -65,10 +63,10 @@ public class MissileHandler implements WeaponHandler {
         float yaw = (float) Math.toDegrees(Math.atan2(-aim.x, aim.z));
         float pitch = (float) Math.toDegrees(-Math.asin(clampUnit(aim.y)));
 
-        Player owner = AmmoConsumer.ownerPlayer(maid);
         int burst = Math.max(1, launcher.getBurstCount());
         Item ammo = launcher.getAmmoItem();
-        int loaded = ammo == null ? burst : AmmoConsumer.consumeItem(owner, ammo, burst);
+        AmmoConsumer supply = AmmoConsumer.forMaid(maid);
+        int loaded = ammo == null ? burst : supply.available(ammo, burst);
         if (loaded <= 0) return false;
 
         Level level = maid.level();
@@ -84,7 +82,10 @@ public class MissileHandler implements WeaponHandler {
             missile.setPos(origin.x, origin.y, origin.z);
             missile.setTrackedTarget(target);
             missile.shootFromRotation(maid, pitch, yaw, 0f, 0.5f, 1.5f);
-            if (level.addFreshEntity(missile)) emitted++;
+            if (level.addFreshEntity(missile)) {
+                if (ammo != null) supply.consumeOne(ammo);
+                emitted++;
+            }
         }
         return emitted > 0;
     }

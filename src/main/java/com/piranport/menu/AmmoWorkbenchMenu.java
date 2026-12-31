@@ -28,7 +28,7 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
     private static final int HOTBAR_START = INV_START + 27;
     private static final int TOTAL_SLOTS = HOTBAR_START + 9;
     static final int INPUT_X = 35;
-    static final int INPUT_Y = 148;
+    static final int INPUT_Y = 122;
     static final int BLUEPRINT_X = INPUT_X + 6 * 18;
 
     private static class OutputSlot extends SlotItemHandler {
@@ -65,7 +65,7 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
 
         IItemHandler handler = be.getItemHandler();
 
-        addSlot(new OutputSlot(handler, 0, 207, 131, be));
+        addSlot(new OutputSlot(handler, 0, 207, 104, be));
         for (int i = 0; i < AmmoWorkbenchBlockEntity.MATERIAL_COUNT; i++) {
             addSlot(new SlotItemHandler(handler, AmmoWorkbenchBlockEntity.MATERIAL_START + i,
                     INPUT_X + i * 18, INPUT_Y));
@@ -75,11 +75,11 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 addSlot(new Slot(playerInventory, col + row * 9 + 9,
-                        INV_X + col * 18, 184 + row * 18));
+                        INV_X + col * 18, 158 + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(playerInventory, col, INV_X + col * 18, 242));
+            addSlot(new Slot(playerInventory, col, INV_X + col * 18, 216));
         }
 
         addDataSlots(be.dataAccess);

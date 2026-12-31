@@ -20,7 +20,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -146,11 +145,8 @@ public class DungeonEventHandler {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         if (!isInDungeon(player)) return;
 
-        // 整合版 §3.3：不死图腾按原版逻辑在受致命伤害时结算——持有图腾时不取消事件，让原版 totem 流程触发
-        if (hasTotemOfUndying(player)) {
-            return;
-        }
-
+        // 原版已在死亡事件前检查双手，精英损管在高优先级事件中处理。
+        // 走到这里说明都未救下玩家，直接执行副本死亡结算，不再查找或消耗图腾。
         // 取消死亡，保持库存（无论世界规则如何），加 40 tick 无敌帧
         event.setCanceled(true);
         player.setHealth(player.getMaxHealth());
@@ -169,8 +165,6 @@ public class DungeonEventHandler {
         }
         for (var h : harmful) player.removeEffect(h);
 
-        // 整合版 §3.3：死亡回门口（讲台）—— 钥匙权威源在讲台 BE（整合版 §2.2），
-        // 通过 player → ACTIVE instance 反查讲台位置，再从 BE 读钥匙。
         DungeonInstanceManager mgr = DungeonInstanceManager.get((ServerLevel) player.level());
         DungeonInstance instance = mgr.getInstanceForPlayer(player);
         if (instance != null) {
@@ -180,57 +174,11 @@ public class DungeonEventHandler {
             com.piranport.dungeon.instance.DungeonNodeSnapshotService.captureBeforeExit(
                     (ServerLevel) player.level(), instance);
             VictoryEvaluator.onFlagPlayerDied((ServerLevel) player.level(), instance, player);
-            // 书台可能已被拆除或插入了另一把钥匙，不能用现存书台反查死亡玩家的实例。
-            DungeonInstance target = instance;
-
-            // 2026-10-18：删除复活确认界面。与不死图腾的原版结算一致——背包里有图腾
-            // 就直接消耗并传送回当前节点，不再弹确认框；没有图腾才回讲台。
-            String node = target.pooled() ? target.nodeAt(player.blockPosition()) : target.getCurrentNode();
-            int totemSlot = findTotemSlot(player);
-            ServerLevel dungeonLevel = getDungeonLevel(player.server);
-            boolean revived = false;
-            if (totemSlot >= 0 && node != null && dungeonLevel != null) {
-                player.getInventory().getItem(totemSlot).shrink(1);
-                BlockPos spawn = target.getPlayerSpawnPos(node);
-                DungeonNodeBoundary.assignPlayerTile(player, spawn);
-                player.teleportTo(dungeonLevel,
-                        spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
-                        player.getYRot(), player.getXRot());
-                revived = true;
-            }
-
-            if (!revived) {
-                teleportToLectern(player, target);
-                player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
-                        totemSlot < 0
-                                ? "dungeon.piranportr.revive_no_totem"
-                                : "dungeon.piranportr.revive_unavailable"));
-            }
-        } else {
-            player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
-                    "dungeon.piranportr.revive_unavailable"));
         }
-    }
-
-    /** 背包（含副手）中第一个不死图腾的槽位；没有时返回 -1。 */
-    private static int findTotemSlot(ServerPlayer player) {
-        var inventory = player.getInventory();
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            if (inventory.getItem(i).is(Items.TOTEM_OF_UNDYING)) return i;
-        }
-        return -1;
-    }
-
-    /**
-     * 整合版 §3.3：不死图腾是减少死亡的设计，不是死亡后的处理。
-     * 受致命伤害时若持有图腾，按原版逻辑结算，此时并未实际死亡。
-     */
-    private static boolean hasTotemOfUndying(ServerPlayer player) {
-        // 原版 LivingEntity.checkTotemDeathProtection 只检查主手和副手；
-        // 背包里的图腾不会触发原版保护——若这里误判为持有，事件不取消，
-        // 玩家会真死并在主世界重生，违背「死亡回门口」设计。
-        return player.getMainHandItem().is(Items.TOTEM_OF_UNDYING)
-                || player.getOffhandItem().is(Items.TOTEM_OF_UNDYING);
+        // 即使实例已经丢失，仍可按个人入场锚点或主世界出生点安全撤离。
+        teleportToLectern(player, instance);
+        player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                "dungeon.piranportr.death_protection_hint"));
     }
 
     @SubscribeEvent

@@ -8,27 +8,30 @@ import java.util.LinkedHashSet;
 import java.util.List;
 
 public record StageFormationInfo(boolean surface, boolean submarine, boolean aircraft,
-                                 boolean asw, boolean aa, List<String> escorts, List<String> shipTypes) {
+                                 boolean asw, boolean aa, List<String> escorts, List<String> shipTypes, int playerRoles) {
     public StageFormationInfo(boolean surface, boolean submarine, boolean aircraft, boolean asw, boolean aa, List<String> escorts) {
-        this(surface, submarine, aircraft, asw, aa, escorts, List.of());
+        this(surface, submarine, aircraft, asw, aa, escorts, List.of(), 0);
     }
 
     public static StageFormationInfo fromFlags(int flags, List<String> escorts, List<String> shipTypes) {
         return new StageFormationInfo((flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0,
-                (flags & 8) != 0, (flags & 16) != 0, escorts, shipTypes);
+                (flags & 8) != 0, (flags & 16) != 0, escorts, shipTypes, (flags >> 5) & 3);
     }
 
     public int flags() {
         return (surface ? 1 : 0) | (submarine ? 2 : 0) | (aircraft ? 4 : 0)
-                | (asw ? 8 : 0) | (aa ? 16 : 0);
+                | (asw ? 8 : 0) | (aa ? 16 : 0) | (playerRoles << 5);
     }
 
     public static StageFormationInfo fromFlags(int flags, List<String> escorts) {
-        return new StageFormationInfo((flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0,
-                (flags & 8) != 0, (flags & 16) != 0, escorts);
+        return fromFlags(flags, escorts, List.of());
     }
 
     public static StageFormationInfo from(StageData stage) {
+        return from(stage, 0);
+    }
+
+    public static StageFormationInfo from(StageData stage, int playerRoles) {
         boolean surface = false;
         boolean submarine = false;
         boolean aircraft = false;
@@ -64,6 +67,6 @@ public record StageFormationInfo(boolean surface, boolean submarine, boolean air
             }
             }
         }
-        return new StageFormationInfo(surface, submarine, aircraft, asw || submarine, aa || aircraft, List.copyOf(escorts), List.copyOf(types));
+        return new StageFormationInfo(surface, submarine, aircraft, asw || submarine, aa || aircraft, List.copyOf(escorts), List.copyOf(types), playerRoles);
     }
 }

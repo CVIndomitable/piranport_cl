@@ -192,7 +192,7 @@ public final class DungeonContinueScreen extends Screen {
 
     private void renderRequirements(GuiGraphics gfx, StageFormationInfo info) {
         int roles = formation.members().stream().filter(member -> selected.contains(member.id()))
-                .mapToInt(Member::roles).reduce(0, (first, second) -> first | second);
+                .mapToInt(Member::roles).reduce(info.playerRoles(), (first, second) -> first | second);
         var lines = new ArrayList<Component>();
         var enemies = new ArrayList<String>();
         if (info.surface()) enemies.add(text("surface").getString());

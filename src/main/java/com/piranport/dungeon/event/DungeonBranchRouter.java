@@ -56,13 +56,15 @@ public final class DungeonBranchRouter {
                 DungeonFollowerManager.getFollowers(player.serverLevel(), instance.getInstanceId(), player.getUUID())
                         .stream().filter(follower -> com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(player, follower)
                                 && !DungeonFollowerManager.isHeavilyDamaged(follower) && !follower.hasEmptyGrowthFuel()).toList();
-        Set<String> roles = new HashSet<>();
-        if (!core.isEmpty() && TransformationManager.hasSonarEquipped(player, core)) roles.add("声呐");
+        var equipment = PlayerBranchEquipment.read(player, core);
+        Set<String> roles = new HashSet<>(equipment.roles());
         for (ShipGirlEntity follower : followers) {
             roles.addAll(follower.getFollowerRoles());
         }
         return new BranchEvaluator.Context(hull, followers.size(), roles,
-                itemId -> carries(player, itemId), () -> player.getRandom().nextDouble());
+                itemId -> PlayerBranchEquipment.DEPTH_CHARGE.equals(itemId)
+                        ? equipment.depthCharges() : carries(player, itemId),
+                () -> player.getRandom().nextDouble());
     }
 
     private static boolean carries(ServerPlayer player, String itemId) {

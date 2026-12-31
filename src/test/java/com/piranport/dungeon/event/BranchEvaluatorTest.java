@@ -47,7 +47,7 @@ class BranchEvaluatorTest {
     }
 
     @Test
-    void escortsAndRoleUseUndevelopedDefaults() {
+    void emptyFormationCannotSupplyRolesOrPositiveEscortCounts() {
         assertEquals(0, BranchEvaluator.unmetMask(
                 new BranchRule(null, "<=0", null, null, null, "B"), ctx(null, null, 0)));
         assertEquals(BranchEvaluator.ESCORTS, BranchEvaluator.unmetMask(

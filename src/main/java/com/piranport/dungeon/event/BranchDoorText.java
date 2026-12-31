@@ -39,7 +39,9 @@ public final class BranchDoorText {
         }
         if (rule.carry() != null) {
             lines.add(new Line(BranchEvaluator.CARRY,
-                    Component.translatable("dungeon.piranportr.branch.cond.carry", itemName(rule.carry()))));
+                    PlayerBranchEquipment.DEPTH_CHARGE.equals(rule.carry())
+                            ? Component.translatable("dungeon.piranportr.branch.cond.depth_charge")
+                            : Component.translatable("dungeon.piranportr.branch.cond.carry", itemName(rule.carry()))));
         }
         return lines;
     }

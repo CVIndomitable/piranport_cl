@@ -459,6 +459,7 @@
   "dungeon.piranportr.branch.closed": "This door is closed to you.",
   "dungeon.piranportr.branch.cleared": "Cleared",
   "dungeon.piranportr.branch.passed": "Taken",
+  "dungeon.piranportr.branch.cond.depth_charge": "Ready depth charge launcher",
   "dungeon.piranportr.branch.cond.carry": "Carry %s",
   "dungeon.piranportr.branch.cond.escorts_expr": "Escorts %s",
   "dungeon.piranportr.branch.cond.escorts_min": "At least %s escorts",

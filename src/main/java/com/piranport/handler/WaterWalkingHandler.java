@@ -120,8 +120,7 @@ public final class WaterWalkingHandler {
     private static void applyUnderwaterBuoyancy(Player player) {
         Vec3 velocity = player.getDeltaMovement();
         double buoyancy = ModCommonConfig.WATER_SURFACE_BUOYANCY.get();
-        double maxRiseSpeed = Math.max(0.05, Math.min(0.6, buoyancy));
-        double rise = Math.min(maxRiseSpeed, Math.max(velocity.y, 0.0) + buoyancy * 0.08);
+        double rise = WaterBuoyancy.riseSpeed(velocity.y, buoyancy);
         player.setDeltaMovement(velocity.x, rise, velocity.z);
         player.resetFallDistance();
     }

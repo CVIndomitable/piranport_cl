@@ -2,16 +2,24 @@ package com.piranport.compat.maid.combat;
 
 import com.github.tartaricacid.touhoulittlemaid.api.event.MaidTickEvent;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.piranport.combat.TransformationManager;
 import com.piranport.compat.maid.task.TaskInjector;
+import com.piranport.config.ModCommonConfig;
+import com.piranport.handler.WaterBuoyancy;
+import com.piranport.item.ShipCoreItem;
 import com.piranport.network.MaidCombatStatsPayload;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import com.piranport.registry.ModItems;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
@@ -32,9 +40,27 @@ public final class MaidCombatEvents {
     public static void onMaidTick(MaidTickEvent event) {
         EntityMaid maid = event.getMaid();
         if (maid.level().isClientSide) return;
+        tickRiggingBuoyancy(maid);
         if (maid.tickCount % 20 != 0) return;
         if (!TaskInjector.isInjected()) TaskInjector.tryInject();
         syncStatsIfChanged(maid);
+    }
+
+    private static void tickRiggingBuoyancy(EntityMaid maid) {
+        if (!maid.isAlive() || maid.isPassenger()
+                || !(maid.getItemInHand(TransformationManager.CORE_HAND).getItem() instanceof ShipCoreItem)) return;
+
+        // MaidTickEvent 在实体移动前触发，直接取脚下当前水位，避免沿用上一刻或上岸前的高度。
+        BlockPos feet = maid.blockPosition();
+        FluidState fluid = maid.level().getFluidState(feet);
+        if (!fluid.is(FluidTags.WATER)) return;
+        double depth = feet.getY() + fluid.getHeight(maid.level(), feet) - maid.getY();
+        if (depth <= 0) return;
+
+        Vec3 velocity = maid.getDeltaMovement();
+        double rise = WaterBuoyancy.surfaceSpeed(velocity.y, ModCommonConfig.WATER_SURFACE_BUOYANCY.get(), depth);
+        maid.setDeltaMovement(velocity.x, rise, velocity.z);
+        maid.resetFallDistance();
     }
 
     @SubscribeEvent

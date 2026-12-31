@@ -293,6 +293,7 @@ public class ModCreativeTabs {
                     .withTabsBefore(ResourceKey.create(Registries.CREATIVE_MODE_TAB, PiranPort.modId("ammo_tab")))  // 链式排序：紧接 ammo_tab
                     .icon(() -> ModItems.HENTAI_TROPHY.get().getDefaultInstance())
                     .displayItems((parameters, output) -> {
+                        output.accept(ModItems.HENTAI_TROPHY.get());
                         output.accept(ModItems.UNICORN_HARP.get());
                         // 主线关卡钥匙在独立的「副本钥匙」标签页；这里只放章末奖章。
                         output.accept(ModItems.DEPLOY_MEDAL_CH1.get());

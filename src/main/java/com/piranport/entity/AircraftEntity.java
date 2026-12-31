@@ -1238,7 +1238,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     // ===== 供包内辅助类/上下文使用的访问器 =====
 
     int getFuelCapacity() { return fuelCapacity; }
-    int getCurrentFuel() { return currentFuel; }
+    public int getCurrentFuel() { return currentFuel; }
     boolean hasFuel() { return currentFuel > 0; }
     void consumeFuel() { if (currentFuel > 0) currentFuel--; }
     void setCurrentFuel(int value) { this.currentFuel = Math.max(0, Math.min(fuelCapacity, value)); }

@@ -439,6 +439,7 @@
   "dungeon.piranportr.branch.closed": "这扇门对你关闭。",
   "dungeon.piranportr.branch.cleared": "已清",
   "dungeon.piranportr.branch.passed": "已走过",
+  "dungeon.piranportr.branch.cond.depth_charge": "可投放深弹",
   "dungeon.piranportr.branch.cond.carry": "携带%s",
   "dungeon.piranportr.branch.cond.escorts_expr": "随从 %s",
   "dungeon.piranportr.branch.cond.escorts_min": "随从至少 %s",

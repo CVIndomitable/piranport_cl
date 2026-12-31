@@ -66,7 +66,7 @@ class PayloadCodecRoundtripTest {
         assertEquals(action, roundtripRfb(com.piranport.dungeon.network.FormationActionPayload.CODEC, action));
         var roster = List.of(new com.piranport.npc.follower.FollowerFormation.Member(
                 id, "shipgirl_5", 13, 73, 15, "ready", 1));
-        var info = new com.piranport.npc.follower.StageFormationInfo(true, true, false, true, false, List.of(">=2"));
+        var info = new com.piranport.npc.follower.StageFormationInfo(true, true, false, true, false, List.of(">=2"), List.of("destroyer"), 3);
         var screen = new com.piranport.dungeon.network.OpenContinueScreenPayload(pos, false, roster, info);
         assertEquals(screen, roundtripRfb(com.piranport.dungeon.network.OpenContinueScreenPayload.STREAM_CODEC, screen));
     }

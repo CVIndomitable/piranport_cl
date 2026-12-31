@@ -2,6 +2,8 @@ package com.piranport.dungeon.data;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
+import com.piranport.dungeon.event.BranchDoors;
+import com.piranport.dungeon.event.BranchEvaluator;
 import com.piranport.dungeon.event.DungeonEntryRules;
 import com.piranport.dungeon.event.NodeCaption;
 import com.piranport.dungeon.instance.DungeonInstance;
@@ -37,6 +39,33 @@ class DungeonDataLoaderTest {
             }
         }
         loader.apply(resources, null, null);
+    }
+
+    @Test
+    void soloNeedsNoFollowersOnEitherLayoutAndNoPaymentOnCurrentMaps() throws Exception {
+        loadBundledData();
+        var solo = new BranchEvaluator.Context(null, 0, java.util.Set.of(), item -> false, () -> 1);
+        var stages = DungeonRegistry.INSTANCE.syncedStages();
+        assertFalse(stages.isEmpty());
+        stages.forEach((id, stage) -> {
+            var queue = new java.util.ArrayDeque<String>();
+            var visited = new java.util.HashSet<String>();
+            queue.add(stage.startNode());
+            while (!queue.isEmpty()) {
+                String key = queue.removeFirst();
+                var node = stage.nodes().get(key);
+                // 旧版 1-1 等关卡原本就有必经收费房，只核对关闭随从不会断路。
+                if (!visited.add(key) || !id.startsWith("legacy/") && node.type() == NodeData.NodeType.COST) continue;
+                var next = stage.getReachableFrom(key);
+                if (next.isEmpty()) return;
+                if (node.hasBranches()) {
+                    for (var door : BranchDoors.compute(node, solo, ignored -> false, null)) {
+                        if (door.state() == BranchDoors.State.LIT && next.contains(door.target())) queue.add(door.target());
+                    }
+                } else queue.addAll(next);
+            }
+            fail(id + " 无随从、无装备时没有可用出口，已检查 " + visited);
+        });
     }
 
     @Test

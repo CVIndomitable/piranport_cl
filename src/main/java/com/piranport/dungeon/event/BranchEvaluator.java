@@ -21,9 +21,9 @@ public final class BranchEvaluator {
 
     /**
      * @param hull   玩家当前舰体（small/medium/large/submarine），未变身为 null
-     * @param escorts 随从数量（未开发 → 0）
-     * @param roles  随从职能集合（未开发 → 空）
-     * @param carries 物品 id 是否在背包中
+     * @param escorts 本人当前在场的有效随从数量
+     * @param roles  本人装备与在场随从提供的职能并集
+     * @param carries 本人是否具备指定物品的使用条件
      * @param random 每条带 chance 的规则各掷一次 [0,1)
      */
     public record Context(String hull, int escorts, Set<String> roles,

@@ -1,5 +1,6 @@
 package com.piranport.dungeon.event;
 
+import com.piranport.combat.TransformationManager;
 import com.piranport.npc.follower.DeployedFollowers;
 import com.piranport.npc.follower.DungeonFollowerManager;
 import com.piranport.npc.follower.FollowerFormation.Member;
@@ -86,14 +87,18 @@ public final class DungeonFormationController {
     }
 
     private static int roles(ShipGirlEntity girl) {
-        Set<String> roles = girl.getFollowerRoles();
+        return roleFlags(girl.getFollowerRoles());
+    }
+
+    private static int roleFlags(Set<String> roles) {
         return (roles.contains("反潜") ? 1 : 0) | (roles.contains("防空") ? 2 : 0);
     }
 
     private static void send(ServerPlayer player, BlockPos pos, boolean checkpoint, List<Member> members, StageData stage) {
         var sorted = members.stream().sorted(Comparator.comparing(Member::character).thenComparing(Member::id)).toList();
+        var equipment = PlayerBranchEquipment.read(player, TransformationManager.findTransformedCore(player));
         PacketDistributor.sendToPlayer(player, new OpenContinueScreenPayload(pos, checkpoint, sorted,
-                StageFormationInfo.from(stage)));
+                StageFormationInfo.from(stage, roleFlags(equipment.roles()))));
     }
 
     public static void handle(ServerPlayer player, FormationActionPayload request) {

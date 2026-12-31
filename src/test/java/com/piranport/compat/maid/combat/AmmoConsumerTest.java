@@ -48,6 +48,17 @@ class AmmoConsumerTest {
     }
 
     @Test
+    void recheckingAfterShortageWaitsForAFullSalvoWithoutConsumingIt() {
+        var types = List.of(Items.ARROW);
+        maid.setStackInSlot(0, new ItemStack(Items.ARROW, 1));
+        assertTrue(supply.planSalvo(types, 2).isEmpty());
+        owner.setItem(0, new ItemStack(Items.ARROW, 1));
+        assertEquals(2, supply.planSalvo(types, 2).size());
+        assertEquals(1, maid.getStackInSlot(0).getCount());
+        assertEquals(1, owner.getItem(0).getCount());
+    }
+
+    @Test
     void offlineOwnerNeedsNoFallback() {
         maid.setStackInSlot(1, new ItemStack(Items.COAL));
         var alone = new AmmoConsumer(maid, null, item -> false, ItemStack.EMPTY);

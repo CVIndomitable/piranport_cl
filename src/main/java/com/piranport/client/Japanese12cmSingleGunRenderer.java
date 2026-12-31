@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.piranport.PiranPort;
 import com.piranport.client.gecko.RiggingRenderContext;
-import com.piranport.component.LoadedAmmo;
-import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -87,7 +85,7 @@ public class Japanese12cmSingleGunRenderer extends BlockEntityWithoutLevelRender
                              int packedLight, int packedOverlay) {
         if (!stack.is(ModItems.SINGLE_SMALL_GUN.get())) return;
 
-        boolean loaded = isLoaded(stack);
+        boolean loaded = WeaponIconState.isLoaded(stack);
         if (displayContext == ItemDisplayContext.FIXED && RiggingRenderContext.isRiggingPass()) {
             if (renderGun3D(loaded ? MODEL_LOADED : MODEL_EMPTY, poseStack, bufferSource, packedLight, packedOverlay)) {
                 return;
@@ -101,11 +99,6 @@ public class Japanese12cmSingleGunRenderer extends BlockEntityWithoutLevelRender
             }
         }
         renderFlatIcon(displayContext, loaded, poseStack, bufferSource, packedLight, packedOverlay);
-    }
-
-    private static boolean isLoaded(ItemStack stack) {
-        LoadedAmmo ammo = stack.get(ModDataComponents.LOADED_AMMO.get());
-        return ammo != null && ammo.hasAmmo();
     }
 
     /**

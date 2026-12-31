@@ -4,7 +4,11 @@ import com.mojang.serialization.Codec;
 import com.piranport.PiranPort;
 import com.piranport.handler.WaterWalkingState;
 import com.piranport.rigging.RiggingLoadout;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -76,6 +80,12 @@ public class ModAttachmentTypes {
     public static final Supplier<AttachmentType<com.piranport.combat.AASilenceState>> AA_SILENCE =
             ATTACHMENT_TYPES.register("aa_silence",
                     () -> AttachmentType.builder(com.piranport.combat.AASilenceState::new).build());
+
+    // 只同步取弹失败的武器种类，换装或补给后移除，旁观者无需读取女仆或主人的背包。
+    public static final Supplier<AttachmentType<Item>> MAID_EMPTY_WEAPON =
+            ATTACHMENT_TYPES.register("maid_empty_weapon",
+                    () -> AttachmentType.builder(() -> Items.AIR)
+                            .sync(ByteBufCodecs.registry(Registries.ITEM)).build());
 
     /**
      * 玩家舰装挂点快照：服务端 {@link com.piranport.handler.RiggingLoadoutHandler} 定时重建，

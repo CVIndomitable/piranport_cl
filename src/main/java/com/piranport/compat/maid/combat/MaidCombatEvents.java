@@ -8,6 +8,7 @@ import com.piranport.config.ModCommonConfig;
 import com.piranport.handler.WaterBuoyancy;
 import com.piranport.item.ShipCoreItem;
 import com.piranport.network.MaidCombatStatsPayload;
+import com.piranport.registry.ModAttachmentTypes;
 import com.piranport.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,6 +18,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -31,6 +33,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class MaidCombatEvents {
+    private static final int AMMO_CHECK_INTERVAL = 5;
     private static final Map<UUID, Long> LAST_SYNCED_REVISION = new ConcurrentHashMap<>();
 
     private MaidCombatEvents() {}
@@ -40,9 +43,25 @@ public final class MaidCombatEvents {
         EntityMaid maid = event.getMaid();
         if (maid.level().isClientSide) return;
         tickRiggingBuoyancy(maid);
+        tickWeaponIcon(maid);
         if (maid.tickCount % 20 != 0) return;
         if (!TaskInjector.isInjected()) TaskInjector.tryInject();
         syncStatsIfChanged(maid);
+    }
+
+    private static void tickWeaponIcon(EntityMaid maid) {
+        var key = ModAttachmentTypes.MAID_EMPTY_WEAPON.get();
+        Item emptyWeapon = maid.getExistingDataOrNull(key);
+        if (emptyWeapon == null) return;
+
+        // 只复查实际取弹失败的女仆，补给后即使没有目标也能恢复图标。
+        var weapon = maid.getMainHandItem();
+        if (!weapon.is(emptyWeapon)) {
+            maid.removeData(key);
+        } else if (maid.tickCount % AMMO_CHECK_INTERVAL == 0) {
+            var handler = MaidWeaponFirer.findHandler(weapon);
+            if (handler == null || handler.hasAmmo(maid, weapon)) maid.removeData(key);
+        }
     }
 
     private static void tickRiggingBuoyancy(EntityMaid maid) {

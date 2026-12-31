@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.piranport.PiranPort;
 import com.piranport.client.gecko.RiggingRenderContext;
-import com.piranport.component.LoadedAmmo;
-import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModItems;
 import com.piranport.rigging.RiggingGeometry;
 import net.minecraft.client.Minecraft;
@@ -90,7 +88,7 @@ public class Japanese127mmTwinGunRenderer extends BlockEntityWithoutLevelRendere
                              int packedLight, int packedOverlay) {
         if (!stack.is(ModItems.JAPANESE_127MM_TWIN_GUN.get())) return;
 
-        boolean loaded = isLoaded(stack);
+        boolean loaded = WeaponIconState.isLoaded(stack);
         if (displayContext == ItemDisplayContext.FIXED && RiggingRenderContext.isRiggingPass()) {
             if (renderGun3D(loaded ? MODEL_LOADED : MODEL_EMPTY, poseStack,
                     bufferSource, packedLight, packedOverlay)) return;
@@ -106,11 +104,6 @@ public class Japanese127mmTwinGunRenderer extends BlockEntityWithoutLevelRendere
                 || context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                 || context == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
                 || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-    }
-
-    private static boolean isLoaded(ItemStack stack) {
-        LoadedAmmo ammo = stack.get(ModDataComponents.LOADED_AMMO.get());
-        return ammo != null && ammo.hasAmmo();
     }
 
     /**

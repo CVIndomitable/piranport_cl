@@ -10,7 +10,6 @@ import com.piranport.client.gecko.RiggingRenderContext;
 import com.piranport.menu.AmmoWorkbenchScreen;
 import com.piranport.menu.ReloadFacilityScreen;
 import com.piranport.registry.ModBlockEntityTypes;
-import com.piranport.registry.ModDataComponents;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import com.piranport.registry.ModMenuTypes;
@@ -344,6 +343,8 @@ public class ClientModEvents {
                     // 只看油 > 0 会让“满油但没挂载的攻击机”或“只加了一部分油”显示成已装填，
                     // 而 tooltip 仍写未装填。
                     ItemProperties.register(entry.get(), fueled, (stack, level, entity, seed) -> {
+                        Boolean ready = WeaponIconState.overrideFor(stack);
+                        if (ready != null) return ready ? 1.0f : 0.0f;
                         var definition = com.piranport.aviation.AircraftDefinitionService.resolve(stack);
                         if (definition == null) return 0.0f;
                         var state = com.piranport.aviation.AircraftDefinitionService.stateOf(stack);
@@ -360,10 +361,8 @@ public class ClientModEvents {
                 if (entry.get() instanceof com.piranport.artillery.ArtilleryItem
                         || entry.get() instanceof com.piranport.item.TorpedoLauncherItem
                         || entry.get() instanceof com.piranport.item.MissileLauncherItem) {
-                    ItemProperties.register(entry.get(), loaded, (stack, level, entity, seed) -> {
-                        var ammo = stack.get(ModDataComponents.LOADED_AMMO.get());
-                        return (ammo != null && ammo.hasAmmo()) ? 1.0f : 0.0f;
-                    });
+                    ItemProperties.register(entry.get(), loaded, (stack, level, entity, seed) ->
+                            WeaponIconState.isLoaded(stack) ? 1.0f : 0.0f);
                 }
             }
             // 舰装和展示框同用 FIXED，只有舰装渲染期间才切到奥托炮的挂载模型。

@@ -60,10 +60,8 @@ public class RiggingShootTask extends Behavior<EntityMaid> {
         if (cooldownTick-- > 0) return;
         cooldownTick = FIRE_INTERVAL;
         if (!canShootTarget(maid, t)) return;
-        ItemStack weapon = maid.getMainHandItem();
-        if (MaidWeaponFirer.canFire(maid, weapon)) {
-            MaidWeaponFirer.fire(maid, t);
-        }
+        // 由开火入口统一检查供弹，提前返回会漏掉取弹失败的图标更新。
+        MaidWeaponFirer.fire(maid, t);
     }
 
     @Override

@@ -6,8 +6,6 @@ import com.piranport.PiranPort;
 import com.piranport.client.RiggingSocketTransforms.MountOffset;
 import com.piranport.client.gecko.RiggingRenderContext;
 import com.piranport.rigging.RiggingMount;
-import com.piranport.component.LoadedAmmo;
-import com.piranport.registry.ModDataComponents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -247,12 +245,7 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
 
     private static boolean usesLoadedModel(ItemStack stack) {
         return stack.getItem() instanceof com.piranport.item.AutoCIWSItem
-                || stack.getItem() instanceof com.piranport.item.DepthChargeLauncherItem || isLoaded(stack);
-    }
-
-    private static boolean isLoaded(ItemStack stack) {
-        LoadedAmmo ammo = stack.get(ModDataComponents.LOADED_AMMO.get());
-        return ammo != null && ammo.hasAmmo();
+                || stack.getItem() instanceof com.piranport.item.DepthChargeLauncherItem || WeaponIconState.isLoaded(stack);
     }
 
     /**
@@ -319,10 +312,10 @@ public class CatalogGunRenderer extends BlockEntityWithoutLevelRenderer {
         } else if (renderer instanceof CatalogTorpedoLauncherRenderer launcher) {
             resource = launcher.mountedModel(stack);
         } else if (renderer instanceof Japanese127mmTwinGunRenderer) {
-            resource = isLoaded(stack) ? Japanese127mmTwinGunRenderer.MODEL_LOADED : Japanese127mmTwinGunRenderer.MODEL_EMPTY;
+            resource = WeaponIconState.isLoaded(stack) ? Japanese127mmTwinGunRenderer.MODEL_LOADED : Japanese127mmTwinGunRenderer.MODEL_EMPTY;
             scale = com.piranport.rigging.RiggingGeometry.COMPACT_TWIN_GUN_MODEL_SCALE;
         } else if (renderer instanceof Japanese12cmSingleGunRenderer) {
-            resource = isLoaded(stack) ? Japanese12cmSingleGunRenderer.MODEL_LOADED : Japanese12cmSingleGunRenderer.MODEL_EMPTY;
+            resource = WeaponIconState.isLoaded(stack) ? Japanese12cmSingleGunRenderer.MODEL_LOADED : Japanese12cmSingleGunRenderer.MODEL_EMPTY;
         } else return fallback;
         var manager = Minecraft.getInstance().getModelManager();
         BakedModel model = manager.getModel(resource);

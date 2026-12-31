@@ -4,8 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.piranport.PiranPort;
 import com.piranport.client.gecko.RiggingRenderContext;
-import com.piranport.component.LoadedAmmo;
-import com.piranport.registry.ModDataComponents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -159,18 +157,13 @@ public class CatalogTorpedoLauncherRenderer extends BlockEntityWithoutLevelRende
         if (displayContext == ItemDisplayContext.FIXED && RiggingRenderContext.isRiggingPass()) {
             renderLauncher3D(stack, poseStack, bufferSource, packedLight, packedOverlay);
         } else {
-            renderFlatIcon(displayContext, isLoaded(stack), poseStack, bufferSource,
+            renderFlatIcon(displayContext, WeaponIconState.isLoaded(stack), poseStack, bufferSource,
                     packedLight, packedOverlay);
         }
     }
 
     ModelResourceLocation mountedModel(ItemStack stack) {
-        return isLoaded(stack) ? spec.modelLoaded() : spec.modelEmpty();
-    }
-
-    private static boolean isLoaded(ItemStack stack) {
-        LoadedAmmo ammo = stack.get(ModDataComponents.LOADED_AMMO.get());
-        return ammo != null && ammo.hasAmmo();
+        return WeaponIconState.isLoaded(stack) ? spec.modelLoaded() : spec.modelEmpty();
     }
 
     /**

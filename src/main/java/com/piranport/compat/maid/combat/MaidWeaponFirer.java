@@ -12,6 +12,7 @@ import com.piranport.compat.maid.combat.handlers.RailgunHandler;
 import com.piranport.compat.maid.combat.handlers.SmokeCandleHandler;
 import com.piranport.compat.maid.combat.handlers.TorpedoHandler;
 import com.piranport.component.WeaponCooldown;
+import com.piranport.registry.ModAttachmentTypes;
 import com.piranport.registry.ModDataComponents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -50,23 +51,22 @@ public final class MaidWeaponFirer {
         return h != null && h.isOffensive();
     }
 
-    public static boolean canFire(EntityMaid maid, ItemStack stack) {
-        WeaponHandler h = findHandler(stack);
-        if (h == null) return false;
-        WeaponCooldown cd = stack.get(ModDataComponents.WEAPON_COOLDOWN.get());
-        if (cd != null && cd.isOnCooldown(maid.level().getGameTime())) return false;
-        return h.hasAmmo(maid, stack);
-    }
-
     public static void fire(EntityMaid maid, LivingEntity target) {
+        if (maid.level().isClientSide) return;
         ItemStack stack = maid.getMainHandItem();
         WeaponHandler h = findHandler(stack);
         if (h == null) return;
         long now = maid.level().getGameTime();
         WeaponCooldown cd = stack.get(ModDataComponents.WEAPON_COOLDOWN.get());
         if (cd != null && cd.isOnCooldown(now)) return;
-        if (!h.hasAmmo(maid, stack)) return;
         if (!h.canFireAtTarget(maid, target, stack)) return;
+        // 冷却、无效目标和发射失败都不能推断缺弹。只记录实际取弹检查的结果。
+        var key = ModAttachmentTypes.MAID_EMPTY_WEAPON.get();
+        if (!h.hasAmmo(maid, stack)) {
+            if (maid.getExistingDataOrNull(key) != stack.getItem()) maid.setData(key, stack.getItem());
+            return;
+        }
+        if (maid.hasData(key)) maid.removeData(key);
         boolean fired = false;
         boolean failed = false;
         try {

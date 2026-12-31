@@ -2,14 +2,16 @@ package com.piranport.compat.maid.client;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.piranport.client.WeaponIconState;
 import com.piranport.compat.maid.combat.ClientMaidCombatStats;
 import com.piranport.compat.maid.combat.MaidCombatStats;
 import com.piranport.compat.maid.combat.MaidWeaponFirer;
+import com.piranport.registry.ModAttachmentTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -35,8 +37,10 @@ public class MaidWeaponIconRenderer {
 
         poseStack.pushPose();
         poseStack.translate(0, 0, 0.01);
-        itemRenderer.renderStatic(weapon, ItemDisplayContext.GUI, packedLight,
-                LightTexture.FULL_BRIGHT, poseStack, buffer, maid.level(), 0);
+        var emptyWeapon = maid.getExistingDataOrNull(ModAttachmentTypes.MAID_EMPTY_WEAPON.get());
+        WeaponIconState.renderMaidIcon(weapon, emptyWeapon, () ->
+                itemRenderer.renderStatic(weapon, ItemDisplayContext.GUI, packedLight,
+                        OverlayTexture.NO_OVERLAY, poseStack, buffer, maid.level(), 0));
         poseStack.popPose();
 
         MaidCombatStats.Stats stats = ClientMaidCombatStats.get(maid.getUUID());

@@ -38,6 +38,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.AABB;
@@ -181,6 +182,16 @@ public abstract class AbstractDeepOceanEntity extends Monster {
         if (followRange != null) {
             followRange.setBaseValue(data.followRange());
         }
+    }
+
+    @Override
+    public boolean checkSpawnRules(LevelAccessor level, MobSpawnType reason) {
+        // 副本复用了海洋群系，禁止环境刷舰，关卡和脚本仍按各自编成出场。
+        if (reason == MobSpawnType.NATURAL
+                && com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())) {
+            return false;
+        }
+        return super.checkSpawnRules(level, reason);
     }
 
     @Nullable

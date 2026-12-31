@@ -28,6 +28,9 @@ final class Acquisition {
             if (preview != null) preview.accept(scene);
             deck.result(1, item.toString());
             deck.explain(2, 1, Component.translatable("piranportr.ponder." + id + ".text_1").getString());
+            if (route.equals("trophy")) {
+                deck.explain(2, 1, Component.translatable("piranportr.ponder.obtain_trophy.text_2").getString());
+            }
             scene.markAsFinished();
         }, stage);
     }

@@ -827,8 +827,10 @@ final class PortScenes implements PonderPlugin {
         scene.idle(20);
         scene.world().createItemEntity(new Vec3(1.5, 2.5, 2.5), Vec3.ZERO, item("piranportr:hentai_trophy"));
         spawn(scene, "minecraft:villager", new Vec3(3.5, 1, 1.5), 0);
-        scene.overlay().showText(110).text("From chapter two onward, some enemy waves may include a lost transport ship. Defeat it to obtain a trophy.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
-        scene.idle(120);
+        scene.overlay().showText(140).text("From Chapter 2 on, eligible waves (like 2-1 B and C) each have a 10% default chance to spawn a lost transport ship.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
+        scene.idle(150);
+        scene.overlay().showText(140).text("Each ship drops 1 trophy. Retries and revisits in the same instance never reroll the spawn.").pointAt(new Vec3(1.5, 2.5, 2.5)).attachKeyFrame();
+        scene.idle(150);
         scene.world().setBlocks(util.select().fromTo(1, 1, 1, 1, 1, 1), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranportr:weapon_workbench")).defaultBlockState(), false);
         scene.world().showSection(util.select().fromTo(1, 1, 1, 1, 1, 1), Direction.DOWN);
         scene.world().setBlocks(util.select().fromTo(2, 1, 1, 2, 1, 1), BuiltInRegistries.BLOCK.get(ResourceLocation.parse("piranportr:ammo_workbench")).defaultBlockState(), false);

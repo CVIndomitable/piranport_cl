@@ -304,15 +304,15 @@ public class ModItems {
     public static final DeferredItem<Item> DEPTH_CHARGE = AmmoItems.DEPTH_CHARGE;
     // Fighter ammo (子弹)
 
-    // 弹丸渲染用隐藏物品（不加入创造模式标签页）
+    // 弹丸渲染载体
     public static final DeferredItem<Item> PROJECTILE_BULLET = AmmoItems.PROJECTILE_BULLET;
 
-    // 炮弹 3D 渲染载体（隐藏物品）
+    // 炮弹 3D 渲染载体
     public static final DeferredItem<Item> SHELL_PROJECTILE_SMALL = AmmoItems.SHELL_PROJECTILE_SMALL;
     public static final DeferredItem<Item> SHELL_PROJECTILE_MEDIUM = AmmoItems.SHELL_PROJECTILE_MEDIUM;
     public static final DeferredItem<Item> SHELL_PROJECTILE_LARGE = AmmoItems.SHELL_PROJECTILE_LARGE;
 
-    // 导弹 3D 渲染载体（隐藏物品）
+    // 导弹 3D 渲染载体
     public static final DeferredItem<Item> MISSILE_PROJECTILE_ANTI_AIR = AmmoItems.MISSILE_PROJECTILE_ANTI_AIR;
     public static final DeferredItem<Item> MISSILE_PROJECTILE_ANTI_SHIP = AmmoItems.MISSILE_PROJECTILE_ANTI_SHIP;
     public static final DeferredItem<Item> MISSILE_PROJECTILE_ROCKET = AmmoItems.MISSILE_PROJECTILE_ROCKET;

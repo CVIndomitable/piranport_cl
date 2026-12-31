@@ -94,6 +94,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.SWORDFISH_TORPEDO.get());
                         output.accept(ModItems.SWORDFISH_ASW.get());
                         output.accept(ModItems.TBF_TORPEDO.get());
+                        output.accept(AircraftItems.TBD_DEVASTATOR.get());
                         output.accept(ModItems.TBF_ASW.get());
                         output.accept(ModItems.TENZAN_TORPEDO.get());
                         output.accept(ModItems.TYPE97_TORPEDO.get());
@@ -133,6 +134,14 @@ public class ModCreativeTabs {
                         output.accept(ModItems.TYPE0_RECON.get());
                         output.accept(ModItems.C1_RECON.get());
                         output.accept(ModItems.SAIUN_RECON.get());
+
+                        // 深海编队
+                        output.accept(AircraftItems.DEEP_SEA_FIGHTER_1.get());
+                        output.accept(AircraftItems.DEEP_SEA_FIGHTER_2.get());
+                        output.accept(AircraftItems.DEEP_SEA_BOMBER_1.get());
+                        output.accept(AircraftItems.DEEP_SEA_BOMBER_2.get());
+                        output.accept(AircraftItems.DEEP_SEA_TORPEDO_BOMBER_1.get());
+                        output.accept(AircraftItems.DEEP_SEA_TORPEDO_BOMBER_2.get());
                     }).build());
 
     // ===== 强化 — 装甲 / 声纳 / 动力 / 皮肤 =====
@@ -318,6 +327,7 @@ public class ModCreativeTabs {
                         output.accept(ModItems.OATH_RING.get());
                         output.accept(ModItems.TAIHOU_UMBRELLA.get());
                         output.accept(ModItems.EUGEN_SHIELD.get());
+                        output.accept(ModItems.SHOUKAKU_SCYTHE.get());
                         // Football Superstar Set
                         output.accept(ModItems.SPIDER_GLOVES.get());
                         output.accept(ModItems.BLUE_JERSEY.get());
@@ -356,6 +366,8 @@ public class ModCreativeTabs {
                         output.accept(ModItems.BAUXITE_ORE.get());
                         output.accept(ModItems.RAW_ALUMINUM.get());
                         output.accept(ModItems.ALUMINUM_INGOT.get());
+                        output.accept(MaterialItems.ALUMINUM_NUGGET.get());
+                        output.accept(MaterialItems.ALUMINUM_SHEET.get());
                         output.accept(ModItems.ALUMINUM_BLOCK.get());
                         output.accept(ModItems.RELOAD_FACILITY.get());
                         output.accept(MaterialItems.FLEET_STATION.get());
@@ -372,6 +384,16 @@ public class ModCreativeTabs {
                         output.accept(ModItems.LARGE_TYPE3_SHELL_BLUEPRINT.get());
                         output.accept(ModItems.CREATIVE_BLUEPRINT.get());
                         output.accept(ModItems.DEBUG_TERMINAL.get());
+
+                        // 图标与飞行中的弹体模型，供创造模式查看
+                        output.accept(ModItems.TAB_ICON.get());
+                        output.accept(ModItems.PROJECTILE_BULLET.get());
+                        output.accept(ModItems.SHELL_PROJECTILE_SMALL.get());
+                        output.accept(ModItems.SHELL_PROJECTILE_MEDIUM.get());
+                        output.accept(ModItems.SHELL_PROJECTILE_LARGE.get());
+                        output.accept(ModItems.MISSILE_PROJECTILE_ANTI_AIR.get());
+                        output.accept(ModItems.MISSILE_PROJECTILE_ANTI_SHIP.get());
+                        output.accept(ModItems.MISSILE_PROJECTILE_ROCKET.get());
                     }).build());
 
     // ===== 遗迹 — 深渊方块/国旗/档案 =====

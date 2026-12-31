@@ -184,14 +184,14 @@ public final class AmmoItems {
             ITEMS.register("depth_charge",
                     () -> new AmmoItem(new Item.Properties(), "tooltip.piranportr.ammo_type.depth_charge"));
 
-    // 弹丸渲染用隐藏物品（不加入创造模式标签页）
+    // 弹丸渲染载体
     public static final DeferredItem<Item> PROJECTILE_BULLET =
             ITEMS.register("projectile_bullet", () -> new Item(new Item.Properties()));
 
-    // ===== 炮弹 3D 渲染载体（隐藏物品，不加入创造模式标签页） =====
+    // ===== 炮弹 3D 渲染载体 =====
     // CannonProjectileRenderer 会按装填的炮弹口径选择其中一档，渲染其 3D 锥形模型。
     // 真实的炮弹物品（small_he_shell 等）图标保持原有 2D 贴图不变，
-    // 只有飞行中的炮弹用这三档 3D 模型，故用隐藏载体物品承载模型。
+    // 只有飞行中的炮弹用这三档 3D 模型，故用独立物品承载模型。
     public static final DeferredItem<Item> SHELL_PROJECTILE_SMALL =
             ITEMS.register("shell_projectile_small", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> SHELL_PROJECTILE_MEDIUM =
@@ -199,10 +199,10 @@ public final class AmmoItems {
     public static final DeferredItem<Item> SHELL_PROJECTILE_LARGE =
             ITEMS.register("shell_projectile_large", () -> new Item(new Item.Properties()));
 
-    // ===== 导弹 3D 渲染载体（隐藏物品，不加入创造模式标签页） =====
+    // ===== 导弹 3D 渲染载体 =====
     // MissileProjectileRenderer 按飞行中导弹携带的弹药物品选择其一，渲染对应的细长弹体模型。
     // 真实的导弹物品（sea_dart_missile / harpoon_missile 等）图标保持原有 2D 贴图不变，
-    // 只有飞行中的导弹用这几个 3D 模型，故用隐藏载体物品承载模型。
+    // 只有飞行中的导弹用这几个 3D 模型，故用独立物品承载模型。
     public static final DeferredItem<Item> MISSILE_PROJECTILE_ANTI_AIR =
             ITEMS.register("missile_projectile_anti_air", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> MISSILE_PROJECTILE_ANTI_SHIP =

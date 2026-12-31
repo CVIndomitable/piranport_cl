@@ -10,7 +10,6 @@ import com.piranport.skill.SkillEnchantments;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -135,7 +134,7 @@ final class PlayerDetectionTick {
 
         // 先算出目标的分层归属，避免每台雷达重复调用 isUnderWater / onGround 等
         boolean underwater = isUnderwaterTarget(entity);
-        boolean airborne = isAirborneTarget(entity);
+        boolean airborne = !underwater && RadarAirTarget.matches(entity);
         for (RadarItem radar : radars) {
             // 各雷达索敌范围独立：装了大范围雷达也要能让小范围雷达的高亮不越界
             int range = radar.getRange() + (radar.getTarget() == RadarItem.RadarTarget.SUBMARINE ? 0 : bonus);
@@ -183,14 +182,7 @@ final class PlayerDetectionTick {
         return entity.isUnderWater();
     }
 
-    /**
-     * 飞行目标判定 —— 与防空导弹的判定（MissileEntity.isValidTarget）保持一致：
-     * 离地且不在水中即视为空中，或正在上升（避免把下落中的地面实体误判为空中目标）。
-     *
-     * <p>飞机（AircraftEntity 继承 Entity 而非 LivingEntity）不经过本方法，由 tickSonarGlow 的飞机分支
-     * 直接判定为空中目标，所以这里不需要为它单独分支。
-     */
     static boolean isAirborneTarget(LivingEntity entity) {
-        return (!entity.onGround() && !entity.isInWater()) || entity.getDeltaMovement().y > 0.1;
+        return !isUnderwaterTarget(entity) && RadarAirTarget.matches(entity);
     }
 }

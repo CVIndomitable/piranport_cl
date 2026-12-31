@@ -36,6 +36,11 @@ public final class ModRegistryFixture {
         ready = true;
     }
 
+    public static void bootstrapModEntities() throws ReflectiveOperationException {
+        bootstrapLivingEntities();
+        bindAll(ModEntityTypes.ENTITY_TYPES);
+    }
+
     /** 独立测试没有 FML 注册事件，构造生物还需要 NeoForge 的流体类型与属性。 */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static void bootstrapLivingEntities() throws ReflectiveOperationException {

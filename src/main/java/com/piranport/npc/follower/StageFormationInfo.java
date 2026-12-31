@@ -9,13 +9,16 @@ import java.util.List;
 
 public record StageFormationInfo(boolean surface, boolean submarine, boolean aircraft,
                                  boolean asw, boolean aa, List<String> escorts, List<String> shipTypes, int playerRoles) {
+    // 高位仅同步本人预览能力，沿用原来的 VAR_INT，不发送物品清单。
+    public static final int RECON = 4, SONAR = 8, DEPTH = 16;
+
     public StageFormationInfo(boolean surface, boolean submarine, boolean aircraft, boolean asw, boolean aa, List<String> escorts) {
         this(surface, submarine, aircraft, asw, aa, escorts, List.of(), 0);
     }
 
     public static StageFormationInfo fromFlags(int flags, List<String> escorts, List<String> shipTypes) {
         return new StageFormationInfo((flags & 1) != 0, (flags & 2) != 0, (flags & 4) != 0,
-                (flags & 8) != 0, (flags & 16) != 0, escorts, shipTypes, (flags >> 5) & 3);
+                (flags & 8) != 0, (flags & 16) != 0, escorts, shipTypes, (flags >> 5) & 31);
     }
 
     public int flags() {

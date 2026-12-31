@@ -4,7 +4,10 @@ import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
 
 import com.piranport.dungeon.block.DungeonLecternBlockEntity;
 import com.piranport.dungeon.data.StageData;
+import com.piranport.combat.TransformationManager;
+import com.piranport.dungeon.event.BranchDoorText;
 import com.piranport.dungeon.event.BranchEvaluator;
+import com.piranport.item.ShipCoreItem;
 import com.piranport.dungeon.key.DungeonKeyItem;
 import com.piranport.dungeon.key.DungeonProgress;
 import com.piranport.dungeon.network.ClientDungeonData;
@@ -173,11 +176,65 @@ public final class DungeonContinueScreen extends Screen {
         gfx.drawCenteredString(font, title, sidebar() / 2, 12, 0xFFDDAC);
         if (stage == null) return;
         drawClipped(gfx, Component.literal(stage.displayName()), 8, 29, sidebar() - 16, 0xFFFFFF);
-        renderRequirements(gfx, formation.info());
+        int routeY = renderRequirements(gfx, formation.info());
         int x = sidebar() + 8;
         nodePositions = DungeonNodeMapRenderer.layout(stage, x, 18, width - x - 8, height - 42);
         DungeonNodeMapRenderer.render(gfx, font, stage, nodePositions, progress(), mouseX, mouseY);
         DungeonNodeMapRenderer.renderLegend(gfx, font, x, height - 18);
+        renderRoutes(gfx, stage, mouseX, mouseY, routeY);
+    }
+
+    /** 与门共用判定。只读本人装备和当前选择，不掷骰、不锁定路线。 */
+    private void renderRoutes(GuiGraphics gfx, StageData stage, int mouseX, int mouseY, int y) {
+        if (minecraft == null || minecraft.player == null || lectern() == null || lectern().isLabelCompleted()) return;
+        var core = TransformationManager.findTransformedCore(minecraft.player);
+        String hull = core.getItem() instanceof ShipCoreItem ship ? ship.getShipType().name() : null;
+        int flags = selectedRoles(formation.info());
+        var roles = new LinkedHashSet<String>();
+        if ((flags & 1) != 0) roles.add("反潜");
+        if ((flags & 2) != 0) roles.add("防空");
+        if ((flags & StageFormationInfo.RECON) != 0) roles.add("侦察");
+        if ((flags & StageFormationInfo.SONAR) != 0) roles.add("声呐");
+        var context = new BranchEvaluator.Context(hull, selected.size(), roles,
+                id -> "piranportr:depth_charge".equals(id) && (flags & StageFormationInfo.DEPTH) != 0, null);
+        String hovered = DungeonNodeMapRenderer.hitTest(nodePositions, mouseX, mouseY);
+        var tips = new ArrayList<Component>();
+        int number = 0;
+        for (var edge : stage.edges()) {
+            var from = stage.nodes().get(edge.from());
+            int[] start = nodePositions.get(edge.from());
+            int[] end = nodePositions.get(edge.to());
+            if (from == null || start == null || end == null || edge.to().equals(from.branchDefault())) continue;
+            var options = from.branches().stream().filter(rule -> edge.to().equals(rule.to())).toList();
+            if (options.isEmpty() || options.stream().anyMatch(rule -> !rule.hasAnyCondition()
+                    || rule.chance() != null || rule.openUntilCleared() != null)) continue;
+            var label = Component.empty();
+            boolean met = false;
+            for (var rule : options) {
+                if (!label.getSiblings().isEmpty()) label.append(text("route_or"));
+                label.append(BranchDoorText.join(BranchDoorText.conditions(rule).stream()
+                        .map(BranchDoorText.Line::text).toList()));
+                met |= BranchEvaluator.unmetMask(rule, context) == 0;
+            }
+            // 长连线的正中可能穿过中间节点的标题，给编号留出间距。
+            double fraction = Math.abs(end[0] - start[0]) > 72 ? 0.62 : 0.5;
+            int x = start[0] + (int) Math.round((end[0] - start[0]) * fraction);
+            int mid = start[1] + (int) Math.round((end[1] - start[1]) * fraction);
+            int color = met ? 0x82E5AB : 0xFFAB91;
+            String marker = Integer.toString(++number);
+            gfx.fill(x - 5, mid - 5, x + 5, mid + 5, 0xFF17232A);
+            gfx.drawCenteredString(font, marker, x, mid - 4, color);
+            var line = Component.literal(marker + "  ").append(label).append(" ").append(text(met ? "met" : "unmet"));
+            for (var wrapped : font.split(line, sidebar() - 16)) {
+                if (y + 9 > height - (formation.members().isEmpty() ? 80 : 104)) break;
+                gfx.drawString(font, wrapped, 8, y, color);
+                y += 11;
+            }
+            if (edge.to().equals(hovered) || (Math.abs(mouseX - x) <= 6 && Math.abs(mouseY - mid) <= 6)) {
+                tips.add(line);
+            }
+        }
+        if (!tips.isEmpty()) gfx.renderComponentTooltip(font, tips, mouseX, mouseY);
     }
 
     private void renderRoster(GuiGraphics gfx) {
@@ -199,9 +256,13 @@ public final class DungeonContinueScreen extends Screen {
         }
     }
 
-    private void renderRequirements(GuiGraphics gfx, StageFormationInfo info) {
-        int roles = formation.members().stream().filter(member -> selected.contains(member.id()))
+    private int selectedRoles(StageFormationInfo info) {
+        return formation.members().stream().filter(member -> selected.contains(member.id()))
                 .mapToInt(Member::roles).reduce(info.playerRoles(), (first, second) -> first | second);
+    }
+
+    private int renderRequirements(GuiGraphics gfx, StageFormationInfo info) {
+        int roles = selectedRoles(info);
         var lines = new ArrayList<Component>();
         var enemies = new ArrayList<String>();
         if (info.surface()) enemies.add(text("surface").getString());
@@ -221,11 +282,12 @@ public final class DungeonContinueScreen extends Screen {
         int limit = height - (formation.members().isEmpty() ? 80 : 104);
         for (var line : lines) {
             for (var wrapped : font.split(line, sidebar() - 16)) {
-                if (y + 9 > limit) return;
+                if (y + 9 > limit) return y;
                 gfx.drawString(font, wrapped, 8, y, 0xDCEBF0);
                 y += 10;
             }
         }
+        return y + 3;
     }
 
     private Component requirement(String key, boolean met, Object... args) {

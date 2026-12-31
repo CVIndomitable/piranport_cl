@@ -11,6 +11,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ClientBridgeTest {
+    @Test
+    void previewFlagsPreserveAllEquipmentCombinations() {
+        for (int roles = 0; roles < 32; roles++) {
+            var info = new StageFormationInfo(true, false, true, false, true,
+                    java.util.List.of(), java.util.List.of("carrier"), roles);
+            assertEquals(info, StageFormationInfo.fromFlags(info.flags(), info.escorts(), info.shipTypes()));
+        }
+    }
+
     @AfterEach
     void resetBridge() {
         ClientHooks.install(new NoopClientBridge());

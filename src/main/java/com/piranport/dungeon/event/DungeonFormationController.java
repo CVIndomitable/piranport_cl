@@ -97,14 +97,17 @@ public final class DungeonFormationController {
     }
 
     private static int roleFlags(Set<String> roles) {
-        return (roles.contains("反潜") ? 1 : 0) | (roles.contains("防空") ? 2 : 0);
+        return (roles.contains("反潜") ? 1 : 0) | (roles.contains("防空") ? 2 : 0)
+                | (roles.contains("侦察") ? StageFormationInfo.RECON : 0)
+                | (roles.contains("声呐") ? StageFormationInfo.SONAR : 0);
     }
 
     private static void send(ServerPlayer player, BlockPos pos, boolean checkpoint, List<Member> members, StageData stage) {
         var sorted = members.stream().sorted(Comparator.comparing(Member::character).thenComparing(Member::id)).toList();
         var equipment = PlayerBranchEquipment.read(player, TransformationManager.findTransformedCore(player));
         PacketDistributor.sendToPlayer(player, new OpenContinueScreenPayload(pos, checkpoint, sorted,
-                StageFormationInfo.from(stage, roleFlags(equipment.roles()))));
+                StageFormationInfo.from(stage, roleFlags(equipment.roles())
+                        | (equipment.depthCharges() ? StageFormationInfo.DEPTH : 0))));
     }
 
     public static void handle(ServerPlayer player, FormationActionPayload request) {

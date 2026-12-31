@@ -210,6 +210,7 @@
   "dungeon.piranportr.formation.asw": "Anti-submarine",
   "dungeon.piranportr.formation.aa": "Anti-air",
   "dungeon.piranportr.formation.escorts": "Followers %s",
+  "dungeon.piranportr.formation.route_or": " or ",
   "dungeon.piranportr.formation.met": "Met",
   "dungeon.piranportr.formation.unmet": "Unmet",
   "dungeon.piranportr.formation.changed": "A selected follower is unavailable. Select your formation again.",

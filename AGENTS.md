@@ -5,7 +5,7 @@
 - **Mod Name**: 皮兰港 / Piran Port
 - **Mod ID**: `piranportr`
 - **Package**: `com.piranport`
-- **License**: All Rights Reserved (同人项目)
+- **License**: 自有代码 [MIT](LICENSE)；[已核实的 AI 资源](ASSETS-CC-BY.txt) CC BY 4.0；手绘物品贴图保留权利。见[资源许可](LICENSE-ASSETS.md)和[授权范围](NOTICE.md)。新增或替换资源时核实来源并同步清单。
 - **Language**: Java 21
 - **Platform**: NeoForge 21.1.265 for Minecraft 1.21.1
 - **Gradle Plugin**: ModDevGradle (推荐) 或 NeoGradle
@@ -59,7 +59,7 @@
 ```bash
 ./gradlew runClient    # 运行客户端
 ./gradlew runData      # DataGen
-./gradlew build        # 构建 → build/libs/piranportr-1.1.79-dev.jar
+./gradlew build        # 构建 → build/libs/piranportr-1.1.80-dev.jar
 ```
 
 ### gradle.properties
@@ -67,8 +67,8 @@
 ```properties
 mod_id=piranportr
 mod_name=Piran Port
-mod_license=All Rights Reserved
-mod_version=1.1.79-dev
+mod_license=MIT (code); CC BY 4.0 (open assets); other assets restricted - see META-INF/NOTICE.md
+mod_version=1.1.80-dev
 mod_group_id=com.piranport
 mod_authors=PiranPort Dev Team
 mod_description=Minecraft mod based on Warship Girls R

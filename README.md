@@ -1,8 +1,16 @@
 # 皮兰港 (Piran Port) Mod
 
-> 基于战舰少女R世界观的 Minecraft 综合性模组（同人项目，All Rights Reserved）
-> NeoForge 21.1.265 for Minecraft 1.21.1 | 版本 **v1.1.79-dev**
+> 基于《战舰少女R》世界观的非官方 Minecraft 同人模组
+> NeoForge 21.1.265 for Minecraft 1.21.1 | 版本 **v1.1.80-dev**
 > 由 Claude Code (AI) 协助开发
+
+## 开源与资源使用
+
+- **写附属、改本体**：自有代码采用 [MIT](LICENSE)，允许修改、移植、商用和闭源发布。分发副本或实质性部分时保留版权和许可声明，无须公开修改后的源码。
+- **复用美术**：已核实的 [AI 模型与贴图](ASSETS-CC-BY.txt)按 [CC BY 4.0](LICENSE-ASSETS.md) 开放，可署名后改编和商用。手绘物品贴图保留权利。
+- **收录和分发**：在项目有权许可的范围内，免费整合包和服务器可保留声明并注明来源，原样分发完整官方包。发布修改版请替换受限素材或另获许可。
+
+[资源使用细则](LICENSE-ASSETS.md) · [代码范围、原作与第三方声明](NOTICE.md)。代码开源不代表获得《战舰少女R》或 Minecraft 的素材授权。
 
 ---
 
@@ -37,7 +45,7 @@
 从 1.1.79-dev 起，主体 ID 和资源命名空间为 `piranportr`。请同时更换配套附属，客户端与服务端保持一致。旧存档不自动迁移，先完整备份，再用新世界测试。自定义数据包、资源包和命令中的旧 ID 也需更新。
 
 1. 安装 Minecraft 1.21.1 与 NeoForge 21.1.265。
-2. 将 `piranportr-1.1.79-dev.jar` 放入 `mods/` 文件夹。
+2. 将 `piranportr-1.1.80-dev.jar` 放入 `mods/` 文件夹。
 3. 从 1.1.78-dev 起，本体内含 Ponder 1.0.82。专服和客户端都使用新版成品，无需另装 Ponder。客户端仍需兼容的 Flywheel（已验证 1.0.6），装有提供它的机械动力时无需重复安装。
 4. 按需选装 **皮兰港：港湾生活**（`piranportr_daily`，含咖啡和六种景观树）、**资源树**（`piranportr_resources`）、**皮兰港：港务工程**（`piranportr_engineering`）或 **皮兰港：航空管制**（`piranportr_air_control`）。工程和管制目前只提供模组入口。升级请备份并使用新世界，移除旧版港区日常、咖啡和资源树。
 

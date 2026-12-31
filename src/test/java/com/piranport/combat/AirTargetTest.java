@@ -4,6 +4,12 @@ import com.google.gson.JsonParser;
 import com.piranport.testsupport.ModRegistryFixture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AirTargetTest {
     @BeforeAll
     static void bootstrap() throws ReflectiveOperationException {
-        ModRegistryFixture.bootstrapLivingEntities();
+        ModRegistryFixture.bootstrapModEntities();
     }
 
     @Test
@@ -54,8 +60,49 @@ class AirTargetTest {
                 assertTrue(all.add(id), id);
                 ids.add(id);
             }
-            if (name.equals("blacklist")) assertTrue(ids.containsAll(List.of("minecraft:slime", "minecraft:horse")));
+            if (name.equals("blacklist")) assertTrue(ids.containsAll(List.of("minecraft:slime", "minecraft:horse",
+                    "piranportr:deep_ocean_submarine", "piranportr:deep_ocean_high_submarine")));
             else assertTrue(ids.contains("touhou_little_maid:fairy"));
         }
+    }
+
+    @Test
+    void rainDoesNotBlockFlightAndMultipleQueriesDoNotAdvanceTimers() {
+        var entity = new TestFlyer();
+        assertTrue(entity.isInWaterOrRain());
+        assertTrue(AirTarget.matches(entity, null));
+        entity.flying = false;
+        assertFalse(AirTarget.matches(entity, null));
+        var time = new AirTime();
+        time.beginCandidate(false);
+        entity.flying = true;
+        for (int i = 0; i < 300; i++) assertFalse(AirTarget.matches(entity, time));
+        for (int i = 0; i < 20; i++) time.update(false, 3);
+        assertTrue(AirTarget.matches(entity, time));
+        entity.grounded = true;
+        assertFalse(AirTarget.matches(entity, time));
+        entity.grounded = false;
+        assertTrue(AirTarget.matches(entity, time));
+        entity.inWater = true;
+        assertFalse(AirTarget.matches(entity, time));
+    }
+
+    // 借用非白名单的原版类型模拟只实现飞行接口的模组生物。
+    private static final class TestFlyer extends LivingEntity implements FlyingAnimal {
+        boolean grounded;
+        boolean inWater;
+        boolean flying = true;
+
+        TestFlyer() { super(EntityType.ZOMBIE, null); }
+        @Override public boolean onGround() { return grounded; }
+        @Override public boolean isFlying() { return flying; }
+        @Override public boolean isInWaterOrRain() { return true; }
+        @Override public boolean isInWater() { return inWater; }
+        @Override public boolean isUnderWater() { return false; }
+        @Override public boolean isInLava() { return false; }
+        @Override public Iterable<ItemStack> getArmorSlots() { return List.of(); }
+        @Override public ItemStack getItemBySlot(EquipmentSlot slot) { return ItemStack.EMPTY; }
+        @Override public void setItemSlot(EquipmentSlot slot, ItemStack stack) {}
+        @Override public HumanoidArm getMainArm() { return HumanoidArm.RIGHT; }
     }
 }

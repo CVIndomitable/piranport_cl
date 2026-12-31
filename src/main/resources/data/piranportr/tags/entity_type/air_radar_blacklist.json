@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "piranportr:deep_ocean_submarine",
+    "piranportr:deep_ocean_high_submarine",
     "minecraft:slime",
     "minecraft:magma_cube",
     "minecraft:horse",

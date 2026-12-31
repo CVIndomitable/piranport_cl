@@ -13,6 +13,25 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DungeonFleetApproachTest {
     @Test
+    void interceptorsFromBothSidesConvergeOnEscortLane() {
+        BlockPos center = new BlockPos(256, 64, 256);
+        for (int wave = 1; wave <= 3; wave++) {
+            BlockPos goal = DungeonFleetApproach.intercept(center, wave);
+            assertEquals(new int[]{264, 360, 440}[wave - 1], goal.getX());
+            assertEquals(256, goal.getZ());
+            Vec3 pos = switch (wave) {
+                case 1 -> new Vec3(148.5, 64, 148.5);
+                case 2 -> new Vec3(224.5, 64, 364.5);
+                default -> new Vec3(464.5, 64, 236.5);
+            };
+            for (int tick = 0; tick < 1300; tick++) {
+                pos = pos.add(DungeonFleetApproach.approachVelocity(pos, goal));
+            }
+            assertTrue(pos.distanceTo(Vec3.atBottomCenterOf(goal)) <= 8);
+        }
+    }
+
+    @Test
     void advancesTowardCenterAndStopsAtArrival() {
         BlockPos center = new BlockPos(1280, 64, 1280);
         Vec3 velocity = DungeonFleetApproach.approachVelocity(new Vec3(1408, 64, 1408), center);

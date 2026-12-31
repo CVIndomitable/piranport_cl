@@ -566,6 +566,7 @@ public final class NodeBattleField {
 
             entity.addTag("dungeon_instance_" + instance.getInstanceId());
             entity.addTag("dungeon_node_" + node.nodeId());
+            // 护航拦截点和区块票由 DungeonFleetApproach.onJoin 统一处理，兼容旧快照。
             if (node.escort() == null && entity instanceof net.minecraft.world.entity.Mob mob) {
                 DungeonFleetApproach.prepare(mob, instance.getNodeSpawnPos(node.nodeId()));
             }

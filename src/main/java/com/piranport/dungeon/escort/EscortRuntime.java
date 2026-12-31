@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -50,10 +50,13 @@ public final class EscortRuntime {
             if (node.escort() == null || !ship.getTags().contains(nodeTag(node.nodeId()))
                     || instance.getClearedNodes().contains(node.nodeId())) continue;
             if (!ship.removeTag(WAITING)) return;
+            ship.setCustomName(null);
+            ship.setCustomNameVisible(false);
             ship.setInvulnerable(false);
             ship.setNoGravity(false);
             ship.setEscortTarget(targetPoint(instance, node));
             NodeBattleField.spawnEnemies(player.serverLevel(), instance, node);
+            hint(player.serverLevel(), instance, node, "wave1", 1, instance.getNodeWaveTotal(node.nodeId()));
             return;
         }
     }
@@ -134,25 +137,54 @@ public final class EscortRuntime {
                 && ship.hasArrived();
     }
 
-    /**
-     * 按运输船进度推进护航节点波次：第 n 波在进度达到 (n-1)/总波数 时刷出。进度是航线弧长占比，
-     * 无航线时（区块未就绪）不刷新。船已到达或已死亡时停止推进；死亡后的整节点重置由 {@link #onTransportLost} 负责。
-     */
+    private static void hint(ServerLevel level, DungeonInstance instance, NodeData node, String key, Object... args) {
+        var message = Component.translatable("hud.piranportr.dungeon.escort." + key, args);
+        for (ServerPlayer player : DungeonInstanceManager.get(level).getPresentPlayers(instance, level.getServer())) {
+            if (player.level() == level && node.nodeId().equals(instance.nodeAt(player.blockPosition()))) {
+                player.displayClientMessage(message, true);
+            }
+        }
+    }
+
+    static boolean atWaveLine(int spawned, int total, double progress, boolean waiting) {
+        return spawned < total && (waiting || progress >= (spawned == 1 ? 0.45 : 0.75));
+    }
+
+    /** 固定航线按起点累计里程触发，已停船时即使受到击退也不丢失触发状态。 */
     public static void tickWaves(ServerLevel level, DungeonInstance instance, NodeData node) {
-        if (node.escort() == null) return;
-        if (!(findTransport(level, instance, node.nodeId()) instanceof EscortTransportEntity ship)
-                || ship.getTags().contains(WAITING) || ship.hasArrived()) return;
+        if (node.escort() == null || !(findTransport(level, instance, node.nodeId()) instanceof EscortTransportEntity ship)) return;
+        boolean remind = level.getGameTime() % 40 == 0;
+        if (ship.getTags().contains(WAITING)) {
+            if (!ship.hasCustomName()) {
+                ship.setCustomName(Component.translatable("hud.piranportr.dungeon.escort.launch"));
+                ship.setCustomNameVisible(true);
+            }
+            if (remind) hint(level, instance, node, "ready");
+            return;
+        }
 
-        refreshRoute(level, instance, node, ship);
+        // 新地图 S 到 G 是预留的直水道，避免网格寻路把临近水格误作终点。
+        boolean fixedRoute = !instance.legacyLayout() && node.enemies() != null && node.enemies().startsWith("main_");
+        if (!fixedRoute) refreshRoute(level, instance, node, ship);
+        else if (ship.getEscortRoute() != null) ship.setEscortRoute(null);
+        if (ship.hasArrived()) return;
         EscortRoute route = ship.getEscortRoute();
-        if (route == null) return;
-
-        double progress = instance.legacyLayout() ? route.progress(ship.getX(), ship.getZ())
+        if (!fixedRoute && route == null) return;
+        double progress = !fixedRoute ? route.progress(ship.getX(), ship.getZ())
                 : (ship.getX() - instance.getNodeSpawnPos(node.nodeId()).getX() + 135.5) / 320;
         int spawned = instance.getNodeWave(node.nodeId());
         int total = instance.getNodeWaveTotal(node.nodeId());
-        if (spawned >= total || progress < (spawned == 1 ? 0.45 : 0.75)) return;
+        boolean waiting = ship.getTags().contains("piranport_wait_clear");
+        if (!atWaveLine(spawned, total, progress, waiting)) {
+            if (remind && fixedRoute) {
+                boolean warning = spawned < total && progress >= (spawned == 1 ? 0.45 : 0.75) - 24.0 / 320;
+                String key = warning ? "incoming" + (spawned + 1) : spawned == total ? "finish" : "wave" + spawned;
+                hint(level, instance, node, key, spawned, total);
+            }
+            return;
+        }
         if (!DungeonObjectiveData.get(level).defeated(instance.getInstanceId(), node.nodeId(), true)) {
+            if (!waiting || remind) hint(level, instance, node, "clear", spawned, total);
             ship.addTag("piranport_wait_clear");
             ship.setDeltaMovement(Vec3.ZERO);
             return;
@@ -162,6 +194,7 @@ public final class EscortRuntime {
         instance.setNodeWave(node.nodeId(), spawned + 1);
         DungeonInstanceManager.get(level).setDirty();
         NodeBattleField.spawnEnemies(level, instance, node, route, progress);
+        hint(level, instance, node, "wave" + (spawned + 1), spawned + 1, total);
     }
 
     /**

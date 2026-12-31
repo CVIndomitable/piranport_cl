@@ -1,7 +1,10 @@
 package com.piranport.dungeon.instance;
 
 import com.piranport.PiranPort;
+import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.event.DungeonEventHandler;
+import com.piranport.entity.EscortTransportEntity;
+import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.npc.ai.ShipMovement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -20,6 +23,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -30,7 +34,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-/** 让远端出生的普通战斗敌舰在节点活跃时驶向中心。 */
+/** 维持远端舰船所在区块的模拟，普通敌舰驶向中心，护航敌舰驶向拦截线。 */
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
 public final class DungeonFleetApproach extends SavedData {
     private static final String TARGET = "piranport_dungeon_approach";
@@ -94,10 +98,47 @@ public final class DungeonFleetApproach extends SavedData {
     public static void onJoin(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)
                 || !level.dimension().equals(DungeonEventHandler.DUNGEON_DIMENSION)
-                || !(event.getEntity() instanceof Mob mob) || !mob.getPersistentData().contains(TARGET)) return;
-        mob.goalSelector.addGoal(0, new ApproachGoal(mob));
+                || !(event.getEntity() instanceof Mob mob)) return;
+        boolean prepared = mob.getPersistentData().contains(TARGET);
+        if (!prepared && !mob.getTags().contains("piranport_dungeon")) return;
         var instance = DungeonInstanceManager.get(level).at(mob.blockPosition());
-        if (instance != null && instance.pooled()) track(level, instance, instance.nodeAt(mob.blockPosition()), mob);
+        String node = instance == null ? null : instance.nodeAt(mob.blockPosition());
+        // 在加入世界时识别，旧快照里尚未设置行进目标的拦截舰也能接上。
+        boolean escort = false;
+        if (node != null && !instance.legacyLayout() && mob.getTags().contains("dungeon_node_" + node)
+                && mob.getTags().contains("dungeon_instance_" + instance.getInstanceId())) {
+            var stage = DungeonRegistry.INSTANCE.stageFor(instance);
+            var data = stage == null ? null : stage.nodes().get(node);
+            escort = data != null && data.escort() != null;
+        }
+        if (escort && mob instanceof EscortTransportEntity) {
+            // 运输船只需要区块票，航行仍由 EscortSailGoal 控制。
+            track(level, instance, node, mob);
+            return;
+        }
+        if (escort && mob instanceof AbstractDeepOceanEntity && !prepared) {
+            prepare(mob, intercept(instance.getNodeSpawnPos(node), instance.getNodeWave(node)));
+        } else if (!prepared) return;
+        mob.goalSelector.addGoal(0, new ApproachGoal(mob, escort));
+        if (node != null && (instance.pooled() || escort)) track(level, instance, node, mob);
+    }
+
+    static BlockPos intercept(BlockPos center, int wave) {
+        // 下一次停船线或终点。失去仇恨后继续向航线靠拢。
+        return center.offset(switch (wave) {
+            case 1 -> 8;
+            case 2 -> 104;
+            default -> 184;
+        }, 0, 0);
+    }
+
+    @SubscribeEvent
+    public static void onLeave(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof Mob && event.getLevel() instanceof ServerLevel level
+                && level.dimension().equals(DungeonEventHandler.DUNGEON_DIMENSION)
+                && event.getEntity().getRemovalReason() == Entity.RemovalReason.DISCARDED) {
+            get(level.getServer()).remove(level, event.getEntity().getUUID());
+        }
     }
 
     @SubscribeEvent
@@ -145,7 +186,8 @@ public final class DungeonFleetApproach extends SavedData {
             promoteTicket(level, id);
             Entity entity = level.getEntity(id);
             if (entity == null) continue;
-            if (!entity.isAlive() || !entity.getPersistentData().contains(TARGET)) {
+            if (!entity.isAlive() || (!(entity instanceof EscortTransportEntity)
+                    && !entity.getPersistentData().contains(TARGET))) {
                 releaseTicket(level, id);
                 it.remove();
                 setDirty();
@@ -226,7 +268,10 @@ public final class DungeonFleetApproach extends SavedData {
     private static final class ApproachGoal extends Goal {
         private final Mob mob;
 
-        private ApproachGoal(Mob mob) {
+        private final boolean escort;
+
+        private ApproachGoal(Mob mob, boolean escort) {
+            this.escort = escort;
             this.mob = mob;
             setFlags(EnumSet.of(Flag.MOVE));
         }
@@ -249,7 +294,7 @@ public final class DungeonFleetApproach extends SavedData {
 
         @Override
         public void stop() {
-            if (mob.getTarget() != null) mob.getPersistentData().remove(TARGET);
+            if (!escort && mob.getTarget() != null) mob.getPersistentData().remove(TARGET);
         }
 
         @Override
@@ -257,7 +302,7 @@ public final class DungeonFleetApproach extends SavedData {
             BlockPos center = BlockPos.of(mob.getPersistentData().getLong(TARGET));
             Vec3 velocity = approachVelocity(mob.position(), center);
             ShipMovement.setHorizontalVelocity(mob, velocity);
-            if (velocity.equals(Vec3.ZERO)) mob.getPersistentData().remove(TARGET);
+            if (!escort && velocity.equals(Vec3.ZERO)) mob.getPersistentData().remove(TARGET);
         }
     }
 }

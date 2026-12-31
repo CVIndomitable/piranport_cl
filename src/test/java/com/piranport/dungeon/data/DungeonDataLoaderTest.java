@@ -83,6 +83,27 @@ class DungeonDataLoaderTest {
     }
 
     @Test
+    void firstEscortHasTwoDestroyerWavesAndContinuesToC() throws Exception {
+        loadBundledData();
+        StageData stage = DungeonRegistry.INSTANCE.getStage("1-2");
+        NodeData node = stage.nodes().get("A");
+        assertTrue(node.completesByArrival());
+        assertArrayEquals(new int[]{184, 0, 0}, node.escort().targetOffset());
+        assertEquals("hud.piranportr.dungeon.objective.escort", NodeCaption.objectiveKey(stage, node));
+        assertEquals(2, node.waves());
+        for (int wave = 1; wave <= 2; wave++) {
+            String set = com.piranport.dungeon.instance.NodeBattleField.waveSet(node, wave);
+            assertEquals(java.util.List.of(new EnemySetData.SpawnEntry("piranportr:deep_ocean_destroyer", 1, false)),
+                    DungeonRegistry.INSTANCE.getEnemySet(set).spawnList());
+        }
+        assertEquals(java.util.Set.of("B", "R"), stage.getReachableFrom("A"));
+        for (String branch : stage.getReachableFrom("A")) {
+            assertEquals(java.util.Set.of("C"), stage.getReachableFrom(branch));
+        }
+        assertTrue(stage.getReachableFrom("C").isEmpty());
+    }
+
+    @Test
     void escortOffersTwoIndependentPathsToTheCheckpoint() throws Exception {
         loadBundledData();
         StageData stage = DungeonRegistry.INSTANCE.getStage("6-2");

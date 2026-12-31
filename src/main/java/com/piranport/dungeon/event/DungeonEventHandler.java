@@ -269,6 +269,11 @@ public class DungeonEventHandler {
             refreshLecternStatus(instance, dungeonLevel.getServer());
         }
         for (ServerPlayer member : manager.getPresentPlayers(instance, dungeonLevel.getServer())) {
+            if (node.escort() != null && !instance.legacyLayout() && !completes
+                    && nodeId.equals(instance.nodeAt(member.blockPosition()))) {
+                member.displayClientMessage(net.minecraft.network.chat.Component.translatable(
+                        "hud.piranportr.dungeon.escort.arrived"), true);
+            }
             DungeonBranchRouter.refreshSeenDoors(member, instance, stage);
         }
     }

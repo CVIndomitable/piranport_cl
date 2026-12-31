@@ -1,7 +1,10 @@
 package com.piranport.menu;
 
 import com.piranport.config.ConfigToolPermissions;
+import com.piranport.item.ShipGirlCoreItem;
+import com.piranport.npc.shipgirl.ShipGirlRoster;
 import com.piranport.registry.ModMenuTypes;
+import net.minecraft.network.chat.Component;
 import com.piranport.terminal.TerminalParametersSavedData;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,6 +17,7 @@ import org.jetbrains.annotations.NotNull;
 public class DebugTerminalMenu extends AbstractContainerMenu {
 
     public static final int REPORT = 0;
+    public static final int GIVE_CORE = 1;
     private final boolean admin;
 
     /** 客户端构造函数（从网络） */
@@ -39,8 +43,17 @@ public class DebugTerminalMenu extends AbstractContainerMenu {
 
     @Override
     public boolean clickMenuButton(Player player, int button) {
-        if (button != REPORT || !(player instanceof net.minecraft.server.level.ServerPlayer sp)
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)
                 || !stillValid(sp)) return false;
+        if (button == GIVE_CORE && admin) {
+            if (sp.getInventory().getFreeSlot() < 0) {
+                sp.displayClientMessage(Component.translatable("gui.piranportr.debug_terminal.core_full"), true);
+                return false;
+            }
+            ItemStack core = ShipGirlCoreItem.create(ShipGirlRoster.roll(sp.getRandom()), sp.getUUID());
+            return sp.getInventory().add(core);
+        }
+        if (button != REPORT) return false;
         com.piranport.terminal.TerminalConfigReport.send(sp);
         return true;
     }

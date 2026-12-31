@@ -1320,6 +1320,8 @@
   "gui.piranportr.debug_terminal.status.select": "Select an entry",
   "gui.piranportr.debug_terminal.status.unsaved": "Unsaved draft",
   "gui.piranportr.debug_terminal.models": "Model Inspector",
+  "gui.piranportr.debug_terminal.give_core": "Get Random Shipgirl Core",
+  "gui.piranportr.debug_terminal.core_full": "Inventory full. Free a slot to receive a shipgirl core.",
   "gui.piranportr.debug_terminal.report": "Config Report (Send to Chat)",
   "gui.piranportr.debug_terminal.home": "Home",
   "gui.piranportr.debug_terminal.readonly": "Read only (host or OP 2 to edit)",

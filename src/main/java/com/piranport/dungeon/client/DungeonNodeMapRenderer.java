@@ -134,21 +134,10 @@ public final class DungeonNodeMapRenderer {
                 gfx.drawCenteredString(font, effect, x, y-NODE_RADIUS-12, isCleared ? 0xff7ddba4 : 0xffffcf78);
             }
             // 节点只显示类型；内部 A/B/C 仅用于配置和点击命中，不泄露给玩家。
-            Component typeLabel = typeLabel(node);
+            Component typeLabel = DungeonNodeLabel.of(node.type()).text();
             gfx.drawCenteredString(font, typeLabel, x, y + NODE_RADIUS + 3,
                     node.type() == NodeData.NodeType.BOSS ? 0xffff8a80 : COLOR_TEXT);
         }
-    }
-
-    private static Component typeLabel(NodeData node) {
-        String key = switch (node.type()) {
-            case BATTLE -> "dungeon.piranportr.node_type.battle";
-            case BOSS -> "dungeon.piranportr.node_type.boss";
-            case RESOURCE -> "dungeon.piranportr.node_type.resource";
-            case COST -> "dungeon.piranportr.node_type.cost";
-            case DETOUR -> "dungeon.piranportr.node_type.detour";
-        };
-        return Component.translatable(key);
     }
 
     /**

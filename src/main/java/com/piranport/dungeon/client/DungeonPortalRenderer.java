@@ -188,12 +188,12 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
     private static List<Row> buildRows(DungeonPortalEntity entity, NodeData source, NodeData targetNode,
                                        BranchDoors.Door door) {
         String target = entity.getTargetNodeId();
-        if (targetNode == null) return List.of(new Row(Component.translatable("dungeon.piranportr.node_type.portal"), COLOR_TITLE));
+        if (targetNode == null) return List.of(new Row(DungeonNodeLabel.PORTAL.text(), COLOR_TITLE));
         BranchDoors.State state = door == null ? null : door.state();
 
         List<Row> rows = new ArrayList<>();
         boolean cleared = state == BranchDoors.State.DARK && door.unmetMask() == 0;
-        rows.add(new Row(Component.translatable(nodeTypeKey(targetNode.type())),
+        rows.add(new Row(DungeonNodeLabel.of(targetNode.type()).text(),
                 state == null || state == BranchDoors.State.LIT ? COLOR_TITLE : COLOR_DIM));
 
         if (state == BranchDoors.State.PASSED) {
@@ -235,16 +235,6 @@ public class DungeonPortalRenderer extends EntityRenderer<DungeonPortalEntity> {
             }
         }
         return rows;
-    }
-
-    private static String nodeTypeKey(NodeData.NodeType type) {
-        return switch (type) {
-            case BATTLE -> "dungeon.piranportr.node_type.battle";
-            case BOSS -> "dungeon.piranportr.node_type.boss";
-            case RESOURCE -> "dungeon.piranportr.node_type.resource";
-            case COST -> "dungeon.piranportr.node_type.cost";
-            case DETOUR -> "dungeon.piranportr.node_type.detour";
-        };
     }
 
     private static BranchRule ruleFor(NodeData source, BranchDoors.Door door, String target) {

@@ -107,10 +107,9 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
 
     private int getQuantity() {
         try {
-            int q = Integer.parseInt(quantityField.getValue());
-            return Math.max(1, q);
+            return Integer.parseInt(quantityField.getValue());
         } catch (NumberFormatException e) {
-            return 1;
+            return 0;
         }
     }
 
@@ -124,7 +123,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
     }
 
     private boolean allMaterialsSufficient(Map<Item, Integer> available, int quantity) {
-        if (currentRecipe == null) return false;
+        if (currentRecipe == null || quantity <= 0) return false;
         for (AmmoRecipe.MaterialRequirement mat : currentRecipe.materials()) {
             int required = mat.getRequired(quantity);
             int has = MaterialCompat.count(available, mat.item().get());
@@ -155,7 +154,10 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         g.drawString(font, Component.translatable("gui.piranportr.ammo_workbench.quantity"),
                 x + 6, y + 33, 0xFF404040, false);
 
-        if (currentRecipe != null) {
+        if (currentRecipe != null && getQuantity() == 0) {
+            Component hint = Component.translatable("gui.piranportr.ammo_workbench.invalid_quantity");
+            g.drawString(font, hint, x + (imageWidth - font.width(hint)) / 2, y + 48, 0xFFAA0000, false);
+        } else if (currentRecipe != null) {
             int qty = getQuantity();
             int limit = outputLimit();
             boolean overLimit = qty > limit && !menu.isCrafting();
@@ -291,8 +293,9 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
             return;
         }
 
-        Map<Item, Integer> available = scanMaterialSlots();
         int qty = getQuantity();
+        if (qty == 0) return;
+        Map<Item, Integer> available = scanMaterialSlots();
         List<AmmoRecipe.MaterialRequirement> mats = currentRecipe.materials();
 
         for (int i = 0; i < mats.size(); i++) {

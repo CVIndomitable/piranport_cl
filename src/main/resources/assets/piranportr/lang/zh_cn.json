@@ -598,6 +598,7 @@
   "gui.piranportr.ammo_workbench.cancel": "取消",
   "gui.piranportr.ammo_workbench.craft": "合成",
   "gui.piranportr.ammo_workbench.crafting": "合成中...",
+  "gui.piranportr.ammo_workbench.invalid_quantity": "请输入大于 0 的批数",
   "gui.piranportr.ammo_workbench.materials": "所需材料",
   "gui.piranportr.ammo_workbench.output_blocked": "输出格空间不足，请先取走产物",
   "gui.piranportr.ammo_workbench.output_limit": "输出格最多还能放下 %s 批",

@@ -598,6 +598,7 @@
   "gui.piranportr.ammo_workbench.cancel": "Cancel",
   "gui.piranportr.ammo_workbench.craft": "Craft",
   "gui.piranportr.ammo_workbench.crafting": "Crafting...",
+  "gui.piranportr.ammo_workbench.invalid_quantity": "Enter at least one batch",
   "gui.piranportr.ammo_workbench.materials": "Materials",
   "gui.piranportr.ammo_workbench.output_blocked": "Collect the output first",
   "gui.piranportr.ammo_workbench.output_limit": "Batch limit per order is %s",

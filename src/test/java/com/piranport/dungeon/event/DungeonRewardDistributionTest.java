@@ -73,11 +73,33 @@ class DungeonRewardDistributionTest {
         assertEquals("", MainlineRewardService.exampleRewardStage("f4u_corsair_ice"));
     }
 
-    @Test void goldenCatHasOneRationAndOneShellRewardWithOrWithoutLife() {
-        assertEquals(Map.of("piranportr:exp_shell", 16, "minecraft:bread", 16),
+    @Test void goldenCatIncludesQuickRepairsWithEitherRation() {
+        assertEquals(Map.of("piranportr:quick_repair", 2, "piranportr:exp_shell", 16, "minecraft:bread", 16),
                 MainlineRewardService.goldenCatRewards(false));
-        assertEquals(Map.of("piranportr:exp_shell", 16, "piranportr_daily:toast_bread", 16),
+        assertEquals(Map.of("piranportr:quick_repair", 2, "piranportr:exp_shell", 16, "piranportr_daily:toast_bread", 16),
                 MainlineRewardService.goldenCatRewards(true));
+    }
+
+    @Test void quickRepairsRollOnlyOutsideGuaranteedStages() {
+        var fixed = Map.of("1-3", 1, "2-3", 1, "3-3", 1, "4-3", 2, "5-4", 2, "6-2", 2, "7-4", 3);
+        var chances = List.of(15, 25, 25, 35, 35, 50, 50);
+        var expected = RandomSource.create(42);
+        var actual = RandomSource.create(42);
+        com.piranport.registry.DungeonKeyItems.MAINLINE_STAGES.forEach((chapter, stages) -> {
+            for (String stage : stages) {
+                for (int i = 0; i < 100; i++) {
+                    int count = fixed.containsKey(stage) ? fixed.get(stage)
+                            : (expected.nextInt(100) < chances.get(chapter - 1) ? 1 : 0);
+                    assertEquals(count, MainlineRewardService.quickRepairCount(stage, chapter, actual), stage);
+                }
+            }
+        });
+        for (int i = 1; i <= 4; i++) {
+            assertEquals(2, MainlineRewardService.quickRepairCount("delusion_" + i, -1, actual));
+            assertEquals(3, MainlineRewardService.quickRepairCount("hell_" + i, -1, actual));
+        }
+        assertEquals(0, MainlineRewardService.quickRepairCount("ulan", -1, actual));
+        assertEquals(expected.nextInt(), actual.nextInt());
     }
 
     @Test void rewardUsesFrozenPlayerScale() {

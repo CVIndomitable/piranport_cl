@@ -32,6 +32,7 @@ public final class MainlineRewardService {
     static Map<String, Integer> goldenCatRewards(boolean hasToast) {
         var rewards = new java.util.LinkedHashMap<String, Integer>();
         rewards.put("piranportr:exp_shell", 16);
+        rewards.put("piranportr:quick_repair", 2);
         rewards.put(hasToast ? "piranportr_daily:toast_bread" : "minecraft:bread", 16);
         return rewards;
     }
@@ -285,7 +286,10 @@ public final class MainlineRewardService {
             return;
         }
 
-        // 《副本/18》妄想舰队 / 地狱群岛：不套主线奖励，只发燃料桶并递进下一关钥匙。
+        int chapter = chapterNumber(stage.chapter());
+        give(player, scale, "piranportr:quick_repair", quickRepairCount(stageId, chapter, player.getRandom()), result);
+
+        // 《副本/18》妄想舰队和地狱群岛另发燃料桶及下一关钥匙。
         Integer eventFuel = EVENT_FUEL_REWARDS.get(stageId);
         if (eventFuel != null) {
             give(player, scale, "piranportr:fuel", eventFuel, result);
@@ -298,7 +302,6 @@ public final class MainlineRewardService {
             return;
         }
 
-        int chapter = chapterNumber(stage.chapter());
         if (chapter < 1 || chapter > 7) return;
 
         if (chapter >= 3 && player.getRandom().nextFloat() < 0.10F) {
@@ -348,6 +351,29 @@ public final class MainlineRewardService {
             DungeonKeyItem.setStageId(key, "ulan");
             giveScaled(player, scale, key, result);
         }
+    }
+
+    /** 《副本/21、18》先确定整队基础量，固定补给关不参与概率抽取。 */
+    static int quickRepairCount(String stageId, int chapter, RandomSource random) {
+        if (EVENT_FUEL_REWARDS.containsKey(stageId)) {
+            return stageId.startsWith("hell_") ? 3 : 2;
+        }
+        if (!DungeonKeyItems.ALL_STAGES.contains(stageId)) return 0;
+        return switch (stageId) {
+            case "1-3", "2-3", "3-3" -> 1;
+            case "4-3", "5-4", "6-2" -> 2;
+            case "7-4" -> 3;
+            default -> {
+                int percent = switch (chapter) {
+                    case 1 -> 15;
+                    case 2, 3 -> 25;
+                    case 4, 5 -> 35;
+                    case 6, 7 -> 50;
+                    default -> 0;
+                };
+                yield random.nextInt(100) < percent ? 1 : 0;
+            }
+        };
     }
 
     private static int chapterNumber(String chapter) {

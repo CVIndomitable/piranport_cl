@@ -20,7 +20,7 @@ import java.util.UUID;
  * Goldencatcat 活动关卡脚本 — 打靶练习关。
  *
  * <p>行为：进入关卡后生成 2~3 艘金猫猫（数量基于玩家人数随机），全部击杀后生成传送门。
- * 经验炮弹与口粮由终点共享奖励统一结算。</p>
+ * 经验炮弹、紧急维修与口粮由终点共享奖励统一结算。</p>
  */
 public class GoldencatcatScript implements DungeonScript {
 

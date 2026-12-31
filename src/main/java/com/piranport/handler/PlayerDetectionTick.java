@@ -1,5 +1,6 @@
 package com.piranport.handler;
 
+import com.piranport.combat.AirTarget;
 import com.piranport.combat.CombatTargeting;
 import com.piranport.combat.TransformationManager;
 import com.piranport.entity.AircraftEntity;
@@ -134,7 +135,7 @@ final class PlayerDetectionTick {
 
         // 先算出目标的分层归属，避免每台雷达重复调用 isUnderWater / onGround 等
         boolean underwater = isUnderwaterTarget(entity);
-        boolean airborne = !underwater && RadarAirTarget.matches(entity);
+        boolean airborne = isAirborneTarget(entity);
         for (RadarItem radar : radars) {
             // 各雷达索敌范围独立：装了大范围雷达也要能让小范围雷达的高亮不越界
             int range = radar.getRange() + (radar.getTarget() == RadarItem.RadarTarget.SUBMARINE ? 0 : bonus);
@@ -183,6 +184,6 @@ final class PlayerDetectionTick {
     }
 
     static boolean isAirborneTarget(LivingEntity entity) {
-        return !isUnderwaterTarget(entity) && RadarAirTarget.matches(entity);
+        return AirTarget.matches(entity);
     }
 }

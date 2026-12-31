@@ -51,7 +51,7 @@ public class ServerGameEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onLivingTick(EntityTickEvent.Post event) {
         if (event.getEntity() instanceof LivingEntity living && !living.level().isClientSide()) {
-            com.piranport.handler.RadarAirTarget.tick(living);
+            com.piranport.combat.AirTarget.tick(living);
             com.piranport.terminal.TerminalEntityAttributeOverrides.apply(living);
         }
     }

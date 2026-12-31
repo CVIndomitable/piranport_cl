@@ -1,5 +1,6 @@
 package com.piranport.compat.maid.combat.handlers;
 
+import com.piranport.combat.AirTarget;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.piranport.compat.maid.combat.AmmoConsumer;
 import com.piranport.compat.maid.combat.WeaponHandler;
@@ -35,7 +36,7 @@ public class MissileHandler implements WeaponHandler {
         // 防空导弹对地面/水中目标不适用；在进入 fire 前拦截，
         // 避免一次无效尝试仍给发射器写入长冷却。
         return launcher.getMissileType() != MissileEntity.MissileType.ANTI_AIR
-                || (!target.onGround() && !target.isInWater());
+                || AirTarget.matches(target);
     }
 
     @Override
@@ -51,13 +52,7 @@ public class MissileHandler implements WeaponHandler {
     public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
         if (!(stack.getItem() instanceof MissileLauncherItem launcher)) return false;
 
-        // 防空导弹目标预检查
-        if (launcher.getMissileType() == MissileEntity.MissileType.ANTI_AIR) {
-            if (target.onGround() || target.isInWater()) {
-                // 防空导弹无法攻击地面/水中目标，静默跳过
-                return false;
-            }
-        }
+        if (!canFireAtTarget(maid, target, stack)) return false;
 
         // 弹道判定先于扣弹药：射击方向由 getBoundingBox().getCenter() 得出，几何上极少退化，
         // 但 Math.asin 在 |y| > 1 时返回 NaN，会把导弹射向一个无意义的俯仰角。

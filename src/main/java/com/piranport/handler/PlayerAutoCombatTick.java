@@ -1,6 +1,7 @@
 package com.piranport.handler;
 
 import com.piranport.aviation.FireControlManager;
+import com.piranport.aviation.combat.TargetResolution;
 import com.piranport.combat.AASilenceManager;
 import com.piranport.combat.AutoModeState;
 import com.piranport.combat.CombatTargeting;
@@ -10,10 +11,8 @@ import com.piranport.item.AutoCIWSItem;
 import com.piranport.item.ShipCoreCombat;
 import com.piranport.item.ShipCoreItem;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -78,8 +77,7 @@ final class PlayerAutoCombatTick {
         long t0 = perfEnabled ? System.nanoTime() : 0L;
 
         // 扫描类型放宽到 Entity：深海自主飞机 AircraftEntity 不是 LivingEntity，也不是 Enemy。
-        // 敌对口径统一走 CombatTargeting.isHostileTarget（玩家飞机按 canHarmPlayer、自主深海飞机按 isAutonomous），
-        // 原版空中敌怪仍保留 FlyingMob/Phantom/Vex 的筛选。
+        // 敌对口径统一走 CombatTargeting.isHostileTarget（玩家飞机按 canHarmPlayer、自主深海飞机按 isAutonomous）。
         // 只要高于玩家的目标：玩家脚下洞穴/坑里的飞行怪不应触发自动升空，否则战斗机会钻地追目标；
         // 低于或同高度的目标不自动打，但仍可手动火控锁定。
         List<Entity> flyingHostiles = player.level().getEntitiesOfClass(
@@ -88,9 +86,7 @@ final class PlayerAutoCombatTick {
                 e -> e.isAlive()
                         && e.getY() > player.getY()
                         && CombatTargeting.isHostileTarget(player, e)
-                        // 与战斗机攻击目标共用同一口径：FlyingMob（幻翼/恶魂）、Vex、
-                        // FlyingAnimal（女仆野生妖精等）和飞行导航怪都算空中目标。
-                        && com.piranport.aviation.combat.TargetResolution.isAirborneTarget(e));
+                        && TargetResolution.isAirborneTarget(e));
 
         if (flyingHostiles.isEmpty()) {
             if (perfEnabled) com.piranport.debug.PiranPortDebug.perf("FireControlSolve", System.nanoTime() - t0,
@@ -131,11 +127,8 @@ final class PlayerAutoCombatTick {
                     if (!e.isAlive() || !e.isPickable()
                             || e.getY() <= player.getY()
                             || !CombatTargeting.isHostileTarget(player, e)) return false;
-                    // 飞机恒为空中目标：AircraftEntity 不继承 LivingEntity，onGround 不是可靠判据
-                    if (e instanceof AircraftEntity) return true;
-                    if (!(e instanceof Enemy) || e.isUnderWater()) return false;
-                    BlockPos below = e.blockPosition().below(2);
-                    return !e.onGround() && !player.level().getBlockState(below).isSolid();
+                    return (e instanceof AircraftEntity || e instanceof Enemy)
+                            && TargetResolution.isAirborneTarget(e);
                 }).isEmpty();
         if (hasAirborneHostile) {
             ShipCoreCombat.tryAutoFireAntiAirMissile(player.level(), player, coreStack, coreSlot);

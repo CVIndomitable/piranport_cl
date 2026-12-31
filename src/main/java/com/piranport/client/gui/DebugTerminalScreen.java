@@ -146,12 +146,16 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
         }).bounds(x, y + 24, 204, 20).build());
         if (menu.isAdmin()) {
             addRenderableWidget(Button.builder(label("tab.parameters"), b -> switchPage(PAGE_PARAMETERS))
-                    .bounds(x, y + 56, 100, 20).build());
+                    .bounds(x, y + 48, 100, 20).build());
             addRenderableWidget(Button.builder(label("tab.controls"), b -> switchPage(PAGE_CONTROLS))
-                    .bounds(x + 104, y + 56, 100, 20).build());
+                    .bounds(x + 104, y + 48, 100, 20).build());
+            addRenderableWidget(Button.builder(label("give_core"), b -> {
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DebugTerminalMenu.GIVE_CORE);
+                onClose();
+            }).bounds(x, y + 72, 204, 20).build());
         }
         addRenderableWidget(Button.builder(net.minecraft.network.chat.CommonComponents.GUI_DONE, b -> onClose())
-                .bounds(x, y + 88, 204, 20).build());
+                .bounds(x, y + 96, 204, 20).build());
     }
 
     private void initParameters(int x, int y) {

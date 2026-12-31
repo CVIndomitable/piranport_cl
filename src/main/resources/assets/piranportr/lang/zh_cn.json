@@ -1343,6 +1343,8 @@
   "gui.piranportr.debug_terminal.status.select": "请选择一项",
   "gui.piranportr.debug_terminal.status.unsaved": "草稿未保存",
   "gui.piranportr.debug_terminal.models": "模型检查",
+  "gui.piranportr.debug_terminal.give_core": "领取随机舰娘核心",
+  "gui.piranportr.debug_terminal.core_full": "背包已满，请腾出一格后再领取舰娘核心",
   "gui.piranportr.debug_terminal.report": "配置检查（发送到聊天栏）",
   "gui.piranportr.debug_terminal.home": "主页",
   "gui.piranportr.debug_terminal.readonly": "仅可检查 · 管理功能需要管理员权限",

@@ -1,5 +1,7 @@
 package com.piranport.npc.follower;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.network.FollowerOfferPayload;
@@ -21,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 public final class FollowerSummonPool {
@@ -73,13 +76,20 @@ public final class FollowerSummonPool {
 
     private FollowerSummonPool() {}
 
+    /** 有确定编成时直接续接入场，空名单也算已确认。仅随机征召需要等待玩家选择。 */
+    static Optional<List<Integer>> automaticRecruits(String stage, int slots, boolean skipTutorial) {
+        if (!FOLLOWERS_ENABLED.get() || slots <= 0) return Optional.of(List.of());
+        List<Candidate> tutorial = TUTORIAL.get(stage);
+        if (skipTutorial || tutorial == null) return Optional.empty();
+        return Optional.of(tutorial.stream().limit(slots).map(candidate -> -candidate.skin()).toList());
+    }
+
     public static void plan(ServerPlayer player, StageData stage, int slots, boolean skipTutorial,
                             java.util.function.Consumer<List<Integer>> confirm) {
         close(player);
-        List<Candidate> tutorial = TUTORIAL.get(stage.stageId());
-        if (slots <= 0 || !skipTutorial && tutorial != null) {
-            confirm.accept(slots <= 0 ? List.of() : tutorial.stream().limit(slots)
-                    .map(candidate -> -candidate.skin()).toList());
+        var automatic = automaticRecruits(stage.stageId(), slots, skipTutorial);
+        if (automatic.isPresent()) {
+            confirm.accept(automatic.get());
             return;
         }
         show(player, new Offer(UUID.randomUUID(), draw(player, stage), slots, List.of(),
@@ -126,7 +136,8 @@ public final class FollowerSummonPool {
         Offer offer = OFFERS.get(player.getUUID());
         if (offer == null || !offer.id().equals(id)) return;
         close(player);
-        if (!player.isAlive() || player.isSpectator() || player.serverLevel().getGameTime() > offer.expires()) return;
+        if (!FOLLOWERS_ENABLED.get() || !player.isAlive() || player.isSpectator()
+                || player.serverLevel().getGameTime() > offer.expires()) return;
         if (selection == -1) {
             offer.confirm().accept(offer.selected());
             return;
@@ -158,7 +169,8 @@ public final class FollowerSummonPool {
 
     public static void deploy(ServerPlayer player, DungeonInstance instance, StageData stage, GlobalPos anchor,
                               List<Integer> recruits) {
-        if (anchor == null || instance.getState() == DungeonInstance.State.COMPLETED || !canAfford(player, recruits)) return;
+        if (!FOLLOWERS_ENABLED.get() || recruits.isEmpty() || anchor == null
+                || instance.getState() == DungeonInstance.State.COMPLETED || !canAfford(player, recruits)) return;
         int slots = remaining(player, instance.getInstanceId());
         for (int skin : recruits) {
             if (slots <= 0) break;

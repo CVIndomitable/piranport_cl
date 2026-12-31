@@ -1,5 +1,7 @@
 package com.piranport.dungeon.event;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.combat.TransformationManager;
 import com.piranport.npc.follower.DeployedFollowers;
 import com.piranport.npc.follower.DungeonFollowerManager;
@@ -62,6 +64,10 @@ public final class DungeonFormationController {
         if (!(player.serverLevel().getBlockEntity(pos) instanceof DungeonLecternBlockEntity lectern)) return;
         var stage = boundStage(player, lectern);
         if (stage == null) return;
+        if (!FOLLOWERS_ENABLED.get()) {
+            send(player, pos, false, List.of(), stage);
+            return;
+        }
         var members = new ArrayList<Member>();
         var seen = new HashSet<UUID>();
         for (var entry : DeployedFollowers.get(player.server).owned(player.getUUID())) {
@@ -105,15 +111,15 @@ public final class DungeonFormationController {
         BlockPos pos = request.pos();
         if (!nearby(player, pos)) return;
         if (DungeonEventHandler.isInDungeon(player)) {
-            checkpointAction(player, request);
+            if (FOLLOWERS_ENABLED.get()) checkpointAction(player, request);
             return;
         }
-        if (DungeonEventHandler.isInDungeon(player)
-                || !(player.serverLevel().getBlockEntity(pos) instanceof DungeonLecternBlockEntity lectern)
+        if (!(player.serverLevel().getBlockEntity(pos) instanceof DungeonLecternBlockEntity lectern)
                 || !lectern.hasKey()) return;
         switch (request.action()) {
             case "deploy" -> {
-                if (request.followers().size() != 1 || !player.level().dimension().equals(Level.OVERWORLD)) return;
+                if (!FOLLOWERS_ENABLED.get() || request.followers().size() != 1
+                        || !player.level().dimension().equals(Level.OVERWORLD)) return;
                 var inventory = player.getInventory();
                 for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
                     var stack = inventory.getItem(slot);
@@ -133,7 +139,9 @@ public final class DungeonFormationController {
     private static void prepareEntry(ServerPlayer player, FormationActionPayload request, DungeonLecternBlockEntity lectern) {
         var stage = boundStage(player, lectern);
         if (stage == null) return;
-        if (resolve(player, request.pos(), request.followers()) == null) {
+        // 旧界面的选人失效，仍沿用同一套钥匙、续关和回访校验。
+        List<UUID> selected = FOLLOWERS_ENABLED.get() ? request.followers() : List.of();
+        if (resolve(player, request.pos(), selected) == null) {
             report(player, "changed");
             sendLectern(player, request.pos());
             return;
@@ -142,7 +150,7 @@ public final class DungeonFormationController {
         var instanceId = DungeonKeyItem.getInstanceId(key);
         var instance = instanceId == null ? null : DungeonInstanceManager.get(player.serverLevel()).getInstance(instanceId);
         var origin = GlobalPos.of(player.level().dimension(), request.pos());
-        int slots = DungeonFollowerManager.PRIVATE_SLOTS - request.followers().size();
+        int slots = DungeonFollowerManager.PRIVATE_SLOTS - selected.size();
         if (instance != null && instance.getState() == DungeonInstance.State.COMPLETED) slots = 0;
         FollowerSummonPool.plan(player, stage, slots, false,
                 recruits -> {
@@ -152,7 +160,7 @@ public final class DungeonFormationController {
                             || !java.util.Objects.equals(instanceId, DungeonKeyItem.getInstanceId(lectern.getKeyStack()))) return;
                     DungeonEntryService.enter(player, request.pos(), request.action().equals("continue"),
                             request.node().isEmpty() ? null : request.node(),
-                            request.followers(), recruits);
+                            selected, recruits);
                 });
     }
 
@@ -176,6 +184,7 @@ public final class DungeonFormationController {
     }
 
     public static void openCheckpoint(ServerPlayer player, BlockPos pos) {
+        if (!FOLLOWERS_ENABLED.get()) return;
         Checkpoint checkpoint = checkpoint(player, pos);
         if (checkpoint == null) {
             report(player, "checkpoint_blocked");

@@ -1,5 +1,7 @@
 package com.piranport.skill;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.aviation.FireControlManager;
 import com.piranport.combat.FriendlyFireHelper;
 import com.piranport.dungeon.instance.DungeonNodeBoundary;
@@ -224,6 +226,7 @@ public final class SkillCombatEvents {
 
     public static boolean formationHas(LivingEntity entity, String skill) {
         if (SkillEnchantments.has(entity, skill)) return true;
+        if (!FOLLOWERS_ENABLED.get()) return false;
         ServerPlayer owner;
         if (entity instanceof ServerPlayer player) {
             owner = player;

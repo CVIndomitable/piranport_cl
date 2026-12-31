@@ -1,5 +1,7 @@
 package com.piranport.entity;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.PiranPort;
 import com.piranport.aviation.AircraftClass;
 import com.piranport.aviation.AircraftDefinition;
@@ -391,6 +393,12 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
 
         if (isFollowerAircraft()) {
             var carrier = getFollowerCarrier();
+            if (!FOLLOWERS_ENABLED.get()) {
+                // 飞机可能先于母舰更新。先归还原物品，避免 discard 被结算成击落。
+                if (carrier instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl) girl.finishGrowthFlight(getUUID(), true);
+                discard();
+                return;
+            }
             if (carrier == null || carrier instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl
                     && girl.isRaisedFollower() && !girl.hasGrowthAircraft(getUUID())) {
                 discard();

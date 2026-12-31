@@ -1,5 +1,7 @@
 package com.piranport.npc.shipgirl;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.artillery.ArtilleryItem;
 import com.piranport.item.*;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +27,7 @@ final class ShipGirlInventory extends SimpleContainer {
 
     @Override
     public boolean stillValid(Player player) {
-        return girl.isAlive() && player.getUUID().equals(girl.getFollowerOwner()) && girl.distanceToSqr(player) <= 64;
+        return FOLLOWERS_ENABLED.get() && girl.isAlive() && player.getUUID().equals(girl.getFollowerOwner()) && girl.distanceToSqr(player) <= 64;
     }
 
     @Override

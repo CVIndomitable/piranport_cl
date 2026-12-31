@@ -1,5 +1,7 @@
 package com.piranport.dungeon.client;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.dungeon.block.DungeonLecternBlockEntity;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.event.BranchEvaluator;
@@ -48,6 +50,13 @@ public final class DungeonContinueScreen extends Screen {
                 id.equals(member.id()) && (next.checkpoint() || member.status().equals("ready"))));
         rebuildWidgets();
         return true;
+    }
+
+    @Override
+    public void tick() {
+        if (!FOLLOWERS_ENABLED.get() && (formation.checkpoint() || !formation.members().isEmpty())) {
+            super.onClose();
+        }
     }
 
     private int sidebar() { return Math.min(240, Math.max(130, width / 3)); }

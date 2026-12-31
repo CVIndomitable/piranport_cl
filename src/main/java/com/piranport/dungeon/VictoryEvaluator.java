@@ -1,5 +1,7 @@
 package com.piranport.dungeon;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.data.VictoryCondition;
@@ -220,9 +222,9 @@ public final class VictoryEvaluator {
         var players = level.getEntitiesOfClass(Player.class, box,
                 p -> isParticipant(p, instance) && inFlag(p, center, radius));
         if (players.isEmpty()) return;
-        var followers = level.getEntitiesOfClass(ShipGirlEntity.class, box,
+        var followers = FOLLOWERS_ENABLED.get() ? level.getEntitiesOfClass(ShipGirlEntity.class, box,
                 girl -> girl.isAlive() && instance.getInstanceId().equals(girl.getFollowerInstance())
-                        && inFlag(girl, center, radius));
+                        && inFlag(girl, center, radius)) : java.util.List.<ShipGirlEntity>of();
         // 随从只给在圈内的主人加速，每名随从按半名玩家计。
         long assisting = followers.stream().filter(girl -> players.stream()
                 .anyMatch(player -> player.getUUID().equals(girl.getFollowerOwner()))).count();

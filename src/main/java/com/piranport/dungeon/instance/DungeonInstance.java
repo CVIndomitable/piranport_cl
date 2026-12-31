@@ -1,5 +1,7 @@
 package com.piranport.dungeon.instance;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.dungeon.event.BranchDoors;
 import net.minecraft.core.BlockPos;
@@ -202,7 +204,7 @@ public class DungeonInstance {
             String id = nodeAt(player.blockPosition());
             if (id != null) occupied.add(id);
         }
-        if (occupied.isEmpty()) return;
+        if (occupied.isEmpty() || !FOLLOWERS_ENABLED.get()) return;
         for (var girl : level.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(),
                 g -> g.isAlive() && instanceId.equals(g.getFollowerInstance()) && g.getFollowerOwner() != null
                         && level.getServer().getPlayerList().getPlayer(g.getFollowerOwner()) == null)) {

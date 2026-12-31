@@ -1,5 +1,7 @@
 package com.piranport.dungeon.client;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.dungeon.network.ChooseFollowerPayload;
 import com.piranport.dungeon.network.FollowerOfferPayload;
 import net.minecraft.client.gui.GuiGraphics;
@@ -17,6 +19,11 @@ public final class FollowerOfferScreen extends Screen {
     public FollowerOfferScreen(FollowerOfferPayload offer) {
         super(Component.translatable("dungeon.piranportr.followers.title", offer.slots()));
         this.offer = offer;
+    }
+
+    @Override
+    public void tick() {
+        if (!FOLLOWERS_ENABLED.get()) onClose();
     }
 
     @Override

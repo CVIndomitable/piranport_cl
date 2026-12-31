@@ -3,6 +3,7 @@ package com.piranport.npc.shipgirl;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.entity.AircraftEntity;
 import com.piranport.item.ShipGirlCoreItem;
+import com.piranport.npc.follower.DeployedFollowers;
 import com.piranport.npc.ai.ShipMovement;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.item.ShipFuel;
@@ -139,6 +140,18 @@ public class ShipGirlEntity extends PathfinderMob {
         // Older saves also used this entity type for standalone NPCs.
         if (!level().isClientSide() && growth == null && !temporaryFollower) {
             discard();
+            return;
+        }
+        if (level() instanceof ServerLevel server && !ModEquipmentConfig.FOLLOWERS_ENABLED.get()) {
+            // 区块或战场快照恢复后同样先执行回收，不再运行寻路、拾取、战斗和养成。
+            if (temporaryFollower) {
+                discard();
+            } else if (cargo != null && growth.hasUUID("Owner")) {
+                recallGrowthAircraft();
+                var core = ShipGirlCoreItem.stack(growthSnapshot(), growthEnchantments);
+                DeployedFollowers.get(server.getServer()).queueReturn(getUUID(), growth.getUUID("Owner"), core, registryAccess());
+                discard();
+            }
             return;
         }
         super.tick();
@@ -403,7 +416,11 @@ public class ShipGirlEntity extends PathfinderMob {
                 if (cargo.getItem(slot).isEmpty()) cargo.setItem(slot, stack);
                 else {
                     ItemStack rest = cargo.storeSupply(stack);
-                    if (!rest.isEmpty()) spawnAtLocation(rest);
+                    if (!rest.isEmpty()) {
+                        if (!ModEquipmentConfig.FOLLOWERS_ENABLED.get() && level() instanceof ServerLevel level) {
+                            DeployedFollowers.get(level.getServer()).queueReturn(id, growth.getUUID("Owner"), rest, registryAccess());
+                        } else spawnAtLocation(rest);
+                    }
                 }
                 silenceAntiAir();
             }
@@ -631,7 +648,7 @@ public class ShipGirlEntity extends PathfinderMob {
     }
 
     public boolean canDine(ServerPlayer player) {
-        return growth != null && !temporaryFollower && isAlive() && level() == player.level()
+        return ModEquipmentConfig.FOLLOWERS_ENABLED.get() && growth != null && !temporaryFollower && isAlive() && level() == player.level()
                 && player.isAlive() && !player.isSpectator() && player.getUUID().equals(getFollowerOwner())
                 && !isFollowingOrder() && getTarget() == null;
     }
@@ -800,7 +817,7 @@ public class ShipGirlEntity extends PathfinderMob {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (level().isClientSide()) return InteractionResult.SUCCESS;
-        if (hand != InteractionHand.MAIN_HAND || temporaryFollower || !isRaisedFollower()
+        if (!ModEquipmentConfig.FOLLOWERS_ENABLED.get() || hand != InteractionHand.MAIN_HAND || temporaryFollower || !isRaisedFollower()
                 || !player.getUUID().equals(getFollowerOwner())) return InteractionResult.CONSUME;
         return interactRaisedFollower(player, player.getItemInHand(hand));
     }
@@ -835,6 +852,7 @@ public class ShipGirlEntity extends PathfinderMob {
     // NOTE: 故意不加 HurtByTargetGoal —— ShipGirl 不应还手打玩家
     @Override
     public boolean hurt(net.minecraft.world.damagesource.DamageSource source, float amount) {
+        if (!ModEquipmentConfig.FOLLOWERS_ENABLED.get()) return false;
         if (source.getEntity() instanceof Player) {
             setTarget(null);
         }

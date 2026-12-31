@@ -1,5 +1,7 @@
 package com.piranport.client.gui;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.aviation.AircraftDefinition;
 import com.piranport.aviation.AircraftDefinitionService;
 import com.piranport.client.input.DebugInputHandler;
@@ -60,6 +62,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     private String selectedKey;
     private String localStatus = "";
     private int page = PAGE_HOME;
+    private Button giveCore;
     private boolean detailView;
     private String selectedCategory = "aircraft";
     /** 副本分类的关卡下钻：null = 关卡列表，非 null = 该关卡的节点列表。 */
@@ -149,7 +152,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
                     .bounds(x, y + 48, 100, 20).build());
             addRenderableWidget(Button.builder(label("tab.controls"), b -> switchPage(PAGE_CONTROLS))
                     .bounds(x + 104, y + 48, 100, 20).build());
-            addRenderableWidget(Button.builder(label("give_core"), b -> {
+            giveCore = addRenderableWidget(Button.builder(label("give_core"), b -> {
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, DebugTerminalMenu.GIVE_CORE);
                 onClose();
             }).bounds(x, y + 72, 204, 20).build());
@@ -980,8 +983,12 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
     @Override
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (page == PAGE_HOME) {
+            if (giveCore != null) giveCore.active = FOLLOWERS_ENABLED.get();
             super.render(graphics, mouseX, mouseY, partialTick);
             graphics.drawCenteredString(font, title, width / 2, top() + 5, 0xFFFFFF);
+            if (giveCore != null && !giveCore.active && giveCore.isHovered()) {
+                graphics.renderTooltip(font, Component.translatable("message.piranportr.followers_disabled"), mouseX, mouseY);
+            }
             if (!menu.isAdmin()) graphics.drawCenteredString(font, label("readonly"), width / 2,
                     height / 2 + 9, 0xBBC7CB);
             return;

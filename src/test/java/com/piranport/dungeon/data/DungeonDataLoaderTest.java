@@ -42,6 +42,20 @@ class DungeonDataLoaderTest {
     }
 
     @Test
+    void stageSevenFourClosesOnlyTheApproachToDWhenCIsCleared() throws Exception {
+        loadBundledData();
+        var stage = DungeonRegistry.INSTANCE.getStage("7-4");
+        var fork = stage.nodes().get("B");
+        var solo = new BranchEvaluator.Context(null, 0, java.util.Set.of(), item -> false, () -> 1);
+        var before = BranchDoors.compute(fork, solo, id -> false, null);
+        var after = BranchDoors.compute(fork, solo, "C"::equals, null);
+        assertTrue(before.stream().anyMatch(d -> d.target().equals("D") && d.state() == BranchDoors.State.LIT));
+        assertTrue(after.stream().anyMatch(d -> d.target().equals("D") && d.state() == BranchDoors.State.DARK));
+        assertTrue(stage.getReachableFrom("D").contains("E"));
+        assertTrue(stage.getReachableFrom("C").contains("E"));
+    }
+
+    @Test
     void soloNeedsNoFollowersOnEitherLayoutAndNoPaymentOnCurrentMaps() throws Exception {
         loadBundledData();
         var solo = new BranchEvaluator.Context(null, 0, java.util.Set.of(), item -> false, () -> 1);

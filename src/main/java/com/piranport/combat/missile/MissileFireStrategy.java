@@ -1,5 +1,6 @@
 package com.piranport.combat.missile;
 
+import com.piranport.combat.AirTarget;
 import com.piranport.ammo.CreativeAmmoCache;
 import com.piranport.aviation.FireControlManager;
 import com.piranport.component.LoadedAmmo;
@@ -267,11 +268,13 @@ public class MissileFireStrategy {
                                              MissileLauncherItem launcher, String displayItemId) {
         Vec3 aimDir = null;
         if (level instanceof ServerLevel sl) {
-            // 1. Fire control target
+            final boolean antiAirOnly = launcher.getMissileType() == MissileEntity.MissileType.ANTI_AIR;
+            // 防空弹跳过地面锁定，避免发射方向与弹上制导选择不同目标。
             List<UUID> fcTargets = FireControlManager.getTargets(player.getUUID());
             for (UUID targetUUID : fcTargets) {
                 net.minecraft.world.entity.Entity target = sl.getEntity(targetUUID);
                 if (target != null && target.isAlive() && !target.isUnderWater()
+                        && (!antiAirOnly || AirTarget.matches(target))
                         && !(target instanceof net.minecraft.world.Container)) {
                     // 统一瞄点：取目标眼睛位置（见 CombatTargeting#aimPoint）。
                     Vec3 toTarget = CombatTargeting.aimPoint(target)
@@ -282,10 +285,7 @@ public class MissileFireStrategy {
                     break;
                 }
             }
-            // 2. No fire control lock — find nearest hostile mob (Enemy interface covers Phantom/Vex/Monster)
-            //    防空导弹自动瞄准仅限飞行目标（离地至少2格的空中目标）；敌方飞机恒为空中目标，
-            //    与 MissileEntity#findTarget 的自动索敌口径保持一致，否则会先朝天发射再靠飞行中修正。
-            final boolean antiAirOnly = launcher.getMissileType() == MissileEntity.MissileType.ANTI_AIR;
+            // 无有效锁定时搜索最近敌人。
             if (aimDir == null) {
                 Entity nearest = null;
                 double lockRange = ModEquipmentConfig.MISSILE_AUTO_LOCK_RANGE.get();
@@ -296,14 +296,7 @@ public class MissileFireStrategy {
                                 && (e instanceof AircraftEntity
                                     ? antiAirOnly && CombatTargeting.isHostileTarget(player, e)
                                     : e instanceof LivingEntity && e instanceof Enemy))) {
-                    if (antiAirOnly && !(mob instanceof AircraftEntity)) {
-                        // Anti-air missiles only target airborne enemies (at least 2 blocks above ground)
-                        LivingEntity living = (LivingEntity) mob;
-                        net.minecraft.core.BlockPos below = living.blockPosition().below(2);
-                        if (living.onGround() || level.getBlockState(below).isSolid()) {
-                            continue;
-                        }
-                    }
+                    if (antiAirOnly && !AirTarget.matches(mob)) continue;
                     double d = player.distanceTo(mob);
                     if (d < bestDist) {
                         bestDist = d;

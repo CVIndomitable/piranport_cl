@@ -89,6 +89,7 @@ class AircraftCombatTargetingTest {
     void autonomousFighterPreyExcludesPlayerCompanions() throws Exception {
         String targeting = Files.readString(TARGETING);
         String prey = methodBody(targeting, "private static boolean isAutonomousFighterPrey(");
+        assertTrue(prey.contains("isAirborneTarget(mob)"));
         assertTrue(prey.contains("ShipGirlEntity"),
                 "随从舰娘是普通 Mob 且非 Enemy，必须显式排除，否则会被当成中立生物误打");
         assertFalse(prey.contains("Player"), "玩家本体不得进入自主战斗机猎物集合");
@@ -99,6 +100,7 @@ class AircraftCombatTargetingTest {
         String fire = Files.readString(Path.of(
                 "src/main/java/com/piranport/combat/missile/MissileFireStrategy.java"));
         String aim = methodBody(fire, "public static void spawnMissileAutoAim(");
+        assertTrue(aim.contains("AirTarget.matches(target)") && aim.contains("AirTarget.matches(mob)"));
         assertTrue(aim.contains("e instanceof AircraftEntity"),
                 "防空导弹发射瞄准需与 MissileEntity#findTarget 一样纳入敌机");
         assertTrue(aim.contains("CombatTargeting.isHostileTarget(player, e)"),
@@ -109,11 +111,13 @@ class AircraftCombatTargetingTest {
     void airborneTargetCoversModdedFlyingMobsAndAutoLaunchUsesSameRule() throws Exception {
         String targeting = Files.readString(TARGETING);
         String method = methodBody(targeting, "public static boolean isAirborneTarget(");
-        assertTrue(method.contains("FlyingAnimal"),
+        assertTrue(method.contains("AirTarget.matches(entity)"));
+        String shared = Files.readString(Path.of("src/main/java/com/piranport/combat/AirTarget.java"));
+        assertTrue(shared.contains("FlyingAnimal") && shared.contains("animal.isFlying()"),
                 "女仆野生妖精（EntityFairy）实现 FlyingAnimal 而非 FlyingMob，必须纳入空中目标");
-        assertTrue(method.contains("FlyingPathNavigation"),
+        assertTrue(shared.contains("FlyingPathNavigation"),
                 "其他模组飞行怪用飞行导航时也要视为空中目标");
-        assertTrue(method.contains("entity instanceof Vex"),
+        assertTrue(shared.contains("entity instanceof Vex"),
                 "Vex 只继承 Monster，不实现 FlyingMob");
 
         String handler = Files.readString(Path.of(
@@ -140,6 +144,7 @@ class AircraftCombatTargetingTest {
         assertTrue(autoLaunch.contains("e.getY() > player.getY()"),
                 "自动升空只考虑高于玩家的飞行敌对生物");
         String antiAir = methodBody(handler, "private static void tickAntiAirMissiles(");
+        assertTrue(antiAir.contains("TargetResolution.isAirborneTarget(e)"));
         assertTrue(antiAir.contains("e.getY() <= player.getY()"),
                 "防空导弹扫描同样排除低于/同高度的目标");
     }

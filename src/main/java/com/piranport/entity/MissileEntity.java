@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.AirTarget;
 import com.piranport.PiranPort;
 import com.piranport.aviation.FireControlManager;
 import com.piranport.combat.CombatTargeting;
@@ -249,13 +250,7 @@ public class MissileEntity extends ThrowableItemProjectile {
             return false;
         }
 
-        // 防空导弹只攻击空中目标（不在地面且不在水中）
-        if (missileType == MissileType.ANTI_AIR) {
-            // 飞机恒为空中目标：AircraftEntity 不是 LivingEntity，自主飞机也不参与原版重力/onGround 判定
-            if (target instanceof AircraftEntity) return true;
-            // P1修复: 只检测上升运动，避免将下落中的地面实体误判为空中目标
-            return (!target.onGround() && !target.isInWater()) || target.getDeltaMovement().y > 0.1;
-        }
+        if (missileType == MissileType.ANTI_AIR) return AirTarget.matches(target);
 
         return true;
     }

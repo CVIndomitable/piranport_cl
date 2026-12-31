@@ -15,9 +15,9 @@ public class ModAttachmentTypes {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, PiranPort.MOD_ID);
 
-    // 只记录本次连续离地的起始 tick，随实体卸载丢弃。
-    public static final Supplier<AttachmentType<Integer>> RADAR_AIR_START =
-            ATTACHMENT_TYPES.register("radar_air_start", () -> AttachmentType.builder(() -> 0).build());
+    // 不存档，实体卸载后重新累计。
+    public static final Supplier<AttachmentType<com.piranport.combat.AirTime>> AIR_TIME =
+            ATTACHMENT_TYPES.register("air_time", () -> AttachmentType.builder(com.piranport.combat.AirTime::new).build());
 
     public static final Supplier<AttachmentType<net.minecraft.world.item.ItemStack>> SUPPLY_PRESET =
             ATTACHMENT_TYPES.register("supply_preset", () -> AttachmentType.builder(() -> net.minecraft.world.item.ItemStack.EMPTY)

@@ -1,0 +1,61 @@
+package com.piranport.combat;
+
+import com.google.gson.JsonParser;
+import com.piranport.testsupport.ModRegistryFixture;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.Shapes;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@Tag("mc-bootstrap")
+class AirTargetTest {
+    @BeforeAll
+    static void bootstrap() throws ReflectiveOperationException {
+        ModRegistryFixture.bootstrapLivingEntities();
+    }
+
+    @Test
+    void platformAtEdgeOfFootprintCountsButAdjacentWallDoesNot() {
+        var box = new AABB(1, -10, 2, 2, -8, 3);
+        var wall = Shapes.box(2, -12, 2, 3, -11, 3);
+        var slab = Shapes.box(1.9, -13, 2, 3, -12.5, 3);
+        var platform = Shapes.box(1, -13, 2, 2, -12, 3);
+        assertEquals(3, AirTarget.clearance(box, List.of(wall)));
+        assertEquals(2.5, AirTarget.clearance(box, List.of(wall, slab)));
+        assertEquals(2, AirTarget.clearance(box, List.of(slab, platform)));
+    }
+
+    @Test
+    void vanillaIdsExistAndModEntriesAreOptionalAndDisjoint() throws Exception {
+        Set<String> all = new HashSet<>();
+        for (String name : List.of("blacklist", "whitelist")) {
+            Path path = Path.of("src/main/resources/data/piranportr/tags/entity_type/air_radar_" + name + ".json");
+            Set<String> ids = new HashSet<>();
+            for (var entry : JsonParser.parseString(Files.readString(path)).getAsJsonObject().getAsJsonArray("values")) {
+                String id;
+                if (entry.isJsonObject()) {
+                    id = entry.getAsJsonObject().get("id").getAsString();
+                    assertFalse(entry.getAsJsonObject().get("required").getAsBoolean());
+                } else {
+                    id = entry.getAsString();
+                    assertTrue(BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.parse(id)), id);
+                }
+                assertTrue(all.add(id), id);
+                ids.add(id);
+            }
+            if (name.equals("blacklist")) assertTrue(ids.containsAll(List.of("minecraft:slime", "minecraft:horse")));
+            else assertTrue(ids.contains("touhou_little_maid:fairy"));
+        }
+    }
+}

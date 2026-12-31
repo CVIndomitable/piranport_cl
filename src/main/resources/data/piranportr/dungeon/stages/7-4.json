@@ -23,7 +23,9 @@
       "branches": [
         {
           "to": "D",
-          "when": {}
+          "when": {
+            "open_until_cleared": "C"
+          }
         }
       ]
     },

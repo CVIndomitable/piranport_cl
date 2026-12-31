@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
@@ -74,10 +75,16 @@ public record TownScrollUsePayload() implements CustomPacketPayload {
             }
 
             if (!DungeonEventHandler.teleportToLectern(player, targetInstance)) return;
-            chosen.shrink(1);
-            player.getCooldowns().addCooldown(chosen.getItem(),
+            consumeAfterReturn(chosen, player.getCooldowns(),
                     ModEquipmentConfig.DUNGEON_TOWN_SCROLL_COOLDOWN.get());
             DungeonEventHandler.checkAndSuspendIfEmpty(player.server, targetInstance);
         });
+    }
+
+    static void consumeAfterReturn(ItemStack chosen, ItemCooldowns cooldowns, int ticks) {
+        // 最后一张消耗后物品栈会变为空气，必须提前保留卷轴类型。
+        var scroll = chosen.getItem();
+        chosen.shrink(1);
+        cooldowns.addCooldown(scroll, ticks);
     }
 }

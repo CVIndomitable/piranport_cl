@@ -413,3 +413,4 @@ assets/piranportr/textures/item/us_twin_5inch_dp_gun_armor.png
 assets/piranportr/textures/item/us_twin_5inch_dp_gun_armor_loaded.png
 assets/piranportr/textures/item/us_twin_5inch_gun_gunhouse.png
 assets/piranportr/textures/item/us_twin_5inch_gun_gunhouse_loaded.png
+assets/piranportr/textures/mob_effect/experience_boost.png

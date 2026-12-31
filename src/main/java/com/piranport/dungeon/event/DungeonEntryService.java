@@ -1,5 +1,7 @@
 package com.piranport.dungeon.event;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.advancement.ModAdvancements;
 import com.piranport.dungeon.block.DungeonLecternBlockEntity;
 import com.piranport.dungeon.data.CheckpointData;
@@ -153,6 +155,10 @@ public final class DungeonEntryService {
             return;
         }
 
+        if (!FOLLOWERS_ENABLED.get()) {
+            selected = List.of();
+            recruits = List.of();
+        }
         var followers = FollowerFormation.resolve(player, lecternPos, selected);
         if (followers == null) {
             FollowerFormation.report(player, "changed");

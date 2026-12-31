@@ -1,5 +1,7 @@
 package com.piranport.item;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.npc.follower.DungeonFollowerManager;
 import com.piranport.npc.follower.DeployedFollowers;
 import com.piranport.npc.follower.ShipGirlProgressionManager;
@@ -51,7 +53,7 @@ public final class ShipGirlCoreItem extends Item {
 
     @Override
     public boolean isEnchantable(ItemStack stack) {
-        return stack.has(ModDataComponents.SHIPGIRL_STATE.get())
+        return FOLLOWERS_ENABLED.get() && stack.has(ModDataComponents.SHIPGIRL_STATE.get())
                 && !com.piranport.skill.SkillEnchantments.hasSkill(stack);
     }
 
@@ -89,6 +91,10 @@ public final class ShipGirlCoreItem extends Item {
     }
 
     public static boolean deploy(ServerPlayer player, ItemStack stack, BlockPos pos) {
+        if (!FOLLOWERS_ENABLED.get()) {
+            player.displayClientMessage(Component.translatable("message.piranportr.followers_disabled"), true);
+            return false;
+        }
         ServerLevel level = player.serverLevel();
         if (!level.dimension().equals(Level.OVERWORLD) || !player.isAlive() || player.isSpectator()) return false;
         CompoundTag data = ownedState(player, stack);

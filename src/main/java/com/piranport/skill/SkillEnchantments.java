@@ -1,5 +1,7 @@
 package com.piranport.skill;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.combat.TransformationManager;
 import com.piranport.item.ShipCoreItem;
 import com.piranport.item.ShipGirlCoreItem;
@@ -31,7 +33,7 @@ public final class SkillEnchantments {
     }
 
     public static boolean isCarrier(ItemStack stack) {
-        return stack.getItem() instanceof ShipCoreItem || stack.getItem() instanceof ShipGirlCoreItem;
+        return stack.getItem() instanceof ShipCoreItem || FOLLOWERS_ENABLED.get() && stack.getItem() instanceof ShipGirlCoreItem;
     }
 
     public static boolean hasSkill(ItemStack stack) {
@@ -46,7 +48,7 @@ public final class SkillEnchantments {
         ItemEnchantments enchantments;
         if (entity instanceof Player player && player.isAlive() && !player.isSpectator()) {
             enchantments = TransformationManager.findTransformedCore(player).getEnchantments();
-        } else if (entity instanceof ShipGirlEntity girl && girl.isAlive()) {
+        } else if (entity instanceof ShipGirlEntity girl && FOLLOWERS_ENABLED.get() && girl.isAlive()) {
             enchantments = girl.growthEnchantments();
         } else {
             return null;

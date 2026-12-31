@@ -1,5 +1,7 @@
 package com.piranport.server;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.PiranPort;
 import com.piranport.dungeon.network.CaptureProgressPayload;
 import com.piranport.aviation.AircraftIndex;
@@ -68,6 +70,11 @@ public class ServerGameEvents {
     /** 每 tick 驱动地牢脚本 */
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
+        if (!FOLLOWERS_ENABLED.get()) com.piranport.npc.follower.FollowerSummonPool.clear();
+        // 重新开启后仍要交付之前因离线或满包而暂存的核心。
+        if (event.getServer().getTickCount() % 20 == 0) {
+            com.piranport.npc.follower.DeployedFollowers.get(event.getServer()).deliverReturns(event.getServer());
+        }
         // 死亡/移除/未加载的目标必须同时从服务端锁定列表和客户端 HUD 清掉。
         // 判定统一走 FireControlTargetState：Boss 死亡后还有下沉动画，只判 isRemoved()
         // 会在这段窗口里继续把尸体当成火控目标。

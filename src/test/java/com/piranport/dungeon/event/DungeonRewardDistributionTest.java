@@ -7,6 +7,8 @@ import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
+import com.piranport.registry.ModDataComponents;
+import com.piranport.terminal.TerminalParameters;
 import com.piranport.testsupport.ModRegistryFixture;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -31,6 +33,37 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("mc-bootstrap")
 class DungeonRewardDistributionTest {
+    @Test void followerSwitchControlsBothCoreAwardsWithoutTouchingOtherLoot() {
+        var owner = UUID.randomUUID();
+        var random = RandomSource.create(123);
+        var loot = new java.util.ArrayList<ItemStack>();
+        var material = new ItemStack(Items.IRON_INGOT, 3);
+        loot.add(material);
+        try {
+            TerminalParameters.apply(Map.of(), 0);
+            MainlineRewardService.addFollowerCores("1-1", owner, random, 1, loot);
+            MainlineRewardService.addFollowerCores("7-5", owner, random, 2, loot);
+            assertEquals(List.of(material), loot);
+            TerminalParameters.apply(Map.of("global.followers.enabled", "true"), 1);
+            MainlineRewardService.addFollowerCores("1-1", owner, random, 1, loot);
+            assertEquals(2, loot.size());
+            MainlineRewardService.addFollowerCores("7-5", owner, random, 2, loot);
+            assertEquals(6, loot.size());
+            var ids = new HashSet<UUID>();
+            for (int i = 1; i < loot.size(); i++) {
+                var state = loot.get(i).get(ModDataComponents.SHIPGIRL_STATE.get()).copyTag();
+                assertEquals(owner, state.getUUID("Owner"));
+                assertTrue(ids.add(state.getUUID("Identity")));
+                if (i == 3 || i == 5) assertEquals(com.piranport.npc.shipgirl.ShipGirlRoster.PACHINA.id(), state.getString("Character"));
+            }
+            TerminalParameters.apply(Map.of("global.followers.enabled", "false"), 2);
+            MainlineRewardService.addFollowerCores("7-5", owner, random, 1, loot);
+            assertEquals(6, loot.size());
+        } finally {
+            TerminalParameters.clearServer();
+        }
+    }
+
     @Test void goldenCatHasOneRationAndOneShellRewardWithOrWithoutLife() {
         assertEquals(Map.of("piranportr:exp_shell", 16, "minecraft:bread", 16),
                 MainlineRewardService.goldenCatRewards(false));

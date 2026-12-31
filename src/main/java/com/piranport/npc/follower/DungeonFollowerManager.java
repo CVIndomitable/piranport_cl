@@ -1,5 +1,7 @@
 package com.piranport.npc.follower;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.dungeon.event.DungeonEventHandler;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
@@ -24,6 +26,7 @@ public final class DungeonFollowerManager {
     private DungeonFollowerManager() {}
 
     public static List<ShipGirlEntity> getFollowers(ServerLevel level, UUID instanceId, UUID owner) {
+        if (!FOLLOWERS_ENABLED.get()) return List.of();
         return List.copyOf(level.getEntities(ModEntityTypes.SHIP_GIRL.get(), girl ->
                 girl.isAlive() && instanceId.equals(girl.getFollowerInstance()) && owner.equals(girl.getFollowerOwner())));
     }
@@ -37,6 +40,7 @@ public final class DungeonFollowerManager {
     }
 
     public static List<ShipGirlEntity> ownedOutsideDungeon(ServerPlayer player, int radius) {
+        if (!FOLLOWERS_ENABLED.get()) return List.of();
         return List.copyOf(player.serverLevel().getEntities(ModEntityTypes.SHIP_GIRL.get(), girl ->
                 girl.isAlive() && girl.isRaisedFollower() && girl.getFollowerInstance() == null
                         && girl.isFollowingOrder() && player.getUUID().equals(girl.getFollowerOwner())
@@ -45,6 +49,7 @@ public final class DungeonFollowerManager {
 
     public static void moveToNode(ServerLevel dungeon, DungeonInstance instance,
                                   List<ShipGirlEntity> followers, Vec3 previous, BlockPos spawn, GlobalPos anchor) {
+        if (!FOLLOWERS_ENABLED.get()) return;
         for (ShipGirlEntity girl : followers) {
             if (girl.hasEmptyGrowthFuel() || !girl.isFollowingOrder()) continue;
             Vec3 offset = girl.position().subtract(previous);

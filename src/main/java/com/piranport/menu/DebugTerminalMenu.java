@@ -1,5 +1,7 @@
 package com.piranport.menu;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.config.ConfigToolPermissions;
 import com.piranport.item.ShipGirlCoreItem;
 import com.piranport.npc.shipgirl.ShipGirlRoster;
@@ -45,7 +47,7 @@ public class DebugTerminalMenu extends AbstractContainerMenu {
     public boolean clickMenuButton(Player player, int button) {
         if (!(player instanceof net.minecraft.server.level.ServerPlayer sp)
                 || !stillValid(sp)) return false;
-        if (button == GIVE_CORE && admin) {
+        if (button == GIVE_CORE && admin && FOLLOWERS_ENABLED.get()) {
             if (sp.getInventory().getFreeSlot() < 0) {
                 sp.displayClientMessage(Component.translatable("gui.piranportr.debug_terminal.core_full"), true);
                 return false;

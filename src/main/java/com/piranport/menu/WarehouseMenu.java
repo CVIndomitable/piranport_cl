@@ -1,5 +1,7 @@
 package com.piranport.menu;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.artillery.ArtilleryItem;
 import com.piranport.combat.TransformationManager;
 import com.piranport.config.ModCommonConfig;
@@ -48,7 +50,10 @@ public final class WarehouseMenu extends AbstractContainerMenu {
         event.setCanceled(true);
         event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
         if (event.getEntity() instanceof ServerPlayer p && !p.isSpectator() && p.isAlive()
-                && p.level().dimension() == Level.OVERWORLD && p.canInteractWithBlock(event.getPos(), 0)) open(p, event.getPos());
+                && p.level().dimension() == Level.OVERWORLD && p.canInteractWithBlock(event.getPos(), 0)) {
+            // 关闭舰队整备时，仓库仍可存取已有装备和舰娘核心。
+            open(p, FOLLOWERS_ENABLED.get() ? event.getPos() : null);
+        }
     }
 
     public static WarehouseMenu fromNetwork(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
@@ -72,7 +77,7 @@ public final class WarehouseMenu extends AbstractContainerMenu {
 
     @Override public boolean stillValid(Player player) {
         return player == inventory.player && player.isAlive() && !player.isSpectator()
-                && (station == null || player.level().dimension() == Level.OVERWORLD
+                && (station == null || FOLLOWERS_ENABLED.get() && player.level().dimension() == Level.OVERWORLD
                 && player.canInteractWithBlock(station, 0) && player.level().getBlockState(station).is(ModBlocks.FLEET_STATION.get()));
     }
 

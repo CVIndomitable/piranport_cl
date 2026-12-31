@@ -1,5 +1,7 @@
 package com.piranport.dungeon.event;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.key.DungeonKeyItem;
 import com.piranport.registry.DungeonKeyItems;
@@ -291,15 +293,7 @@ public final class MainlineRewardService {
             if (!skill.isEmpty()) giveScaled(player, scale, skill, result);
         }
 
-        var character = com.piranport.npc.shipgirl.ShipGirlRoster.roll(player.getRandom());
-        // 每枚核心必须有独立身份，复制物品组件会使两个随从共享同一个 UUID。
-        for (int i = 0; i < RewardDispatcher.quantity(1, scale); i++) {
-            giveStack(player, com.piranport.item.ShipGirlCoreItem.create(character, player.getUUID()), result);
-            if ("7-5".equals(stageId)) {
-                giveStack(player, com.piranport.item.ShipGirlCoreItem.create(
-                        com.piranport.npc.shipgirl.ShipGirlRoster.PACHINA, player.getUUID()), result);
-            }
-        }
+        addFollowerCores(stageId, player.getUUID(), player.getRandom(), scale, result);
 
         // 材料包：从本章池独立抽 2 次，允许重复。
         List<Amount> pool = MATERIAL_POOLS.get(chapter);
@@ -406,6 +400,20 @@ public final class MainlineRewardService {
             int batch = Math.min(count, stack.getMaxStackSize());
             giveStack(player, stack.copyWithCount(batch), result);
             count -= batch;
+        }
+    }
+
+    static void addFollowerCores(String stageId, java.util.UUID owner, RandomSource random,
+                                 double scale, List<ItemStack> result) {
+        if (!FOLLOWERS_ENABLED.get()) return;
+        var character = com.piranport.npc.shipgirl.ShipGirlRoster.roll(random);
+        // 每枚核心必须有独立身份，复制物品组件会使两个随从共享同一个 UUID。
+        for (int i = 0; i < RewardDispatcher.quantity(1, scale); i++) {
+            result.add(com.piranport.item.ShipGirlCoreItem.create(character, owner));
+            if ("7-5".equals(stageId)) {
+                result.add(com.piranport.item.ShipGirlCoreItem.create(
+                        com.piranport.npc.shipgirl.ShipGirlRoster.PACHINA, owner));
+            }
         }
     }
 

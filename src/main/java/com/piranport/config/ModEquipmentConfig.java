@@ -824,8 +824,12 @@ public final class ModEquipmentConfig {
     // 默认值全部 = 下沉前的写死值，纯重构、行为等价。键：global.<target>.*，group=ship_girl
     // 使其归入终端「NPC舰娘」分类。
 
+    /** 存档级开关。关闭时保留既有核心，暂停永久与临时随从。 */
+    public static final TerminalConfigValue<Boolean> FOLLOWERS_ENABLED =
+            TerminalConfigValue.bool("ship_girl", "followers", "enabled", false);
+
     // ---- 养成曲线（target=follower_progression）----
-    /** 每名玩家携带位上限。默认 2。养成本与副本携带位共用此值，避免两处漂移。 */
+    /** 每名玩家可同时放出的养成随从上限。副本另有五个私有编制位。 */
     public static final TerminalConfigValue<Integer> FOLLOW_PROGRESSION_MAX_FOLLOWERS =
             TerminalConfigValue.integer("ship_girl", "follower_progression", "max_followers", 5, 0, 64);
     /** 舰娘等级上限。默认 50。 */

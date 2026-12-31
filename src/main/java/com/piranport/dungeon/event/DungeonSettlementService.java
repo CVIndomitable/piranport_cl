@@ -1,5 +1,7 @@
 package com.piranport.dungeon.event;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.advancement.ModAdvancements;
 import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
@@ -44,6 +46,7 @@ public final class DungeonSettlementService {
     }
 
     static void captureStartingFollowers(ServerLevel level, DungeonInstance instance, NodeData node) {
+        if (!FOLLOWERS_ENABLED.get()) return;
         long tile = com.piranport.dungeon.instance.DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()));
         var ids = level.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(), follower ->
                 follower.isAlive() && follower.isRaisedFollower() && instance.getInstanceId().equals(follower.getFollowerInstance())
@@ -65,26 +68,8 @@ public final class DungeonSettlementService {
         DungeonSavedData first = DungeonSavedData.get(l);
 
         DungeonRewardRaft.settle(l, i, s, n, exitAnchor, completes);
-        int followerXp = switch (s.stageId()) {
-            case "goldencatcat" -> 200;
-            default -> {
-                String[] number = s.stageId().split("-");
-                if (number.length != 2 || !s.stageId().matches("[1-7]-[1-5]")) yield 0;
-                int chapter = Integer.parseInt(number[0]);
-                int stage = Integer.parseInt(number[1]);
-                yield 30 + 10 * (chapter - 1) + (chapter >= 6 ? 5 : 0) + 5 * (stage - 1);
-            }
-        };
         long tile = com.piranport.dungeon.instance.DungeonNodeBoundary.tile(i.getNodeSpawnPos(n.nodeId()));
-        for (var girl : l.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(), follower ->
-                follower.isAlive() && follower.isRaisedFollower() && i.getInstanceId().equals(follower.getFollowerInstance())
-                        && com.piranport.dungeon.instance.DungeonNodeBoundary.tile(follower.blockPosition()) == tile)) {
-            if (com.piranport.npc.follower.DungeonFollowerManager.isHeavilyDamaged(girl)) continue;
-            if (d.startedWithFollower(i.getInstanceId(), n.nodeId(), girl.getUUID())) {
-                girl.awardGrowthExperience(followerXp);
-                girl.addGrowthRapport(0.1);
-            }
-        }
+        if (FOLLOWERS_ENABLED.get()) settleFollowers(l, i, s, n, d, tile);
         // 拾取者与最终战参与者可以是不同玩家。
         for (ServerPlayer p : m.getPresentPlayers(i, l.getServer())) {
             if (!p.isAlive() || p.isSpectator()) continue;
@@ -105,6 +90,29 @@ public final class DungeonSettlementService {
                     s.displayName(), n.label(), firstClear));
         }
         return SettlementResult.SETTLED;
+    }
+
+    private static void settleFollowers(ServerLevel l, DungeonInstance i, StageData s, NodeData n,
+                                        DungeonSettlementData d, long tile) {
+        int followerXp = switch (s.stageId()) {
+            case "goldencatcat" -> 200;
+            default -> {
+                String[] number = s.stageId().split("-");
+                if (number.length != 2 || !s.stageId().matches("[1-7]-[1-5]")) yield 0;
+                int chapter = Integer.parseInt(number[0]);
+                int stage = Integer.parseInt(number[1]);
+                yield 30 + 10 * (chapter - 1) + (chapter >= 6 ? 5 : 0) + 5 * (stage - 1);
+            }
+        };
+        for (var girl : l.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(), follower ->
+                follower.isAlive() && follower.isRaisedFollower() && i.getInstanceId().equals(follower.getFollowerInstance())
+                        && com.piranport.dungeon.instance.DungeonNodeBoundary.tile(follower.blockPosition()) == tile)) {
+            if (com.piranport.npc.follower.DungeonFollowerManager.isHeavilyDamaged(girl)) continue;
+            if (d.startedWithFollower(i.getInstanceId(), n.nodeId(), girl.getUUID())) {
+                girl.awardGrowthExperience(followerXp);
+                girl.addGrowthRapport(0.1);
+            }
+        }
     }
 
     static boolean participated(boolean completes, long finalTile, long playerTile) {

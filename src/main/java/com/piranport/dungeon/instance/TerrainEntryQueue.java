@@ -1,5 +1,7 @@
 package com.piranport.dungeon.instance;
 
+import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
+
 import com.piranport.dungeon.DungeonConstants;
 import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.data.NodeData;
@@ -18,7 +20,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 
@@ -69,10 +70,17 @@ public final class TerrainEntryQueue extends SavedData {
         ServerLevel dungeon = server.getLevel(com.piranport.dungeon.event.DungeonEventHandler.DUNGEON_DIMENSION);
         if (dungeon == null) return;
         boolean changed = false;
-        Iterator<Request> it = requests.iterator();
+        var it = requests.listIterator();
         List<Request> ready = new ArrayList<>();
         while (it.hasNext()) {
             Request request = it.next();
+            // 生成地形期间关闭随从，保留入场请求，取消未支付的征召。再开也不能沿用旧订单扣费。
+            if (!FOLLOWERS_ENABLED.get() && (!request.followers().isEmpty() || !request.recruits().isEmpty())) {
+                request = new Request(request.player(), request.lectern(), request.dimension(), request.instance(),
+                        request.node(), request.checkpoint(), List.of(), List.of());
+                it.set(request);
+                changed = true;
+            }
             ServerPlayer player = server.getPlayerList().getPlayer(request.player());
             if (player == null || !player.isAlive() || player.isSpectator()
                     || !player.level().dimension().location().toString().equals(request.dimension())

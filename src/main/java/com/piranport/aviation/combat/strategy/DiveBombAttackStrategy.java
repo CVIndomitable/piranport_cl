@@ -143,7 +143,7 @@ public final class DiveBombAttackStrategy implements AttackStrategy {
             context.setRemainingAmmo(0);
             context.setHasFired(true);
             // 投弹当 tick 就换成上仰速度：否则外层还会用上一 tick 的下冲速度再走一步，
-            // 低空投弹时这一步正好把飞机推进水里。自主机下一 tick 即销毁，这一步就是它最后的姿态。
+            // 低空投弹时这一步正好把飞机推进水里。
             pullUp(context);
             return;
         }

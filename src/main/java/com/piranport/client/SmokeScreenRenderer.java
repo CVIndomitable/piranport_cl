@@ -9,8 +9,12 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
 
@@ -26,9 +30,10 @@ import org.joml.Matrix4f;
  */
 public class SmokeScreenRenderer implements BlockEntityRenderer<SmokeScreenBlockEntity> {
 
-    private static final float SMOKE_R = 0.7f;
-    private static final float SMOKE_G = 0.7f;
-    private static final float SMOKE_B = 0.7f;
+    // 方块模型的烟幕贴图全透明。使用图集中的白色精灵，让顶点颜色决定灰度和透明度。
+    static final Material SMOKE_MATERIAL = new Material(InventoryMenu.BLOCK_ATLAS,
+            ResourceLocation.fromNamespaceAndPath("neoforge", "white"));
+    private static final float SMOKE_GRAY = 0.7f;
     private static final float ALPHA_INSIDE = 0.25f;
     private static final float ALPHA_OUTSIDE = 1.0f;
 
@@ -52,13 +57,15 @@ public class SmokeScreenRenderer implements BlockEntityRenderer<SmokeScreenBlock
             lastCheckTick = currentTick;
         }
 
-        float alpha = cachedInsideSmoke ? ALPHA_INSIDE : ALPHA_OUTSIDE;
+        renderSmoke(buffer.getBuffer(RenderType.translucent()), SMOKE_MATERIAL.sprite(),
+                poseStack.last().pose(), cachedInsideSmoke, packedLight);
+    }
 
-        VertexConsumer consumer = buffer.getBuffer(RenderType.translucent());
-        Matrix4f pose = poseStack.last().pose();
-
-        renderCubeFaces(consumer, pose, SMOKE_R, SMOKE_G, SMOKE_B, alpha,
-                packedLight, packedOverlay);
+    static void renderSmoke(VertexConsumer consumer, TextureAtlasSprite white, Matrix4f pose,
+                            boolean insideSmoke, int light) {
+        // 半透明层绑定整张方块图集，必须把立方体的局部 UV 映射到白色精灵内。
+        SimpleEntityRenderShapes.renderCuboid(white.wrap(consumer), pose, 0, 0, 0, 1, 1, 1,
+                SMOKE_GRAY, SMOKE_GRAY, SMOKE_GRAY, insideSmoke ? ALPHA_INSIDE : ALPHA_OUTSIDE, light);
     }
 
     /**
@@ -72,80 +79,6 @@ public class SmokeScreenRenderer implements BlockEntityRenderer<SmokeScreenBlock
                 playerPos.offset(-1, 0, -1),
                 playerPos.offset(1, 1, 1)
         ).anyMatch(pos -> level.getBlockState(pos).is(ModBlocks.SMOKE_SCREEN.get()));
-    }
-
-    /**
-     * 渲染立方体的 6 个面。顶点顺序遵循逆时针绕序（从面外侧看）。
-     */
-    private void renderCubeFaces(VertexConsumer consumer, Matrix4f pose,
-                                 float r, float g, float b, float alpha,
-                                 int light, int overlay) {
-        // 下面 (Y-)
-        addQuad(consumer, pose,
-                0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1,
-                r, g, b, alpha, 0, -1, 0, light, overlay);
-
-        // 上面 (Y+)
-        addQuad(consumer, pose,
-                0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0,
-                r, g, b, alpha, 0, 1, 0, light, overlay);
-
-        // 南面 (Z+)
-        addQuad(consumer, pose,
-                0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1,
-                r, g, b, alpha, 0, 0, 1, light, overlay);
-
-        // 北面 (Z-)
-        addQuad(consumer, pose,
-                0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 0,
-                r, g, b, alpha, 0, 0, -1, light, overlay);
-
-        // 西面 (X-)
-        addQuad(consumer, pose,
-                0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0,
-                r, g, b, alpha, -1, 0, 0, light, overlay);
-
-        // 东面 (X+)
-        addQuad(consumer, pose,
-                1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1,
-                r, g, b, alpha, 1, 0, 0, light, overlay);
-    }
-
-    private static void addQuad(VertexConsumer consumer, Matrix4f pose,
-                                float x1, float y1, float z1,
-                                float x2, float y2, float z2,
-                                float x3, float y3, float z3,
-                                float x4, float y4, float z4,
-                                float r, float g, float b, float alpha,
-                                float nx, float ny, float nz,
-                                int light, int overlay) {
-        consumer.addVertex(pose, x1, y1, z1)
-                .setColor(r, g, b, alpha)
-                .setUv(0, 0)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(nx, ny, nz);
-
-        consumer.addVertex(pose, x2, y2, z2)
-                .setColor(r, g, b, alpha)
-                .setUv(1, 0)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(nx, ny, nz);
-
-        consumer.addVertex(pose, x3, y3, z3)
-                .setColor(r, g, b, alpha)
-                .setUv(1, 1)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(nx, ny, nz);
-
-        consumer.addVertex(pose, x4, y4, z4)
-                .setColor(r, g, b, alpha)
-                .setUv(0, 1)
-                .setOverlay(overlay)
-                .setLight(light)
-                .setNormal(nx, ny, nz);
     }
 
     @Override

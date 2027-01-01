@@ -104,16 +104,13 @@ class BattleReportFeedTest {
             }, Weapon.SHELL, flag, 67, 0, 255);
             assertTrue(finishes.add(Arrays.toString(icon)));
             if (flag == BattleReportPayload.SUNK) {
-                // 两端翘起，断口下沉且不相连，底部没有海面。
-                for (int y = 2; y < 18; y++) {
-                    assertNotEquals(0xfff4d6, icon[y * 32 + 15] & 0xffffff);
-                    assertNotEquals(0xfff4d6, icon[y * 32 + 16] & 0xffffff);
+                // 船底每向下一个像素就向右一个像素，水位处船身连续，下面留空。
+                for (int step = 0; step <= 7; step++) {
+                    int edge = (9 + step) * 32 + 8 + step;
+                    assertEquals(0xfff4d6, icon[edge] & 0xffffff);
+                    assertNotEquals(0xfff4d6, icon[edge - 1] & 0xffffff);
                 }
-                for (int x : List.of(8, 23)) {
-                    assertEquals(0xfff4d6, icon[10 * 32 + x] & 0xffffff);
-                    assertNotEquals(0xfff4d6, icon[16 * 32 + x] & 0xffffff);
-                }
-                for (int x : List.of(14, 17)) assertEquals(0xfff4d6, icon[16 * 32 + x] & 0xffffff);
+                for (int x = 15; x < 24; x++) assertEquals(0xfff4d6, icon[16 * 32 + x] & 0xffffff);
                 for (int x = 8; x < 24; x++) assertNotEquals(0xfff4d6, icon[17 * 32 + x] & 0xffffff);
             }
         }

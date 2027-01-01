@@ -102,6 +102,10 @@ public class AircraftItem extends Item {
                             "tooltip.piranportr.aircraft_type."
                                     + definition.aircraftClass().getSerializedName())
                     .withStyle(net.minecraft.ChatFormatting.GOLD));
+            if (definition.isFighterBomber()) {
+                tooltipComponents.add(Component.translatable("tooltip.piranportr.fighter_bomber_sortie")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
             if (ClientHooks.isClient() && ClientHooks.hasShiftDown()) {
                 if (stats.damage() > 0) {
                     tooltipComponents.add(Component.translatable("tooltip.piranportr.aircraft_damage",

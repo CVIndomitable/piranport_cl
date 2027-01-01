@@ -80,7 +80,7 @@ public final class TerminalParameterCatalog {
         for (AircraftDefinition a : AircraftDefinitionService.snapshot().values()) {
             String target = a.id().toString();
             add(specs, "aircraft", target, "fuel_capacity", a.fuelCapacity(), 1, 100000);
-            add(specs, "aircraft", target, "ammo_capacity", a.ammoCapacity(), 0, 100000);
+            if (!a.isFighterBomber()) add(specs, "aircraft", target, "ammo_capacity", a.ammoCapacity(), 0, 100000);
             add(specs, "aircraft", target, "panel_damage", a.panelDamage(), 0, 10000);
             add(specs, "aircraft", target, "panel_speed", a.panelSpeed(), 0.01, 100);
             add(specs, "aircraft", target, "weight", a.weight(), 0, 100000);

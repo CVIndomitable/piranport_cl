@@ -114,7 +114,7 @@ final class WeaponLessons {
             return switch (definition.attackProfile()) {
                 case GUN -> WeaponTopic.FIGHTER;
                 case ROCKET -> WeaponTopic.AIR_ROCKET;
-                case DIVE_BOMB -> WeaponTopic.DIVE;
+                case FIGHTER_BOMBER, DIVE_BOMB -> WeaponTopic.DIVE;
                 case LEVEL_BOMB -> WeaponTopic.LEVEL;
                 case TORPEDO -> WeaponTopic.AIR_TORPEDO;
                 case DEPTH_CHARGE -> WeaponTopic.AIR_ASW;

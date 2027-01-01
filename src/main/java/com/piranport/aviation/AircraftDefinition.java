@@ -128,6 +128,19 @@ public record AircraftDefinition(
         }
     }
 
+    public boolean isFighterBomber() {
+        return attackProfile == AttackProfile.FIGHTER_BOMBER;
+    }
+
+    public boolean isAirPatrol(int remainingAmmo) {
+        return isFighterBomber() && remainingAmmo <= 0;
+    }
+
+    /** 旧零战曾保存 64 发机枪弹药。战轰只携带一枚航弹，不能继承旧弹匣。 */
+    public int restoredAmmo(int savedCapacity, int remaining) {
+        return isFighterBomber() && savedCapacity > 1 ? 0 : remaining;
+    }
+
     /** Whether this definition consumes a manually loaded payload before launch. */
     public boolean requiresPayload() {
         return payloadItem != null;
@@ -150,7 +163,7 @@ public record AircraftDefinition(
 
     /** Whether the aircraft is a pure attack aircraft (payload, no guns). */
     public boolean isPayloadAttacker() {
-        return !usesGunAttack() && requiresPayload();
+        return !isFighterBomber() && !usesGunAttack() && requiresPayload();
     }
 
     public boolean isRecon() {
@@ -190,6 +203,8 @@ public record AircraftDefinition(
             case FIGHTER -> (attackProfile == AttackProfile.GUN || attackProfile == AttackProfile.NONE)
                     && payloadItem == null;
             case ROCKET_FIGHTER -> attackProfile == AttackProfile.ROCKET && payloadItem == null;
+            case FIGHTER_BOMBER -> attackProfile == AttackProfile.FIGHTER_BOMBER
+                    && isPayload(payloadItem, "aerial_bomb");
             case DIVE_BOMBER -> attackProfile == AttackProfile.DIVE_BOMB
                     && isPayload(payloadItem, "aerial_bomb");
             case LEVEL_BOMBER -> attackProfile == AttackProfile.LEVEL_BOMB
@@ -223,7 +238,8 @@ public record AircraftDefinition(
 
     public enum AttackProfile implements StringRepresentable {
         NONE("none"), GUN("gun"), ROCKET("rocket"), DIVE_BOMB("dive_bomb"),
-        LEVEL_BOMB("level_bomb"), TORPEDO("torpedo"), DEPTH_CHARGE("depth_charge");
+        LEVEL_BOMB("level_bomb"), TORPEDO("torpedo"), DEPTH_CHARGE("depth_charge"),
+        FIGHTER_BOMBER("fighter_bomber");
 
         public static final Codec<AttackProfile> CODEC =
                 StringRepresentable.fromEnum(AttackProfile::values);

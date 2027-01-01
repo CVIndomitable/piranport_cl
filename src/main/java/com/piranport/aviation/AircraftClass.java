@@ -19,7 +19,8 @@ public enum AircraftClass implements StringRepresentable {
     LEVEL_BOMBER("level_bomber"),
     TORPEDO_BOMBER("torpedo_bomber"),
     ASW("asw"),
-    RECON("recon");
+    RECON("recon"),
+    FIGHTER_BOMBER("fighter_bomber");
 
     public static final Codec<AircraftClass> CODEC = StringRepresentable.fromEnum(AircraftClass::values);
 
@@ -47,7 +48,7 @@ public enum AircraftClass implements StringRepresentable {
         return switch (this) {
             case FIGHTER, RECON -> 60;
             case ROCKET_FIGHTER, ASW -> 80;
-            case DIVE_BOMBER, TORPEDO_BOMBER -> 100;
+            case FIGHTER_BOMBER, DIVE_BOMBER, TORPEDO_BOMBER -> 100;
             case LEVEL_BOMBER -> 160;
         };
     }

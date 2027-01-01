@@ -1,6 +1,6 @@
 {
-  "aircraft_class": "dive_bomber",
-  "attack_profile": "dive_bomb",
+  "aircraft_class": "fighter_bomber",
+  "attack_profile": "fighter_bomber",
   "payload_item": "piranportr:aerial_bomb",
   "visual_id": "firefly_as_mk5",
   "nation": "gb",

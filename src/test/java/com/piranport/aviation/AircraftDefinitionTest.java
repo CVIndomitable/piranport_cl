@@ -201,6 +201,21 @@ class AircraftDefinitionTest {
                                 resource + ": " + message))
                         .withId(definitionId);
                 assertEquals(definitionId, definition.id());
+                boolean fighterBomber = id.equals("zero_model52") || id.equals("firefly_as_mk5");
+                assertEquals(fighterBomber, definition.isFighterBomber(), id);
+                if (fighterBomber) {
+                    assertEquals(AircraftClass.FIGHTER_BOMBER, definition.aircraftClass());
+                    assertEquals("piranportr:aerial_bomb", definition.payloadItem().toString());
+                    assertEquals(1, definition.ammoCapacity());
+                    assertEquals(100, definition.aircraftClass().prepTimeTicks());
+                    assertFalse(definition.canCarryNuclearBomb());
+                    assertEquals(1, definition.restoredAmmo(1, 1));
+                    assertTrue(definition.isAirPatrol(definition.restoredAmmo(1, 0)));
+                    assertTrue(definition.isAirPatrol(definition.restoredAmmo(64, 64)));
+                    assertFalse(definition.usesBulletAttack());
+                    assertTrue(AircraftSortieReadiness.needsPayload(definition,
+                            AircraftState.EMPTY.withCurrentFuel(definition.fuelCapacity())));
+                }
                 assertTrue(seen.add(definition.id()), "duplicate aircraft id: " + definition.id());
                 assertTrue(definition.health() > 0);
                 assertTrue(definition.attackCooldown() > 0);

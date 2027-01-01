@@ -86,6 +86,7 @@ class AircraftCombatServiceTest {
         AircraftClass type = switch (profile) {
             case GUN -> AircraftClass.FIGHTER;
             case ROCKET -> AircraftClass.ROCKET_FIGHTER;
+            case FIGHTER_BOMBER -> AircraftClass.FIGHTER_BOMBER;
             case DIVE_BOMB -> AircraftClass.DIVE_BOMBER;
             case LEVEL_BOMB -> AircraftClass.LEVEL_BOMBER;
             case TORPEDO -> AircraftClass.TORPEDO_BOMBER;
@@ -94,14 +95,14 @@ class AircraftCombatServiceTest {
         };
         ResourceLocation payload = switch (type) {
             case TORPEDO_BOMBER -> ResourceLocation.parse("piranportr:aerial_torpedo");
-            case DIVE_BOMBER, LEVEL_BOMBER -> ResourceLocation.parse("piranportr:aerial_bomb");
+            case FIGHTER_BOMBER, DIVE_BOMBER, LEVEL_BOMBER -> ResourceLocation.parse("piranportr:aerial_bomb");
             case ASW -> ResourceLocation.parse("piranportr:depth_charge");
             default -> null;
         };
         String visual = switch (type) {
             case FIGHTER -> "fighter";
             case ROCKET_FIGHTER -> "rocket_fighter";
-            case DIVE_BOMBER -> "dive_bomber";
+            case FIGHTER_BOMBER, DIVE_BOMBER -> "dive_bomber";
             case LEVEL_BOMBER -> "level_bomber";
             case TORPEDO_BOMBER -> "torpedo_bomber";
             case ASW -> "asw";

@@ -63,7 +63,7 @@ public final class AircraftItems {
     /** SBD（轰炸）— 1/咬+俯冲轰炸12, HP5, 64节 */
     public static final DeferredItem<AircraftItem> SBD_DAUNTLESS = aircraft("sbd_dauntless");
 
-    /** 萤火虫AS.MK5（轰炸）— 2/咬+俯冲轰炸14, HP5, 64节 */
+    /** 萤火虫 AS.MK5 — 战斗轰炸机，投弹后转为对空巡逻 */
     public static final DeferredItem<AircraftItem> FIREFLY_AS_MK5 = aircraft("firefly_as_mk5");
 
     /** 彗星（轰炸）— 俯冲轰炸18, HP4, 72节 */
@@ -86,7 +86,7 @@ public final class AircraftItems {
     /** 海喷火 — 3/咬, HP5, 80节 */
     public static final DeferredItem<AircraftItem> SEAFIRE = aircraft("seafire");
 
-    /** 零战五二型 — 2/咬, HP5, 80节 */
+    /** 零战五二型 — 战斗轰炸机，投弹后转为对空巡逻 */
     public static final DeferredItem<AircraftItem> ZERO_MODEL52 = aircraft("zero_model52");
 
     /** F4F野猫 — 2/咬, HP5, 72节 */

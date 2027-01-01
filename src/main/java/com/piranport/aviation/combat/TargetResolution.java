@@ -103,7 +103,9 @@ public final class TargetResolution {
                 TargetResolution::isAirborneTarget,
                 Entity.class);
         if (locked != null) return locked;
-        if (!FireControlManager.getTargets(owner.getUUID()).isEmpty()) return null;
+        // 战轰投弹后，尚存的对海锁定不能阻止护航。空中锁定仍然优先。
+        if (!ctx.definition().isAirPatrol(ctx.remainingAmmo())
+                && !FireControlManager.getTargets(owner.getUUID()).isEmpty()) return null;
         return autoSeek(ctx, Entity.class,
                 entity -> entity.isAlive() && entity != ctx.self()
                         && isAirborneTarget(entity)

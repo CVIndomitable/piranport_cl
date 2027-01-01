@@ -22,7 +22,9 @@ public final class DiveBombAttackStrategy implements AttackStrategy {
 
     @Override
     public void execute(AircraftAttackContext context, @Nullable Player owner) {
-        LivingEntity target = TargetResolution.resolveGroundTarget(context, owner);
+        LivingEntity target = context.definition().isFighterBomber()
+                ? TargetResolution.resolveGroundTarget(context, owner, entity -> !entity.isUnderWater())
+                : TargetResolution.resolveGroundTarget(context, owner);
         if (target == null) {
             // 目标中途消失时不能保留上一 tick 的下冲速度等回退计时——飞机会带着俯冲姿态
             // 继续往水里扎最多 AIRCRAFT_ATTACK_FALLBACK_TICKS 个 tick。

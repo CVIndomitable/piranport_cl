@@ -667,6 +667,7 @@ public class DebugTerminalScreen extends AbstractContainerScreen<DebugTerminalMe
         String type = switch (definition.aircraftClass()) {
             case FIGHTER -> "战斗机";
             case ROCKET_FIGHTER -> "火箭战斗机";
+            case FIGHTER_BOMBER -> "战斗轰炸机";
             case DIVE_BOMBER -> "俯冲轰炸机";
             case LEVEL_BOMBER -> "水平轰炸机";
             case TORPEDO_BOMBER -> "鱼雷机";

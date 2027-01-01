@@ -560,7 +560,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         }
 
         ResourceLocation payloadItem = getPayloadItemId();
-        if (!held.isEmpty() && payloadItem != null) {
+        if (!held.isEmpty() && payloadItem != null && !getResolvedDefinition().isFighterBomber()) {
             ResourceLocation heldId = net.minecraft.core.registries.BuiltInRegistries.ITEM
                     .getKey(held.getItem());
             // 核航弹是普通航弹的替代装填项（副本/08），只有白名单机型能手动补核航弹。
@@ -740,11 +740,12 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     }
 
     public boolean usesBulletAttack() {
-        return getResolvedDefinition().usesBulletAttack();
+        return getResolvedDefinition().usesBulletAttack() || getResolvedDefinition().isAirPatrol(remainingAmmo);
     }
 
     public boolean isPayloadAttacker() {
-        return getResolvedDefinition().isPayloadAttacker();
+        return getResolvedDefinition().isPayloadAttacker()
+                || getResolvedDefinition().isFighterBomber() && remainingAmmo > 0;
     }
 
     public boolean hasSonar() {
@@ -791,9 +792,17 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     @Override
     public float panelDamage() {
         Player owner = getOwner();
+        // 战轰的面板是航弹威力，对空采用零战原机枪基值。
+        float base = panelDamageBase;
+        if (getResolvedDefinition().isAirPatrol(remainingAmmo)) {
+            base = 2.0F;
+            if (isFollowerAircraft() && getFollowerCarrier() instanceof com.piranport.npc.shipgirl.ShipGirlEntity girl) {
+                base *= girl.getFollowerDamageScale();
+            }
+        }
         float damage = owner != null
-                ? ExperienceShellItem.applyAircraftPanelDamageBonus(owner, panelDamageBase)
-                : panelDamageBase;
+                ? ExperienceShellItem.applyAircraftPanelDamageBonus(owner, base)
+                : base;
         return isStrikeAircraft() && com.piranport.skill.SkillEnchantments.has(getSkillCarrier(), "multirole_carrier")
                 ? damage + 4 : damage;
     }
@@ -1114,6 +1123,8 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
 
         airtimeTicks = tag.getInt("AirtimeTicks");
         hasFired = tag.getBoolean("HasFired");
+        remainingAmmo = definition().restoredAmmo(ammoCapacity, remainingAmmo);
+        if (definition().isFighterBomber()) ammoCapacity = 1;
         stateTicks = tag.getInt("StateTicks");
         attackCooldown = tag.getInt("AttackCooldown");
         autoSeekDone = tag.getBoolean("AutoSeekDone");

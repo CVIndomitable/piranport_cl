@@ -3,6 +3,7 @@ package com.piranport.aviation.combat;
 import com.piranport.aviation.AircraftDefinition;
 import com.piranport.aviation.combat.strategy.DepthChargeAttackStrategy;
 import com.piranport.aviation.combat.strategy.DiveBombAttackStrategy;
+import com.piranport.aviation.combat.strategy.FighterBomberAttackStrategy;
 import com.piranport.aviation.combat.strategy.GunAttackStrategy;
 import com.piranport.aviation.combat.strategy.LevelBombAttackStrategy;
 import com.piranport.aviation.combat.strategy.NoneAttackStrategy;
@@ -65,6 +66,7 @@ public final class AttackStrategyRegistry {
         map.put(AircraftDefinition.AttackProfile.LEVEL_BOMB.id(), new LevelBombAttackStrategy());
         map.put(AircraftDefinition.AttackProfile.TORPEDO.id(), new TorpedoAttackStrategy());
         map.put(AircraftDefinition.AttackProfile.DEPTH_CHARGE.id(), new DepthChargeAttackStrategy());
+        map.put(AircraftDefinition.AttackProfile.FIGHTER_BOMBER.id(), new FighterBomberAttackStrategy());
         return Map.copyOf(map);
     }
 

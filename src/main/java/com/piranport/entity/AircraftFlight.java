@@ -191,11 +191,10 @@ final class AircraftFlight {
     }
 
     private static void tickCruising(AircraftEntity craft, @Nullable Player owner) {
-        if (owner != null) {
-            if (tryEngagePlayerTargets(craft, owner)) return;
-        } else if (tryEngageAutonomousTargets(craft)) {
-            return;
-        }
+        // hasFired 在投弹时置位，随存档保存。先回到当前编队的盘旋区，再允许接战。
+        boolean regrouping = craft.hasFired && craft.definition().isAirPatrol(craft.remainingAmmo);
+        if (!regrouping && (owner != null ? tryEngagePlayerTargets(craft, owner)
+                : tryEngageAutonomousTargets(craft))) return;
 
         if (owner != null && craft.patrolCenter != null && craft.patrolUntil >= craft.level().getGameTime()) {
             orbit(craft, craft.patrolCenter, craft.patrolCenter.y, craft.patrolRadius);
@@ -224,6 +223,10 @@ final class AircraftFlight {
     }
 
     private static void orbit(AircraftEntity craft, Vec3 center, double targetY, double radius) {
+        if (craft.hasFired && craft.definition().isAirPatrol(craft.remainingAmmo)
+                && insidePatrolArea(craft.position(), center, targetY, radius)) {
+            craft.hasFired = false;
+        }
         double phase = craft.phaseSpeedCoefficient();
         craft.orbitAngle += craft.panelSpeed()
                 * ModEquipmentConfig.AIRCRAFT_ORBIT_ANGULAR_RATE.get() * phase;
@@ -238,13 +241,18 @@ final class AircraftFlight {
                 : Vec3.ZERO);
     }
 
+    static boolean insidePatrolArea(Vec3 position, Vec3 center, double targetY, double radius) {
+        return Math.abs(position.y - targetY) <= 3
+                && Math.hypot(position.x - center.x, position.z - center.z) <= radius + 3;
+    }
+
     private static void tickAttacking(AircraftEntity craft, @Nullable Player owner) {
         if (owner != null) {
             AircraftCombatService.tickAttacking(craft, owner);
             return;
         }
 
-        if (craft.remainingAmmo <= 0) {
+        if (craft.remainingAmmo <= 0 && !craft.definition().isAirPatrol(craft.remainingAmmo)) {
             // 打完弹不再原地销毁：返航回母舰，和玩家收飞机一致。
             craft.startReturning("ammo_depleted");
             return;
@@ -253,12 +261,14 @@ final class AircraftFlight {
         // - GUN 战斗机由 GunAttackStrategy 自己解析「玩家飞机 / 中立生物」；
         // - 火箭机、轰炸机、鱼雷机、俯冲轰炸机、反潜机一律把水面玩家本体作为对海目标。
         //   玩家飞机是 AircraftEntity（非 LivingEntity），不会被这里的 Player 扫描误选。
-        if (!craft.getResolvedDefinition().isGunFighter()) {
+        if (!craft.getResolvedDefinition().isGunFighter() && !craft.definition().isAirPatrol(craft.remainingAmmo)) {
             // 女仆/其他外部载体创建的飞机已有明确目标时保持该目标；
             // 深海自主飞机没有绑定目标时才使用最近玩家规则。
             LivingEntity target = craft.autonomousTarget();
             if (target == null || !target.isAlive() || target.isRemoved()
-                    || target.level() != craft.level()) {
+                    || target.level() != craft.level()
+                    || craft.definition().isFighterBomber()
+                        && (TargetResolution.isAirborneTarget(target) || target.isUnderWater())) {
                 target = nearestSurfacePlayer(craft);
                 craft.autonomousTarget = target;
             }
@@ -333,6 +343,26 @@ final class AircraftFlight {
     private static boolean tryEngagePlayerTargets(AircraftEntity craft, Player owner) {
         boolean canAttack = craft.usesBulletAttack() || craft.requiresPayload();
         if (craft.isReconAircraft() || !canAttack) return false;
+
+        // 战轰两阶段都周期性重扫，投弹后不再受上一轮海面火控及一次性索敌标记影响。
+        if (craft.definition().isFighterBomber()) {
+            if (craft.autoSeekCooldown > 0 && (craft.autoSeekDone
+                    || FireControlManager.getTargets(owner.getUUID()).isEmpty())) {
+                craft.autoSeekCooldown--;
+                return false;
+            }
+            craft.autoSeekDone = true;
+            boolean patrol = craft.definition().isAirPatrol(craft.remainingAmmo);
+            boolean found = patrol ? TargetResolution.resolveFighterTarget(craft, owner) != null
+                    : TargetResolution.resolveGroundTarget(craft, owner, target -> !target.isUnderWater()) != null;
+            if (!found) {
+                craft.autoSeekCooldown = ModEquipmentConfig.FIGHTER_RESCAN_INTERVAL.get();
+                return false;
+            }
+            craft.autoSeekCooldown = 0;
+            craft.setState(AircraftEntity.FlightState.ATTACKING);
+            return true;
+        }
 
         boolean hasLocks = !FireControlManager.getTargets(owner.getUUID()).isEmpty();
         if (hasLocks) {
@@ -416,6 +446,12 @@ final class AircraftFlight {
         ServerLevel serverLevel = craft.level() instanceof ServerLevel level ? level : null;
         if (serverLevel == null) return false;
 
+        if (craft.definition().isAirPatrol(craft.remainingAmmo)) {
+            if (TargetResolution.resolveAutonomousFighterTarget(craft) == null) return false;
+            craft.setState(AircraftEntity.FlightState.ATTACKING);
+            return true;
+        }
+
         // 兼容女仆等外部载体：创建时绑定的目标优先于深海自主机的默认索敌。
         // 否则女仆放出的飞机会把“传入目标”丢掉，改去寻找最近玩家或空中中立生物。
         LivingEntity explicitTarget = craft.autonomousTarget();
@@ -461,6 +497,7 @@ final class AircraftFlight {
         }
         return serverLevel.getEntitiesOfClass(Player.class, box,
                         player -> player.isAlive() && !player.isSpectator()
+                                && (!craft.definition().isFighterBomber() || !TargetResolution.isAirborneTarget(player))
                                 && (underwaterAllowed || !player.isUnderWater()))
                 .stream()
                 .min(Comparator.comparingDouble(craft::distanceTo))
@@ -517,7 +554,7 @@ final class AircraftFlight {
                                              AircraftEntity.FlightState state) {
         if (owner == null) {
             double limit = getDistanceLimit(craft, ModEquipmentConfig.AIRCRAFT_MIN_DISTANCE_FROM_OWNER.get()) * 2;
-            if (craft.position().distanceTo(craft.homePosition) > limit) {
+            if (craft.position().distanceTo(anchor(craft, null)) > limit) {
                 craft.discard();
                 return false;
             }
@@ -607,6 +644,11 @@ final class AircraftFlight {
     }
 
     private static Vec3 anchor(AircraftEntity craft, @Nullable Player owner) {
-        return owner != null ? owner.position() : craft.homePosition;
+        if (owner != null) return owner.position();
+        if (craft.definition().isFighterBomber() && craft.isFollowerAircraft()) {
+            LivingEntity carrier = craft.getFollowerCarrier();
+            if (carrier != null) return carrier.position();
+        }
+        return craft.homePosition;
     }
 }

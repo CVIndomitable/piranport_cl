@@ -4,6 +4,7 @@ import com.piranport.network.CannonImpactEffectPayload;
 import com.piranport.registry.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvent;
@@ -109,28 +110,38 @@ public final class CannonImpactEffects {
     }
 
     private static void spawnWater(ClientLevel level, double x, double y, double z, float scale) {
-        int splashCount = Math.round(18 + scale * 10);
-        for (int i = 0; i < splashCount; i++) {
-            double radius = 0.2 + RANDOM.nextDouble() * scale * 0.5;
-            add(level, ParticleTypes.SPLASH,
-                    x + spread(radius), y + 0.1, z + spread(radius),
-                    spread(0.08), 0.18 + RANDOM.nextDouble() * 0.18, spread(0.08));
+        // 原版 SplashParticle 构造时忽略非零的纵向初速度。创建后设置弹道，水滴才会向上喷射再落回水面。
+        var engine = Minecraft.getInstance().particleEngine;
+        int drops = Math.round(20 + scale * 10);
+        for (int i = 0; i < drops; i++) {
+            double angle = RANDOM.nextDouble() * Math.PI * 2;
+            double radius = RANDOM.nextDouble() * (0.16 + 0.07 * scale);
+            boolean column = i % 3 != 0;
+            double speed = column ? 0.016 + RANDOM.nextDouble() * 0.045 : 0.10 + RANDOM.nextDouble() * 0.16;
+            double lift = (column ? 0.46 + scale * 0.14 : 0.32 + scale * 0.05) * (0.62 + RANDOM.nextDouble() * 0.38);
+            double dx = Math.cos(angle), dz = Math.sin(angle);
+            Particle drop = engine.createParticle(ParticleTypes.SPLASH,
+                    x + dx * radius, y + 0.08, z + dz * radius, 0, 0, 0);
+            if (drop == null) continue;
+            drop.setParticleSpeed(dx * speed, lift, dz * speed);
+            drop.setLifetime(44);
+            drop.scale((column ? 2.3f : 1.3f) + scale * 0.5f);
         }
-        int bubbleCount = Math.round(10 + scale * 5);
-        for (int i = 0; i < bubbleCount; i++) {
-            add(level, ParticleTypes.BUBBLE,
-                    x + spread(scale * 0.45), y - RANDOM.nextDouble() * 0.6, z + spread(scale * 0.45),
-                    spread(0.02), 0.03 + RANDOM.nextDouble() * 0.04, spread(0.02));
-        }
-        for (int ring = 0; ring < 3; ring++) {
-            double radius = 0.45 + ring * 0.35 * scale;
-            int points = 12 + ring * 6;
-            for (int i = 0; i < points; i++) {
-                double angle = (Math.PI * 2.0 * i) / points;
-                add(level, ParticleTypes.FISHING,
-                        x + Math.cos(angle) * radius, y + 0.03, z + Math.sin(angle) * radius,
-                        Math.cos(angle) * 0.025, 0.01, Math.sin(angle) * 0.025);
+        // 亮色水雾勾出水柱中段和向外扩散的浪圈，不让远处的水滴融入海面。
+        int foam = Math.round(10 + scale * 4);
+        for (int i = 0; i < foam; i++) {
+            double angle = 2.0 * Math.PI * i / foam;
+            double dx = Math.cos(angle), dz = Math.sin(angle);
+            Particle mist = engine.createParticle(ParticleTypes.CLOUD,
+                    x + dx * 0.2, y + 0.14, z + dz * 0.2, 0, 0, 0);
+            if (mist != null) {
+                double spread = i % 2 == 0 ? 0.035 : 0.17;
+                mist.setParticleSpeed(dx * spread, i % 2 == 0 ? (0.16 + scale * 0.09) * RANDOM.nextDouble() : 0.022, dz * spread);
+                mist.setColor(0.84f, 0.95f, 1.0f);
+                mist.setLifetime(10 + RANDOM.nextInt(6));
+                mist.scale(0.55f + scale * 0.1f);
             }
+            add(level, ParticleTypes.FISHING, x + dx * 0.5, y + 0.02, z + dz * 0.5, dx * 0.1, 0, dz * 0.1);
         }
         level.playLocalSound(x, y, z, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS,
                 Math.min(2.0f, 0.9f + scale * 0.25f), 0.75f + RANDOM.nextFloat() * 0.12f, false);

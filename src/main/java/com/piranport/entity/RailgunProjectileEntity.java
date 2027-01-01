@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.ShellWaterEntry;
 import com.piranport.combat.HitNotifier;
 import com.piranport.combat.FriendlyFireHelper;
 import com.piranport.registry.ModEntityTypes;
@@ -13,12 +14,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Railgun projectile (电磁炮弹) — high-speed, no gravity, 7 fixed damage (bypasses armor).
  */
 public class RailgunProjectileEntity extends ThrowableItemProjectile {
 
+    private final ShellWaterEntry waterEntry = new ShellWaterEntry();
     private float damage = 7f;
     private static final int MAX_LIFETIME = 200; // 10 seconds
 
@@ -42,7 +46,9 @@ public class RailgunProjectileEntity extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
+        Vec3 start = position();
         super.tick();
+        waterEntry.check(this, start, position(), 0, getDeltaMovement().length());
         if (!level().isClientSide() && tickCount > MAX_LIFETIME) {
             discard();
         }
@@ -52,6 +58,12 @@ public class RailgunProjectileEntity extends ThrowableItemProjectile {
     protected boolean canHitEntity(Entity target) {
         if (FriendlyFireHelper.shouldBlockHit(target, getOwner())) return false;
         return super.canHitEntity(target);
+    }
+
+    @Override
+    protected void onHit(HitResult result) {
+        waterEntry.check(this, position(), result.getLocation(), 0, getDeltaMovement().length());
+        super.onHit(result);
     }
 
     @Override

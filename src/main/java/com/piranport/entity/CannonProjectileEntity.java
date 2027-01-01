@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.ShellWaterEntry;
 import com.piranport.combat.HitNotifier;
 import com.piranport.PiranPort;
 import com.piranport.artillery.config.override.ConfigOverrideManager;
@@ -82,8 +83,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
     private boolean exploded = false;
     /** VT 弹水下计时器（tick），水中累计超过60tick（3秒）后近炸。 */
     private int underwaterTicks = 0;
-    /** 炮弹首次入水反馈只播放一次。 */
-    private boolean waterEntryEffectSent = false;
+    private final ShellWaterEntry waterEntry = new ShellWaterEntry();
     /** 破空音效节流，避免齐射时每 tick 刷声音。 */
     private int lastWhistleTick = -1000;
 
@@ -264,8 +264,10 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
             setDeltaMovement(getDeltaMovement().scale(1.0 / timeScale));
             movingSubstep = true;
         }
+        Vec3 start = position();
         super.tick();
         movingSubstep = false;
+        waterEntry.check(this, start, position(), explosionPower, impactSpeed());
         segmentTick++;
         boolean completedSegment = segmentTick == timeScale;
         if (completedSegment) {
@@ -302,7 +304,6 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
         if (!level().isClientSide && completedSegment) {
             // 水中弹药销毁：所有弹种通用（VT 弹在 tickVT 中另有近炸逻辑）
             if (!isProximityFuse() && isInWater()) {
-                sendWaterEntryEffectIfNeeded();
                 handleUnderwaterDestruction(isHighExplosive());
             }
             if (isProximityFuse() && physicsAge() > vtArmTicks) {
@@ -404,17 +405,6 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
         return 0.8f + random.nextFloat() * 0.25f;
     }
 
-    private void sendWaterEntryEffectIfNeeded() {
-        if (waterEntryEffectSent) return;
-        waterEntryEffectSent = true;
-        float scale = Math.max(0.6f, Math.min(4.0f,
-                explosionPower * 0.55f + (float) impactSpeed() * 0.35f));
-        sendImpactEffect(CannonImpactEffectPayload.Kind.WATER, scale);
-        level().playSound(null, getX(), getY(), getZ(),
-                SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS,
-                Math.min(2.0f, 0.8f + scale * 0.2f), 0.75f + random.nextFloat() * 0.15f);
-    }
-
     private static Vec3 applyDragCoefficient(Vec3 velocity, float dragCoeff) {
         if (!Float.isFinite(dragCoeff) || dragCoeff <= 0f) return velocity;
         double speed = velocity.length();
@@ -480,7 +470,6 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
         loadVtConfigValues();
         // VT 弹水中延时爆炸（使用近炸引信）
         if (isInWater()) {
-            sendWaterEntryEffectIfNeeded();
             if (handleUnderwaterDestruction(false)) {
                 proximityDetonate();
             }
@@ -666,9 +655,6 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
         super.onHitBlock(result);
         if (!level().isClientSide && !exploded) {
             if (isHighExplosive()) {
-                if (isInWater()) {
-                    sendWaterEntryEffectIfNeeded();
-                }
                 boolean breakBlocks = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level()) && !isInWater();
                 Level.ExplosionInteraction interaction = breakBlocks
                         ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
@@ -714,6 +700,8 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
 
     @Override
     protected void onHit(HitResult result) {
+        // 父类在设置新坐标前就会触发碰撞。只查到真正命中点，避免打在水面上方也冒水花。
+        waterEntry.check(this, position(), result.getLocation(), explosionPower, impactSpeed());
         super.onHit(result);
         if (!level().isClientSide) {
             level().broadcastEntityEvent(this, (byte) 3);

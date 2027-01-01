@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.ShellWaterEntry;
 import com.piranport.npc.ai.ballistic.ProximityFuse;
 import com.piranport.npc.ai.ballistic.TrackingCalculator;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
@@ -53,6 +54,7 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
     private boolean pastApex = false;
     private Vec3 prevVelocity = Vec3.ZERO;
     private boolean exploded = false;
+    private final ShellWaterEntry waterEntry = new ShellWaterEntry();
 
     /** Proximity fuze settings. */
     private boolean hasProximityFuse = false;
@@ -106,8 +108,10 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
 
     @Override
     public void tick() {
+        Vec3 start = position();
         prevVelocity = getDeltaMovement();
         super.tick();
+        checkWater(start, position());
 
         if (!level().isClientSide) {
             // 制导修正放在 super.tick() 之后：此时位置已经推进、速度已衰减，
@@ -239,9 +243,16 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
         }
     }
 
+    private void checkWater(Vec3 start, Vec3 end) {
+        if (ballisticType == BallisticType.PARABOLIC || ballisticType == BallisticType.PARABOLIC_TRACKING) {
+            waterEntry.check(this, start, end, explosionPower, prevVelocity.length());
+        }
+    }
+
     @Override
     protected void onHit(HitResult result) {
         if (exploded) return;
+        checkWater(position(), result.getLocation());
         super.onHit(result);
         if (!level().isClientSide && !exploded) {
             level().broadcastEntityEvent(this, (byte) 3);

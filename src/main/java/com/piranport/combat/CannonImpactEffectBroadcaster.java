@@ -13,7 +13,11 @@ public final class CannonImpactEffectBroadcaster {
             float power, CannonImpactEffectPayload.Kind kind) {
         if (!(level instanceof ServerLevel serverLevel)) return;
 
-        double radius = serverLevel.getServer().getPlayerList().getSimulationDistance() * 16.0;
+        var players = serverLevel.getServer().getPlayerList();
+        int chunks = players.getSimulationDistance();
+        // 远处弹着水柱仍在视距内时也应可见，特别是服务端模拟距离较小的场景。
+        if (kind == CannonImpactEffectPayload.Kind.WATER) chunks = Math.max(chunks, players.getViewDistance());
+        double radius = chunks * 16.0;
         PacketDistributor.sendToPlayersNear(
                 serverLevel,
                 null,

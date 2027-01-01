@@ -21,8 +21,10 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -38,12 +40,22 @@ public final class MaidCombatEvents {
 
     private MaidCombatEvents() {}
 
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onStartAttacking(LivingChangeTargetEvent event) {
+        // 在第一发箭或法术出手前改选，让后续监听器仍能检查最终目标。中途换锁已有攻击记忆。
+        if (event.getTargetType() != LivingChangeTargetEvent.LivingTargetType.BEHAVIOR_TARGET
+                || !(event.getEntity() instanceof EntityMaid maid) || maid.level().isClientSide
+                || maid.getTarget() != null || event.getNewAboutToBeSetTarget() == null) return;
+        FireControlHelper.preferredCombatTarget(maid).ifPresent(event::setNewAboutToBeSetTarget);
+    }
+
     @SubscribeEvent
     public static void onMaidTick(MaidTickEvent event) {
         EntityMaid maid = event.getMaid();
         if (maid.level().isClientSide) return;
         tickRiggingBuoyancy(maid);
         tickWeaponIcon(maid);
+        FireControlHelper.retargetInCombat(maid);
         if (maid.tickCount % 20 != 0) return;
         if (!TaskInjector.isInjected()) TaskInjector.tryInject();
         syncStatsIfChanged(maid);

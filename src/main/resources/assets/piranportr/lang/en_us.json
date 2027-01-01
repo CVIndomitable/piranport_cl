@@ -42,6 +42,8 @@
   "dungeon.piranportr.node_type.detour": "Detour",
   "dungeon.piranportr.node_type.portal": "Portal",
   "dungeon.piranportr.resource_collected": "Supplies collected",
+  "dungeon.piranportr.resource_empty": "No extra supplies this time",
+  "dungeon.piranportr.resource_teammate": "A teammate collected the supplies",
   "dungeon.piranportr.support.suppress": "Weaken escort",
   "block.piranportr.dungeon_checkpoint": "Dungeon Checkpoint",
   "block.piranportr.dungeon_supply_counter": "Supply Counter",

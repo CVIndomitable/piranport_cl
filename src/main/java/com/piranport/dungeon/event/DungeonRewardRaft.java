@@ -3,10 +3,8 @@ package com.piranport.dungeon.event;
 import com.piranport.PiranPort;
 import com.piranport.dungeon.DungeonConstants;
 import com.piranport.dungeon.data.NodeData;
-import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
-import com.piranport.dungeon.instance.DungeonScaling;
 import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.dungeon.saved.DungeonRaftRewards;
 import net.minecraft.core.BlockPos;
@@ -37,13 +35,10 @@ public final class DungeonRewardRaft {
 
     private DungeonRewardRaft() {}
 
-    static void settle(ServerLevel level, DungeonInstance instance, StageData stage, NodeData node,
-                       BlockPos exit, boolean completes) {
+    static void finish(ServerLevel level, DungeonInstance instance, double scale, NodeData node,
+                       BlockPos exit) {
         var data = DungeonRaftRewards.get(level);
         UUID id = instance.getInstanceId();
-        double scale = DungeonScaling.healthScale(instance.getNodePlayerCount(node.nodeId()));
-        data.collect(id, RewardDispatcher.rollShare(node.rewards(), scale, level.getRandom()));
-        if (!completes) return;
         BlockPos pos = instance.legacyLayout() ? new BlockPos(exit.getX(), DungeonConstants.SPAWN_Y, exit.getZ() + 5)
                 : exit.offset(-12, 0, 12);
         UUID raft = UUID.randomUUID();

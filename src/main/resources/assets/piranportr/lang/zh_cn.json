@@ -42,6 +42,8 @@
   "dungeon.piranportr.node_type.detour": "迂回点",
   "dungeon.piranportr.node_type.portal": "传送门",
   "dungeon.piranportr.resource_collected": "已领取补给",
+  "dungeon.piranportr.resource_empty": "本次无额外物资",
+  "dungeon.piranportr.resource_teammate": "队友已领取补给",
   "dungeon.piranportr.support.suppress": "削弱护卫",
   "block.piranportr.dungeon_checkpoint": "副本记录点",
   "block.piranportr.dungeon_supply_counter": "补给柜台",

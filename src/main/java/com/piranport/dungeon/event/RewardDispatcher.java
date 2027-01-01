@@ -8,9 +8,21 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 public final class RewardDispatcher {
     private RewardDispatcher() {}
+
+    static void distribute(NodeData.NodeType type, List<ItemStack> items, Consumer<ItemStack> inventory,
+                           Consumer<List<ItemStack>> raft) {
+        if (type == NodeData.NodeType.RESOURCE) items.forEach(inventory);
+        else raft.accept(items);
+    }
+
+    static String supplyMessage(List<ItemStack> items, boolean operator) {
+        if (items.isEmpty()) return "dungeon.piranportr.resource_empty";
+        return operator ? "dungeon.piranportr.resource_collected" : "dungeon.piranportr.resource_teammate";
+    }
 
     static int quantity(int base, double scale) {
         return (int) Math.floor(base * scale);

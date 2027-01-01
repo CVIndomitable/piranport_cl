@@ -7,11 +7,15 @@ import com.piranport.dungeon.data.NodeData;
 import com.piranport.dungeon.data.StageData;
 import com.piranport.dungeon.instance.DungeonInstance;
 import com.piranport.dungeon.instance.DungeonInstanceManager;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
+import com.piranport.dungeon.instance.DungeonScaling;
 import com.piranport.dungeon.network.NodeClearedToastPayload;
+import com.piranport.dungeon.saved.DungeonRaftRewards;
 import com.piranport.dungeon.saved.DungeonSavedData;
 import com.piranport.dungeon.saved.DungeonSettlementData;
 import com.piranport.registry.DungeonKeyItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -19,7 +23,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.UUID;
 
 /**
- * 节点物品汇入关卡唯一竹筏，个人通关资格单独判定。
+ * 补给当场交付，其余节点物品汇入关卡唯一竹筏，个人通关资格单独判定。
  */
 public final class DungeonSettlementService {
     private DungeonSettlementService() {}
@@ -47,10 +51,10 @@ public final class DungeonSettlementService {
 
     static void captureStartingFollowers(ServerLevel level, DungeonInstance instance, NodeData node) {
         if (!FOLLOWERS_ENABLED.get()) return;
-        long tile = com.piranport.dungeon.instance.DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()));
+        long tile = DungeonNodeBoundary.tile(instance.getNodeSpawnPos(node.nodeId()));
         var ids = level.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(), follower ->
                 follower.isAlive() && follower.isRaisedFollower() && instance.getInstanceId().equals(follower.getFollowerInstance())
-                        && com.piranport.dungeon.instance.DungeonNodeBoundary.tile(follower.blockPosition()) == tile)
+                        && DungeonNodeBoundary.tile(follower.blockPosition()) == tile)
                 .stream().map(com.piranport.npc.shipgirl.ShipGirlEntity::getUUID).toList();
         DungeonSettlementData.get(level).captureFollowers(instance.getInstanceId(), node.nodeId(), ids);
     }
@@ -58,7 +62,7 @@ public final class DungeonSettlementService {
     public enum SettlementResult { NOT_CLEARED, ALREADY_SETTLED, SETTLED }
 
     public static SettlementResult settleNode(ServerLevel l, DungeonInstance i, StageData s, NodeData n,
-                                     boolean completes, BlockPos exitAnchor) {
+                                     boolean completes, BlockPos exitAnchor, ServerPlayer operator) {
         DungeonSettlementData d = DungeonSettlementData.get(l);
         if (!i.getClearedNodes().contains(n.nodeId())) return SettlementResult.NOT_CLEARED;
         if (!d.claimSettlement(i.getInstanceId(), n.nodeId())) {
@@ -67,16 +71,26 @@ public final class DungeonSettlementService {
         DungeonInstanceManager m = DungeonInstanceManager.get(l);
         DungeonSavedData first = DungeonSavedData.get(l);
 
-        DungeonRewardRaft.settle(l, i, s, n, exitAnchor, completes);
-        long tile = com.piranport.dungeon.instance.DungeonNodeBoundary.tile(i.getNodeSpawnPos(n.nodeId()));
+        double scale = DungeonScaling.healthScale(i.getNodePlayerCount(n.nodeId()));
+        var items = RewardDispatcher.rollShare(n.rewards(), scale, l.getRandom());
+        boolean supply = n.type() == NodeData.NodeType.RESOURCE;
+        // 只在首次结算后分配一次，避免连点重抽或终点竹筏重复发放。
+        RewardDispatcher.distribute(n.type(), items, stack -> operator.getInventory().placeItemBackInInventory(stack),
+                loot -> DungeonRaftRewards.get(l).collect(i.getInstanceId(), loot));
+        if (supply) operator.sendSystemMessage(Component.translatable(RewardDispatcher.supplyMessage(items, true)));
+        if (completes) DungeonRewardRaft.finish(l, i, scale, n, exitAnchor);
+        long tile = DungeonNodeBoundary.tile(i.getNodeSpawnPos(n.nodeId()));
         if (FOLLOWERS_ENABLED.get()) settleFollowers(l, i, s, n, d, tile);
         // 拾取者与最终战参与者可以是不同玩家。
         for (ServerPlayer p : m.getPresentPlayers(i, l.getServer())) {
             if (!p.isAlive() || p.isSpectator()) continue;
-            if (completes) p.sendSystemMessage(net.minecraft.network.chat.Component.translatable("dungeon.piranportr.raft.ready"));
+            if (supply && p != operator && DungeonNodeBoundary.tile(p.blockPosition()) == tile) {
+                p.sendSystemMessage(Component.translatable(RewardDispatcher.supplyMessage(items, false)));
+            }
+            if (completes) p.sendSystemMessage(Component.translatable("dungeon.piranportr.raft.ready"));
             UUID id = p.getUUID();
             boolean firstClear = false;
-            if (participated(completes, tile, com.piranport.dungeon.instance.DungeonNodeBoundary.tile(p.blockPosition()))) {
+            if (participated(completes, tile, DungeonNodeBoundary.tile(p.blockPosition()))) {
                 firstClear = !first.hasFirstCleared(s.stageId(), id);
                 if (firstClear) first.markFirstCleared(s.stageId(), id);
                 ModAdvancements.award(p, "dungeon/first_clear");
@@ -106,7 +120,7 @@ public final class DungeonSettlementService {
         };
         for (var girl : l.getEntities(com.piranport.registry.ModEntityTypes.SHIP_GIRL.get(), follower ->
                 follower.isAlive() && follower.isRaisedFollower() && i.getInstanceId().equals(follower.getFollowerInstance())
-                        && com.piranport.dungeon.instance.DungeonNodeBoundary.tile(follower.blockPosition()) == tile)) {
+                        && DungeonNodeBoundary.tile(follower.blockPosition()) == tile)) {
             if (com.piranport.npc.follower.DungeonFollowerManager.isHeavilyDamaged(girl)) continue;
             if (d.startedWithFollower(i.getInstanceId(), n.nodeId(), girl.getUUID())) {
                 girl.awardGrowthExperience(followerXp);

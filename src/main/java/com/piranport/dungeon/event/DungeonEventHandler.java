@@ -236,12 +236,12 @@ public class DungeonEventHandler {
 
     /** 真实胜利判定的唯一节点完成入口；奖励和结算界面在此立即处理。 */
     public static void onNodeCompleted(ServerLevel dungeonLevel, DungeonInstance instance,
-                                       String nodeId, BlockPos exitAnchor) {
+                                       String nodeId, BlockPos exitAnchor, ServerPlayer operator) {
         StageData stage = DungeonRegistry.INSTANCE.stageFor(instance);
         if (stage == null) return;
 
         NodeData node = stage.nodes().get(nodeId);
-        if (node == null) return;
+        if (node == null || (node.type() == NodeData.NodeType.RESOURCE && operator == null)) return;
 
         DungeonInstanceManager manager = DungeonInstanceManager.get(dungeonLevel);
         if (!manager.markNodeCleared(instance.getInstanceId(), nodeId,
@@ -262,7 +262,7 @@ public class DungeonEventHandler {
             completes = node.type() == NodeData.NodeType.BOSS
                     && stage.bossNodes().stream().allMatch(instance.getClearedNodes()::contains);
         }
-        var settlement = DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes, exitAnchor);
+        var settlement = DungeonSettlementService.settleNode(dungeonLevel, instance, stage, node, completes, exitAnchor, operator);
         if (settlement == DungeonSettlementService.SettlementResult.NOT_CLEARED) return;
         if (completes && manager.completeInstance(instance.getInstanceId())) {
             // 脚本调度器会收尾。钥匙、节点出口和战利品保留，供参与者自行离开和回访。

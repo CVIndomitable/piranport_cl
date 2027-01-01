@@ -9,6 +9,7 @@ import com.piranport.dungeon.instance.DungeonInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -326,7 +327,7 @@ public class PortalStructureHelper {
      * <p><b>一片式出口（《副本/26》2026-10-22 补充）：</b>不再摆 3×3 平台、海晶灯光柱和
      * 4×5×4 的 {@code dungeon_portal} 门框，只在水面上放一具 {@code DungeonPortalEntity}，
      * 由 {@code DungeonPortalRenderer} 画一片门面。门没有碰撞体积、没有门框、没有地基，
-     * 玩家直接穿过去触发传送。节点奖励仍由 {@code settleNode} 直接发进玩家背包。</p>
+     * 玩家直接穿过去触发传送。补给由柜台结算，其余奖励留给终点竹筏。</p>
      *
      * <p>坐标约定：{@code cornerPos} 是历史锚点（多数传 {@code anchor.below() 或节点出生点}），
      * 本方法只把它当"出口大致方位"用——实际落点由 {@link #findWaterTopY} 在该列上
@@ -334,6 +335,11 @@ public class PortalStructureHelper {
      */
     public static BlockPos buildPortalStructure(ServerLevel level, BlockPos cornerPos,
                                                 UUID instanceId, String nodeId) {
+        return buildPortalStructure(level, cornerPos, instanceId, nodeId, null);
+    }
+
+    public static BlockPos buildPortalStructure(ServerLevel level, BlockPos cornerPos,
+                                                UUID instanceId, String nodeId, ServerPlayer operator) {
         if (level == null || cornerPos == null || instanceId == null || nodeId == null) {
             return null;
         }
@@ -353,7 +359,7 @@ public class PortalStructureHelper {
             cornerPos = instance.getNodeSpawnPos(nodeId).offset(x, 0, 0);
         }
         boolean alreadyOpen = instance.hasOpenExit(nodeId) && !instance.getClearedNodes().contains(nodeId);
-        com.piranport.dungeon.event.DungeonEventHandler.onNodeCompleted(level, instance, nodeId, cornerPos);
+        com.piranport.dungeon.event.DungeonEventHandler.onNodeCompleted(level, instance, nodeId, cornerPos, operator);
 
         // 《副本/22》多后继节点：每个未清后继一扇门，玩家走进哪扇就去哪个节点。
         // 单后继/无后继保持原来的单门（target=null 时由 DungeonProgressionRouter 自动选路）。

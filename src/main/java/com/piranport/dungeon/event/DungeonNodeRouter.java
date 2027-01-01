@@ -132,16 +132,14 @@ public final class DungeonNodeRouter {
         player.getInventory().setChanged();
         BlockPos exit = instance.getPlayerSpawnPos(id).offset(36, 0, 0);
         var portal = com.piranport.dungeon.block.PortalStructureHelper.buildPortalStructure(
-                player.serverLevel(), exit, instance.getInstanceId(), id);
+                player.serverLevel(), exit, instance.getInstanceId(), id, player);
         if (portal == null || !instance.getClearedNodes().contains(id)) {
             costs.forEach((item, amount) -> player.getInventory().add(new ItemStack(item, amount)));
             player.getInventory().setChanged();
             player.sendSystemMessage(Component.translatable("dungeon.piranportr.station.settlement_failed"));
             return;
         }
-        if (node.type() == NodeData.NodeType.RESOURCE) {
-            player.sendSystemMessage(Component.translatable("dungeon.piranportr.resource_collected"));
-        } else if (!node.costMessage().isEmpty()) player.sendSystemMessage(Component.literal(node.costMessage()));
+        if (node.type() == NodeData.NodeType.COST && !node.costMessage().isEmpty()) player.sendSystemMessage(Component.literal(node.costMessage()));
     }
 
     private static BattleSetup prepareBattleNode(ServerLevel level, DungeonInstance instance,

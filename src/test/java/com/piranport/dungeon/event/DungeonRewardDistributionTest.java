@@ -33,6 +33,40 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("mc-bootstrap")
 class DungeonRewardDistributionTest {
+    @Test void counterDeliversScaledSuppliesOnlyOnceAndKeepsOtherRewardsOnRaft() {
+        var id = UUID.randomUUID();
+        var raft = UUID.randomUUID();
+        var ledger = new com.piranport.dungeon.saved.DungeonSettlementData();
+        var data = new DungeonRaftRewards();
+        var inventory = new java.util.ArrayList<ItemStack>();
+        var items = RewardDispatcher.rollShare(List.of(new NodeData.RewardEntry("minecraft:iron_ingot", 8)),
+                1.5, RandomSource.create(42));
+        assertTrue(ledger.claimSettlement(id, "R"));
+        RewardDispatcher.distribute(NodeData.NodeType.RESOURCE, items, inventory::add, loot -> data.collect(id, loot));
+        assertFalse(ledger.claimSettlement(id, "R"));
+        assertEquals(12, inventory.getFirst().getCount());
+        inventory.getFirst().shrink(12);
+        assertEquals("dungeon.piranportr.resource_collected", RewardDispatcher.supplyMessage(items, true));
+        assertEquals("dungeon.piranportr.resource_teammate", RewardDispatcher.supplyMessage(items, false));
+        assertEquals(0, data.unclaimed(id));
+        var other = new ItemStack(Items.COAL, 4);
+        RewardDispatcher.distribute(NodeData.NodeType.BATTLE, List.of(other), inventory::add, loot -> data.collect(id, loot));
+        assertEquals(1, inventory.size());
+        assertTrue(data.finish(id, raft, BlockPos.ZERO, 1));
+        var contents = data.claim(id, raft).orElseThrow();
+        assertEquals(1, contents.size());
+        assertTrue(ItemStack.matches(other, contents.getFirst()));
+    }
+
+    @Test void missedTotemReportsEmptyToOperatorAndTeamWithoutRaftDeposit() {
+        var items = RewardDispatcher.rollShare(List.of(new NodeData.RewardEntry("minecraft:totem_of_undying", 1, 0.15f)),
+                1, RandomSource.create(42));
+        RewardDispatcher.distribute(NodeData.NodeType.RESOURCE, items, stack -> fail(), loot -> fail());
+        assertEquals("dungeon.piranportr.resource_empty", RewardDispatcher.supplyMessage(items, true));
+        assertEquals("dungeon.piranportr.resource_empty", RewardDispatcher.supplyMessage(items, false));
+    }
+
+
     @Test void followerSwitchControlsBothCoreAwardsWithoutTouchingOtherLoot() {
         var owner = UUID.randomUUID();
         var random = RandomSource.create(123);

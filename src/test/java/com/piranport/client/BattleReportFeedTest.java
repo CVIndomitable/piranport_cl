@@ -74,9 +74,17 @@ class BattleReportFeedTest {
     }
 
     @Test
+    void rocketsMergeWithMissilesEvenForLegacyReports() {
+        feed.accept(hit(1, Weapon.MISSILE, 1, 5, 0), 10);
+        feed.accept(hit(1, Weapon.ROCKET, 2, 6, BattleReportPayload.SUNK), 12);
+        assertEquals(List.of(new BattleReportFeed.Row(hit(1, Weapon.MISSILE, 3, 11, BattleReportPayload.SUNK), 12)),
+                feed.visible(12));
+    }
+
+    @Test
     void renderOnlyCompactDistinctIconsWithinRightMargin() {
         var patterns = new HashSet<String>();
-        int[] shell = null;
+        int[] shell = null, missile = null;
         for (Weapon weapon : Weapon.values()) {
             if (weapon == Weapon.SPEAR) continue;
             int[] pixels = new int[32 * 20];
@@ -87,8 +95,11 @@ class BattleReportFeedTest {
             }, weapon, 0, 32, 0, 255);
             if (weapon == Weapon.RAILGUN) {
                 assertArrayEquals(shell, pixels);
+            } else if (weapon == Weapon.ROCKET) {
+                assertArrayEquals(missile, pixels);
             } else {
                 if (weapon == Weapon.SHELL) shell = pixels;
+                if (weapon == Weapon.MISSILE) missile = pixels;
                 assertTrue(patterns.add(Arrays.toString(pixels)), weapon.name());
             }
         }

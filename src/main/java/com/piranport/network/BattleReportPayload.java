@@ -23,6 +23,8 @@ public record BattleReportPayload(int targetId, Component name, Weapon weapon, i
     public static final int FINISH = SUNK | DOWNED;
 
     public BattleReportPayload {
+        // 保留旧包的枚举序号，在合并战果前统一为导弹命中。
+        if (weapon == Weapon.ROCKET) weapon = Weapon.MISSILE;
         if ((flags & LEGACY_KILLED) != 0) {
             flags &= ~LEGACY_KILLED;
             if ((flags & DOWNED) == 0) flags |= SUNK;

@@ -336,8 +336,6 @@ public class MissileEntity extends ThrowableItemProjectile {
         setDeltaMovement(newDir.x * currentSpeed, newDir.y * currentSpeed, newDir.z * currentSpeed);
     }
 
-    public boolean isRocket() { return missileType == MissileType.ROCKET; }
-
     @Override
     protected boolean canHitEntity(Entity target) {
         if (FriendlyFireHelper.shouldBlockHit(target, getOwner())) return false;

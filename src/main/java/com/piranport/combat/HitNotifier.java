@@ -78,7 +78,7 @@ public final class HitNotifier {
             case SanshikiPelletEntity pellet -> Weapon.SHELL;
             case TorpedoEntity torpedo -> Weapon.TORPEDO;
             case AerialBombEntity bomb -> Weapon.BOMB;
-            case MissileEntity missile -> missile.isRocket() ? Weapon.ROCKET : Weapon.MISSILE;
+            case MissileEntity missile -> Weapon.MISSILE;
             case DepthChargeEntity charge -> Weapon.DEPTH_CHARGE;
             case BulletEntity bullet -> Weapon.GUN;
             case RailgunProjectileEntity railgun -> Weapon.SHELL;

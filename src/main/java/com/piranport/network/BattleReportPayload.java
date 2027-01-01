@@ -18,10 +18,15 @@ public record BattleReportPayload(int targetId, Component name, Weapon weapon, i
     public static final int CRITICAL = 2;
     public static final int SUNK = 4;
     public static final int DOWNED = 8;
-    public static final int KILLED = 16;
-    public static final int FINISH = SUNK | DOWNED | KILLED;
+    // 旧版普通击杀标志只用于接收兼容，旧包没有目标飞行状态，按击沉显示。
+    private static final int LEGACY_KILLED = 16;
+    public static final int FINISH = SUNK | DOWNED;
 
     public BattleReportPayload {
+        if ((flags & LEGACY_KILLED) != 0) {
+            flags &= ~LEGACY_KILLED;
+            if ((flags & DOWNED) == 0) flags |= SUNK;
+        }
         if (hits < 1 || !Float.isFinite(damage) || damage < 0) throw new IllegalArgumentException("无效战果");
     }
 

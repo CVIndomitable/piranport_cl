@@ -1,6 +1,7 @@
 package com.piranport.combat;
 
 import com.google.gson.JsonParser;
+import com.piranport.network.BattleReportPayload;
 import com.piranport.testsupport.ModRegistryFixture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -64,6 +65,17 @@ class AirTargetTest {
                     "piranportr:deep_ocean_submarine", "piranportr:deep_ocean_high_submarine")));
             else assertTrue(ids.contains("touhou_little_maid:fairy"));
         }
+    }
+
+    @Test
+    void finishUsesFlightAtImpactRatherThanSpecies() {
+        var target = new TestFlyer();
+        assertEquals(BattleReportPayload.DOWNED, HitNotifier.finishFlag(AirTarget.matches(target, null)));
+        target.grounded = true;
+        assertEquals(BattleReportPayload.SUNK, HitNotifier.finishFlag(AirTarget.matches(target, null)));
+        target.grounded = false;
+        target.inWater = true;
+        assertEquals(BattleReportPayload.SUNK, HitNotifier.finishFlag(AirTarget.matches(target, null)));
     }
 
     @Test

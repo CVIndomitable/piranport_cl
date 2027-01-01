@@ -52,8 +52,7 @@ public final class BattleReportHud {
         SUNK(0x9d2434, 0xffcf7e,
                 0x0000, 0x0000, 0x0660, 0x0660, 0x0c30, 0x7c3e, 0x566a, 0x7e7e,
                 0x9a59, 0xe667, 0xf81f, 0x7e7e, 0x3c3c, 0x0e70, 0x0240, 0x0000),
-        DOWNED(0x9d2434, 0xffcf7e, 0x3c,0x18,0x18,0x7e,0xff,0x18,0x18,0),
-        KILL(0x9d2434, 0xffcf7e, 0x3c,0x7e,0xff,0x99,0xff,0x7e,0x24,0x3c);
+        DOWNED(0x9d2434, 0xffcf7e, 0x3c,0x18,0x18,0x7e,0xff,0x18,0x18,0);
 
         final int color, stripe;
         final int[] pixels;
@@ -120,8 +119,7 @@ public final class BattleReportHud {
         if (primary == null) return;
         int x = right - WIDTH;
         if ((flags & BattleReportPayload.FINISH) != 0) {
-            Medal finish = (flags & BattleReportPayload.DOWNED) != 0 ? Medal.DOWNED
-                    : (flags & BattleReportPayload.SUNK) != 0 ? Medal.SUNK : Medal.KILL;
+            Medal finish = (flags & BattleReportPayload.DOWNED) != 0 ? Medal.DOWNED : Medal.SUNK;
             drawBand(fill, finish, x, y, alpha);
             x -= WIDTH + GAP;
         }

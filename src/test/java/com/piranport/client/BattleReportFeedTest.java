@@ -59,12 +59,18 @@ class BattleReportFeedTest {
     void gungnirNeverShowsOrDisplacesRibbons() {
         var shell = hit(1, Weapon.SHELL, 1, 4, 0);
         feed.accept(shell, 0);
-        for (int flags : List.of(0, BattleReportPayload.SUNK, BattleReportPayload.KILLED, BattleReportPayload.DOWNED)) {
+        for (int flags : List.of(0, BattleReportPayload.SUNK, BattleReportPayload.DOWNED)) {
             feed.accept(hit(2, Weapon.SPEAR, 1, 10, flags), 1);
             BattleReportHud.drawRow((x1, y1, x2, y2, color) -> fail("投枪不显示勋带"),
                     Weapon.SPEAR, flags, 200, 0, 255);
         }
         assertEquals(List.of(new BattleReportFeed.Row(shell, 0)), feed.visible(1));
+    }
+
+    @Test
+    void oldKillFlagFallsBackToSunkWithoutAddingAnotherMedal() {
+        assertEquals(BattleReportPayload.SUNK, hit(1, Weapon.SHELL, 1, 2, 16).flags());
+        assertEquals(BattleReportPayload.DOWNED, hit(1, Weapon.SHELL, 1, 2, 16 | BattleReportPayload.DOWNED).flags());
     }
 
     @Test
@@ -88,7 +94,7 @@ class BattleReportFeedTest {
         }
 
         var finishes = new HashSet<String>();
-        for (int flag : List.of(BattleReportPayload.SUNK, BattleReportPayload.DOWNED, BattleReportPayload.KILLED)) {
+        for (int flag : List.of(BattleReportPayload.SUNK, BattleReportPayload.DOWNED)) {
             int[] icon = new int[32 * 20];
             BattleReportHud.drawRow((x1, y1, x2, y2, color) -> {
                 if (x1 < 35) return;

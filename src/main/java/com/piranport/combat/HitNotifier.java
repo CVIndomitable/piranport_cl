@@ -4,8 +4,6 @@ import com.piranport.PiranPort;
 import com.piranport.entity.*;
 import com.piranport.network.BattleReportPayload;
 import com.piranport.network.BattleReportPayload.Weapon;
-import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
-import com.piranport.npc.shipgirl.ShipGirlEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -43,7 +41,7 @@ public final class HitNotifier {
         float before;
         float damage;
         int flags;
-        boolean lethal;
+        int finish;
 
         Result(ServerPlayer player, Weapon weapon) {
             this.player = player;
@@ -132,7 +130,12 @@ public final class HitNotifier {
         float left = event.getEntity().getHealth();
         float lost = healthLost(hit.before, left, event.getNewDamage());
         hit.damage += lost;
-        hit.lethal |= lost > 0 && left <= 0;
+        // 在致死伤害结算时就记录飞行状态，避免死亡后落地或清理飞行数据导致误判。
+        if (lost > 0 && left <= 0) hit.finish = finishFlag(AirTarget.matches(event.getEntity()));
+    }
+
+    static int finishFlag(boolean airborne) {
+        return airborne ? BattleReportPayload.DOWNED : BattleReportPayload.SUNK;
     }
 
     static float healthLost(float before, float after, float amount) {
@@ -145,7 +148,7 @@ public final class HitNotifier {
         Result hit = fromDamage(source, target);
         if (hit == null) return;
         hit.damage += Math.max(0, before - after);
-        hit.lethal |= before > 0 && after == 0;
+        if (before > 0 && after == 0) hit.finish = BattleReportPayload.DOWNED;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -158,12 +161,8 @@ public final class HitNotifier {
                 Entity target = impact.target;
                 ServerPlayer player = hit.player;
                 if (player.hasDisconnected() || !isEnabled(player.getUUID()) || player.level() != target.level()) return;
-                // 等本 tick 的不死图腾、损管等保命机制完成，仅致死一发有击沉标记。
-                if (hit.lethal && !target.isAlive()) {
-                    hit.flags |= target instanceof AircraftEntity ? BattleReportPayload.DOWNED
-                            : target instanceof AbstractDeepOceanEntity || target instanceof ShipGirlEntity
-                            ? BattleReportPayload.SUNK : BattleReportPayload.KILLED;
-                }
+                // 等本刻的不死图腾、损管等保命机制完成，再确认终结战果。
+                if (hit.finish != 0 && !target.isAlive()) hit.flags |= hit.finish;
                 Group group = new Group(player, target.getId(), hit.weapon);
                 packets.merge(group, new BattleReportPayload(target.getId(), target.getName(), hit.weapon,
                         1, hit.damage, hit.flags), BattleReportPayload::merge);

@@ -2,6 +2,7 @@ package com.piranport.combat;
 
 import com.piranport.PiranPort;
 import com.piranport.entity.AircraftEntity;
+import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.registry.ModAttachmentTypes;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -35,6 +36,8 @@ public final class AirTarget {
     private enum Flight { EXCLUDED, DIRECT, CANDIDATE, UNKNOWN }
 
     private static Flight classify(LivingEntity entity, AirTime time) {
+        // 深海舰船跃出水面规避时，脚下至海床的净空不能算作飞行。
+        if (entity instanceof AbstractDeepOceanEntity) return Flight.EXCLUDED;
         // 水体和雨水分开判断。落地只暂停对空，不能在这里清掉连续落地计时。
         if (entity.getType().is(BLACKLIST) || entity.isPassenger() || entity.isInWater()
                 || entity.isUnderWater() || entity.isInLava()) return Flight.EXCLUDED;

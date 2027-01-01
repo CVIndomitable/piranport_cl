@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.AirTarget;
 import com.piranport.combat.HitNotifier;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
@@ -75,6 +76,8 @@ public class BulletEntity extends ThrowableItemProjectile {
 
     @Override
     protected boolean canHitEntity(Entity target) {
+        // 机枪流弹也只能命中空中目标。滞空计时由服务端维护。
+        if (!level().isClientSide() && !AirTarget.matches(target)) return false;
         if (sparesPlayers && target instanceof Player) return false;
         if (com.piranport.combat.FriendlyFireHelper.shouldBlockHit(target, getOwner())) return false;
         return super.canHitEntity(target);

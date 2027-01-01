@@ -73,6 +73,14 @@ class AircraftCombatTargetingTest {
     }
 
     @Test
+    void aircraftGunRoundsCheckAirLayerAgainAtCollision() throws Exception {
+        String bullet = Files.readString(Path.of("src/main/java/com/piranport/entity/BulletEntity.java"));
+        String canHit = methodBody(bullet, "protected boolean canHitEntity(");
+        assertTrue(canHit.contains("!AirTarget.matches(target)) return false;"),
+                "对空机枪流弹不能误伤海面目标");
+    }
+
+    @Test
     void autonomousFighterBulletsSpareOwnerPlayers() throws Exception {
         String bullet = Files.readString(Path.of(
                 "src/main/java/com/piranport/entity/BulletEntity.java"));
@@ -113,6 +121,8 @@ class AircraftCombatTargetingTest {
         String method = methodBody(targeting, "public static boolean isAirborneTarget(");
         assertTrue(method.contains("AirTarget.matches(entity)"));
         String shared = Files.readString(Path.of("src/main/java/com/piranport/combat/AirTarget.java"));
+        assertTrue(shared.contains("entity instanceof AbstractDeepOceanEntity) return Flight.EXCLUDED"),
+                "深海舰船跃出水面仍应排除在空中目标之外");
         assertTrue(shared.contains("FlyingAnimal") && shared.contains("animal.isFlying()"),
                 "女仆野生妖精（EntityFairy）实现 FlyingAnimal 而非 FlyingMob，必须纳入空中目标");
         assertTrue(shared.contains("FlyingPathNavigation"),

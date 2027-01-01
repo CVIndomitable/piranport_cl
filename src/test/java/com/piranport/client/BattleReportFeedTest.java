@@ -56,10 +56,23 @@ class BattleReportFeedTest {
     }
 
     @Test
+    void gungnirNeverShowsOrDisplacesRibbons() {
+        var shell = hit(1, Weapon.SHELL, 1, 4, 0);
+        feed.accept(shell, 0);
+        for (int flags : List.of(0, BattleReportPayload.SUNK, BattleReportPayload.KILLED, BattleReportPayload.DOWNED)) {
+            feed.accept(hit(2, Weapon.SPEAR, 1, 10, flags), 1);
+            BattleReportHud.drawRow((x1, y1, x2, y2, color) -> fail("投枪不显示勋带"),
+                    Weapon.SPEAR, flags, 200, 0, 255);
+        }
+        assertEquals(List.of(new BattleReportFeed.Row(shell, 0)), feed.visible(1));
+    }
+
+    @Test
     void renderOnlyCompactDistinctIconsWithinRightMargin() {
         var patterns = new HashSet<String>();
         int[] shell = null;
         for (Weapon weapon : Weapon.values()) {
+            if (weapon == Weapon.SPEAR) continue;
             int[] pixels = new int[32 * 20];
             BattleReportHud.drawRow((x1, y1, x2, y2, color) -> {
                 for (int y = y1; y < y2; y++) {

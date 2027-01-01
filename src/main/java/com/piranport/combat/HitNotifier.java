@@ -84,7 +84,6 @@ public final class HitNotifier {
             case DepthChargeEntity charge -> Weapon.DEPTH_CHARGE;
             case BulletEntity bullet -> Weapon.GUN;
             case RailgunProjectileEntity railgun -> Weapon.SHELL;
-            case GungnirEntity spear -> Weapon.SPEAR;
             case ServerPlayer ignored -> Weapon.CIWS;
             default -> null;
         };

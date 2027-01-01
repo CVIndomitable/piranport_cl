@@ -42,7 +42,6 @@ public final class BattleReportHud {
         GUN(0x386788, 0xc8edff,
                 0x0180, 0x0180, 0x03c0, 0x03c0, 0x03c0, 0x03c0, 0x07e0, 0x07e0,
                 0x07e0, 0x07e0, 0x07e0, 0x07e0, 0x07e0, 0x03c0, 0x07e0, 0x07e0),
-        SPEAR(0x415996, 0xffde83, 0x0f,0x07,0x0b,0x11,0x20,0x40,0x80,0),
         CIWS(0x20678a, 0xb4eeff, 0x11,0x22,0x44,0x38,0x7c,0xfe,0x38,0xff),
         ROCKET(0x275986, 0xffdea6, 0x18,0x3c,0x3c,0x3c,0x7e,0x5a,0x18,0x08),
         FIRE(0xb54720, 0xffcb75, 0x10,0x18,0x1c,0x5e,0x7e,0xf7,0x66,0x24),
@@ -73,7 +72,7 @@ public final class BattleReportHud {
                 case MISSILE -> MISSILE;
                 case DEPTH_CHARGE -> DEPTH;
                 case GUN -> GUN;
-                case SPEAR -> SPEAR;
+                case SPEAR -> null;
                 case CIWS -> CIWS;
                 case ROCKET -> ROCKET;
             };
@@ -115,6 +114,8 @@ public final class BattleReportHud {
 
     // 绘制层只接收武器与战果标记。目标、伤害和发数仍由原有结算及合并逻辑维护。
     static void drawRow(Fill fill, BattleReportPayload.Weapon weapon, int flags, int right, int y, int alpha) {
+        Medal primary = Medal.weapon(weapon);
+        if (primary == null) return;
         int x = right - WIDTH;
         if ((flags & BattleReportPayload.FINISH) != 0) {
             Medal finish = (flags & BattleReportPayload.DOWNED) != 0 ? Medal.DOWNED
@@ -130,7 +131,7 @@ public final class BattleReportHud {
             drawBand(fill, Medal.CRIT, x, y, alpha);
             x -= WIDTH + GAP;
         }
-        drawBand(fill, Medal.weapon(weapon), x, y, alpha);
+        drawBand(fill, primary, x, y, alpha);
     }
 
     private static void drawBand(Fill fill, Medal medal, int x, int y, int alpha) {

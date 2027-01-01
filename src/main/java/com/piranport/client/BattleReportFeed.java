@@ -27,6 +27,8 @@ final class BattleReportFeed {
     private final List<Row> rows = new ArrayList<>(LIMIT);
 
     void accept(BattleReportPayload incoming, int now) {
+        // 兼容旧服务端的投枪战果包，整条忽略，避免挤掉其他武器的勋带。
+        if (incoming.weapon() == BattleReportPayload.Weapon.SPEAR) return;
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             if (row.accepts(incoming, now)) {

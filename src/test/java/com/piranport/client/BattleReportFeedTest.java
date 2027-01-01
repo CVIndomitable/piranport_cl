@@ -5,6 +5,11 @@ import com.piranport.network.BattleReportPayload.Weapon;
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class BattleReportFeedTest {
@@ -51,10 +56,41 @@ class BattleReportFeedTest {
     }
 
     @Test
-    void formatPartialAndVerySmallDamage() {
-        assertEquals("0", BattleReportHud.formatDamage(0));
-        assertEquals("<0.1", BattleReportHud.formatDamage(.01f));
-        assertEquals("1.5", BattleReportHud.formatDamage(1.5f));
-        assertEquals("12", BattleReportHud.formatDamage(12));
+    void renderOnlyCompactDistinctIconsWithinRightMargin() {
+        var patterns = new HashSet<String>();
+        for (Weapon weapon : Weapon.values()) {
+            int[] pixels = new int[32 * 20];
+            BattleReportHud.drawRow((x1, y1, x2, y2, color) -> {
+                for (int y = y1; y < y2; y++) {
+                    Arrays.fill(pixels, y * 32 + x1, y * 32 + x2, color);
+                }
+            }, weapon, 0, 32, 0, 255);
+            assertTrue(patterns.add(Arrays.toString(pixels)), weapon.name());
+        }
+
+        var finishes = new HashSet<String>();
+        for (int flag : List.of(BattleReportPayload.SUNK, BattleReportPayload.DOWNED, BattleReportPayload.KILLED)) {
+            int[] icon = new int[32 * 20];
+            BattleReportHud.drawRow((x1, y1, x2, y2, color) -> {
+                if (x1 < 35) return;
+                for (int y = y1; y < y2; y++) {
+                    Arrays.fill(icon, y * 32 + x1 - 35, y * 32 + x2 - 35, color);
+                }
+            }, Weapon.SHELL, flag, 67, 0, 255);
+            assertTrue(finishes.add(Arrays.toString(icon)));
+            if (flag == BattleReportPayload.SUNK) {
+                // 左侧舰艏高于右侧沉入水中的舰尾，底部浪线独立。
+                assertEquals(0xfff4d6, icon[8 * 32 + 8] & 0xffffff);
+                assertEquals(0xfff4d6, icon[14 * 32 + 23] & 0xffffff);
+                assertEquals(0xfff4d6, icon[16 * 32 + 8] & 0xffffff);
+            }
+        }
+        var starts = new ArrayList<Integer>();
+        BattleReportHud.drawRow((x1, y1, x2, y2, color) -> {
+            assertTrue(x1 >= 160 && x2 <= 312 && y1 >= 48 && y2 <= 68);
+            if (x2 - x1 == 32 && y2 - y1 == 20) starts.add(x1);
+        }, Weapon.BOMB, BattleReportPayload.CRITICAL | BattleReportPayload.FIRE | BattleReportPayload.SUNK,
+                312, 48, 255);
+        assertEquals(List.of(280, 245, 210, 175), starts);
     }
 }

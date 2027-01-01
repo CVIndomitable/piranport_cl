@@ -4,53 +4,51 @@ import com.piranport.PiranPort;
 import com.piranport.client.input.DebugInputHandler;
 import com.piranport.network.BattleReportPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** 个人战果位于右侧，独立于火控、变身、持有武器以及目标是否仍在客户端视野内。 */
 @EventBusSubscriber(modid = PiranPort.MOD_ID, value = Dist.CLIENT)
 public final class BattleReportHud {
     private static final BattleReportFeed FEED = new BattleReportFeed();
-    private static final int ROW_HEIGHT = 41;
+    private static final int WIDTH = 32;
+    private static final int HEIGHT = 20;
     private static final int GAP = 3;
 
     private BattleReportHud() {}
 
-    // 每行一个八位掩码，按原版 GUI 像素绘制。图形和文字同时区分战果，避免仅依赖颜色。
+    // 图案按行存储，以整数倍居中绘制到 16×16 像素区域。
     private enum Medal {
-        SHELL("shell", 0x27639a, 0xbfe7ff, 0x07,0x0f,0x1f,0x3e,0x7c,0x38,0x94,0x48),
-        OVERPEN("overpen", 0x675787, 0xf4d9a5, 0x30,0x34,0x02,0xff,0x02,0x34,0x30,0x30),
-        TORPEDO("torpedo", 0x167272, 0xb3f6df, 0,0,0x80,0xfe,0xff,0xfe,0x80,0),
-        BOMB("bomb", 0x245a90, 0xbcefff, 0x81,0x7e,0x18,0x3c,0x7e,0x7e,0x3c,0x18),
-        MISSILE("missile", 0x295a88, 0xc7edff, 0x03,0x07,0x0f,0x7e,0x1c,0x2a,0x42,0x80),
-        DEPTH("depth", 0x126866, 0xaceedf, 0x7e,0x42,0x7e,0x7e,0x42,0x7e,0,0x66),
-        GUN("gun", 0x386788, 0xc8edff, 0,0x42,0x66,0x66,0x66,0x66,0,0x66),
-        RAIL("railgun", 0x315893, 0x89ffff, 0x06,0x0c,0x18,0x3e,0x7c,0x18,0x30,0x60),
-        SPEAR("spear", 0x415996, 0xffde83, 0x0f,0x07,0x0b,0x11,0x20,0x40,0x80,0),
-        CIWS("ciws", 0x20678a, 0xb4eeff, 0x11,0x22,0x44,0x38,0x7c,0xfe,0x38,0xff),
-        ROCKET("rocket", 0x275986, 0xffdea6, 0x18,0x3c,0x3c,0x3c,0x7e,0x5a,0x18,0x08),
-        FIRE("fire", 0xb54720, 0xffcb75, 0x10,0x18,0x1a,0x5e,0x7f,0x6f,0x66,0x3c),
-        CRIT("critical", 0xa36913, 0xffdf73, 0x10,0x54,0x38,0xfe,0x38,0x54,0x10,0),
-        SUNK("sunk", 0x9d2434, 0xffcf7e, 0x10,0x38,0x7c,0x10,0xff,0x7e,0,0x66),
-        DOWNED("downed", 0x9d2434, 0xffcf7e, 0x18,0x18,0x7e,0xff,0x18,0x18,0x3c,0x18),
-        KILL("killed", 0x9d2434, 0xffcf7e, 0x3c,0x7e,0xff,0x99,0xff,0x7e,0x24,0x3c);
+        SHELL(0x27639a, 0xbfe7ff, 0x03,0x0f,0x1f,0x3e,0x7c,0xb8,0x50,0x20),
+        OVERPEN(0x675787, 0xf4d9a5, 0x30,0x34,0x06,0xff,0xff,0x06,0x34,0x30),
+        TORPEDO(0x167272, 0xb3f6df, 0,0,0x80,0xfe,0xff,0x80,0x6d,0),
+        BOMB(0x245a90, 0xbcefff, 0x81,0x7e,0x18,0x3c,0x7e,0x7e,0x3c,0x18),
+        MISSILE(0x295a88, 0xc7edff, 0x03,0x07,0x7e,0x1c,0x3c,0x64,0x84,0),
+        DEPTH(0x126866, 0xaceedf, 0x7e,0x42,0x7e,0x7e,0x42,0x7e,0,0x66),
+        GUN(0x386788, 0xc8edff, 0,0x42,0x66,0x66,0x66,0x66,0,0x66),
+        RAIL(0x315893, 0x89ffff, 0x06,0x0c,0x18,0x3e,0x7c,0x18,0x30,0x60),
+        SPEAR(0x415996, 0xffde83, 0x0f,0x07,0x0b,0x11,0x20,0x40,0x80,0),
+        CIWS(0x20678a, 0xb4eeff, 0x11,0x22,0x44,0x38,0x7c,0xfe,0x38,0xff),
+        ROCKET(0x275986, 0xffdea6, 0x18,0x3c,0x3c,0x3c,0x7e,0x5a,0x18,0x08),
+        FIRE(0xb54720, 0xffcb75, 0x10,0x18,0x1c,0x5e,0x7e,0xf7,0x66,0x24),
+        CRIT(0xa36913, 0xffdf73, 0x10,0x54,0x38,0xfe,0x38,0x54,0x10,0),
+        // 斜沉的双烟囱舰艇，舰艏翘起，舰尾没入浪线。保留单像素的甲板间隙。
+        SUNK(0x9d2434, 0xffcf7e,
+                0x00c0, 0x01c0, 0x018c, 0x039c, 0x04b8, 0x0f30, 0x8ff0, 0xe7fe,
+                0x79fc, 0x7e78, 0x3f9f, 0x1fe7, 0x07f9, 0x0000, 0xc631, 0x39ce),
+        DOWNED(0x9d2434, 0xffcf7e, 0x3c,0x18,0x18,0x7e,0xff,0x18,0x18,0),
+        KILL(0x9d2434, 0xffcf7e, 0x3c,0x7e,0xff,0x99,0xff,0x7e,0x24,0x3c);
 
-        final String key;
         final int color, stripe;
         final int[] pixels;
 
-        Medal(String key, int color, int stripe, int... pixels) {
-            this.key = "hud.piranportr.battle." + key;
+        Medal(int color, int stripe, int... pixels) {
             this.color = color;
             this.stripe = stripe;
             this.pixels = pixels;
@@ -91,76 +89,68 @@ public final class BattleReportHud {
         GuiGraphics gui = event.getGuiGraphics();
         int right = gui.guiWidth() - 8;
         int top = Math.max(30, gui.guiHeight() / 5);
-        int maxWidth = gui.guiWidth() / 2 - 18;
+        Fill fill = gui::fill;
         // 勋带图案由大量短横线组成，合并提交，避免逐像素刷新缓冲。
         gui.drawManaged(() -> {
             for (int i = 0; i < rows.size(); i++) {
                 BattleReportFeed.Row row = rows.get(i);
-                drawRow(gui, mc.font, row.report(), right, top + i * ROW_HEIGHT, maxWidth, row.alpha(now));
+                drawRow(fill, row.report().weapon(), row.report().flags(), right, top + i * (HEIGHT + GAP), row.alpha(now));
             }
         });
     }
 
-    private static void drawRow(GuiGraphics gui, Font font, BattleReportPayload p, int right, int y, int maxWidth, int alpha) {
-        int fg = alpha << 24 | 0xffffff;
-        int bg = alpha * 3 / 4 << 24 | 0x081a2b;
-        String amount = formatDamage(p.damage());
-        String damage = Component.translatable("hud.piranportr.battle.damage", amount).getString();
-        int dx = right - 3 - font.width(damage);
-        String name = font.plainSubstrByWidth(p.name().getString(), Math.max(0, maxWidth - font.width(damage) - 12));
-        int nx = dx - 6 - font.width(name);
-        gui.fill(nx - 3, y, right, y + 12, bg);
-        gui.drawString(font, name, nx, y + 2, fg);
-        gui.drawString(font, damage, dx, y + 2, alpha << 24 | 0xffe1a3);
+    @FunctionalInterface
+    interface Fill {
+        void rect(int x1, int y1, int x2, int y2, int color);
+    }
 
-        List<Medal> medals = new ArrayList<>(4);
-        medals.add(Medal.weapon(p.weapon()));
-        if ((p.flags() & BattleReportPayload.CRITICAL) != 0) medals.add(Medal.CRIT);
-        if ((p.flags() & BattleReportPayload.FIRE) != 0) medals.add(Medal.FIRE);
-        if ((p.flags() & BattleReportPayload.SUNK) != 0) medals.add(Medal.SUNK);
-        if ((p.flags() & BattleReportPayload.DOWNED) != 0) medals.add(Medal.DOWNED);
-        if ((p.flags() & BattleReportPayload.KILLED) != 0) medals.add(Medal.KILL);
-        int width = Math.min(52, (maxWidth + GAP) / medals.size() - GAP);
-        for (int i = 0; i < medals.size(); i++) {
-            Medal medal = medals.get(i);
-            int x = right - (medals.size() - i) * (width + GAP) + GAP;
-            drawBand(gui, font, medal, i == 0 ? p.hits() : 1, x, y + 14, width, alpha);
-            String label = Component.translatable(medal.key).getString();
-            int center = x + width / 2;
-            float scale = Math.min(1f, (float) (width - 2) / Math.max(1, font.width(label)));
-            gui.fill(x, y + 28, x + width, y + 39, bg);
-            gui.pose().pushPose();
-            gui.pose().translate(center, y + 29 + (1 - scale) * 4, 0);
-            gui.pose().scale(scale, scale, 1f);
-            gui.drawString(font, label, -font.width(label) / 2, 0, fg);
-            gui.pose().popPose();
+    // 绘制层只接收武器与战果标记。目标、伤害和发数仍由原有结算及合并逻辑维护。
+    static void drawRow(Fill fill, BattleReportPayload.Weapon weapon, int flags, int right, int y, int alpha) {
+        int x = right - WIDTH;
+        if ((flags & BattleReportPayload.FINISH) != 0) {
+            Medal finish = (flags & BattleReportPayload.DOWNED) != 0 ? Medal.DOWNED
+                    : (flags & BattleReportPayload.SUNK) != 0 ? Medal.SUNK : Medal.KILL;
+            drawBand(fill, finish, x, y, alpha);
+            x -= WIDTH + GAP;
         }
+        if ((flags & BattleReportPayload.FIRE) != 0) {
+            drawBand(fill, Medal.FIRE, x, y, alpha);
+            x -= WIDTH + GAP;
+        }
+        if ((flags & BattleReportPayload.CRITICAL) != 0) {
+            drawBand(fill, Medal.CRIT, x, y, alpha);
+            x -= WIDTH + GAP;
+        }
+        drawBand(fill, Medal.weapon(weapon), x, y, alpha);
     }
 
-    static String formatDamage(float damage) {
-        if (damage > 0 && damage < 0.05f) return "<0.1";
-        return String.format(Locale.ROOT, "%.1f", damage).replaceFirst("\\.0$", "");
-    }
-
-    private static void drawBand(GuiGraphics gui, Font font, Medal medal, int count, int x, int y, int w, int alpha) {
+    private static void drawBand(Fill fill, Medal medal, int x, int y, int alpha) {
         int a = alpha << 24;
-        gui.fill(x, y, x + w, y + 13, a | medal.color);
-        for (int d : new int[]{2, 3, 5, w - 6, w - 4, w - 3}) {
-            gui.fill(x + d, y, x + d + 1, y + 13, a | medal.stripe);
-        }
-        gui.fill(x, y, x + w, y + 1, alpha / 3 << 24 | 0xffffff);
-        gui.fill(x, y + 11, x + w, y + 13, alpha / 3 << 24);
-        String text = count > 1 ? "×" + count : "";
-        int iconX = x + (w - 8 - (text.isEmpty() ? 0 : font.width(text) + 3)) / 2;
-        for (int v = 0; v < 8; v++) {
+        int edge = a | medal.stripe;
+        int right = x + WIDTH;
+        int bottom = y + HEIGHT;
+        fill.rect(x, y, right, bottom, a | medal.color);
+        fill.rect(x + 2, y, x + 4, bottom, edge);
+        fill.rect(x + 5, y, x + 6, bottom, edge);
+        fill.rect(right - 4, y, right - 2, bottom, edge);
+        fill.rect(right - 6, y, right - 5, bottom, edge);
+        fill.rect(x, y, right, y + 1, alpha / 3 << 24 | 0xffffff);
+        fill.rect(x, bottom - 2, right, bottom, alpha / 3 << 24);
+        int left = x + (WIDTH - 16) / 2;
+        int size = medal.pixels.length;
+        int scale = 16 / size;
+        for (int v = 0; v < size; v++) {
             int row = medal.pixels[v];
-            for (int u = 0; u < 8; u++) {
-                if ((row & (128 >> u)) == 0) continue;
+            int top = y + 2 + v * scale;
+            for (int u = 0; u < size; u++) {
+                if ((row & (1 << (size - 1 - u))) == 0) continue;
                 int start = u;
-                while (u < 7 && (row & (64 >> u)) != 0) u++;
-                gui.fill(iconX + start, y + 2 + v, iconX + u + 1, y + 3 + v, a | 0xfff4d6);
+                while (u + 1 < size && (row & (1 << (size - 2 - u))) != 0) u++;
+                int x1 = left + start * scale;
+                int x2 = left + (u + 1) * scale;
+                fill.rect(x1, top + 1, x2, top + scale + 1, a | 0x152537);
+                fill.rect(x1, top, x2, top + scale, a | 0xfff4d6);
             }
         }
-        if (!text.isEmpty()) gui.drawString(font, text, iconX + 11, y + 2, a | 0xffffff);
     }
 }

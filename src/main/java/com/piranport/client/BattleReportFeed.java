@@ -5,7 +5,7 @@ import com.piranport.network.BattleReportPayload;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 同一目标、同一武器的紧邻命中归入同一轮。数字更新与显示时长分开，避免下一轮炮击串入。 */
+/** 同一目标、同一武器的紧邻命中归入同一轮。只刷新该行图标及停留时间。 */
 final class BattleReportFeed {
     static final int HOLD = 50;
     static final int FADE = 6;

@@ -42,7 +42,6 @@ public final class BattleReportHud {
         GUN(0x386788, 0xc8edff,
                 0x0180, 0x0180, 0x03c0, 0x03c0, 0x03c0, 0x03c0, 0x07e0, 0x07e0,
                 0x07e0, 0x07e0, 0x07e0, 0x07e0, 0x07e0, 0x03c0, 0x07e0, 0x07e0),
-        RAIL(0x315893, 0x89ffff, 0x06,0x0c,0x18,0x3e,0x7c,0x18,0x30,0x60),
         SPEAR(0x415996, 0xffde83, 0x0f,0x07,0x0b,0x11,0x20,0x40,0x80,0),
         CIWS(0x20678a, 0xb4eeff, 0x11,0x22,0x44,0x38,0x7c,0xfe,0x38,0xff),
         ROCKET(0x275986, 0xffdea6, 0x18,0x3c,0x3c,0x3c,0x7e,0x5a,0x18,0x08),
@@ -66,14 +65,14 @@ public final class BattleReportHud {
 
         static Medal weapon(BattleReportPayload.Weapon weapon) {
             return switch (weapon) {
-                case SHELL -> SHELL;
+                // 旧服务端可能仍发送 RAILGUN，保留原协议枚举位置。
+                case SHELL, RAILGUN -> SHELL;
                 case OVERPEN -> OVERPEN;
                 case TORPEDO -> TORPEDO;
                 case BOMB -> BOMB;
                 case MISSILE -> MISSILE;
                 case DEPTH_CHARGE -> DEPTH;
                 case GUN -> GUN;
-                case RAILGUN -> RAIL;
                 case SPEAR -> SPEAR;
                 case CIWS -> CIWS;
                 case ROCKET -> ROCKET;

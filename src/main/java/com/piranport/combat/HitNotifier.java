@@ -83,7 +83,7 @@ public final class HitNotifier {
             case MissileEntity missile -> missile.isRocket() ? Weapon.ROCKET : Weapon.MISSILE;
             case DepthChargeEntity charge -> Weapon.DEPTH_CHARGE;
             case BulletEntity bullet -> Weapon.GUN;
-            case RailgunProjectileEntity railgun -> Weapon.RAILGUN;
+            case RailgunProjectileEntity railgun -> Weapon.SHELL;
             case GungnirEntity spear -> Weapon.SPEAR;
             case ServerPlayer ignored -> Weapon.CIWS;
             default -> null;

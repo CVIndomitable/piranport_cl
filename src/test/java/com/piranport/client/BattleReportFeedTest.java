@@ -58,6 +58,7 @@ class BattleReportFeedTest {
     @Test
     void renderOnlyCompactDistinctIconsWithinRightMargin() {
         var patterns = new HashSet<String>();
+        int[] shell = null;
         for (Weapon weapon : Weapon.values()) {
             int[] pixels = new int[32 * 20];
             BattleReportHud.drawRow((x1, y1, x2, y2, color) -> {
@@ -65,7 +66,12 @@ class BattleReportFeedTest {
                     Arrays.fill(pixels, y * 32 + x1, y * 32 + x2, color);
                 }
             }, weapon, 0, 32, 0, 255);
-            assertTrue(patterns.add(Arrays.toString(pixels)), weapon.name());
+            if (weapon == Weapon.RAILGUN) {
+                assertArrayEquals(shell, pixels);
+            } else {
+                if (weapon == Weapon.SHELL) shell = pixels;
+                assertTrue(patterns.add(Arrays.toString(pixels)), weapon.name());
+            }
         }
 
         var finishes = new HashSet<String>();

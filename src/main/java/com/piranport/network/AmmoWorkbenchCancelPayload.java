@@ -11,15 +11,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record AmmoWorkbenchCancelPayload(BlockPos pos) implements CustomPacketPayload {
+public record AmmoWorkbenchCancelPayload(BlockPos pos, short orderId) implements CustomPacketPayload {
 
     public static final Type<AmmoWorkbenchCancelPayload> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(PiranPort.MOD_ID, "ammo_workbench_cancel"));
 
     public static final StreamCodec<FriendlyByteBuf, AmmoWorkbenchCancelPayload> STREAM_CODEC =
             StreamCodec.of(
-                    (buf, p) -> buf.writeBlockPos(p.pos),
-                    buf -> new AmmoWorkbenchCancelPayload(buf.readBlockPos())
+                    (buf, p) -> { buf.writeBlockPos(p.pos); buf.writeShort(p.orderId); },
+                    buf -> new AmmoWorkbenchCancelPayload(buf.readBlockPos(), buf.readShort())
             );
 
     @Override
@@ -42,10 +42,7 @@ public record AmmoWorkbenchCancelPayload(BlockPos pos) implements CustomPacketPa
             if (!menu.stillValid(player)) return;
 
             if (!(player.level().getBlockEntity(pos) instanceof AmmoWorkbenchBlockEntity be)) return;
-            if (!be.isOwnedBy(player) || !be.isCrafting()) return;
-
-            // Cancel crafting and refund materials
-            be.cancelCrafting();
+            be.cancelCrafting(payload.orderId);
         });
     }
 }

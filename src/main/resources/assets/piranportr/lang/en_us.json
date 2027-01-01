@@ -599,6 +599,8 @@
   "gui.piranportr.ammo_workbench.option.terrier": "Terrier",
   "gui.piranportr.ammo_workbench.option.sea_cat": "Sea Cat",
   "gui.piranportr.ammo_workbench.option.sea_dart": "Sea Dart",
+  "gui.piranportr.ammo_workbench.background": "Shared · Safe to close",
+  "gui.piranportr.ammo_workbench.committed": "Used",
   "gui.piranportr.ammo_workbench.cancel": "Cancel",
   "gui.piranportr.ammo_workbench.craft": "Craft",
   "gui.piranportr.ammo_workbench.crafting": "Crafting...",

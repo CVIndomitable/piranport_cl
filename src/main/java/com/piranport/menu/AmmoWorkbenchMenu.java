@@ -1,6 +1,6 @@
 package com.piranport.menu;
 
-import com.piranport.block.AmmoWorkbenchBlock;
+import com.piranport.ammo.AmmoRecipe;
 import com.piranport.block.entity.AmmoWorkbenchBlockEntity;
 import com.piranport.registry.ModMenuTypes;
 import net.minecraft.core.BlockPos;
@@ -12,11 +12,9 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
-
-import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 
 public class AmmoWorkbenchMenu extends AbstractContainerMenu {
     private final AmmoWorkbenchBlockEntity blockEntity;
@@ -30,25 +28,6 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
     static final int INPUT_X = 35;
     static final int INPUT_Y = 122;
     static final int BLUEPRINT_X = INPUT_X + 6 * 18;
-
-    private static class OutputSlot extends SlotItemHandler {
-        private final AmmoWorkbenchBlockEntity be;
-
-        public OutputSlot(IItemHandler handler, int index, int x, int y,
-                          AmmoWorkbenchBlockEntity be) {
-            super(handler, index, x, y);
-            this.be = be;
-        }
-
-        @Override
-        public boolean mayPlace(ItemStack stack) { return false; }
-
-        @Override
-        public boolean mayPickup(Player player) {
-            UUID owner = be.getCraftingOwner();
-            return owner == null || owner.equals(player.getUUID());
-        }
-    }
 
     public static AmmoWorkbenchMenu fromNetwork(int containerId, Inventory playerInventory,
                                                  FriendlyByteBuf buf) {
@@ -65,7 +44,7 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
 
         IItemHandler handler = be.getItemHandler();
 
-        addSlot(new OutputSlot(handler, 0, 207, 104, be));
+        addSlot(new SlotItemHandler(handler, AmmoWorkbenchBlockEntity.OUTPUT_SLOT, 207, 104));
         for (int i = 0; i < AmmoWorkbenchBlockEntity.MATERIAL_COUNT; i++) {
             addSlot(new SlotItemHandler(handler, AmmoWorkbenchBlockEntity.MATERIAL_START + i,
                     INPUT_X + i * 18, INPUT_Y));
@@ -85,8 +64,11 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
         addDataSlots(be.dataAccess);
     }
 
-    private Level level() { return blockEntity.getLevel(); }
+    @Nullable
+    public AmmoRecipe getCraftingRecipe() { return blockEntity.getCraftingRecipe(); }
+    public int getCraftingQuantity() { return blockEntity.getCraftingQuantity(); }
 
+    public short getOrderId() { return blockEntity.getOrderId(); }
     public int getProgress() { return blockEntity.dataAccess.get(0); }
     public int getTotalTime() { return blockEntity.dataAccess.get(1); }
     public boolean isCrafting() { return getTotalTime() > 0; }
@@ -100,9 +82,11 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         result = stack.copy();
 
+        // 原版快速合并到已有栈时不会询问 mayPlace，开工后必须跳过原料格，预留退料空间。
+        int inputStart = isCrafting() ? AmmoWorkbenchBlockEntity.BLUEPRINT_SLOT : AmmoWorkbenchBlockEntity.MATERIAL_START;
         if (index < INV_START) {
             if (!moveItemStackTo(stack, INV_START, TOTAL_SLOTS, true)) return ItemStack.EMPTY;
-        } else if (moveItemStackTo(stack, AmmoWorkbenchBlockEntity.MATERIAL_START, INV_START, false)) {
+        } else if (moveItemStackTo(stack, inputStart, INV_START, false)) {
             // Slot validation routes blueprints to their dedicated slot.
         } else if (index >= INV_START && index < HOTBAR_START) {
             // Main inventory → hotbar
@@ -116,42 +100,20 @@ public class AmmoWorkbenchMenu extends AbstractContainerMenu {
 
         if (stack.isEmpty()) slot.set(ItemStack.EMPTY);
         else slot.setChanged();
+        if (index < INV_START || !isCrafting()) blockEntity.setChanged();
         return result;
     }
 
-    public boolean hasBlueprint(com.piranport.ammo.AmmoRecipe recipe) {
+    public boolean hasBlueprint(AmmoRecipe recipe) {
         return AmmoWorkbenchBlockEntity.hasBlueprint(recipe, getSlot(AmmoWorkbenchBlockEntity.BLUEPRINT_SLOT).getItem());
     }
 
     @Override
     public boolean stillValid(Player player) {
-        Level level = level();
-        if (level == null) return false;
+        Level level = blockEntity.getLevel();
         BlockPos pos = blockEntity.getBlockPos();
-        if (!level.isLoaded(pos)) return false;
-        BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof AmmoWorkbenchBlock)) return false;
-        return stillValid(ContainerLevelAccess.create(level, pos), player, state.getBlock());
-    }
-
-    @Override
-    public void removed(Player player) {
-        super.removed(player);
-        if (player.level().isClientSide) return;
-
-        // 只有占用者本人关闭菜单才中断合成并退还材料。
-        // 旁观者（旧版本留下、或在占用者异常离线后被放入的菜单）关闭时不得动合成状态，
-        // 否则关一次菜单就能打断别人的合成。
-        //
-        // 占用者异常离场（断线 / 换维度 / 死亡）时 removed() 可能根本不会被调用，
-        // 这条路径由 AmmoWorkbenchBlockEntity.serverTick 的 idle 兜底回收：
-        // 占用者不再开着菜单，craftingOwner 会在 IDLE_RELEASE_TICKS 后由 tryOpen 释放。
-        // 若占用者是在菜单打开期间死亡，removed() 仍会正常触发，走下面的分支取消。
-        if (!blockEntity.isOwnedBy(player)) return;
-
-        if (blockEntity.isCrafting()) {
-            blockEntity.cancelCrafting();
-        }
-        blockEntity.releaseOccupant(false);
+        // 原地拆换另一台时，旧菜单不能继续操作新订单。
+        return level != null && player.level() == level && level.isLoaded(pos) && level.getBlockEntity(pos) == blockEntity
+                && stillValid(ContainerLevelAccess.create(level, pos), player, blockEntity.getBlockState().getBlock());
     }
 }

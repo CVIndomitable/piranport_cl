@@ -168,7 +168,7 @@ class PayloadCodecRoundtripTest {
     // ===== AmmoWorkbenchCancelPayload =====
     @Test
     void ammoWorkbenchCancelRoundtrip() {
-        AmmoWorkbenchCancelPayload p = new AmmoWorkbenchCancelPayload(new BlockPos(0, 100, 0));
+        AmmoWorkbenchCancelPayload p = new AmmoWorkbenchCancelPayload(new BlockPos(0, 100, 0), (short) -123);
         assertEquals(p, roundtripFb(AmmoWorkbenchCancelPayload.STREAM_CODEC, p));
     }
 

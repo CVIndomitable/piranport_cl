@@ -599,6 +599,8 @@
   "gui.piranportr.ammo_workbench.option.terrier": "小猎犬",
   "gui.piranportr.ammo_workbench.option.sea_cat": "海猫",
   "gui.piranportr.ammo_workbench.option.sea_dart": "箭型",
+  "gui.piranportr.ammo_workbench.background": "多人共用，关闭界面继续合成",
+  "gui.piranportr.ammo_workbench.committed": "已投入",
   "gui.piranportr.ammo_workbench.cancel": "取消",
   "gui.piranportr.ammo_workbench.craft": "合成",
   "gui.piranportr.ammo_workbench.crafting": "合成中...",

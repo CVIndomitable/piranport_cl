@@ -75,6 +75,32 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         refreshDropdowns();
     }
 
+    /** 后来打开菜单或另一位玩家开工时，都显示台上实际在做的弹种和批数。 */
+    private void syncCraftingSelection() {
+        boolean crafting = menu.isCrafting();
+        quantityField.setEditable(!crafting);
+        quantityField.active = !crafting;
+        if (!crafting) return;
+        quantityField.setFocused(false);
+        typeDropdownOpen = false;
+        caliberDropdownOpen = false;
+        AmmoRecipe recipe = menu.getCraftingRecipe();
+        if (recipe == null || menu.getCraftingQuantity() <= 0) return;
+        if (currentRecipe != recipe) {
+            selectedCategory = recipe.category();
+            currentTypes = AmmoRecipeRegistry.getTypesForCategory(selectedCategory);
+            selectedTypeIndex = currentTypes.indexOf(recipe.typeName());
+            currentCalibers = AmmoRecipeRegistry.getCalibersForType(selectedCategory, recipe.typeName());
+            selectedCaliberIndex = currentCalibers.indexOf(recipe.caliberName());
+            typeScrollOffset = Math.max(0, selectedTypeIndex - DROPDOWN_VISIBLE + 1);
+            caliberScrollOffset = Math.max(0, selectedCaliberIndex - DROPDOWN_VISIBLE + 1);
+            currentRecipe = recipe;
+        }
+        if (getQuantity() != menu.getCraftingQuantity()) {
+            quantityField.setValue(Integer.toString(menu.getCraftingQuantity()));
+        }
+    }
+
     private void refreshDropdowns() {
         currentTypes = AmmoRecipeRegistry.getTypesForCategory(selectedCategory);
         selectedTypeIndex = 0;
@@ -284,7 +310,9 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
     }
 
     private void renderMaterialBars(GuiGraphics g, int x, int y) {
-        g.drawString(font, Component.translatable("gui.piranportr.ammo_workbench.materials"),
+        boolean crafting = menu.isCrafting();
+        g.drawString(font, Component.translatable(crafting
+                        ? "gui.piranportr.ammo_workbench.committed" : "gui.piranportr.ammo_workbench.materials"),
                 x + 6, y + 62, 0xFF404040, false);
 
         if (currentRecipe == null) {
@@ -302,7 +330,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
             int barY = y + 62 + i * 8;
             AmmoRecipe.MaterialRequirement mat = mats.get(i);
             int required = mat.getRequired(qty);
-            int has = MaterialCompat.count(available, mat.item().get());
+            int has = crafting ? required : MaterialCompat.count(available, mat.item().get());
             boolean sufficient = has >= required;
 
             ItemStack icon = new ItemStack(mat.item().get());
@@ -393,6 +421,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        syncCraftingSelection();
         super.render(g, mouseX, mouseY, partialTick);
 
         if (typeDropdownOpen) {
@@ -458,6 +487,10 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         g.drawString(font, title, (imageWidth - font.width(title)) / 2, 3, 0xFF404040, false);
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, 0xFF404040, false);
+        if (menu.isCrafting()) {
+            Component hint = Component.translatable("gui.piranportr.ammo_workbench.background");
+            g.drawString(font, hint, imageWidth - font.width(hint) - 6, inventoryLabelY, 0xFF205572, false);
+        }
     }
 
     @Override
@@ -466,6 +499,8 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
 
         int x = leftPos;
         int y = topPos;
+
+        if (menu.isCrafting() && my >= y + 13 && my < y + 44 && mx >= x && mx < x + imageWidth) return true;
 
         if (typeDropdownOpen) {
             if (handleDropdownClick(x + 6, y + 27, 96, currentTypes, typeScrollOffset,
@@ -489,7 +524,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
             int tx = x - TAB_W;
             int ty = y + 4 + i * (TAB_H + 2);
             if (mx >= tx && mx < tx + TAB_W && my >= ty && my < ty + TAB_H) {
-                if (cats[i] != selectedCategory) {
+                if (!menu.isCrafting() && cats[i] != selectedCategory) {
                     selectedCategory = cats[i];
                     refreshDropdowns();
                 }
@@ -528,7 +563,7 @@ public class AmmoWorkbenchScreen extends AbstractContainerScreen<AmmoWorkbenchMe
         if (mx >= cbx && mx < cbx + cbw && my >= cby && my < cby + cbh) {
             if (menu.isCrafting()) {
                 PacketDistributor.sendToServer(
-                        new AmmoWorkbenchCancelPayload(menu.getBlockPos()));
+                        new AmmoWorkbenchCancelPayload(menu.getBlockPos(), menu.getOrderId()));
             }
             return true;
         }

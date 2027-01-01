@@ -6,7 +6,6 @@ import com.piranport.ammo.AmmoRecipeRegistry;
 import com.piranport.block.entity.AmmoWorkbenchBlockEntity;
 import com.piranport.menu.AmmoWorkbenchMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -61,7 +60,7 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
             if (!menu.stillValid(player)) return;
 
             if (!(player.level().getBlockEntity(pos) instanceof AmmoWorkbenchBlockEntity be)) return;
-            if (!be.isOwnedBy(player) || be.isCrafting()) return;
+            if (be.isCrafting()) return;
 
             // Validate recipe
             AmmoRecipe recipe = AmmoRecipeRegistry.findById(payload.recipeId);
@@ -76,10 +75,7 @@ public record AmmoWorkbenchCraftPayload(BlockPos pos, String recipeId, int quant
                 return;
             }
 
-            NonNullList<ItemStack> taken = be.takeRecipeMaterials(recipe, qty);
-            if (taken == null) return;
-
-            be.startCrafting(player, payload.recipeId, qty, taken);
+            be.startCrafting(recipe, qty);
         });
     }
 

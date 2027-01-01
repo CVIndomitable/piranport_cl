@@ -72,6 +72,17 @@ public class AmmoRecipeRegistry {
         return ALL_RECIPES.stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
     }
 
+    /** 菜单用固定注册顺序同步配方，存档仍按配方 ID 读写。 */
+    public static int indexOf(AmmoRecipe recipe) {
+        ensureInitialized();
+        return ALL_RECIPES.indexOf(recipe);
+    }
+
+    public static AmmoRecipe getByIndex(int index) {
+        ensureInitialized();
+        return index >= 0 && index < ALL_RECIPES.size() ? ALL_RECIPES.get(index) : null;
+    }
+
     public static boolean isAmmoBlueprint(net.minecraft.world.item.ItemStack stack) {
         ensureInitialized();
         return stack.is(ModItems.CREATIVE_BLUEPRINT.get()) || ALL_RECIPES.stream().anyMatch(

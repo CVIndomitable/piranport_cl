@@ -1,15 +1,14 @@
 package com.piranport.entity;
 
+import com.piranport.combat.HitNotifier;
 import com.piranport.config.ModCommonConfig;
 import com.piranport.config.ModProjectilesConfig;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -169,7 +168,7 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
             // 多枚深弹齐投：重置无敌帧保证每枚都造成伤害
             target.invulnerableTime = 0;
             target.hurt(damageSources().indirectMagic(this, getOwner()), damage * Math.max(ratio, edgeRatio));
-            notifyOwner(target);
+            HitNotifier.contact(this, target);
         }
 
         // 视觉爆炸（不破坏方块）。原版 Explosion 仍会自行扫描实体，
@@ -201,14 +200,6 @@ public class DepthChargeEntity extends ThrowableItemProjectile {
         if (!level().isClientSide() && !detonated && inWater) {
             detonate();
         }
-    }
-
-    private void notifyOwner(Entity target) {
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
-        com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 
     @Override

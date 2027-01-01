@@ -179,6 +179,17 @@ class PayloadCodecRoundtripTest {
         assertEquals(p, roundtrip(AutoLaunchTogglePayload.STREAM_CODEC, p));
     }
 
+    @Test
+    @org.junit.jupiter.api.Tag("mc-bootstrap")
+    void battleReportsPreserveNamesAndCombinedResults() {
+        com.piranport.testsupport.ModRegistryFixture.bootstrap();
+        for (var weapon : BattleReportPayload.Weapon.values()) {
+            var report = new BattleReportPayload(1234, net.minecraft.network.chat.Component.translatable("entity.minecraft.cow"),
+                    weapon, 3, 12.5f, BattleReportPayload.CRITICAL | BattleReportPayload.FIRE | BattleReportPayload.SUNK);
+            assertEquals(report, roundtripRfb(BattleReportPayload.STREAM_CODEC, report));
+        }
+    }
+
     // ===== CannonImpactEffectPayload =====
     @Test
     void cannonImpactEffectRoundtrip() {

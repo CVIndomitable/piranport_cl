@@ -625,8 +625,9 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         }
 
         amount = com.piranport.skill.SkillCombatEvents.outgoingDamage(this, source, amount);
-        aircraftHealth = Math.max(0, Math.min(getAircraftMaxHealth(), aircraftHealth)
-                - (int) Math.ceil(Math.max(0.0F, amount)));
+        int before = Math.min(getAircraftMaxHealth(), aircraftHealth);
+        aircraftHealth = Math.max(0, before - (int) Math.ceil(Math.max(0.0F, amount)));
+        com.piranport.combat.HitNotifier.aircraftDamage(this, source, before, aircraftHealth);
 
         level().playSound(null, getX(), getY(), getZ(),
                 SoundEvents.IRON_GOLEM_HURT, SoundSource.HOSTILE,

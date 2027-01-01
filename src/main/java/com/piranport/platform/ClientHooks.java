@@ -1,6 +1,7 @@
 package com.piranport.platform;
 
 import com.piranport.entity.AircraftEntity;
+import com.piranport.network.BattleReportPayload;
 import com.piranport.network.CannonImpactEffectPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -88,6 +89,10 @@ public final class ClientHooks {
 
     public static void triggerAircraftLandingVisual(com.piranport.network.AircraftLandingVisualPayload payload) {
         bridge.triggerAircraftLandingVisual(payload);
+    }
+
+    public static void showBattleReport(BattleReportPayload payload) {
+        bridge.showBattleReport(payload);
     }
 
     public static void spawnCannonImpactEffect(CannonImpactEffectPayload payload) {

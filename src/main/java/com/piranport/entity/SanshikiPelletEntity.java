@@ -1,15 +1,14 @@
 package com.piranport.entity;
 
+import com.piranport.combat.HitNotifier;
 import com.piranport.config.ModArtilleryConfig;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -86,17 +85,9 @@ public class SanshikiPelletEntity extends ThrowableItemProjectile {
         if (!level().isClientSide()) {
             Entity target = result.getEntity();
             target.hurt(damageSources().thrown(this, getOwner()), damage);
-            notifyOwner(target);
+            HitNotifier.contact(this, target);
             discard();
         }
-    }
-
-    private void notifyOwner(Entity target) {
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = getItem().getHoverName();
-        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
-        com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 
     @Override

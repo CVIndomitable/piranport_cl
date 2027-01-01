@@ -318,6 +318,7 @@ public class ClientGameEvents {
 
     // 退回主菜单后可能一直没有下一帧世界渲染，必须在卸载时主动断开静态引用。
     private static void clearWorldVisuals(ClientLevel oldLevel) {
+        BattleReportHud.clear();
         AircraftLaunchVisualClientState.clearLevel(oldLevel);
         AircraftLandingVisualClientState.clearLevel(oldLevel);
         ProjectileLandingMarkerRenderer.clearLevel(oldLevel);

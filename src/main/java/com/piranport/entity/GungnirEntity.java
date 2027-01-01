@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.HitNotifier;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
@@ -167,6 +168,7 @@ public class GungnirEntity extends ThrowableItemProjectile {
             // Friendly fire protection
             if (com.piranport.combat.FriendlyFireHelper.shouldBlockHit(target, owner)) return;
             target.hurt(damageSources().thrown(this, owner), THROW_DAMAGE);
+            HitNotifier.contact(this, target);
         }
         // Continue flying after hitting an entity (doesn't trigger return)
     }

@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.HitNotifier;
 import com.piranport.combat.FireApplyHelper;
 import com.piranport.config.ModCommonConfig;
 import com.piranport.registry.ModEntityTypes;
@@ -11,11 +12,9 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
 import java.util.UUID;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
@@ -120,7 +119,7 @@ public class AerialBombEntity extends ThrowableItemProjectile {
                 if (aircraft != null) directSource = aircraft;
             }
             com.piranport.dungeon.weather.WeatherDamageHandler.hurt(target,
-                    damageSources().thrown(directSource, getOwner()), damage, true);
+                    HitNotifier.tag(this, damageSources().thrown(directSource, getOwner())), damage, true);
 
             Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                     ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
@@ -128,7 +127,7 @@ public class AerialBombEntity extends ThrowableItemProjectile {
 
             // 依据：策划决策/战斗/04-起火Debuff替代原版着火.md（航弹单次判定 r<0.4→+2 / r<0.8→+1 / 否则失败）
             if (target instanceof net.minecraft.world.entity.LivingEntity living) {
-                FireApplyHelper.tryApplyFire(living, null, true);
+                if (FireApplyHelper.tryApplyFire(living, null, true)) HitNotifier.fire(this, target);
             }
 
             // 显式设置最后受伤来源，使敌对生物进入仇恨状态
@@ -141,7 +140,7 @@ public class AerialBombEntity extends ThrowableItemProjectile {
                 }
             }
 
-            notifyOwner(target);
+            HitNotifier.contact(this, target);
             discard();
         }
     }
@@ -156,14 +155,6 @@ public class AerialBombEntity extends ThrowableItemProjectile {
 
     boolean wasDroppedBy(AircraftEntity aircraft) {
         return aircraft.getUUID().equals(sourceAircraftUuid);
-    }
-
-    private void notifyOwner(Entity target) {
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = sourceAircraftName != null ? sourceAircraftName : getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
-        com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 
     @Override

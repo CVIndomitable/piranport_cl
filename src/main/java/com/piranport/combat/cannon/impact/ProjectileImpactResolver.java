@@ -25,7 +25,7 @@ public final class ProjectileImpactResolver {
         if (!Float.isFinite(speedRatio)) speedRatio = 0f;
         float multiplier = Float.isFinite(apMultiplier) ? Math.max(0f, apMultiplier) : 1f;
         float damage = sanitize(baseDamage) * multiplier * speedRatio;
-        if (smallShipTarget && sourceCaliber > 8) {
+        if (isOverpenetration(smallShipTarget, sourceCaliber)) {
             damage *= ModEquipmentConfig.SMALL_SHIP_LARGE_AP_OVERPEN.get().floatValue();
         }
         if (smallShipTarget && Float.isFinite(maxHealth) && maxHealth > 0f) {
@@ -35,6 +35,10 @@ public final class ProjectileImpactResolver {
         float clampedArmor = Float.isFinite(armorIgnore)
                 ? Math.max(0f, Math.min(1f, armorIgnore)) : 0f;
         return new ProjectileImpactResult(AmmoBehaviorStrategy.ImpactKind.AP, damage, clampedArmor);
+    }
+
+    public static boolean isOverpenetration(boolean smallShipTarget, int sourceCaliber) {
+        return smallShipTarget && sourceCaliber > 8;
     }
 
     private static float sanitize(float value) {

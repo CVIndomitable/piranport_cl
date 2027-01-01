@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.HitNotifier;
 import com.piranport.combat.TorpedoAirDropBallistics;
 import com.piranport.combat.TorpedoAirFallBallistics;
 import com.piranport.combat.TorpedoGuidanceManager;
@@ -25,7 +26,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -943,11 +943,11 @@ public class TorpedoEntity extends ThrowableItemProjectile {
 
             if (magnetic) {
                 com.piranport.dungeon.weather.WeatherDamageHandler.hurt(target,
-                        damageSources().explosion(directSource, getOwner()), damage, aerialTorpedo);
+                        HitNotifier.tag(this, damageSources().explosion(directSource, getOwner())), damage, aerialTorpedo);
                 magneticDetonate();
             } else {
                 com.piranport.dungeon.weather.WeatherDamageHandler.hurt(target,
-                        damageSources().thrown(directSource, getOwner()), damage, aerialTorpedo);
+                        HitNotifier.tag(this, damageSources().thrown(directSource, getOwner())), damage, aerialTorpedo);
                 if (target instanceof LivingEntity living) {
                     // 依据：策划决策/战斗/02-Buff系统核心设计.md（进水时长 8 秒 = 160 tick）
                     living.addEffect(new MobEffectInstance(ModMobEffects.FLOODING, 160, 0));
@@ -964,21 +964,13 @@ public class TorpedoEntity extends ThrowableItemProjectile {
                 }
             }
 
-            notifyOwner(target);
+            HitNotifier.contact(this, target);
         }
     }
 
     public void setSourceAircraftName(Component name) { this.sourceAircraftName = name; }
 
     public void setSourceAircraft(Entity aircraft) { this.sourceAircraft = aircraft; }
-
-    private void notifyOwner(Entity target) {
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = sourceAircraftName != null ? sourceAircraftName : getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
-        com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
-    }
 
     /**
      * 3D 模型比碰撞箱长得多（雷体 1.25 格，碰撞箱只有 0.5x0.25），

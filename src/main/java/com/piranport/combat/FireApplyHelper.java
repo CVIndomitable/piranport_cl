@@ -36,10 +36,9 @@ public final class FireApplyHelper {
      * @param ammoItem 命中本发的弹种物品（可为空——空时按通用航空炸弹路径）
      * @param aerialBomb 是否走航空炸弹分支
      */
-    public static void tryApplyFire(LivingEntity target, Item ammoItem, boolean aerialBomb) {
+    public static boolean tryApplyFire(LivingEntity target, Item ammoItem, boolean aerialBomb) {
         int delta = computeDelta(ammoItem, aerialBomb, target.getRandom());
-        if (delta <= 0) return;
-        applyBurning(target, delta);
+        return delta > 0 && applyBurning(target, delta);
     }
 
     /** 概率/判定分支：返回 0 表示失败；1-3 表示本次叠级增量 */
@@ -68,8 +67,8 @@ public final class FireApplyHelper {
     }
 
     /** 在目标上叠加/刷新燃烧效果（amplifier 0 ~ max_level-1）。 */
-    public static void applyBurning(LivingEntity target, int delta) {
-        if (delta <= 0) return;
+    public static boolean applyBurning(LivingEntity target, int delta) {
+        if (delta <= 0) return false;
         int durationTicks = ModEquipmentConfig.FIRE_DURATION_TICKS.get();
         int maxLevel = ModEquipmentConfig.FIRE_MAX_LEVEL.get();
         MobEffectInstance existing = target.getEffect(ModMobEffects.BURNING);
@@ -77,15 +76,16 @@ public final class FireApplyHelper {
         // amplifier = 等级 − 1：无旧效果时 oldAmplifier 为 -1，首击应落在 amplifier delta-1（即等级 delta），
         // 不能 floor 到 0，否则首击直接变成 amplifier delta（等级 delta+1）。
         int newAmplifier = Math.min(maxLevel - 1, Math.max(-1, oldAmplifier) + delta);
-        target.addEffect(new MobEffectInstance(
+        boolean applied = target.addEffect(new MobEffectInstance(
                 ModMobEffects.BURNING, durationTicks, newAmplifier, false, false, true));
         // 防 effect 实例未触发刷新时强制刷新：移除后重新施加保证时长
         if (existing != null && existing.getAmplifier() == newAmplifier
                 && existing.getDuration() < durationTicks) {
             target.removeEffect(ModMobEffects.BURNING);
-            target.addEffect(new MobEffectInstance(
+            applied = target.addEffect(new MobEffectInstance(
                     ModMobEffects.BURNING, durationTicks, newAmplifier, false, false, true));
         }
+        return applied;
     }
 
     /**

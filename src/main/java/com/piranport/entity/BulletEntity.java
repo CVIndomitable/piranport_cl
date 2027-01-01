@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.HitNotifier;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,7 +13,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import java.util.UUID;
 import net.minecraft.world.phys.BlockHitResult;
@@ -30,7 +30,6 @@ public class BulletEntity extends ThrowableItemProjectile {
      * 瞄准玩家飞机或中立生物时飞行路径上的玩家会被误伤；《深海/01》规定战斗机不攻击玩家本体。</p>
      */
     private boolean sparesPlayers = false;
-    private boolean missNotified = false;
 
     public BulletEntity(EntityType<? extends BulletEntity> type, Level level) {
         super(type, level);
@@ -52,7 +51,6 @@ public class BulletEntity extends ThrowableItemProjectile {
     public void tick() {
         super.tick();
         if (!level().isClientSide() && tickCount > MAX_LIFETIME) {
-            notifyOwnerMiss();
             discard();
         }
 
@@ -94,7 +92,7 @@ public class BulletEntity extends ThrowableItemProjectile {
                 Entity aircraft = sl.getEntity(sourceAircraftUuid);
                 if (aircraft != null) directSource = aircraft;
             }
-            target.hurt(damageSources().thrown(directSource, getOwner()), damage);
+            target.hurt(HitNotifier.tag(this, damageSources().thrown(directSource, getOwner())), damage);
 
             // 显式设置最后受伤来源，使敌对生物进入仇恨状态
             if (target instanceof LivingEntity living) {
@@ -106,7 +104,7 @@ public class BulletEntity extends ThrowableItemProjectile {
                 }
             }
 
-            notifyOwner(target);
+            HitNotifier.contact(this, target);
             discard();
         }
     }
@@ -123,31 +121,12 @@ public class BulletEntity extends ThrowableItemProjectile {
         this.sparesPlayers = spares;
     }
 
-    private void notifyOwner(Entity target) {
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = sourceAircraftName != null ? sourceAircraftName : getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
-        com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
-    }
-
     @Override
     protected void onHitBlock(BlockHitResult result) {
         super.onHitBlock(result);
         if (!level().isClientSide()) {
-            notifyOwnerMiss();
             discard();
         }
-    }
-
-    private void notifyOwnerMiss() {
-        if (missNotified) return;
-        missNotified = true;
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = sourceAircraftName != null ? sourceAircraftName : getDefaultItem().getDescription();
-        com.piranport.combat.HitNotifier.send(player,
-                Component.translatable("message.piranportr.weapon_miss", weaponName));
     }
 
     @Override

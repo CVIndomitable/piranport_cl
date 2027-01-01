@@ -17,6 +17,7 @@ import com.piranport.entity.AircraftEntity;
 import com.piranport.item.AircraftItem;
 import com.piranport.item.MissileLauncherItem;
 import com.piranport.item.TorpedoLauncherItem;
+import com.piranport.network.BattleReportPayload;
 import com.piranport.network.CannonImpactEffectPayload;
 import com.piranport.registry.ModDataComponents;
 import net.minecraft.ChatFormatting;
@@ -130,6 +131,11 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
     }
 
     @Override
+    public void showBattleReport(BattleReportPayload payload) {
+        BattleReportHud.receive(payload);
+    }
+
+    @Override
     public void spawnCannonImpactEffect(CannonImpactEffectPayload payload) {
         CannonImpactEffects.spawn(payload);
     }
@@ -179,6 +185,7 @@ public final class ClientItemHooks implements com.piranport.platform.ClientBridg
     @Override
     public void setHitDisplayEnabledClient(boolean enabled) {
         DebugInputHandler.setHitDisplayEnabled(enabled);
+        if (!enabled) BattleReportHud.clear();
     }
 
     @Override

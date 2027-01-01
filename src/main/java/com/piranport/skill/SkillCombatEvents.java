@@ -121,6 +121,7 @@ public final class SkillCombatEvents {
                 || direct instanceof TorpedoEntity torpedo && torpedo.isAerialTorpedo())
                 && SkillEnchantments.has(attacker, "long_range_raid");
         // 玩家武器暴击尚未定稿。随从皇家荣耀在 growthDamage 中只结算一次。
+        if (guaranteed) com.piranport.combat.HitNotifier.critical(source, target);
         return guaranteed ? damage * 1.5F : damage;
     }
 

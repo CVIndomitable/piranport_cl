@@ -8,7 +8,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 @EventBusSubscriber(modid = PiranPort.MOD_ID)
 public class ModPackets {
-    public static final String PROTOCOL_VERSION = "5";
+    public static final String PROTOCOL_VERSION = "6";
 
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -105,6 +105,8 @@ public class ModPackets {
                 HitDisplayAckPayload.STREAM_CODEC,
                 HitDisplayAckPayload::handle
         );
+
+        registrar.playToClient(BattleReportPayload.TYPE, BattleReportPayload.STREAM_CODEC, BattleReportPayload::handle);
 
         // Empty-hand recall all aircraft
         registrar.playToServer(

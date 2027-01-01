@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.HitNotifier;
 import com.piranport.PiranPort;
 import com.piranport.artillery.config.override.ConfigOverrideManager;
 import com.piranport.combat.CannonImpactEffectBroadcaster;
@@ -23,7 +24,6 @@ import com.piranport.registry.ModItems;
 import com.piranport.registry.ModSounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -34,7 +34,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -593,7 +592,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
                 level().explode(this, impact.x, impact.y, impact.z, power, interaction);
                 // 依据：策划决策/战斗/04-起火Debuff替代原版着火.md（HE 命中按口径概率施火）
                 if (target instanceof LivingEntity living) {
-                    FireApplyHelper.tryApplyFire(living, getItem().getItem(), false);
+                    if (FireApplyHelper.tryApplyFire(living, getItem().getItem(), false)) HitNotifier.fire(this, target);
                 }
                 sendImpactEffectAt(impact, CannonImpactEffectPayload.Kind.HE, power);
                 playExplosionSoundAt(impact);
@@ -616,6 +615,9 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
                 ProjectileImpactResult impact = ProjectileImpactResolver.resolve(
                         AmmoBehavior.AP, damage, initialSpeed, (float) impactSpeed(),
                         apMultiplier, sourceCaliber, smallShip, maxHealth, apArmorIgnore);
+                if (ProjectileImpactResolver.isOverpenetration(smallShip, sourceCaliber)) {
+                    HitNotifier.overpenetration(this, target);
+                }
                 float apDamage = impact.damage();
                 apArmorIgnore = impact.armorIgnore();
                 level().playSound(null, getX(), getY(), getZ(),
@@ -647,16 +649,8 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
                 }
                 sendImpactEffect(CannonImpactEffectPayload.Kind.AP, Math.max(0.5f, explosionPower * 0.45f));
             }
-            notifyOwner(target);
+            HitNotifier.contact(this, target);
         }
-    }
-
-    private void notifyOwner(Entity target) {
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = getItem().getHoverName();
-        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
-        com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
     }
 
     private double getProjectileDouble(String key, double defaultValue) {

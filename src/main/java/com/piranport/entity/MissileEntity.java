@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.HitNotifier;
 import com.piranport.combat.AirTarget;
 import com.piranport.PiranPort;
 import com.piranport.aviation.FireControlManager;
@@ -10,7 +11,6 @@ import com.piranport.config.ModProjectilesConfig;
 import com.piranport.registry.ModEntityTypes;
 import com.piranport.registry.ModItems;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -336,6 +336,8 @@ public class MissileEntity extends ThrowableItemProjectile {
         setDeltaMovement(newDir.x * currentSpeed, newDir.y * currentSpeed, newDir.z * currentSpeed);
     }
 
+    public boolean isRocket() { return missileType == MissileType.ROCKET; }
+
     @Override
     protected boolean canHitEntity(Entity target) {
         if (FriendlyFireHelper.shouldBlockHit(target, getOwner())) return false;
@@ -386,7 +388,7 @@ public class MissileEntity extends ThrowableItemProjectile {
                 level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
             }
 
-            notifyOwner(target);
+            HitNotifier.contact(this, target);
             discard();
         }
     }
@@ -401,24 +403,8 @@ public class MissileEntity extends ThrowableItemProjectile {
                         ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
                 level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
             }
-            notifyOwnerMiss();
             discard();
         }
-    }
-
-    private void notifyOwner(Entity target) {
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = getDefaultItem().getDescription();
-        String key = target.isAlive() ? "message.piranportr.weapon_hit" : "message.piranportr.weapon_kill";
-        com.piranport.combat.HitNotifier.send(player, Component.translatable(key, weaponName, target.getDisplayName()));
-    }
-
-    private void notifyOwnerMiss() {
-        Entity owner = getOwner();
-        if (!(owner instanceof Player player)) return;
-        Component weaponName = getDefaultItem().getDescription();
-        com.piranport.combat.HitNotifier.send(player, Component.translatable("message.piranportr.weapon_miss", weaponName));
     }
 
     @Override

@@ -58,7 +58,7 @@ public class AutoCIWSItem extends Item {
             if (target == null) continue;
             // 舰载机继承 Entity 并自行处理耐久；不能在已选中飞机后再用 LivingEntity 过滤掉。
             // 一次齐射 = 联装数 × 单发 × 命中率；火箭的命中率按「齐射期望命中」折算（舰装/06）。
-            target.hurt(player.damageSources().mobAttack(player),
+            target.hurt(com.piranport.combat.HitNotifier.tag(player, player.damageSources().mobAttack(player)),
                     (float) (ciws.config.damage().get() * ciws.config.barrels().get()
                             * ciws.config.accuracy().get()));
         }

@@ -3,6 +3,7 @@ package com.piranport.aviation.combat;
 import com.piranport.combat.AirTarget;
 import com.piranport.aviation.FireControlManager;
 import com.piranport.combat.CombatTargeting;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.FriendlyFireHelper;
 import com.piranport.config.ModEquipmentConfig;
 import net.minecraft.server.level.ServerLevel;
@@ -43,7 +44,7 @@ public final class TargetResolution {
         if (ctx.attackMode() == com.piranport.component.AircraftAttackMode.SPREAD) {
             return locks.stream()
                     .map(level::getEntity)
-                    .filter(entity -> entity != null && entity.isAlive() && predicate.test(entity)
+                    .filter(entity -> FireControlTargetState.trackable(entity) && predicate.test(entity)
                             && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(ctx.self(), entity))
                     .map(castTo::cast)
                     .min(Comparator.comparingDouble(ctx::distanceToEntity))
@@ -51,7 +52,7 @@ public final class TargetResolution {
         }
         for (UUID uuid : locks) {
             Entity entity = level.getEntity(uuid);
-            if (entity != null && entity.isAlive() && predicate.test(entity)
+            if (FireControlTargetState.trackable(entity) && predicate.test(entity)
                     && com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(ctx.self(), entity)) return castTo.cast(entity);
         }
         return null;
@@ -126,6 +127,8 @@ public final class TargetResolution {
         AABB box = ctx.boundingBox().inflate(ModEquipmentConfig.AIRCRAFT_AUTONOMOUS_SEEK_RANGE.get());
         return level.getEntitiesOfClass(Entity.class, box,
                         entity -> entity.isAlive() && entity != ctx.self()
+                                && (!(ctx.self() instanceof com.piranport.entity.AircraftEntity deep) || !deep.isDeepOceanAircraft()
+                                        || com.piranport.dungeon.instance.DungeonNodeBoundary.sameNode(deep, entity))
                                 && (ctx.self() instanceof com.piranport.entity.AircraftEntity aircraft
                                         && aircraft.isFollowerAircraft()
                                         ? entity instanceof com.piranport.entity.AircraftEntity enemy

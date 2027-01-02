@@ -31,7 +31,7 @@ public class MissileHandler implements WeaponHandler {
     @Override
     public boolean canFireAtTarget(EntityMaid maid, LivingEntity target, ItemStack stack) {
         if (!(stack.getItem() instanceof MissileLauncherItem launcher)) return false;
-        if (target == null || !target.isAlive() || target.isRemoved()) return false;
+        if (!WeaponHandler.super.canFireAtTarget(maid, target, stack)) return false;
         // 防空导弹对地面/水中目标不适用；在进入 fire 前拦截，
         // 避免一次无效尝试仍给发射器写入长冷却。
         return launcher.getMissileType() != MissileEntity.MissileType.ANTI_AIR

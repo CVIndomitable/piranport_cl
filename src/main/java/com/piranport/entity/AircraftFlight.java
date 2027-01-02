@@ -5,9 +5,16 @@ import com.piranport.aviation.ReconManager;
 import com.piranport.aviation.combat.AircraftCombatService;
 import com.piranport.aviation.combat.TargetResolution;
 import com.piranport.combat.CombatTargeting;
+import com.piranport.combat.DragonDeathProtection;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.component.AircraftAttackMode;
 import com.piranport.config.ModEquipmentConfig;
+import com.piranport.dungeon.instance.DungeonFleetApproach;
+import com.piranport.dungeon.instance.DungeonInstanceManager;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
+import com.piranport.network.FireControlSyncPayload;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -40,6 +47,22 @@ final class AircraftFlight {
         if (state == AircraftEntity.FlightState.REMOVED) {
             craft.discard();
             return;
+        }
+
+        // 女仆放飞的自主机带有显式目标。龙返航后直接收机，不能落入深海机的最近玩家回退。
+        if (craft.isAutonomous() && DragonDeathProtection.isDyingDragon(craft.autonomousTarget())) {
+            craft.autonomousTarget = null;
+            craft.startReturning("target_lost");
+            return;
+        }
+
+        if (craft.isDeepOceanAircraft() && craft.autonomousTarget != null
+                && !validSortieTarget(craft, craft.autonomousTarget)) {
+            craft.autonomousTarget = null;
+            if (state == AircraftEntity.FlightState.ATTACKING && !craft.definition().isGunFighter()) {
+                craft.resumeCruising();
+                return;
+            }
         }
 
         if (owner != null && state != craft.lastKnownState) {
@@ -76,7 +99,8 @@ final class AircraftFlight {
         }
 
         // 防御：最大留空时间
-        if (craft.airtimeTicks >= ModEquipmentConfig.AIRCRAFT_MAX_AIRTIME.get()) {
+        if (craft.airtimeTicks >= ModEquipmentConfig.AIRCRAFT_MAX_AIRTIME.get()
+                && !(craft.isDeepOceanAircraft() && state == AircraftEntity.FlightState.RETURNING)) {
             if (craft.isAutonomous()) {
                 // 先飞回母舰，避免半路凭空消失；返航本身有 return_timeout 兜底，
                 // 所以已在返航时不再按滞空上限立即销毁。
@@ -161,6 +185,14 @@ final class AircraftFlight {
         }
 
         Vec3 velocity = craft.getDeltaMovement();
+        if (craft.isDeepOceanAircraft() && craft.level() instanceof ServerLevel server && DungeonNodeBoundary.applies(server)) {
+            BlockPos next = BlockPos.containing(craft.position().add(velocity));
+            if (DungeonNodeBoundary.tile(next) != DungeonNodeBoundary.tile(craft.blockPosition())) {
+                craft.startReturning("node_boundary");
+                return;
+            }
+            if (!DungeonFleetApproach.canAdvance(server, craft, next, velocity)) return;
+        }
         double horizontalDistance = velocity.horizontalDistance();
         if (horizontalDistance > 0.001) {
             craft.setYRot((float) (Math.atan2(-velocity.x, velocity.z) * (180.0 / Math.PI)));
@@ -386,11 +418,10 @@ final class AircraftFlight {
                 return true;
             }
             // 锁定目标全部死亡：清理后如果列表变空，允许回到一次性自动索敌。
-            if (craft.level() instanceof ServerLevel serverLevel) {
-                FireControlManager.removeDeadTargets(owner.getUUID(), uuid -> {
-                    var entity = serverLevel.getEntities().get(uuid);
-                    return entity == null || !entity.isAlive();
-                });
+            // 飞机可能早于服务端 tick 末清走失效目标，列表变化时由本次清理负责同步。
+            if (craft.level() instanceof ServerLevel serverLevel && FireControlManager.removeDeadTargets(
+                    owner.getUUID(), uuid -> FireControlTargetState.lost(serverLevel.getEntity(uuid)))) {
+                FireControlSyncPayload.syncIfServerPlayer(owner);
             }
             hasLocks = !FireControlManager.getTargets(owner.getUUID()).isEmpty();
         }
@@ -476,6 +507,17 @@ final class AircraftFlight {
         return false;
     }
 
+    private static boolean validSortieTarget(AircraftEntity craft, LivingEntity target) {
+        if (!target.isAlive() || target.isRemoved() || !DungeonNodeBoundary.sameNode(craft, target)) return false;
+        if (!(target instanceof Player player)) return true;
+        if (player.isSpectator() || player.isCreative() || player.isUnderWater() && !craft.hasSonar()) return false;
+        if (!DungeonNodeBoundary.applies(craft.level())) return true;
+        if (!(player instanceof net.minecraft.server.level.ServerPlayer participant)) return false;
+        var manager = DungeonInstanceManager.get(participant.serverLevel());
+        var instance = manager.getInstanceForPlayer(participant);
+        return instance != null && instance == manager.at(craft.blockPosition());
+    }
+
     /**
      * 自主对海机种的目标：最近的玩家本体（水面舰船），不包含玩家所属飞机。
      *
@@ -497,6 +539,7 @@ final class AircraftFlight {
         }
         return serverLevel.getEntitiesOfClass(Player.class, box,
                         player -> player.isAlive() && !player.isSpectator()
+                                && (!craft.isDeepOceanAircraft() || validSortieTarget(craft, player))
                                 && (!craft.definition().isFighterBomber() || !TargetResolution.isAirborneTarget(player))
                                 && (underwaterAllowed || !player.isUnderWater()))
                 .stream()
@@ -519,7 +562,7 @@ final class AircraftFlight {
         if (!(craft.level() instanceof ServerLevel serverLevel)) return false;
         for (UUID uuid : FireControlManager.getTargets(owner.getUUID())) {
             var entity = serverLevel.getEntity(uuid);
-            if (entity != null && entity.isAlive() && TargetResolution.isAirborneTarget(entity)) return true;
+            if (FireControlTargetState.trackable(entity) && TargetResolution.isAirborneTarget(entity)) return true;
         }
         return false;
     }
@@ -528,7 +571,7 @@ final class AircraftFlight {
         if (!(craft.level() instanceof ServerLevel serverLevel)) return false;
         for (UUID uuid : FireControlManager.getTargets(owner.getUUID())) {
             var entity = serverLevel.getEntity(uuid);
-            if (entity instanceof LivingEntity living && living.isAlive()
+            if (entity instanceof LivingEntity living && FireControlTargetState.trackable(living)
                     && !TargetResolution.isAirborneTarget(living) && !living.isUnderWater()) {
                 return true;
             }
@@ -540,7 +583,7 @@ final class AircraftFlight {
         if (!(craft.level() instanceof ServerLevel serverLevel)) return false;
         for (UUID uuid : FireControlManager.getTargets(owner.getUUID())) {
             var entity = serverLevel.getEntity(uuid);
-            if (entity instanceof LivingEntity living && living.isAlive()
+            if (entity instanceof LivingEntity living && FireControlTargetState.trackable(living)
                     && AircraftAswRecon.isAswTarget(living)) {
                 return true;
             }
@@ -554,6 +597,18 @@ final class AircraftFlight {
                                              AircraftEntity.FlightState state) {
         if (owner == null) {
             double limit = getDistanceLimit(craft, ModEquipmentConfig.AIRCRAFT_MIN_DISTANCE_FROM_OWNER.get()) * 2;
+            if (craft.isDeepOceanAircraft() && craft.carrierLaunchRange() > 0) {
+                // 小模拟距离下旧上限可能只有 96 格，首波尚未抵达 192 格目标就会消失。
+                // 使用起飞时的天气修正值，不因母舰移动、沉没或天气切换缩短已出击机的航程。
+                double maneuver = Math.max(ModEquipmentConfig.TORPEDO_BOMBER_RUN_DISTANCE.get(),
+                        Math.max(ModEquipmentConfig.TORPEDO_BOMBER_MAX_LEAD.get(), ModEquipmentConfig.DIVE_BOMBER_MAX_LEAD.get()));
+                limit = sortieLimit(limit, craft.carrierLaunchRange(), maneuver);
+                if (state != AircraftEntity.FlightState.RETURNING && craft.position().distanceTo(craft.homePosition) > limit) {
+                    craft.startReturning("distance_limit");
+                    return false;
+                }
+                return true;
+            }
             if (craft.position().distanceTo(anchor(craft, null)) > limit) {
                 craft.discard();
                 return false;
@@ -581,6 +636,10 @@ final class AircraftFlight {
         craft.markForcedReturn();
         craft.startReturning("distance_limit");
         return false;
+    }
+
+    static double sortieLimit(double simulationLimit, double launchRange, double maneuver) {
+        return Math.max(simulationLimit, launchRange + maneuver);
     }
 
     private static double getDistanceLimit(AircraftEntity craft, double minimum) {

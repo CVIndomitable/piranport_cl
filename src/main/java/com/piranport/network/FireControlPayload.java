@@ -4,6 +4,7 @@ import com.piranport.PiranPort;
 import com.piranport.aviation.FireControlManager;
 import com.piranport.aviation.ReconManager;
 import com.piranport.combat.CombatTargeting;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.config.ModEquipmentConfig;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -82,7 +83,7 @@ public record FireControlPayload(FireAction action, UUID targetUUID) implements 
                 double lockRange = ModEquipmentConfig.FIRE_CONTROL_RANGE.get();
                 // 允许锁 LivingEntity（怪/玩家/动物）和 AircraftEntity（敌方飞机）；
                 // AircraftEntity 不继承 LivingEntity，需单独放行，否则火控无法对空
-                boolean validTarget = entity != null && entity.isAlive() && entity != player
+                boolean validTarget = FireControlTargetState.trackable(entity) && entity != player
                         && !(entity instanceof net.minecraft.world.Container)
                         && (entity instanceof LivingEntity || entity instanceof AircraftEntity);
                 if (validTarget && player.distanceTo(entity) <= lockRange) {

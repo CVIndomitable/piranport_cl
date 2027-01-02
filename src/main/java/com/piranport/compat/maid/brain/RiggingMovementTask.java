@@ -2,6 +2,7 @@ package com.piranport.compat.maid.brain;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.google.common.collect.ImmutableMap;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.compat.maid.combat.MaidWeaponFirer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,7 +38,7 @@ public class RiggingMovementTask extends Behavior<EntityMaid> {
     protected boolean canStillUse(ServerLevel level, EntityMaid maid, long gameTime) {
         if (!MaidWeaponFirer.isOffensiveWeapon(maid.getMainHandItem())) return false;
         Optional<LivingEntity> target = maid.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
-        return target.isPresent() && target.get().isAlive() && !target.get().isRemoved();
+        return target.filter(FireControlTargetState::trackable).isPresent();
     }
 
     @Override

@@ -16,6 +16,9 @@ public class ModMobEffects {
     public static final DeferredHolder<MobEffect, FloodingEffect> FLOODING =
             MOB_EFFECTS.register("flooding", FloodingEffect::new);
 
+    public static final DeferredHolder<MobEffect, com.piranport.effect.SkillCooldownEffect> SKILL_COOLDOWN =
+            MOB_EFFECTS.register("skill_cooldown", com.piranport.effect.SkillCooldownEffect::new);
+
     // Phase 26: combat buffs
     public static final DeferredHolder<MobEffect, ReloadBoostEffect> RELOAD_BOOST =
             MOB_EFFECTS.register("reload_boost", ReloadBoostEffect::new);

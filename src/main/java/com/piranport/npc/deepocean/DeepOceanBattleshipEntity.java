@@ -40,7 +40,7 @@ public class DeepOceanBattleshipEntity extends AbstractDeepOceanEntity {
         this.goalSelector.addGoal(1, new FollowLeaderGoal(this, 0.08));
         this.goalSelector.addGoal(1, new OrbitTargetGoal(this, 0.08));
         this.goalSelector.addGoal(2, new CannonAttackGoal(this));
-        this.goalSelector.addGoal(2, new CannonAttackGoal(this, true));
+        // 对海副炮由基类按舰种统一挂载，不能再随主炮重复注册。
         // 大型船保底防空（高级档复用本类；旗舰 super.registerGoals() 继承此档，勿再加）。
         this.addMinimalAntiAircraftGoal();
         this.goalSelector.addGoal(5, new IdleWanderGoal(this, 0.6, 32));

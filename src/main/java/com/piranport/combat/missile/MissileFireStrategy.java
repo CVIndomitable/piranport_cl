@@ -7,6 +7,7 @@ import com.piranport.component.LoadedAmmo;
 import com.piranport.component.SlotCooldowns;
 import com.piranport.component.WeaponCooldown;
 import com.piranport.combat.CombatTargeting;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.combat.TransformationManager;
 import com.piranport.debug.PiranPortDebug;
@@ -273,7 +274,7 @@ public class MissileFireStrategy {
             List<UUID> fcTargets = FireControlManager.getTargets(player.getUUID());
             for (UUID targetUUID : fcTargets) {
                 net.minecraft.world.entity.Entity target = sl.getEntity(targetUUID);
-                if (target != null && target.isAlive() && !target.isUnderWater()
+                if (FireControlTargetState.trackable(target) && !target.isUnderWater()
                         && (!antiAirOnly || AirTarget.matches(target))
                         && !(target instanceof net.minecraft.world.Container)) {
                     // 统一瞄点：取目标眼睛位置（见 CombatTargeting#aimPoint）。
@@ -292,7 +293,7 @@ public class MissileFireStrategy {
                 double bestDist = lockRange;
                 for (Entity mob : level.getEntitiesOfClass(Entity.class,
                         player.getBoundingBox().inflate(lockRange),
-                        e -> e != player && e.isAlive() && e.isPickable() && !e.isUnderWater()
+                        e -> e != player && FireControlTargetState.trackable(e) && e.isPickable() && !e.isUnderWater()
                                 && (e instanceof AircraftEntity
                                     ? antiAirOnly && CombatTargeting.isHostileTarget(player, e)
                                     : e instanceof LivingEntity && e instanceof Enemy))) {

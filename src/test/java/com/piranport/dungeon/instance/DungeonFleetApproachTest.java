@@ -57,6 +57,22 @@ class DungeonFleetApproachTest {
     }
 
     @Test
+    void aircraftPrefetchStaysInThisArenaAndPrioritizesTheActualNextStep() {
+        assertEquals(new ChunkPos(1, 0), ahead(13, 8, 0.5, 0));
+        assertEquals(new ChunkPos(1, 1), ahead(15.8, 15.8, 0.4, 0.4));
+        assertEquals(new ChunkPos(1, 0), ahead(15.8, 14, 0.4, 0.4));
+        assertEquals(new ChunkPos(31, 0), ahead(511, 8, 0.5, 0));
+        assertEquals(new ChunkPos(-1, -1), ahead(-1, -8, 0.5, 0));
+        assertEquals(new ChunkPos(-2, -1), ahead(-15.8, -8, -0.5, 0));
+    }
+
+    private static ChunkPos ahead(double x, double z, double vx, double vz) {
+        Vec3 pos = new Vec3(x, 80, z), velocity = new Vec3(vx, 0, vz);
+        return DungeonFleetApproach.flightDestination(new ChunkPos(BlockPos.containing(pos)),
+                BlockPos.containing(pos.add(velocity)), pos, velocity);
+    }
+
+    @Test
     void preservesJourneyAcrossRestart() {
         UUID entity = UUID.randomUUID();
         UUID instance = UUID.randomUUID();

@@ -19,6 +19,8 @@ import com.piranport.item.ExperienceShellItem;
 import com.piranport.component.AircraftAttackMode;
 import com.piranport.component.AircraftState;
 import com.piranport.config.ModEquipmentConfig;
+import com.piranport.dungeon.instance.DungeonNodeBoundary;
+import com.piranport.npc.ai.CarrierTargeting;
 import com.piranport.network.ReconStatePayload;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.platform.ClientHooks;
@@ -190,6 +192,9 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     Vec3 homePosition = Vec3.ZERO;
     @Nullable LivingEntity autonomousTarget = null;
     @Nullable private AbstractDeepOceanEntity aircraftOwner;
+    @Nullable private UUID deepOceanCarrierId;
+    @Nullable private UUID restoredSortieTarget;
+    private double carrierLaunchRange;
     @Nullable private UUID followerCarrier;
 
     public AircraftEntity(EntityType<?> type, Level level) {
@@ -225,8 +230,17 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
      */
     @Nullable
     AbstractDeepOceanEntity getAircraftOwnerEntity() {
+        if (deepOceanCarrierId == null) return null;
+        if (aircraftOwner != null && (aircraftOwner.isRemoved() || !DungeonNodeBoundary.sameNode(this, aircraftOwner))) {
+            aircraftOwner = null;
+        }
+        if (aircraftOwner == null && level() instanceof ServerLevel server
+                && server.getEntity(deepOceanCarrierId) instanceof AbstractDeepOceanEntity carrier
+                && DungeonNodeBoundary.sameNode(this, carrier)) aircraftOwner = carrier;
         return aircraftOwner;
     }
+
+    double carrierLaunchRange() { return carrierLaunchRange; }
 
     /** 自主飞机（无玩家所有者），由深海航母或调试命令创建。 */
     public static AircraftEntity createAutonomous(Level level, Vec3 spawnPos, ItemStack aircraftStack,
@@ -237,6 +251,12 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         entity.homePosition = spawnPos;
         entity.autonomousTarget = target;
         entity.aircraftOwner = aircraftOwner;
+        if (aircraftOwner != null) {
+            entity.deepOceanCarrierId = aircraftOwner.getUUID();
+            if (CarrierTargeting.isCarrier(aircraftOwner)) {
+                entity.carrierLaunchRange = aircraftOwner.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+            }
+        }
         entity.initFromStack(aircraftStack, null, true);
         entity.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
         entity.orbitAngle = level.random.nextDouble() * Math.PI * 2;
@@ -403,6 +423,21 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
                     && girl.isRaisedFollower() && !girl.hasGrowthAircraft(getUUID())) {
                 discard();
                 return;
+            }
+        }
+        if (isDeepOceanAircraft() && level() instanceof ServerLevel server) {
+            AbstractDeepOceanEntity previousCarrier = aircraftOwner;
+            var carrier = getAircraftOwnerEntity();
+            if (carrier != null && carrier != previousCarrier && carrier.isAlive() && CarrierTargeting.isCarrier(carrier)
+                    && !carrier.hasAircraftInFlight(getUUID())) {
+                discard();
+                return;
+            }
+            // 场地恢复时母舰和飞机未必按起飞顺序入场。只在第一帧重取同场目标。
+            if (restoredSortieTarget != null) {
+                if (server.getEntity(restoredSortieTarget) instanceof LivingEntity target
+                        && DungeonNodeBoundary.sameNode(this, target)) autonomousTarget = target;
+                restoredSortieTarget = null;
             }
         }
         AircraftFlight.tickServer(this, owner);
@@ -907,7 +942,7 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
     @Nullable public UUID getOwnerUUID() { return ownerUUID; }
     public boolean isAutonomous() { return autonomous; }
     /** 支援机、随从机也可能自主飞行，只有深海舰载机有深海母舰。 */
-    public boolean isDeepOceanAircraft() { return aircraftOwner != null; }
+    public boolean isDeepOceanAircraft() { return autonomous && ownerUUID == null && followerCarrier == null && deepOceanCarrierId != null; }
     public boolean isOwnedByPlayer(Player player) {
         Optional<UUID> id = entityData.get(OWNER_ID);
         return id.isPresent() && id.get().equals(player.getUUID());
@@ -1028,8 +1063,12 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
                 AircraftIndex.remove(ownerUUID, this);
                 indexRegistered = false;
             }
-            if (aircraftOwner != null && !aircraftOwner.isRemoved()) {
-                aircraftOwner.onAircraftReturned();
+            AbstractDeepOceanEntity carrier = getAircraftOwnerEntity();
+            if (carrier != null) {
+                if (!CarrierTargeting.isCarrier(carrier)) carrier.onAircraftReturned();
+                else if (getRemovalReason() != null && getRemovalReason().shouldDestroy()) {
+                    carrier.onAircraftReturned(getUUID());
+                }
             }
         }
     }
@@ -1172,6 +1211,12 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         }
         autonomous = tag.getBoolean("Autonomous");
         followerCarrier = tag.hasUUID("FollowerCarrier") ? tag.getUUID("FollowerCarrier") : null;
+        if (autonomous && ownerUUID == null && followerCarrier == null && tag.hasUUID("DeepOceanCarrier")) {
+            deepOceanCarrierId = tag.getUUID("DeepOceanCarrier");
+            double range = tag.getDouble("CarrierLaunchRange");
+            carrierLaunchRange = Double.isFinite(range) ? Math.max(0, range) : 0;
+            restoredSortieTarget = tag.hasUUID("SortieTarget") ? tag.getUUID("SortieTarget") : null;
+        }
         if (tag.contains("HomeX")) {
             homePosition = new Vec3(tag.getDouble("HomeX"), tag.getDouble("HomeY"),
                     tag.getDouble("HomeZ"));
@@ -1248,6 +1293,12 @@ public class AircraftEntity extends Entity implements AircraftAttackContext {
         }
         tag.putBoolean("Autonomous", autonomous);
         if (followerCarrier != null) tag.putUUID("FollowerCarrier", followerCarrier);
+        if (isDeepOceanAircraft()) {
+            tag.putUUID("DeepOceanCarrier", deepOceanCarrierId);
+            tag.putDouble("CarrierLaunchRange", carrierLaunchRange);
+            UUID target = autonomousTarget != null ? autonomousTarget.getUUID() : restoredSortieTarget;
+            if (target != null) tag.putUUID("SortieTarget", target);
+        }
         if (autonomous) {
             tag.putDouble("HomeX", homePosition.x);
             tag.putDouble("HomeY", homePosition.y);

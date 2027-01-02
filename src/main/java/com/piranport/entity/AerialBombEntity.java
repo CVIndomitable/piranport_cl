@@ -19,6 +19,7 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class AerialBombEntity extends ThrowableItemProjectile {
 
@@ -109,6 +110,8 @@ public class AerialBombEntity extends ThrowableItemProjectile {
         super.onHitEntity(result);
         if (!level().isClientSide() && !exploded) {
             exploded = true;
+            // 直伤可能让目标移动或消失，先固定这一刻的接触点。
+            Vec3 impact = impactPoint(result, position(), getDeltaMovement());
             Entity target = result.getEntity();
             target.invulnerableTime = 0;
 
@@ -121,9 +124,7 @@ public class AerialBombEntity extends ThrowableItemProjectile {
             com.piranport.dungeon.weather.WeatherDamageHandler.hurt(target,
                     HitNotifier.tag(this, damageSources().thrown(directSource, getOwner())), damage, true);
 
-            Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
-                    ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
-            level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
+            explodeAt(impact);
 
             // 依据：策划决策/战斗/04-起火Debuff替代原版着火.md（航弹单次判定 r<0.4→+2 / r<0.8→+1 / 否则失败）
             if (target instanceof net.minecraft.world.entity.LivingEntity living) {
@@ -162,11 +163,26 @@ public class AerialBombEntity extends ThrowableItemProjectile {
         super.onHitBlock(result);
         if (!level().isClientSide() && !exploded) {
             exploded = true;
-            Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
-                    ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
-            level().explode(this, getX(), getY(), getZ(), explosionPower, interaction);
+            explodeAt(result.getLocation());
             discard();
         }
+    }
+
+    // 1.21.1 的 ProjectileUtil 用外扩 0.3 格的箱选中目标，却只把目标脚底写入命中结果。
+    // 仅对这种结果还原本 tick 线段的入射点；已有明确交点时优先沿用，且不重新搜索目标。
+    static Vec3 impactPoint(EntityHitResult hit, Vec3 start, Vec3 movement) {
+        Entity target = hit.getEntity();
+        if (!hit.getLocation().equals(target.position())) return hit.getLocation();
+        var box = target.getBoundingBox().inflate(0.3F);
+        if (box.contains(start)) return start;
+        return box.clip(start, start.add(movement)).orElse(hit.getLocation());
+    }
+
+    private void explodeAt(Vec3 impact) {
+        Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get()
+                && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
+                ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
+        level().explode(this, impact.x, impact.y, impact.z, explosionPower, interaction);
     }
 
     @Override

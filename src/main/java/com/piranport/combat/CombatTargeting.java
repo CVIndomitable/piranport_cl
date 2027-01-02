@@ -34,7 +34,7 @@ public final class CombatTargeting {
      * @return true 表示可以攻击
      */
     public static boolean isHostileTarget(Player player, Entity target) {
-        if (!target.isAlive() || target == player || target.isAlliedTo(player)) return false;
+        if (FireControlTargetState.lost(target) || target == player || target.isAlliedTo(player)) return false;
 
         // 飞机分支：敌机包括敌对生物、深海自主飞机和非友军玩家飞机
         if (target instanceof AircraftEntity aircraft) {
@@ -52,7 +52,7 @@ public final class CombatTargeting {
 
     /** 手动加选允许非同队的对战玩家。飞机归属和副本队伍均以服务端为准。 */
     public static boolean canAppendFireControlTarget(ServerPlayer player, Entity target) {
-        if (!target.isAlive() || player.isAlliedTo(target) || target.isAlliedTo(player)) return false;
+        if (FireControlTargetState.lost(target) || player.isAlliedTo(target) || target.isAlliedTo(player)) return false;
         if (target instanceof Player other) return canTargetPlayer(player, other);
         if (target instanceof AircraftEntity aircraft) {
             if (aircraft.isFollowerAircraft()) return false;

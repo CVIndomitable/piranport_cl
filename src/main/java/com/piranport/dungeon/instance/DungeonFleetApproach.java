@@ -3,7 +3,9 @@ package com.piranport.dungeon.instance;
 import com.piranport.PiranPort;
 import com.piranport.dungeon.data.DungeonRegistry;
 import com.piranport.dungeon.event.DungeonEventHandler;
+import com.piranport.entity.AircraftEntity;
 import com.piranport.entity.EscortTransportEntity;
+import com.piranport.npc.ai.CarrierTargeting;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import com.piranport.npc.ai.ShipMovement;
 import net.minecraft.core.BlockPos;
@@ -46,6 +48,7 @@ public final class DungeonFleetApproach extends SavedData {
     private final Map<UUID, Journey> journeys = new HashMap<>();
     private final Map<UUID, ChunkPos> tickets = new HashMap<>();
     private final Map<UUID, ChunkPos> pendingTickets = new HashMap<>();
+    private final Map<UUID, Long> missingSince = new HashMap<>();
 
     private record Journey(UUID instance, String node, ChunkPos chunk) {}
 
@@ -94,11 +97,55 @@ public final class DungeonFleetApproach extends SavedData {
         data.moveTicket(level, entity.getUUID(), pos);
     }
 
+    /** 登记与持票不同：暂停时释放票，但保留能随节点恢复的飞行记录。 */
+    public static boolean isTracked(ServerLevel level, UUID id) {
+        return DungeonNodeBoundary.applies(level) && get(level.getServer()).journeys.containsKey(id);
+    }
+
+    private static boolean keepsCombatTicket(Entity entity) {
+        return entity instanceof AbstractDeepOceanEntity ship && CarrierTargeting.isCarrier(ship)
+                || entity instanceof AircraftEntity aircraft && aircraft.isDeepOceanAircraft();
+    }
+
+    static ChunkPos flightDestination(ChunkPos current, BlockPos next, Vec3 position, Vec3 velocity) {
+        ChunkPos destination = new ChunkPos(next);
+        if (current.equals(destination)) {
+            destination = new ChunkPos(BlockPos.containing(position.add(velocity.scale(8))));
+        }
+        return DungeonNodeBoundary.tile(destination.toLong()) == DungeonNodeBoundary.tile(current.toLong())
+                ? destination : current;
+    }
+
+    /** 只预取即将进入的一个区块，模拟未就绪时不让飞机飞出当前票的覆盖。 */
+    public static boolean canAdvance(ServerLevel level, AircraftEntity aircraft, BlockPos next, Vec3 velocity) {
+        UUID id = aircraft.getUUID();
+        DungeonFleetApproach data = get(level.getServer());
+        if (!data.journeys.containsKey(id)) return true;
+        var current = aircraft.chunkPosition();
+        if (current.equals(data.tickets.get(id))) {
+            var destination = flightDestination(current, next, aircraft.position(), velocity);
+            if (current.equals(destination)) {
+                ChunkPos abandoned = data.pendingTickets.remove(id);
+                if (abandoned != null) data.removeTicket(level, id, abandoned);
+            } else if (!destination.equals(data.pendingTickets.get(id))) {
+                data.requestTicket(level, id, destination);
+            }
+        }
+        return ChunkPos.asLong(next) == current.toLong() || level.isPositionEntityTicking(next);
+    }
+
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel level)
-                || !level.dimension().equals(DungeonEventHandler.DUNGEON_DIMENSION)
-                || !(event.getEntity() instanceof Mob mob)) return;
+                || !level.dimension().equals(DungeonEventHandler.DUNGEON_DIMENSION)) return;
+        if (event.getEntity() instanceof AircraftEntity aircraft && aircraft.isDeepOceanAircraft()) {
+            // 航母与飞机可按任意顺序从快照恢复；不能靠此时母舰是否已生成来判断归属。
+            var instance = DungeonInstanceManager.get(level).at(aircraft.blockPosition());
+            String node = instance == null ? null : instance.nodeAt(aircraft.blockPosition());
+            if (node != null && !instance.getClearedNodes().contains(node)) track(level, instance, node, aircraft);
+            return;
+        }
+        if (!(event.getEntity() instanceof Mob mob)) return;
         boolean prepared = mob.getPersistentData().contains(TARGET);
         if (!prepared && !mob.getTags().contains("piranport_dungeon")) return;
         var instance = DungeonInstanceManager.get(level).at(mob.blockPosition());
@@ -110,6 +157,11 @@ public final class DungeonFleetApproach extends SavedData {
             var stage = DungeonRegistry.INSTANCE.stageFor(instance);
             var data = stage == null ? null : stage.nodes().get(node);
             escort = data != null && data.escort() != null;
+        }
+        if (node != null && !prepared && keepsCombatTicket(mob) && !instance.getClearedNodes().contains(node)
+                && mob.getTags().contains("dungeon_instance_" + instance.getInstanceId())
+                && mob.getTags().contains("dungeon_node_" + node)) {
+            track(level, instance, node, mob);
         }
         if (escort && mob instanceof EscortTransportEntity) {
             // 运输船只需要区块票，航行仍由 EscortSailGoal 控制。
@@ -134,10 +186,11 @@ public final class DungeonFleetApproach extends SavedData {
 
     @SubscribeEvent
     public static void onLeave(EntityLeaveLevelEvent event) {
-        if (event.getEntity() instanceof Mob && event.getLevel() instanceof ServerLevel level
-                && level.dimension().equals(DungeonEventHandler.DUNGEON_DIMENSION)
-                && event.getEntity().getRemovalReason() == Entity.RemovalReason.DISCARDED) {
-            get(level.getServer()).remove(level, event.getEntity().getUUID());
+        Entity entity = event.getEntity();
+        if ((entity instanceof Mob || entity instanceof AircraftEntity craft && craft.isDeepOceanAircraft())
+                && event.getLevel() instanceof ServerLevel level && DungeonNodeBoundary.applies(level)
+                && entity.getRemovalReason() != null && entity.getRemovalReason().shouldDestroy()) {
+            get(level.getServer()).remove(level, entity.getUUID());
         }
     }
 
@@ -174,19 +227,41 @@ public final class DungeonFleetApproach extends SavedData {
                 continue;
             }
             BlockPos center = instance.getNodeSpawnPos(journey.node());
-            boolean playerInNode = instance.getState() == DungeonInstance.State.ACTIVE
-                    && manager.getPresentPlayers(instance, level.getServer()).stream()
-                    .anyMatch(player -> DungeonScaling.isInsideNodeTile(player.getX(), player.getZ(),
-                            center.getX(), center.getZ(), com.piranport.dungeon.DungeonConstants.NODE_AREA_SIZE));
-            if (!shouldRun(instance, journey.node(), playerInNode || instance.pooled() && instance.running(journey.node()))) {
+            long tile = DungeonNodeBoundary.tile(center);
+            // 换场后由新实体加入事件重登，旧位置不能为下一位租户维持加载。
+            if (DungeonNodeBoundary.tile(journey.chunk().toLong()) != tile) {
+                releaseTicket(level, id);
+                it.remove();
+                setDirty();
+                continue;
+            }
+            boolean occupied = instance.pooled() ? instance.running(journey.node())
+                    : manager.getPresentPlayers(instance, level.getServer()).stream()
+                    .anyMatch(player -> player.isAlive() && !player.isSpectator()
+                            && DungeonNodeBoundary.tile(player.blockPosition()) == tile);
+            if (!shouldRun(instance, journey.node(), occupied)) {
                 releaseTicket(level, id);
                 continue;
             }
-            if (!tickets.containsKey(id) && !pendingTickets.containsKey(id)) requestTicket(level, id, journey.chunk());
-            promoteTicket(level, id);
+            if (!tickets.containsKey(id)) {
+                if (!pendingTickets.containsKey(id)) requestTicket(level, id, journey.chunk());
+                promoteTicket(level, id);
+            }
             Entity entity = level.getEntity(id);
-            if (entity == null) continue;
-            if (!entity.isAlive() || (!(entity instanceof EscortTransportEntity)
+            if (entity == null) {
+                // 只有区块和实体都已加载的空记录才可回收，不能把慢磁盘误判为击落。
+                if (!level.areEntitiesLoaded(journey.chunk().toLong())
+                        || !level.isPositionEntityTicking(journey.chunk().getWorldPosition())) {
+                    missingSince.remove(id);
+                    continue;
+                }
+                long now = level.getGameTime();
+                if (now - missingSince.computeIfAbsent(id, ignored -> now) < 100) continue;
+            } else {
+                missingSince.remove(id);
+            }
+            if (entity == null || !entity.isAlive() || DungeonNodeBoundary.tile(entity.blockPosition()) != tile
+                    || (!(entity instanceof EscortTransportEntity) && !keepsCombatTicket(entity)
                     && !entity.getPersistentData().contains(TARGET))) {
                 releaseTicket(level, id);
                 it.remove();
@@ -198,8 +273,10 @@ public final class DungeonFleetApproach extends SavedData {
                 entry.setValue(new Journey(journey.instance(), journey.node(), current));
                 setDirty();
             }
-            if (!current.equals(tickets.get(id)) && !current.equals(pendingTickets.get(id))) {
-                if (!pendingTickets.containsKey(id)) requestTicket(level, id, current);
+            // 航空预取票只在实际进入该区块后才接替原票，避免飞机在边界两侧都停摆。
+            if (!current.equals(tickets.get(id))) {
+                if (!current.equals(pendingTickets.get(id))) requestTicket(level, id, current);
+                promoteTicket(level, id);
             }
         }
     }
@@ -224,6 +301,7 @@ public final class DungeonFleetApproach extends SavedData {
     }
 
     private void releaseTicket(ServerLevel level, UUID id) {
+        missingSince.remove(id);
         ChunkPos old = tickets.remove(id);
         if (old != null) removeTicket(level, id, old);
         ChunkPos pending = pendingTickets.remove(id);

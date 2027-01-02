@@ -3,6 +3,7 @@ package com.piranport.npc.ai.goal;
 import com.piranport.combat.TransformationManager;
 import com.piranport.item.ShipCoreItem;
 import com.piranport.item.ShipType;
+import com.piranport.npc.ai.CarrierTargeting;
 import com.piranport.npc.deepocean.AbstractDeepOceanEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -53,8 +54,14 @@ public class LargeShipPriorityTargetGoal extends Goal {
         Player large = findNearestLargePlayer();
         if (large == null) return false;
         priorityTarget = large;
-        mob.setTarget(large);
+        if (!CarrierTargeting.isCarrier(mob)) mob.setTarget(large);
         return true;
+    }
+
+    @Override
+    public void start() {
+        // 抢占最近玩家目标时，其 stop 会清锁，必须在交接之后再写入新目标。
+        if (CarrierTargeting.isCarrier(mob) && priorityTarget != null) mob.setTarget(priorityTarget);
     }
 
     @Override
@@ -77,6 +84,7 @@ public class LargeShipPriorityTargetGoal extends Goal {
         if (!(target instanceof Player player)) return false;
         if (!player.isAlive() || player.isSpectator() || player.isCreative()) return false;
         if (!isLargeShip(player)) return false;
+        if (CarrierTargeting.isCarrier(mob)) return CarrierTargeting.canEngage(mob, player);
         if (!mob.getSensing().hasLineOfSight(player)) return false;
         double range = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
         return mob.distanceToSqr(player) <= range * range;

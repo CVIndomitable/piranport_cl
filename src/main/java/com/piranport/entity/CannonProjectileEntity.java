@@ -7,6 +7,7 @@ import com.piranport.artillery.config.override.ConfigOverrideManager;
 import com.piranport.combat.CannonImpactEffectBroadcaster;
 import com.piranport.combat.CombatTargeting;
 import com.piranport.combat.FireApplyHelper;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.HeExplosionMath;
 import com.piranport.combat.ShipTypeMitigationHelper;
 import com.piranport.config.ModArtilleryConfig;
@@ -364,7 +365,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
     private void tickRadarTracking() {
         if (!(level() instanceof net.minecraft.server.level.ServerLevel serverLevel)) return;
         Entity target = serverLevel.getEntity(radarTrackingTarget);
-        if (target == null || !target.isAlive()) {
+        if (FireControlTargetState.lost(target)) {
             radarTrackingTarget = null;
             return;
         }
@@ -446,7 +447,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
     /** 每 tick 向追踪目标轻微转向。 */
     private void tickTracking() {
         Entity target = level().getEntity(trackingTargetId);
-        if (target == null || !target.isAlive()) {
+        if (FireControlTargetState.lost(target)) {
             trackingTargetId = -1;
             return;
         }
@@ -504,7 +505,7 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
         List<Entity> nearby = level().getEntities(this, searchBox, e ->
                 e instanceof LivingEntity
                         && e != getOwner()
-                        && e.isAlive()
+                        && FireControlTargetState.trackable(e)
                         && !com.piranport.combat.FriendlyFireHelper.shouldBlockHit(e, getOwner()));
 
         Vec3 velNorm = velocity.normalize();
@@ -568,10 +569,8 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
         super.onHitEntity(result);
         if (!level().isClientSide && !exploded) {
             Entity target = result.getEntity();
-            // 联装炮齐射：同 tick 多发命中同目标时，重置无敌帧让每发都造成伤害
-            target.invulnerableTime = 0;
             if (isHighExplosive()) {
-                // HE：仅由范围爆炸造成伤害；命中目标不再额外承受一次直击伤害。
+                // HE 仅在爆炸结算时对实际受伤的本体清一次无敌帧，不提前改写命中部位。
                 Level.ExplosionInteraction interaction = ModCommonConfig.EXPLOSION_BLOCK_DAMAGE.get() && !com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level())
                         ? Level.ExplosionInteraction.TNT : Level.ExplosionInteraction.NONE;
                 // 爆心必须用真实命中点：super.tick 先结算命中、再 setPos，
@@ -586,6 +585,8 @@ public class CannonProjectileEntity extends ThrowableItemProjectile implements I
                 sendImpactEffectAt(impact, CannonImpactEffectPayload.Kind.HE, power);
                 playExplosionSoundAt(impact);
             } else {
+                // AP 直击仍逐发清无敌帧，避免同 tick 联装齐射漏伤。
+                target.invulnerableTime = 0;
                 // AP：130% 基础直击伤害，与原版箭矢一样随速度衰减，忽略 50% 目标护甲
                 float apMultiplier = (float) getProjectileDouble("AP_DAMAGE_MULTIPLIER",
                         ModProjectilesConfig.AP_DAMAGE_MULTIPLIER.get());

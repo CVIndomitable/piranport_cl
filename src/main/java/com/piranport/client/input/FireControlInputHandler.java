@@ -1,6 +1,7 @@
 package com.piranport.client.input;
 
 import com.piranport.aviation.ClientFireControlData;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.TransformationManager;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.item.ShipCoreItem;
@@ -172,7 +173,7 @@ public class FireControlInputHandler {
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(
                 mc.player, eyePos, end, searchBox,
                 e -> (e instanceof LivingEntity || e instanceof com.piranport.entity.AircraftEntity)
-                        && e.isAlive() && e != mc.player && e != cam
+                        && FireControlTargetState.trackable(e) && e != mc.player && e != cam
                         && !(e instanceof net.minecraft.world.Container),
                 range * range);
 

@@ -1,6 +1,7 @@
 package com.piranport.compat.maid.task;
 
 import com.github.tartaricacid.touhoulittlemaid.api.task.IRangedAttackTask;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.compat.maid.brain.RiggingFireControlTargetTask;
 import com.piranport.compat.maid.brain.RiggingMovementTask;
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
@@ -135,7 +136,7 @@ public class TaskMaidRigging implements IRangedAttackTask {
 
     @Override
     public boolean canSee(EntityMaid maid, LivingEntity target) {
-        return SIGHT_CONDITIONS.test(maid, target);
+        return FireControlTargetState.trackable(target) && SIGHT_CONDITIONS.test(maid, target);
     }
 
     private boolean hasOffensiveWeapon(EntityMaid maid) {
@@ -143,6 +144,6 @@ public class TaskMaidRigging implements IRangedAttackTask {
     }
 
     private static Optional<? extends LivingEntity> findTarget(EntityMaid maid) {
-        return IRangedAttackTask.findFirstValidAttackTarget(maid);
+        return IRangedAttackTask.findFirstValidAttackTarget(maid).filter(FireControlTargetState::trackable);
     }
 }

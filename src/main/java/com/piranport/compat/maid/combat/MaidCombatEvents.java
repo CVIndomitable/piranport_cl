@@ -45,8 +45,14 @@ public final class MaidCombatEvents {
         // 在第一发箭或法术出手前改选，让后续监听器仍能检查最终目标。中途换锁已有攻击记忆。
         if (event.getTargetType() != LivingChangeTargetEvent.LivingTargetType.BEHAVIOR_TARGET
                 || !(event.getEntity() instanceof EntityMaid maid) || maid.level().isClientSide
-                || maid.getTarget() != null || event.getNewAboutToBeSetTarget() == null) return;
-        FireControlHelper.preferredCombatTarget(maid).ifPresent(event::setNewAboutToBeSetTarget);
+                || event.getNewAboutToBeSetTarget() == null) return;
+        if (maid.getTarget() == null) {
+            FireControlHelper.preferredCombatTarget(maid).ifPresent(event::setNewAboutToBeSetTarget);
+        }
+        // 原任务的自主索敌也可能选中正在返航的龙；不能在清掉攻击记忆之后又立即重锁。
+        if (com.piranport.combat.DragonDeathProtection.isDyingDragon(event.getNewAboutToBeSetTarget())) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent

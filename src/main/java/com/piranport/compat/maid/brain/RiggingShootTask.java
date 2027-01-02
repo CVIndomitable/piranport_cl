@@ -2,6 +2,7 @@ package com.piranport.compat.maid.brain;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
 import com.google.common.collect.ImmutableMap;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.compat.maid.combat.FireControlHelper;
 import com.piranport.compat.maid.combat.MaidWeaponFirer;
 import net.minecraft.server.level.ServerLevel;
@@ -40,7 +41,7 @@ public class RiggingShootTask extends Behavior<EntityMaid> {
         Optional<LivingEntity> target = maid.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET);
         if (target.isEmpty()) return false;
         LivingEntity t = target.get();
-        if (!t.isAlive() || t.isRemoved()) return false;
+        if (FireControlTargetState.lost(t)) return false;
         return MaidWeaponFirer.isOffensiveWeapon(maid.getMainHandItem());
     }
 
@@ -70,7 +71,7 @@ public class RiggingShootTask extends Behavior<EntityMaid> {
     }
 
     private static boolean canShootTarget(EntityMaid maid, LivingEntity target) {
-        if (!target.isAlive() || target.isRemoved() || target.level() != maid.level()) return false;
+        if (FireControlTargetState.lost(target) || target.level() != maid.level()) return false;
         boolean fireControlTarget = FireControlHelper.getOwnerFireControlTarget(maid)
                 .filter(target::equals)
                 .isPresent();

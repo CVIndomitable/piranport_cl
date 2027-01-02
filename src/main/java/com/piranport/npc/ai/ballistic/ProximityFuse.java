@@ -1,5 +1,6 @@
 package com.piranport.npc.ai.ballistic;
 
+import com.piranport.combat.FireControlTargetState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -50,7 +51,7 @@ public final class ProximityFuse {
                 owner = proj.getOwner();
             }
             if (e == owner) return false;
-            return e.isAlive() && e.isPickable();
+            return e.isPickable() && FireControlTargetState.trackable(e);
         });
 
         Vec3 pos = projectile.position();

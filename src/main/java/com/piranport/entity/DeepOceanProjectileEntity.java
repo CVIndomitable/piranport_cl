@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.ShellWaterEntry;
 import com.piranport.npc.ai.ballistic.ProximityFuse;
 import com.piranport.npc.ai.ballistic.TrackingCalculator;
@@ -125,7 +126,7 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
                 }
                 if (pastApex && level() instanceof ServerLevel sl) {
                     Entity target = sl.getEntity(trackingTargetUuid);
-                    if (target != null && target.isAlive()) {
+                    if (FireControlTargetState.trackable(target)) {
                         Vec3 newVel = TrackingCalculator.steer(position(), getDeltaMovement(), target);
                         setDeltaMovement(newVel);
                     } else {
@@ -168,7 +169,7 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
     private void steerGuided() {
         if (!(level() instanceof ServerLevel sl)) return;
         Entity target = sl.getEntity(trackingTargetUuid);
-        if (target == null || !target.isAlive() || target.isRemoved()) {
+        if (FireControlTargetState.lost(target)) {
             ballisticType = BallisticType.DIRECT;
             trackingTargetUuid = null;
             return;
@@ -323,7 +324,7 @@ public class DeepOceanProjectileEntity extends ThrowableItemProjectile {
 
     private boolean isProximityVictimInRange(@Nullable Entity candidate, @Nullable Entity owner) {
         if (candidate == null || candidate == owner) return false;
-        if (!candidate.isAlive() || candidate.isRemoved()) return false;
+        if (FireControlTargetState.lost(candidate)) return false;
         if (candidate instanceof AbstractDeepOceanEntity || candidate instanceof EscortTransportEntity) return false;
         Vec3 center = candidate.position().add(0, candidate.getBbHeight() * 0.5, 0);
         // 与引信一致，用本 tick 的位移线段判距，否则「引信已触发但找不到受害者」。

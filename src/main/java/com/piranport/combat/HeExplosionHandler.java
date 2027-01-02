@@ -7,6 +7,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
@@ -17,7 +18,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 让 HE 炮弹的「实体伤害」独立于原版爆炸结算。
@@ -56,6 +59,8 @@ public final class HeExplosionHandler {
         double reach = (double) power * 2.0;
         DamageSource damageSource = Explosion.getDefaultDamageSource(event.getLevel(), shell);
         Entity owner = shell.getOwner();
+        // 只在本次爆炸遇到原版龙时创建。不能跨弹、跨 tick 合并，也不能补回其他模组剔除的部位。
+        Map<EnderDragon, HeExplosionMath.DragonBlast<Entity>> dragons = null;
 
         for (Entity target : affected) {
             if (target == null || target.ignoreExplosion(explosion)) continue;
@@ -70,6 +75,13 @@ public final class HeExplosionHandler {
             float seenPercent = Explosion.getSeenPercent(center, target);
 
             float amount = HeExplosionMath.entityDamage(power, distance, seenPercent, damageMultiplier);
+            EnderDragon dragon = DragonDeathProtection.vanillaDragon(target);
+            if (dragon != null) {
+                if (dragons == null) dragons = new LinkedHashMap<>();
+                dragons.computeIfAbsent(dragon, d -> new HeExplosionMath.DragonBlast<>(d, d.head))
+                        .consider(target, amount, normalized, seenPercent);
+                continue;
+            }
             if (amount > 0.0f) {
                 // 与联装炮齐射一致：同 tick 多发命中不让无敌帧吃掉后续伤害。
                 target.invulnerableTime = 0;
@@ -77,6 +89,19 @@ public final class HeExplosionHandler {
             }
             applyVanillaKnockback(explosion, target, center, normalized, seenPercent);
         }
+
+        if (dragons == null) return;
+        dragons.forEach((dragon, blast) -> {
+            // 同次爆炸可能先炸碎了龙正在连接的水晶，真正扣血前重新检查阶段。
+            if (!dragon.isAlive() || DragonDeathProtection.isDyingDragon(dragon)) return;
+            if (blast.hit != null) {
+                dragon.invulnerableTime = 0;
+                blast.hit.hurt(damageSource, blast.rawDamage);
+            }
+            if (blast.bodyExposure >= 0 && dragon.isAlive() && !DragonDeathProtection.isDyingDragon(dragon)) {
+                applyVanillaKnockback(explosion, dragon, center, blast.bodyDistance, blast.bodyExposure);
+            }
+        });
     }
 
     /** 原版 {@code Explosion#hurtEntities} 的击退部分（伤害计算器为炮弹默认值，倍率恒为 1）。 */

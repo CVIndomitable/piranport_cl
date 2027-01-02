@@ -16,6 +16,16 @@ class BattleDamageTest {
     }
 
     @Test
+    void confirmOnlyTheLethalShotWhenDragonReturnsAtOneHealth() {
+        int downed = HitNotifier.finishFlag(true);
+        assertEquals(downed, HitNotifier.confirmedFinish(downed, true, true));
+        assertEquals(0, HitNotifier.confirmedFinish(0, true, true), "同刻非致命命中不能分到击杀");
+        assertEquals(0, HitNotifier.confirmedFinish(downed, true, false), "普通保命和未返航的残血目标不报击杀");
+        int sunk = HitNotifier.finishFlag(false);
+        assertEquals(sunk, HitNotifier.confirmedFinish(sunk, false, false), "栖息时直接死亡仍按原战果结算");
+    }
+
+    @Test
     void onlyLargeApAgainstSmallShipOverpenetrates() {
         assertFalse(ProjectileImpactResolver.isOverpenetration(true, 8));
         assertFalse(ProjectileImpactResolver.isOverpenetration(false, 9));

@@ -1,10 +1,12 @@
 package com.piranport.entity;
 
+import com.piranport.combat.CombatTargeting;
 import com.piranport.combat.cannon.CannonAim;
 import com.piranport.combat.cannon.fire.CannonFireRequest;
 import com.piranport.combat.cannon.fire.CannonFireService;
 import com.piranport.combat.cannon.fire.CannonProjectileFactory;
 import com.piranport.config.ModEquipmentConfig;
+import com.piranport.config.ModProjectilesConfig;
 import com.piranport.npc.ai.DeepOceanGunnery;
 import com.piranport.npc.ai.NpcCombatTuning;
 import com.piranport.npc.ai.ShipMovement;
@@ -42,6 +44,7 @@ public class LowTierDestroyerEntity extends Monster {
 
     // --- State ---
 
+    private final DeepOceanGunnery.TargetTrack track = new DeepOceanGunnery.TargetTrack();
     private int fireCooldown = 0;
     private int shotsFired = 0;
     /** Fire a tracking shot when shotsFired reaches this value. */
@@ -107,6 +110,10 @@ public class LowTierDestroyerEntity extends Monster {
                 alertNearbyDestroyers();
             }
 
+            // 走位 Goal 并非每 tick 执行。补齐观测窗口，同一 tick 开火时取过的样本不重复计入。
+            LivingEntity target = getTarget();
+            if (target != null && target.isAlive()) track.observe(this, target);
+            else track.clear();
             if (fireCooldown > 0) fireCooldown--;
         }
 
@@ -136,12 +143,16 @@ public class LowTierDestroyerEntity extends Monster {
     // --- Firing ---
 
     private boolean fireAtTarget(LivingEntity target) {
-        if (level().isClientSide()) return false;
-        Vec3 aim = target.getEyePosition().subtract(getEyePosition());
+        if (level().isClientSide() || !track.observe(this, target)) return false;
+        Vec3 origin = getEyePosition();
         float shellSpeed = NpcCombatTuning.shellSpeed();
         float drag = 0.015f, gravity = 9.8f;
-        double y = DeepOceanGunnery.solve(aim.horizontalDistance(), aim.y, shellSpeed, gravity / 196.0, drag, 200);
-        if (!Double.isFinite(y)) return false;
+        // 教学驱逐使用玩家炮弹实体，必须按该实体的时间倍率外推，不能套用常规深海弹速曲线。
+        int timeScale = Math.clamp(ModProjectilesConfig.CANNON_TIME_SCALE.get(), 1,
+                ModProjectilesConfig.MAX_CANNON_TIME_SCALE);
+        var shot = DeepOceanGunnery.predict(origin, CombatTargeting.aimPoint(target), track.velocity(),
+                shellSpeed, gravity / 196.0, drag, 200, timeScale);
+        if (shot == null) return false;
 
         shotsFired++;
         boolean tracking = (shotsFired >= nextTrackingShotAt);
@@ -158,10 +169,11 @@ public class LowTierDestroyerEntity extends Monster {
                 level(), this, weapon, shellStack, shellDamage, explosionPower,
                 shellSpeed, drag, gravity, shellInaccuracy, shellInaccuracy,
                 4, true, false,
-                new CannonAim.DirectAim(target.getBoundingBox().getCenter()), getEyePosition());
+                new CannonAim.DirectAim(shot.point()), origin);
         if (!CannonFireService.isValid(request)) return false;
         var shell = CannonProjectileFactory.create(request);
-        shell.shoot(aim.x, y, aim.z, shellSpeed, shellInaccuracy);
+        Vec3 aim = shot.direction();
+        shell.shoot(aim.x, aim.y, aim.z, shellSpeed, shellInaccuracy);
 
         if (tracking) {
             shell.setTracking(target.getId());

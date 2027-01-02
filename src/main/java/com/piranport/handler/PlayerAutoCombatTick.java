@@ -5,6 +5,7 @@ import com.piranport.aviation.combat.TargetResolution;
 import com.piranport.combat.AASilenceManager;
 import com.piranport.combat.AutoModeState;
 import com.piranport.combat.CombatTargeting;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.TransformationManager;
 import com.piranport.entity.AircraftEntity;
 import com.piranport.item.AutoCIWSItem;
@@ -98,7 +99,7 @@ final class PlayerAutoCombatTick {
             List<UUID> currentLocks = FireControlManager.getTargets(player.getUUID());
             boolean hasActiveLock = currentLocks.stream()
                     .map(sl::getEntity)
-                    .anyMatch(e -> e != null && e.isAlive());
+                    .anyMatch(FireControlTargetState::trackable);
             if (!hasActiveLock) {
                 Entity nearest = flyingHostiles.stream()
                         .min(Comparator.comparingDouble(player::distanceTo))

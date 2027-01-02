@@ -4,6 +4,7 @@ import com.piranport.artillery.ArtilleryItem;
 import com.piranport.artillery.config.ArtilleryCannonData;
 import com.piranport.config.ModProjectilesConfig;
 import com.piranport.combat.BallisticSolver;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.cannon.CannonMuzzlePositions;
 import com.piranport.rigging.RiggingLoadoutResolver;
 import com.piranport.skin.ClientSkinData;
@@ -320,7 +321,7 @@ public final class ClientScopeHandler {
         AABB searchBox = new AABB(eyePos, end).inflate(2.0);
         List<AABB> entityBounds = mc.level.getEntities(player, searchBox,
                 e -> (e instanceof LivingEntity || e instanceof com.piranport.entity.AircraftEntity)
-                        && e.isAlive() && !e.isSpectator() && e != player && e != camera)
+                        && FireControlTargetState.trackable(e) && !e.isSpectator() && e != player && e != camera)
                 .stream().map(Entity::getBoundingBox).toList();
         ScopeTargeting.Target target = ScopeTargeting.pick(eyePos, end, surfaceHit, entityBounds);
         Vec3 hitPos = target.position();

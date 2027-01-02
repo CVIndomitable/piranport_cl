@@ -1,5 +1,6 @@
 package com.piranport.combat.cannon.fire;
 
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.cannon.CannonAim;
 import com.piranport.combat.cannon.CannonAmmoRules;
 import com.piranport.combat.cannon.ammo.AmmoDefinitionService;
@@ -211,7 +212,7 @@ public final class CannonFireService {
         if (!params.active()) return;
         for (java.util.UUID id : com.piranport.aviation.FireControlManager.getTargets(player.getUUID())) {
             Entity target = serverLevel.getEntity(id);
-            if (target != null && target.isAlive()) {
+            if (FireControlTargetState.trackable(target)) {
                 projectile.setRadarTracking(id, params.range(), params.turnCoefficient());
                 return;
             }

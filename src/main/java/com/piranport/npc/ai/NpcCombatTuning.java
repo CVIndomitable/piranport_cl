@@ -1,6 +1,7 @@
 package com.piranport.npc.ai;
 
 import com.piranport.config.ModProjectilesConfig;
+import com.piranport.config.TerminalConfigValue;
 
 /**
  * NPC 舰船「炮击 / 雷击」手感数值的唯一来源。
@@ -11,7 +12,7 @@ import com.piranport.config.ModProjectilesConfig;
  * 两处一旦漂移就无法解释「同一种敌人为什么手感不同」。现统一从调试终端读取，
  * 策划改一处两端同时生效。
  *
- * <p>键：{@code global.torpedo_salvo.*} 与 {@code global.shell.*}（见 {@link ModProjectilesConfig}）。
+ * <p>键：{@code global.torpedo_salvo.*}、{@code global.shell.*} 和 {@code global.deep_ocean_secondary.*}（见 {@link ModProjectilesConfig}）。
  */
 public final class NpcCombatTuning {
 
@@ -64,5 +65,38 @@ public final class NpcCombatTuning {
     /** 炮弹散布（度）。默认 2.0。 */
     public static float shellInaccuracy() {
         return (float) (double) ModProjectilesConfig.NPC_SHELL_INACCURACY.get();
+    }
+
+    /** 只缓存档位，不缓存数值，终端修改后现存舰船的下一发也能使用新参数。 */
+    public enum SecondaryBattery {
+        CARRIER(ModProjectilesConfig.SECONDARY_CARRIER_DAMAGE),
+        BATTLESHIP(ModProjectilesConfig.SECONDARY_BATTLESHIP_DAMAGE),
+        HIGH_BATTLESHIP(ModProjectilesConfig.SECONDARY_HIGH_BATTLESHIP_DAMAGE);
+
+        private final TerminalConfigValue<Double> damage;
+
+        SecondaryBattery(TerminalConfigValue<Double> damage) {
+            this.damage = damage;
+        }
+
+        public float damage() { return damage.get().floatValue(); }
+        public int cooldown() { return ModProjectilesConfig.SECONDARY_FIRE_COOLDOWN.get(); }
+
+        public double range() {
+            return this == CARRIER ? ModProjectilesConfig.SECONDARY_CLOSE_RANGE.get()
+                    : ModProjectilesConfig.SECONDARY_BATTLESHIP_RANGE.get();
+        }
+
+        public double closeRange() {
+            return Math.min(range(), ModProjectilesConfig.SECONDARY_CLOSE_RANGE.get());
+        }
+
+        public float speed(boolean close) {
+            return close ? ModProjectilesConfig.SECONDARY_CLOSE_SPEED.get().floatValue() : shellSpeed();
+        }
+
+        public float inaccuracy(boolean close) {
+            return close ? ModProjectilesConfig.SECONDARY_CLOSE_INACCURACY.get().floatValue() : shellInaccuracy();
+        }
     }
 }

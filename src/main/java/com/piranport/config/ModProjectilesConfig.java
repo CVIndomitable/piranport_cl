@@ -133,6 +133,24 @@ public final class ModProjectilesConfig {
     public static final TerminalConfigValue<Double> NPC_SHELL_INACCURACY =
             TerminalConfigValue.number("projectiles", "shell", "inaccuracy", 2.0, 0.0, 180.0);
 
+    // 深海对海副炮：近程参数不改主炮与随从；战列外圈仍读 global.shell.*。
+    public static final TerminalConfigValue<Double> SECONDARY_CLOSE_RANGE =
+            TerminalConfigValue.number("deep_ocean", "deep_ocean_secondary", "range", 8.0, 0.0, 64.0);
+    public static final TerminalConfigValue<Double> SECONDARY_BATTLESHIP_RANGE =
+            TerminalConfigValue.number("deep_ocean", "deep_ocean_secondary", "battleship_range", 24.0, 0.0, 64.0);
+    public static final TerminalConfigValue<Double> SECONDARY_CLOSE_SPEED =
+            TerminalConfigValue.number("deep_ocean", "deep_ocean_secondary", "speed", 3.8, 0.01, 10.0);
+    public static final TerminalConfigValue<Double> SECONDARY_CLOSE_INACCURACY =
+            TerminalConfigValue.number("deep_ocean", "deep_ocean_secondary", "inaccuracy", 0.05, 0.0, 180.0);
+    public static final TerminalConfigValue<Integer> SECONDARY_FIRE_COOLDOWN =
+            TerminalConfigValue.integer("deep_ocean", "deep_ocean_secondary", "fire_cooldown", 80, 1, 12000);
+    public static final TerminalConfigValue<Double> SECONDARY_CARRIER_DAMAGE =
+            TerminalConfigValue.number("deep_ocean", "deep_ocean_secondary", "carrier_damage", 2.0, 0.0, 10000.0);
+    public static final TerminalConfigValue<Double> SECONDARY_BATTLESHIP_DAMAGE =
+            TerminalConfigValue.number("deep_ocean", "deep_ocean_secondary", "battleship_damage", 3.0, 0.0, 10000.0);
+    public static final TerminalConfigValue<Double> SECONDARY_HIGH_BATTLESHIP_DAMAGE =
+            TerminalConfigValue.number("deep_ocean", "deep_ocean_secondary", "high_battleship_damage", 4.0, 0.0, 10000.0);
+
     // ===== NPC 追踪弹导引（TrackingCalculator，直接决定命中率）=====
     // 键：global.tracking.*。默认值 = 写死的 3.0 / 0.08。
 

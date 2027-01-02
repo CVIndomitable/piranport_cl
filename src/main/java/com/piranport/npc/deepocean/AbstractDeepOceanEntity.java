@@ -1,17 +1,20 @@
 package com.piranport.npc.deepocean;
 
 import com.piranport.aviation.AircraftLaunchService;
+import com.piranport.aviation.CarrierLaunchSchedule;
 import com.piranport.combat.FriendlyFireHelper;
 import com.piranport.config.ModEquipmentConfig;
 import com.piranport.entity.AircraftEntity;
 import com.piranport.entity.CannonProjectileEntity;
 import com.piranport.entity.DeepOceanProjectileEntity;
 import com.piranport.entity.TorpedoEntity;
+import com.piranport.npc.ai.CarrierTargeting;
 import com.piranport.npc.ai.FleetGroup;
 import com.piranport.npc.ai.FleetGroupManager;
 import com.piranport.npc.ai.ProjectileThreatPredictor;
 import com.piranport.npc.ai.goal.AntiAircraftAttackGoal;
 import com.piranport.npc.ai.goal.EscortTransportTargetGoal;
+import com.piranport.npc.ai.goal.SecondaryBatteryGoal;
 import com.piranport.registry.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -83,6 +86,10 @@ public abstract class AbstractDeepOceanEntity extends Monster {
     @Nullable
     private AbstractDeepOceanEntity aircraftOwner;
     private int currentAircraft = 0;
+    @Nullable private final CarrierTargeting.Contacts carrierContacts;
+
+    @Nullable
+    public CarrierTargeting.Contacts carrierContacts() { return carrierContacts; }
 
     // --- Anti-air target ---
     /**
@@ -95,7 +102,14 @@ public abstract class AbstractDeepOceanEntity extends Monster {
 
     protected AbstractDeepOceanEntity(EntityType<? extends AbstractDeepOceanEntity> type, Level level) {
         super(type, level);
+        carrierContacts = level instanceof ServerLevel && CarrierTargeting.isCarrier(this)
+                && com.piranport.dungeon.instance.DungeonNodeBoundary.applies(level) ? new CarrierTargeting.Contacts() : null;
         applyJsonAttributes();
+        // 专职航母、战列及其派生舰共用一个注册入口，避免航战重复挂炮。
+        if (level instanceof ServerLevel) {
+            var battery = SecondaryBatteryGoal.forShip(this);
+            if (battery != null) this.goalSelector.addGoal(2, battery);
+        }
         if (attacksEscortTransports()) {
             // 优先级 0 早于子类的玩家索敌（优先级 1），仅在玩家未攻击且不在仇恨范围内时才转向运输船
             this.targetSelector.addGoal(0, new EscortTransportTargetGoal(this));
@@ -299,6 +313,10 @@ public abstract class AbstractDeepOceanEntity extends Monster {
             return;
         }
 
+        // 选敌和放飞都在 super.tick() 中，先观测一次，避免给同一目标每刻重复扫海。
+        if (carrierContacts != null && level() instanceof ServerLevel server && isAlive() && !isNoAi()) {
+            carrierContacts.update(this, server);
+        }
         super.tick();
 
         if (!level().isClientSide()) {
@@ -752,28 +770,37 @@ public abstract class AbstractDeepOceanEntity extends Monster {
 
     // --- Aircraft spawn ---
 
-    /**
-     * 放飞一架舰载机（仅限航母/轻母调用）。
-     * 若甲板已满（currentAircraft >= getMaxAircraft()）则静默跳过。
-     * 飞机以自主模式生成，自动寻找攻击目标。
-     */
+    /** 保留原有的单架放飞入口。 */
     public void spawnAircraft() {
-        if (level().isClientSide()) return;
-        if (!canLaunchAircraft()) return;
-        if (currentAircraft >= getMaxAircraft()) return;
-        if (!(level() instanceof ServerLevel sl)) return;
-        if (sl.getServer() == null) return;
-
-        AircraftEntity aircraft = AircraftLaunchService.launchCarrier(this, currentAircraft);
-        if (aircraft == null) return;
-        aircraftOwner = this;
-        currentAircraft++;
+        trySpawnAircraft();
     }
 
-    /**
-     * 一架飞机已落地/被击落，回收甲板槽位。
-     * 由 AircraftEntity.onRemovedFromLevel 在飞机移除时调用。
-     */
+    public boolean trySpawnAircraft() {
+        if (!(level() instanceof ServerLevel sl) || sl.getServer() == null || !isAlive() || isSinking
+                || !canLaunchAircraft()) return false;
+        // 专职航母的容量和轮转均由持久化机位决定，不能再叠加一个读档即清零的在空计数。
+        boolean carrier = CarrierTargeting.isCarrier(this);
+        if (!carrier && currentAircraft >= getMaxAircraft()) return false;
+        AircraftEntity aircraft = AircraftLaunchService.launchCarrier(this, currentAircraft);
+        if (aircraft == null) return false;
+        if (!carrier) {
+            aircraftOwner = this;
+            currentAircraft++;
+        }
+        return true;
+    }
+
+    public boolean hasAircraftInFlight(UUID aircraftId) {
+        return CarrierTargeting.isCarrier(this) && new CarrierLaunchSchedule(getPersistentData()).contains(aircraftId);
+    }
+
+    /** 按机群身份释放；重复回调和旧飞机迟到的回调不能释放新占位。 */
+    public void onAircraftReturned(UUID aircraftId) {
+        if (CarrierTargeting.isCarrier(this)) new CarrierLaunchSchedule(getPersistentData()).release(aircraftId);
+        else onAircraftReturned();
+    }
+
+    /** 航战旗舰等非专职航母保留原回收计数。 */
     public void onAircraftReturned() {
         if (currentAircraft > 0) currentAircraft--;
         aircraftOwner = null;

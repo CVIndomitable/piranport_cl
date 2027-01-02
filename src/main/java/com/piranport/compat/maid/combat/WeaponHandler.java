@@ -1,6 +1,7 @@
 package com.piranport.compat.maid.combat;
 
 import com.github.tartaricacid.touhoulittlemaid.entity.passive.EntityMaid;
+import com.piranport.combat.FireControlTargetState;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -12,7 +13,7 @@ public interface WeaponHandler {
 
     /** Target-side validation that must happen before cooldown is committed. */
     default boolean canFireAtTarget(EntityMaid maid, LivingEntity target, ItemStack stack) {
-        return target != null && target.isAlive() && !target.isRemoved();
+        return FireControlTargetState.trackable(target);
     }
 
     int cooldownTicks(ItemStack stack);

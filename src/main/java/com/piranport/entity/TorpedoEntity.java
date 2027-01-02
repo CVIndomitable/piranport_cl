@@ -1,5 +1,6 @@
 package com.piranport.entity;
 
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.HitNotifier;
 import com.piranport.combat.TorpedoAirDropBallistics;
 import com.piranport.combat.TorpedoAirFallBallistics;
@@ -512,7 +513,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
     private void resolveLockedTarget() {
         if (lockedTarget == null && lockedTargetUuid != null && level() instanceof ServerLevel sl) {
             Entity entity = sl.getEntity(lockedTargetUuid);
-            if (entity instanceof LivingEntity living && living.isAlive()) {
+            if (entity instanceof LivingEntity living && FireControlTargetState.trackable(living)) {
                 lockedTarget = living;
                 lockedTargetUuid = null;
             } else {
@@ -766,7 +767,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         Entity best = null;
         double bestDistSq = Double.MAX_VALUE;
         for (Entity e : level().getEntities(this, scanBox, e -> {
-            if (!e.isAlive() || !e.isPickable()) return false;
+            if (!e.isPickable() || FireControlTargetState.lost(e)) return false;
             // 发射者始终受友伤保护；其他内部友伤规则仍由统一辅助类处理。
             return !com.piranport.combat.FriendlyFireHelper.shouldBlockHit(e, getOwner());
         })) {
@@ -783,7 +784,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         double detonateDist = magneticDetonateDist();
         AABB searchBox = getBoundingBox().inflate(detonateDist);
         java.util.List<Entity> nearby = level().getEntities(this, searchBox, e -> {
-            if (!e.isAlive() || !e.isPickable()) return false;
+            if (!e.isPickable() || FireControlTargetState.lost(e)) return false;
             // 发射者始终受友伤保护；其他内部友伤规则仍由统一辅助类处理。
             return !com.piranport.combat.FriendlyFireHelper.shouldBlockHit(e, getOwner());
         });
@@ -802,7 +803,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
     /** 声导追踪：向最近的有声目标转向 */
     private void acousticHoming() {
         // 验证当前锁定目标是否仍然有效
-        if (lockedTarget != null && (!lockedTarget.isAlive() || lockedTarget.isRemoved()
+        if (lockedTarget != null && (FireControlTargetState.lost(lockedTarget)
                 || distanceTo(lockedTarget) > lockBreakDistance())) {
             lockedTarget = null;
             lockDuration = 0;
@@ -855,7 +856,7 @@ public class TorpedoEntity extends ThrowableItemProjectile {
         for (Entity e : level().getEntities(this, searchBox, e -> {
             if (e == getOwner()) return false;
             if (com.piranport.combat.FriendlyFireHelper.shouldBlockHit(e, getOwner())) return false;
-            return e.isAlive() && e.isPickable() && e instanceof LivingEntity;
+            return e instanceof LivingEntity && e.isPickable() && FireControlTargetState.trackable(e);
         })) {
             double dist = distanceTo(e);
             double range = (e instanceof LivingEntity living && living.isShiftKeyDown())

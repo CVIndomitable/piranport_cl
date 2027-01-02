@@ -86,7 +86,9 @@ public final class HitNotifier {
             default -> null;
         };
         if (weapon == null) return null;
-        return results.computeIfAbsent(new Impact(shot, target), key -> new Result(player, weapon));
+        // 投射物接触的是龙的部位，LivingDamageEvent 报的却是本体；二者必须落在同一次命中。
+        Entity victim = DragonDeathProtection.canonicalTarget(target);
+        return results.computeIfAbsent(new Impact(shot, victim), key -> new Result(player, weapon));
     }
 
     private static Result fromDamage(DamageSource source, Entity target) {
@@ -98,7 +100,8 @@ public final class HitNotifier {
 
     /** 直接碰到无生命值的实体或伤害被完全吸收时，也需要给出命中确认。 */
     public static void contact(Projectile shot, Entity target) {
-        find(shot, target);
+        // 致命弹的实伤已经由 Post 记录；返航时碰到部位的后续弹不能再报一次空命中。
+        if (!DragonDeathProtection.isDyingDragon(target)) find(shot, target);
     }
 
     public static void overpenetration(Projectile shot, Entity target) {
@@ -138,6 +141,11 @@ public final class HitNotifier {
         return airborne ? BattleReportPayload.DOWNED : BattleReportPayload.SUNK;
     }
 
+    // 只确认 Post 已标记的致命弹，不能把同刻其他命中也算作击杀。返航时的 1 血不是保命。
+    static int confirmedFinish(int lethalFlag, boolean alive, boolean dragonDeathFlight) {
+        return !alive || dragonDeathFlight ? lethalFlag : 0;
+    }
+
     static float healthLost(float before, float after, float amount) {
         float lost = Math.min(amount, before - Math.max(0, after));
         return Float.isFinite(lost) && lost > 0 ? lost : 0;
@@ -162,7 +170,9 @@ public final class HitNotifier {
                 ServerPlayer player = hit.player;
                 if (player.hasDisconnected() || !isEnabled(player.getUUID()) || player.level() != target.level()) return;
                 // 等本刻的不死图腾、损管等保命机制完成，再确认终结战果。
-                if (hit.finish != 0 && !target.isAlive()) hit.flags |= hit.finish;
+                if (hit.finish != 0) {
+                    hit.flags |= confirmedFinish(hit.finish, target.isAlive(), DragonDeathProtection.isDyingDragon(target));
+                }
                 Group group = new Group(player, target.getId(), hit.weapon);
                 packets.merge(group, new BattleReportPayload(target.getId(), target.getName(), hit.weapon,
                         1, hit.damage, hit.flags), BattleReportPayload::merge);

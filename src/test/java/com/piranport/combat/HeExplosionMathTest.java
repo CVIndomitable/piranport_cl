@@ -86,6 +86,39 @@ class HeExplosionMathTest {
     }
 
     @Test
+    void dragonUsesOneStrongestHitRegardlessOfPartOrder() {
+        Object body = new Object(), head = new Object(), wing = new Object();
+        for (boolean headFirst : List.of(true, false)) {
+            var blast = new HeExplosionMath.DragonBlast<>(body, head);
+            if (headFirst) blast.consider(head, 90f, 0.4, 1f);
+            blast.consider(body, 281f, 0.1, 0.75f);
+            blast.consider(wing, 270f, 0.2, 1f);
+            if (!headFirst) blast.consider(head, 90f, 0.4, 1f);
+            assertSame(head, blast.hit, "龙头 90 大于躯干折算后的 71.25");
+            assertEquals(90f, blast.rawDamage);
+            assertEquals(0.1, blast.bodyDistance);
+            assertEquals(0.75f, blast.bodyExposure);
+        }
+    }
+
+    @Test
+    void dragonPartDoesNotApplyReductionTwiceOrInventMissingBody() {
+        Object body = new Object(), head = new Object(), tail = new Object();
+        var blast = new HeExplosionMath.DragonBlast<>(body, head);
+        blast.consider(head, 10f, 0.7, 0.3f);
+        blast.consider(tail, 100f, 0.1, 1f);
+        blast.consider(tail, 100f, 0.1, 1f);
+        assertSame(tail, blast.hit);
+        assertEquals(100f, blast.rawDamage, "交给原版的 100 只减伤一次，不累加重复项");
+        assertTrue(blast.bodyExposure < 0, "未进入候选的本体不额外受到击退");
+
+        var next = new HeExplosionMath.DragonBlast<>(body, head);
+        next.consider(body, 0f, 0.2, 0.5f);
+        assertNull(next.hit, "独立爆炸不继承上一发的命中，零伤害不清无敌帧");
+        assertEquals(0.5f, next.bodyExposure);
+    }
+
+    @Test
     void takeOverCopiesThenClearsAffectedEntities() {
         List<Entity> affected = new ArrayList<>();
         affected.add(null); // 只验证列表契约，不需要真实实体

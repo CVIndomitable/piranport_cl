@@ -3,7 +3,7 @@ package com.piranport.skill;
 import static com.piranport.config.ModEquipmentConfig.FOLLOWERS_ENABLED;
 
 import com.piranport.aviation.FireControlManager;
-import com.piranport.combat.FriendlyFireHelper;
+import com.piranport.config.ModEquipmentConfig;
 import com.piranport.dungeon.instance.DungeonNodeBoundary;
 import com.piranport.entity.AerialBombEntity;
 import com.piranport.entity.AircraftEntity;
@@ -52,31 +52,23 @@ public final class SkillCombatEvents {
 
     // 同一伤害源可能被多次使用。按单次伤害容器记录倍率，未进入 Pre 的命中也能被回收。
     private static final Map<DamageContainer, Float> ATTACK_BONUSES = new WeakHashMap<>();
-    private static final Map<ServerPlayer, RamSample> LAST_POSITION = new WeakHashMap<>();
+    private static final List<LivingEntity> SKILL_CARRIERS = new java.util.ArrayList<>();
 
     public static void resetRam(ServerPlayer player) {
-        LAST_POSITION.remove(player);
+        FearlessRam.resetPlayer(player);
     }
 
-    record RamSample(long tick, double x, double z) {
-        boolean fastEnough(RamSample previous) {
-            return previous != null && tick == previous.tick + 1
-                    && Math.hypot(x - previous.x, z - previous.z) >= 0.25;
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onTeleport(net.neoforged.neoforge.event.entity.EntityTeleportEvent event) {
+        if (event.getEntity() instanceof LivingEntity living && !living.level().isClientSide()) {
+            FearlessRam.skipTeleport(living);
         }
-    }
-
-    private static boolean movingFastEnough(LivingEntity entity) {
-        if (!(entity instanceof ServerPlayer player)) {
-            return Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo) >= 0.25;
-        }
-        // 玩家移动包在实体 tick 外处理，原版 xo 此时已经重置。
-        var sample = new RamSample(player.level().getGameTime(), player.getX(), player.getZ());
-        return sample.fastEnough(LAST_POSITION.put(player, sample));
     }
 
     @SubscribeEvent
     public static void onClone(PlayerEvent.Clone event) {
         if (event.getEntity() instanceof ServerPlayer player) {
+            resetRam(player);
             SkillCooldowns.transfer(event.getOriginal().getPersistentData(), player.getPersistentData(), player.level().getGameTime());
         }
     }
@@ -178,31 +170,28 @@ public final class SkillCombatEvents {
 
     @SubscribeEvent
     public static void onTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide()
-                || !(entity instanceof ServerPlayer || entity instanceof ShipGirlEntity)) return;
+        if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide()) return;
+        FearlessRam.observe(entity);
+        if (!(entity instanceof ServerPlayer || entity instanceof ShipGirlEntity)) return;
         updateArmor(entity);
-        if (entity.isPassenger() || !ready(entity, "fearless_ram") || entity.getArmorValue() <= 0) {
-            if (entity instanceof ServerPlayer player) resetRam(player);
-            return;
-        }
-        if (!movingFastEnough(entity)) return;
-        boolean hit = false;
-        for (LivingEntity target : entity.level().getEntitiesOfClass(LivingEntity.class,
-                entity.getBoundingBox().inflate(0.06), other -> other != entity && other.isAlive()
-                        && DungeonNodeBoundary.sameNode(entity, other) && !FriendlyFireHelper.shouldBlockHit(other, entity)
-                        && !entity.isAlliedTo(other) && !sharesOwner(entity, other))) {
-            DamageSource source = entity instanceof Player player ? entity.damageSources().playerAttack(player)
-                    : entity.damageSources().mobAttack(entity);
-            hit |= target.hurt(source, entity.getArmorValue());
-        }
-        if (hit) startCooldown(entity, "fearless_ram", 200);
+        SKILL_CARRIERS.add(entity);
     }
 
-    private static boolean sharesOwner(LivingEntity attacker, LivingEntity target) {
-        if (!(target instanceof ShipGirlEntity follower) || follower.getFollowerOwner() == null
-                || !(attacker.level() instanceof ServerLevel level)) return false;
-        Entity owner = level.getEntity(follower.getFollowerOwner());
-        return owner == attacker || owner != null && attacker.isAlliedTo(owner);
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public static void resolveSkills(ServerTickEvent.Post event) {
+        // 等所有目标完成本刻移动，再统一结算；伤害回调可能让后续使用者死亡、传送或解除变身。
+        for (LivingEntity entity : SKILL_CARRIERS) {
+            if (entity.isAlive() && !entity.isPassenger() && entity.getArmorValue() > 0
+                    && ready(entity, "fearless_ram") && FearlessRam.hit(entity)) {
+                startCooldown(entity, "fearless_ram", ModEquipmentConfig.RAM_COOLDOWN.get());
+            }
+        }
+        // 受伤也能触发祥瑞或羁绊。不要在伤害回调中修改可能仍在遍历的状态效果列表。
+        for (LivingEntity entity : SKILL_CARRIERS) {
+            if (!entity.isRemoved()) SkillCooldowns.syncIndicator(entity);
+        }
+        SKILL_CARRIERS.clear();
+        FearlessRam.finishTick(event.getServer().getPlayerList().getPlayers());
     }
 
     private static boolean ready(LivingEntity entity, String skill) {
@@ -280,7 +269,8 @@ public final class SkillCombatEvents {
     @SubscribeEvent
     public static void onStop(ServerStoppedEvent event) {
         FORMATIONS.clear();
-        LAST_POSITION.clear();
+        SKILL_CARRIERS.clear();
+        FearlessRam.clear();
         ATTACK_BONUSES.clear();
         REDIRECTING.clear();
     }

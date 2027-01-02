@@ -5,6 +5,7 @@ import com.piranport.combat.AirTarget;
 import com.piranport.PiranPort;
 import com.piranport.aviation.FireControlManager;
 import com.piranport.combat.CombatTargeting;
+import com.piranport.combat.FireControlTargetState;
 import com.piranport.combat.FriendlyFireHelper;
 import com.piranport.config.ModCommonConfig;
 import com.piranport.config.ModProjectilesConfig;
@@ -235,7 +236,7 @@ public class MissileEntity extends ThrowableItemProjectile {
      * @return true 如果目标合法，false 否则
      */
     private boolean isValidTarget(Entity target) {
-        if (target == null || !target.isAlive() || target.isRemoved()) {
+        if (FireControlTargetState.lost(target)) {
             return false;
         }
 

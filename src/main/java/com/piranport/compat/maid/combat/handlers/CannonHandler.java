@@ -63,7 +63,7 @@ public class CannonHandler implements WeaponHandler {
     public boolean fire(EntityMaid maid, LivingEntity target, ItemStack stack) {
         if (!(stack.getItem() instanceof ArtilleryItem ai)) return false;
         Level level = maid.level();
-        if (level.isClientSide() || !maid.isAlive() || target == null || !target.isAlive()
+        if (level.isClientSide() || !maid.isAlive() || !canFireAtTarget(maid, target, stack)
                 || target.level() != level || new WeaponState(stack).isOnCooldown(level.getGameTime())
                 || stack.isDamageableItem() && stack.getDamageValue() >= ai.getEffectiveData(level).durability() - 1) return false;
 

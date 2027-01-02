@@ -858,6 +858,16 @@ public final class ModEquipmentConfig {
     public static final TerminalConfigValue<Integer> FOLLOW_RETREAT_COOLDOWN =
             TerminalConfigValue.integer("ship_girl", "follower_retreat", "retreat_cooldown", 100, 0, 12000);
 
+    // 无畏撞击：终端将格/tick、tick 分别显示为格/秒、秒。扩展量只用于技能检测。
+    public static final TerminalConfigValue<Double> RAM_CLOSING_SPEED =
+            TerminalConfigValue.number("equipment", "fearless_ram", "speed", 0.25, 0.01, 10.0);
+    public static final TerminalConfigValue<Double> RAM_HORIZONTAL_MARGIN =
+            TerminalConfigValue.number("equipment", "fearless_ram", "ram_horizontal_margin", 0.3, 0.0, 2.0);
+    public static final TerminalConfigValue<Double> RAM_VERTICAL_MARGIN =
+            TerminalConfigValue.number("equipment", "fearless_ram", "ram_vertical_margin", 0.1, 0.0, 2.0);
+    public static final TerminalConfigValue<Integer> RAM_COOLDOWN =
+            TerminalConfigValue.integer("equipment", "fearless_ram", "ram_cooldown", 200, 1, 12000);
+
     // ===== 战斗 Buff 数值（CombatEffectRules，2026-10-05 下沉）=====
     // WHY：规避/经验/装填/燃烧原先在 CombatEffectRules 里写死，4 处消费者（EvasionHandler、
     // TransformationManager、ServerGameEvents、BurningEffect）都读该类，改这里即全面生效。
@@ -1061,9 +1071,12 @@ public final class ModEquipmentConfig {
     /** 两次放飞之间的间隔（tick）。默认 300（15 秒）。 */
     public static final TerminalConfigValue<Integer> NPC_CARRIER_READY_INTERVAL_TICKS =
             TerminalConfigValue.integer("deep_ocean", "npc_carrier", "ready_interval_ticks", 300, 1, 120000);
-    /** 首次放飞前的初始延迟（tick）。默认 100（5 秒）。 */
+    /** 航战旗舰等非专职航母沿用原初始延迟，默认 100 次放飞 Goal 更新。 */
     public static final TerminalConfigValue<Integer> NPC_CARRIER_INITIAL_DELAY_TICKS =
             TerminalConfigValue.integer("deep_ocean", "npc_carrier", "initial_delay_ticks", 100, 0, 120000);
+    /** 专职航母生成即整备完毕，首个合法目标即可放飞；不受旧键已保存的覆盖值影响。 */
+    public static final TerminalConfigValue<Integer> NPC_DEDICATED_CARRIER_INITIAL_DELAY_TICKS =
+            TerminalConfigValue.integer("deep_ocean", "npc_carrier", "carrier_initial_delay_ticks", 0, 0, 120000);
 
     // ===== 副本节奏（2026-10-05 下沉）=====
     // WHY：副本难度缩放与脚本时序原先是 DungeonScaling / DungeonConstants / BossAntiStuckArea

@@ -56,6 +56,39 @@ public final class HeExplosionMath {
     }
 
     /**
+     * 一次爆炸中同一条龙只取一次最强命中。用部位身份作比较，不依赖部位在列表中的顺序。
+     * 原版把对本体的伤害转给躯干；下式只用于比较，交给原版 hurt 的仍是未经部位减伤的原值。
+     */
+    static final class DragonBlast<T> {
+        private final T body;
+        private final T head;
+        private float bestDamage;
+        T hit;
+        float rawDamage;
+        double bodyDistance;
+        float bodyExposure = -1.0f;
+
+        DragonBlast(T body, T head) {
+            this.body = body;
+            this.head = head;
+        }
+
+        void consider(T target, float amount, double normalizedDistance, float exposure) {
+            // 击退只认原列表中本体的距离和暴露度，不把多段翅膀、尾巴的推力叠加到本体上。
+            if (target == body) {
+                bodyDistance = normalizedDistance;
+                bodyExposure = exposure;
+            }
+            float damage = target == head ? amount : amount / 4.0f + Math.min(amount, 1.0f);
+            if (damage > bestDamage) {
+                bestDamage = damage;
+                hit = target;
+                rawDamage = amount;
+            }
+        }
+    }
+
+    /**
      * 爆心到实体碰撞箱的最近距离（点已在箱内时为 0）。
      *
      * <p>原版用 {@code entity.distanceToSqr(center)} 量到实体脚底（{@code position()}），

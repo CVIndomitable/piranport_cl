@@ -1,6 +1,12 @@
 package com.piranport.combat;
 
+import com.piranport.aviation.ClientFireControlData;
+import com.piranport.aviation.FireControlManager;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -19,6 +25,29 @@ class FireControlTargetStateTest {
         assertFalse(FireControlTargetState.trackable(false, false, true, false));
         assertFalse(FireControlTargetState.trackable(true, true, true, false));
         assertTrue(FireControlTargetState.lost(null));
+    }
+
+    @Test
+    void deathFlightDropsJustTheDragonEvenWhileAlive() {
+        UUID player = UUID.randomUUID();
+        UUID dragon = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        try {
+            FireControlManager.lock(player, dragon);
+            FireControlManager.addTarget(player, other);
+            ClientFireControlData.setTargets(FireControlManager.getTargets(player));
+            // 进入 DYING 前后实体都未移除且仍有血，只有阶段不同。
+            assertTrue(FireControlTargetState.trackable(true, false, true, false, false));
+            Predicate<UUID> lost = id -> !FireControlTargetState.trackable(true, false, true, false, id.equals(dragon));
+            assertTrue(FireControlManager.removeDeadTargets(player, lost));
+            assertTrue(ClientFireControlData.removeWhere(lost));
+            assertEquals(List.of(other), FireControlManager.getTargets(player));
+            assertEquals(List.of(other), ClientFireControlData.getTargets());
+            assertTrue(FireControlManager.isPrimaryTarget(player, other));
+        } finally {
+            ClientFireControlData.clear();
+            FireControlManager.clearTargets(player);
+        }
     }
 
     @Test
